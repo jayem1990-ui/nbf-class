@@ -13,12 +13,12 @@ function moreAlerts(m,o){
 function reregList(){return D.members.map(m=>({m,r:remain(m),n:sessAsc(m.id).length})).filter(x=>x.r!=null&&x.r<=8).sort((a,b)=>a.r-b.r)}
 function reregCard(){const L=reregList(),no=D.members.filter(m=>remain(m)==null&&sessAsc(m.id).length).length;if(!L.length&&!no)return '';
   return `<div class="card"><div class="nm">🔁 재등록 대상 <span class="sub">${L.length}명 · 남은 횟수 8회 이하</span></div>${L.map(x=>{const t=x.r<=0?['r','횟수 소진']:x.r<=4?['y','남은 '+x.r+'회']:['','남은 '+x.r+'회'];
-    return `<div class="li" style="cursor:default;flex-wrap:wrap"><div class="grow" data-act="memOpen" data-id="${x.m.id}" style="cursor:pointer"><div class="nm">${h(x.m.name)} <span class="tag ${t[0]==='r'?'r':t[0]==='y'?'y':''}">${t[1]}</span></div><div class="sub">${x.n}회 진행 · 등록 ${h(x.m.total)}회${(x.m.renew||[]).length?' · 재등록 '+x.m.renew.length+'회':''}</div></div><button class="mini" data-act="rrMsg" data-id="${x.m.id}">안내 메시지</button><button class="mini" data-act="rrDone" data-id="${x.m.id}">재등록 완료</button></div>`}).join('')||'<div class="note">지금 재등록 시점인 회원이 없어요.</div>'}${no?`<div class="note">등록 횟수를 안 넣은 회원 ${no}명은 여기 안 나와요. 회원 요약에서 등록 횟수를 넣어 주세요.</div>`:''}</div>`}
+    return `<div class="li" style="cursor:default;flex-wrap:wrap"><div class="grow" data-act="memOpen" data-id="${x.m.id}" style="cursor:pointer"><div class="nm">${h(x.m.name)} <span class="tag ${t[0]==='r'?'r':t[0]==='y'?'y':''}">${t[1]}</span></div><div class="sub">${x.n}회 진행 · ${cm(x.m)?'센터 앱 기준':'등록 '+h(x.m.total)+'회'}${(x.m.renew||[]).length?' · 재등록 '+x.m.renew.length+'회':''}</div></div><button class="mini" data-act="rrMsg" data-id="${x.m.id}">안내 메시지</button><button class="mini" data-act="rrDone" data-id="${x.m.id}">재등록 완료</button></div>`}).join('')||'<div class="note">지금 재등록 시점인 회원이 없어요.</div>'}${no?`<div class="note">등록 횟수를 안 넣은 회원 ${no}명은 여기 안 나와요. 회원 요약에서 등록 횟수를 넣어 주세요.</div>`:''}</div>`}
 // 월간 숫자
 function monthCard(){const k=curMon(),cur=k===today().slice(0,7),S=D.sessions.filter(s=>s.date.slice(0,7)===k);
   const first={};D.members.forEach(m=>{const a=sessAsc(m.id);if(a.length)first[m.id]=a[0].date});
-  const act=uniq(S.map(s=>s.mid)).filter(id=>mem(id)).length,nw=D.members.filter(m=>(m.created||first[m.id]||'').slice(0,7)===k).length;
-  const ren=[].concat(...D.members.map(m=>(m.renew||[]).filter(x=>(x.date||'').slice(0,7)===k))).length;
+  const act=uniq(S.map(s=>s.mid)).filter(id=>mem(id)).length,nw=D.members.filter(m=>{const c=cm(m);if(c&&c.passes.length)return c.passes.map(p=>p.date).sort()[0].slice(0,7)===k;return (m.created||first[m.id]||'').slice(0,7)===k}).length;
+  const ren=[].concat(...D.members.map(m=>{const c=cm(m);if(c){const ps=c.passes.slice().sort((a,b)=>a.date.localeCompare(b.date));return ps.slice(1).filter(p=>p.date.slice(0,7)===k)}return (m.renew||[]).filter(x=>(x.date||'').slice(0,7)===k)})).length;
   const pend=D.members.filter(m=>remain(m)!=null&&remain(m)<=0).length,wait=D.members.filter(m=>{const r=remain(m);return r!=null&&r>0&&r<=8}).length;
   const pre=avg(S.map(s=>num(s.pre)).filter(x=>x!=null)),post=avg(S.map(s=>num(s.post)).filter(x=>x!=null)),vols=S.reduce((t,s)=>t+sessVol(s),0);
   const hws=S.map(s=>s.hwd).filter(Boolean),hw=hws.length?hws.reduce((t,x)=>t+(x[0]==='✔'?1:x[0]==='△'?.5:0),0)/hws.length:null;
@@ -33,7 +33,7 @@ const OPS_ACT={
   alMore(){D.ui.alAll=!D.ui.alAll;render()},
   rrMsg(b){const m=mem(b.dataset.id);if(!m)return;openM('🔁 재등록 안내 · '+m.name,()=>{MSG=msgs(m,null).filter(x=>x[0][0]==='③');const r=report(m);return `<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">${h(MSG[0][0])}</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><button class="btn o w" data-act="rrRep" data-id="${m.id}">📈 성과 리포트 보여주러 가기</button><div class="note">${r.n?h(r.sum):'수업 기록이 쌓이면 리포트 요약이 나와요.'}</div>`})},
   rrRep(b){closeM();D.ui.tab='mem';D.ui.mview=b.dataset.id;D.ui.msub='rep';D.ui.sid='';render();scrollTo(0,0)},
-  rrDone(b){const m=mem(b.dataset.id);if(!m)return;const n=parseInt(prompt(`${m.name} 회원이 몇 회를 추가로 등록했나요? (예: 12)\n지금 등록 ${m.total||0}회 · 진행 ${sessAsc(m.id).length}회`),10);if(!(n>0))return;
+  rrDone(b){const m=mem(b.dataset.id);if(!m)return;if(cm(m)){toast('센터 앱에 결제를 등록하면 남은 횟수가 자동으로 바뀌어요.');return}const n=parseInt(prompt(`${m.name} 회원이 몇 회를 추가로 등록했나요? (예: 12)\n지금 등록 ${m.total||0}회 · 진행 ${sessAsc(m.id).length}회`),10);if(!(n>0))return;
     m.total=String((num(m.total)||sessAsc(m.id).length)+n);m.renew=(m.renew||[]).concat({date:today(),add:n});render();toast(`${m.name} 회원 재등록 ${n}회를 기록했어요. 남은 ${remain(m)}회`)},
   startCopy(){const m=mem(D.ui.mid);if(!m){toast('회원을 선택해 주세요.');return}const l=sessOf(m.id)[0];if(!l){toast('이 회원의 지난 수업이 아직 없어요.');return}
     const s={id:uid(),mid:m.id,date:($('#sdate')||{}).value||today(),ct:Date.now(),routine:l.routine||'',purpose:l.purpose||'',cond:'',rpe:'',pre:'',post:'',note:'',hwf:l.hwf||'',hwd:'',ph:[],

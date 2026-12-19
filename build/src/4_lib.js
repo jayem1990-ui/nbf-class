@@ -37,6 +37,7 @@ function vSet(){const d=DB(),bytes=(localStorage.getItem(LS)||'').length;
   $('#main').innerHTML=`<div class="card"><div class="nm">백업 · 복원</div><div class="note">기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 주 1회 백업 파일을 받아 두세요. 이 기기에 있는 사진도 함께 담겨요.</div><div class="row"><button class="btn grow" data-act="exp">백업 파일 받기</button><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">백업에서 복원</label></div><div class="note">회원 ${D.members.length}명 · 수업 ${D.sessions.length}회 · ${Math.round(bytes/1024)}KB 사용 · 사진 <span id="phn">-</span>장</div></div>
   <div class="card"><div class="nm">🔒 앱 잠금 PIN</div><div class="note">숫자 PIN을 넣으면 앱을 열 때마다 PIN을 입력해야 회원·수업 기록이 보여요. 비우고 저장하면 잠금이 꺼져요. PIN은 이 기기에만 저장돼요.</div><input id="pinset" type="password" inputmode="numeric" autocomplete="off" value="${h((D.cfg||{}).pin||'')}" placeholder="숫자 PIN (비우면 잠금 없음)"><button class="btn w" style="margin-top:8px" data-act="pinSave">잠금 설정 저장</button></div>
   ${syncHTML()}
+  ${centerHTML()}
   <div class="card"><div class="nm">운동DB · 루틴</div><div class="note">현재 운동 ${d.ex.length}개 · 루틴 ${d.routines.length}개${d.asof?' ('+h(d.asof)+' 기준)':''}<br>운동DB·루틴은 앱 파일에 들어 있지 않고 이 기기와 내 구글 드라이브(연동 시)에만 보관돼요. 운동 탭·루틴 탭에서 바로 추가·편집할 수 있어요.</div>${d.ex.length?'':'<div class="bx y">받아 둔 <b>운동DB_루틴.json</b> 파일을 아래 버튼으로 고르거나, 이 화면 위로 끌어다 놓으세요.</div>'}
    <div class="row"><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">운동DB 파일 불러오기</label>${d.ex.length?'<button class="btn o grow" data-act="dbExp">운동DB 파일로 내보내기</button>':''}</div>
    <details style="margin-top:8px"><summary>구글시트에서 붙여넣어 갱신</summary><div class="note">운동DB 시트: 제목 줄 포함 A~U열 전체를 복사 · 루틴 시트: 제목 줄 포함 A~K열 전체를 복사해서 붙여넣어 주세요.</div>${fld('운동DB',`<textarea id="pdb" placeholder="운동DB 시트 붙여넣기"></textarea>`)}${fld('루틴',`<textarea id="prt" placeholder="루틴 시트 붙여넣기"></textarea>`)}<button class="btn w" data-act="pasteDb">붙여넣은 내용으로 갱신</button></details></div>
@@ -130,7 +131,7 @@ const A={
   wipe(){if(!confirm('이 기기의 회원·수업 기록·사진을 모두 지울까요? 백업이 없으면 되돌릴 수 없어요.'))return;if(!confirm('정말 지울까요?'))return;const db=D.db,st=(D.cfg||{}).syncToken||'';D=blank();D.db=db;D.cfg.syncToken=st;D.ui.tab='set';IDB.clear().catch(()=>{});render();toast('모두 지웠어요.')},
   pinSave(){const el=$('#pinset');const p=String(el?el.value:'').replace(/\D/g,'');D.cfg=D.cfg||{};D.cfg.pin=p;save();render();toast(p?'앱 잠금 PIN을 저장했어요.':'앱 잠금을 껐어요.')}
 };
-Object.assign(A,SYNC_ACT,OPS_ACT);
+Object.assign(A,SYNC_ACT,OPS_ACT,CENTER_ACT);
 const C={
   selMem(t){D.ui.mid=t.value;render()},selRt(t){D.ui.rt=t.value;render()},lexSel(t){D.ui.lex=t.value;render()},
   chRt(t){const s=curS();if(s.items.length&&!confirm('루틴을 바꾸면 지금 적은 운동 목록이 새 루틴으로 바뀌어요. 바꿀까요?')){render();return}applyRt(s,t.value);render()},
@@ -161,7 +162,7 @@ function migrate(){D.sessions.forEach(s=>{s.ct=s.ct||0;s.ph=s.ph||[];s.hw=(s.hw|
   D.members.forEach(m=>{m.body=m.body||[];m.caut=m.caut||[];if(Array.isArray(m.reval))m.reval=null;if(m.card&&!m.card.f)m.card.f={}});
   D.cfg=Object.assign({pin:'',syncToken:''},D.cfg||{})}
 migrate();
-window.__app={get D(){return D},render,DB,parseDb,parseRt,hint,estMin,rtRank,rtScore,autoTags,tg,report,revCmp,msgs,vol,rm1s,rm1r,logOf,weekly,handout,alts,measRow,strength,recoEx,queue,startSess,IDB,SY,pull,push,scriptText,dataJson,photoSync};
+window.__app={get D(){return D},render,DB,parseDb,parseRt,hint,estMin,rtRank,rtScore,autoTags,tg,report,revCmp,msgs,vol,rm1s,rm1r,logOf,weekly,handout,alts,measRow,strength,recoEx,queue,startSess,IDB,SY,pull,push,scriptText,dataJson,photoSync,remain,A};
 /* 잠금 · 10분 미사용 시 자동 잠금 */
 const LOCK_MS=600000;
 let lastAct=Date.now();
@@ -176,4 +177,5 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 render();
 lockCheck();
 if(syncOn())pull();
+if(cOn())cPull(true);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

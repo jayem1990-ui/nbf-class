@@ -22,7 +22,7 @@ function spark(vals,color,max){const v=vals.map((x,i)=>[i,x]).filter(p=>p[1]!=nu
 
 /* ---------- 수업 ---------- */
 const hwRate=mid=>{const a=sessAsc(mid).map(s=>s.hwd).filter(Boolean);if(!a.length)return null;return a.reduce((t,x)=>t+(x[0]==='✔'?1:x[0]==='△'?.5:0),0)/a.length};
-const remain=m=>num(m.total)==null||m.total===''?null:num(m.total)-sessAsc(m.id).length;
+const remain=m=>{const c=cm(m);if(c)return c.rem;return num(m.total)==null||m.total===''?null:num(m.total)-sessAsc(m.id).length};
 function reregText(m){const r=remain(m);if(r==null)return '';return r<=0?'🔴 등록 횟수 소진 → 오늘 재등록 상담 · 성과 리포트로 변화 공유':r<=4?`🟠 남은 ${r}회 → 이번 주 재등록 상담 (재평가 비교·성과 리포트 보여주기)`:r<=8?`🟡 남은 ${r}회 (약 4주 전) → 재평가 진행하고 변화 공유 준비`:`🟢 남은 ${r}회 → 진행 중`}
 function queue(){const c={};D.sessions.forEach(s=>s.items.forEach(i=>{if(i.p==='기타(직접입력)'&&i.n&&!EXN[i.n])c[i.n]=(c[i.n]||0)+1}));return Object.keys(c).map(n=>({n,c:c[n]}))}
 const customNames=()=>uniq([].concat(...D.sessions.map(s=>s.items.filter(i=>i.p==='기타(직접입력)'&&i.n).map(i=>i.n))));
@@ -39,7 +39,7 @@ function vCls(){const s=D.sessions.find(x=>x.id===D.ui.sid);if(s)return vEdit(s)
   $('#main').innerHTML=`<div class="card"><div class="nm">수업 시작</div><div class="grid g2" style="margin-top:8px"><div><label>회원</label>${memSel(u.mid)}</div><div><label>운동일</label><input type="date" id="sdate" value="${today()}"></div></div>
    <div class="fld" style="margin-top:8px"><label>루틴 (선택 안 하면 빈 수업)</label><select id="srt"><option value="">루틴 없이 시작</option>${(m?rtRank(m):DB().routines.map(r=>({name:r.name}))).map((r,i)=>`<option value="${h(r.name)}">${m&&i<3&&(tg(m).b.length||tg(m).c.length)?'🎯 ':''}${h(r.name)}${m&&r.hit&&!r.rehab?' ⚠'+r.hit:''}</option>`).join('')}</select></div>
    ${m&&(tg(m).c.length||tg(m).b.length)?`<div class="note">${tg(m).c.map(x=>`<span class="tag r">🚫 ${h(x)}</span>`).join('')}${tg(m).b.map(x=>`<span class="tag">${h(x)}</span>`).join('')}</div>`:''}
-   <button class="btn w" data-act="start">수업 기록 시작</button>${lastS?`<button class="btn o w" style="margin-top:8px" data-act="startCopy">지난 수업 그대로 시작 <span class="sub">(${md(lastS.date)} · ${h(lastS.routine||'루틴 없음')})</span></button>`:''}${D.members.length?'':'<div class="note">먼저 회원 탭에서 회원을 등록해 주세요.</div>'}</div>
+   ${todayLessons()}<button class="btn w" data-act="start">수업 기록 시작</button>${lastS?`<button class="btn o w" style="margin-top:8px" data-act="startCopy">지난 수업 그대로 시작 <span class="sub">(${md(lastS.date)} · ${h(lastS.routine||'루틴 없음')})</span></button>`:''}${D.members.length?'':'<div class="note">먼저 회원 탭에서 회원을 등록해 주세요.</div>'}</div>
   ${reregCard()}${al.length?`<div class="card"><div class="nm">🔔 확인할 것 <span class="sub">${al.length}건</span></div>${alShow.map(a=>`<div class="bx ${a[0]}" ${a[2]?`data-act="memOpen" data-id="${a[2]}" style="cursor:pointer"`:''}>${h(a[1])}</div>`).join('')}${al.length>6?`<button class="mini" style="margin-top:8px" data-act="alMore">${u.alAll?'접기':'나머지 '+(al.length-6)+'건 더 보기'}</button>`:''}</div>`:''}
   <h3>최근 수업</h3><div class="card">${rec.length?rec.map(sessLi).join(''):'<div class="empty">아직 수업 기록이 없어요.</div>'}</div>${monthCard()}`}
 function sessLi(s){const m=mem(s.mid),v=sessVol(s),p=(s.pre!==''&&s.post!==''&&s.pre!=null&&s.post!=null)?` · 통증 ${s.pre}→${s.post}`:'';
