@@ -127,7 +127,7 @@ const A={
     base.asof=today();D.db=base;reindex();render();toast(msg.join(' · ')+' 갱신했어요.')},
   dbImp(){$('#impf').value='';$('#impf').click()},
   dbExp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'nbf-class-db',v:1,at:new Date().toISOString(),db:DB()})],{type:'application/json'}));a.download='수업노트_운동DB_'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)},
-  wipe(){if(!confirm('이 기기의 회원·수업 기록·사진을 모두 지울까요? 백업이 없으면 되돌릴 수 없어요.'))return;if(!confirm('정말 지울까요?'))return;const db=D.db;D=blank();D.db=db;D.ui.tab='set';IDB.clear().catch(()=>{});render();toast('모두 지웠어요.')},
+  wipe(){if(!confirm('이 기기의 회원·수업 기록·사진을 모두 지울까요? 백업이 없으면 되돌릴 수 없어요.'))return;if(!confirm('정말 지울까요?'))return;const db=D.db,st=(D.cfg||{}).syncToken||'';D=blank();D.db=db;D.cfg.syncToken=st;D.ui.tab='set';IDB.clear().catch(()=>{});render();toast('모두 지웠어요.')},
   pinSave(){const el=$('#pinset');const p=String(el?el.value:'').replace(/\D/g,'');D.cfg=D.cfg||{};D.cfg.pin=p;save();render();toast(p?'앱 잠금 PIN을 저장했어요.':'앱 잠금을 껐어요.')}
 };
 Object.assign(A,SYNC_ACT);
@@ -159,10 +159,20 @@ function restore(file){if(!file)return;const fr=new FileReader();fr.onerror=()=>
 function migrate(){D.sessions.forEach(s=>{s.ct=s.ct||0;s.ph=s.ph||[];s.hw=(s.hw||[]).map(x=>x.cue!==undefined?x:hwItem(x.p,x.n,x));if(s.hwd===true)s.hwd='✔ 완료';if(s.hwd===false||s.hwd==null)s.hwd='';if(typeof s.cond==='number'||/^\d+$/.test(s.cond||''))s.cond='';if(typeof s.rpe==='number'||/^\d+$/.test(s.rpe||''))s.rpe='';s.purpose=s.purpose||'';s.hwf=s.hwf||'';
     s.items.forEach(i=>{if(i.done===true)i.done='✔';if(i.done===false||i.done==null)i.done='';i.int=i.int||'';i.memo=i.memo||'';if(i.t&&/^\d+$/.test(String(i.t)))i.t=i.t+'s';if(i.kg==null)i.kg=''})});
   D.members.forEach(m=>{m.body=m.body||[];m.caut=m.caut||[];if(Array.isArray(m.reval))m.reval=null;if(m.card&&!m.card.f)m.card.f={}});
-  D.cfg=Object.assign({pin:''},D.cfg||{})}
+  D.cfg=Object.assign({pin:'',syncToken:''},D.cfg||{})}
 migrate();
 window.__app={get D(){return D},render,DB,parseDb,parseRt,hint,estMin,rtRank,rtScore,autoTags,tg,report,revCmp,msgs,vol,rm1s,rm1r,logOf,weekly,handout,alts,measRow,strength,recoEx,queue,startSess,IDB,SY,pull,push,scriptText,dataJson,photoSync};
-function lockCheck(){const p=(D.cfg||{}).pin;if(!p)return;$('#lock').hidden=false;const i=$('#pin');i.value='';i.oninput=()=>{if(i.value===p){$('#lock').hidden=true;i.value=''}};setTimeout(()=>i.focus(),50)}
+/* 잠금 · 10분 미사용 시 자동 잠금 */
+const LOCK_MS=600000;
+let lastAct=Date.now();
+const lockPin=()=>String((D.cfg||{}).pin||'');
+['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
+function bindPin(){$('#pin').oninput=()=>{if($('#pin').value===lockPin()){$('#lock').hidden=true;$('#pin').value='';lastAct=Date.now()}}}
+function showLock(){if(!lockPin()||!$('#lock').hidden)return;$('#lock').hidden=false;$('#pin').value='';bindPin();setTimeout(()=>$('#pin').focus(),50)}
+function lockCheck(){if(!lockPin())return;lastAct=Date.now();$('#lock').hidden=false;const i=$('#pin');i.value='';bindPin();setTimeout(()=>i.focus(),50)}
+function autoLock(){if(lockPin()&&Date.now()-lastAct>=LOCK_MS)showLock()}
+setInterval(autoLock,30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')autoLock()});
 render();
 lockCheck();
 if(syncOn())pull();
