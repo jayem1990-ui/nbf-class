@@ -35,6 +35,7 @@ function exForm(){const e=XE.e,L=DB().lists;return `<div class="card">${fld('부
 /* ---------- 설정 ---------- */
 function vSet(){const d=DB(),bytes=(localStorage.getItem(LS)||'').length;
   $('#main').innerHTML=`<div class="card"><div class="nm">백업 · 복원</div><div class="note">기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 주 1회 백업 파일을 받아 두세요. 사진도 함께 담겨요.</div><div class="row"><button class="btn grow" data-act="exp">백업 파일 받기</button><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">백업에서 복원</label></div><div class="note">회원 ${D.members.length}명 · 수업 ${D.sessions.length}회 · ${Math.round(bytes/1024)}KB 사용 · 사진 <span id="phn">-</span>장</div></div>
+  <div class="card"><div class="nm">🔒 앱 잠금 PIN</div><div class="note">숫자 PIN을 넣으면 앱을 열 때마다 PIN을 입력해야 회원·수업 기록이 보여요. 비우고 저장하면 잠금이 꺼져요. PIN은 이 기기에만 저장돼요.</div><input id="pinset" type="password" inputmode="numeric" autocomplete="off" value="${h((D.cfg||{}).pin||'')}" placeholder="숫자 PIN (비우면 잠금 없음)"><button class="btn w" style="margin-top:8px" data-act="pinSave">잠금 설정 저장</button></div>
   ${syncHTML()}
   <div class="card"><div class="nm">운동DB · 루틴</div><div class="note">현재 운동 ${d.ex.length}개 · 루틴 ${d.routines.length}개${d.asof?' ('+h(d.asof)+' 기준)':''}<br>운동DB·루틴은 앱 파일에 들어 있지 않고 이 기기와 내 구글 드라이브(연동 시)에만 보관돼요. 운동 탭·루틴 탭에서 바로 추가·편집할 수 있어요.</div>${d.ex.length?'':'<div class="bx y">받아 둔 <b>운동DB_루틴.json</b> 파일을 아래 버튼으로 고르거나, 이 화면 위로 끌어다 놓으세요.</div>'}
    <div class="row"><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">운동DB 파일 불러오기</label>${d.ex.length?'<button class="btn o grow" data-act="dbExp">운동DB 파일로 내보내기</button>':''}</div>
@@ -126,7 +127,8 @@ const A={
     base.asof=today();D.db=base;reindex();render();toast(msg.join(' · ')+' 갱신했어요.')},
   dbImp(){$('#impf').value='';$('#impf').click()},
   dbExp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'nbf-class-db',v:1,at:new Date().toISOString(),db:DB()})],{type:'application/json'}));a.download='수업노트_운동DB_'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)},
-  wipe(){if(!confirm('이 기기의 회원·수업 기록·사진을 모두 지울까요? 백업이 없으면 되돌릴 수 없어요.'))return;if(!confirm('정말 지울까요?'))return;const db=D.db;D=blank();D.db=db;D.ui.tab='set';IDB.clear().catch(()=>{});render();toast('모두 지웠어요.')}
+  wipe(){if(!confirm('이 기기의 회원·수업 기록·사진을 모두 지울까요? 백업이 없으면 되돌릴 수 없어요.'))return;if(!confirm('정말 지울까요?'))return;const db=D.db;D=blank();D.db=db;D.ui.tab='set';IDB.clear().catch(()=>{});render();toast('모두 지웠어요.')},
+  pinSave(){const el=$('#pinset');const p=String(el?el.value:'').replace(/\D/g,'');D.cfg=D.cfg||{};D.cfg.pin=p;save();render();toast(p?'앱 잠금 PIN을 저장했어요.':'앱 잠금을 껐어요.')}
 };
 Object.assign(A,SYNC_ACT);
 const C={
@@ -156,9 +158,12 @@ function restore(file){if(!file)return;const fr=new FileReader();fr.onerror=()=>
 /* 예전 버전 기록 맞추기 */
 function migrate(){D.sessions.forEach(s=>{s.ct=s.ct||0;s.ph=s.ph||[];s.hw=(s.hw||[]).map(x=>x.cue!==undefined?x:hwItem(x.p,x.n,x));if(s.hwd===true)s.hwd='✔ 완료';if(s.hwd===false||s.hwd==null)s.hwd='';if(typeof s.cond==='number'||/^\d+$/.test(s.cond||''))s.cond='';if(typeof s.rpe==='number'||/^\d+$/.test(s.rpe||''))s.rpe='';s.purpose=s.purpose||'';s.hwf=s.hwf||'';
     s.items.forEach(i=>{if(i.done===true)i.done='✔';if(i.done===false||i.done==null)i.done='';i.int=i.int||'';i.memo=i.memo||'';if(i.t&&/^\d+$/.test(String(i.t)))i.t=i.t+'s';if(i.kg==null)i.kg=''})});
-  D.members.forEach(m=>{m.body=m.body||[];m.caut=m.caut||[];if(Array.isArray(m.reval))m.reval=null;if(m.card&&!m.card.f)m.card.f={}})}
+  D.members.forEach(m=>{m.body=m.body||[];m.caut=m.caut||[];if(Array.isArray(m.reval))m.reval=null;if(m.card&&!m.card.f)m.card.f={}});
+  D.cfg=Object.assign({pin:''},D.cfg||{})}
 migrate();
 window.__app={get D(){return D},render,DB,parseDb,parseRt,hint,estMin,rtRank,rtScore,autoTags,tg,report,revCmp,msgs,vol,rm1s,rm1r,logOf,weekly,handout,alts,measRow,strength,recoEx,queue,startSess,IDB,SY,pull,push,scriptText,dataJson};
+function lockCheck(){const p=(D.cfg||{}).pin;if(!p)return;$('#lock').hidden=false;const i=$('#pin');i.value='';i.oninput=()=>{if(i.value===p){$('#lock').hidden=true;i.value=''}};setTimeout(()=>i.focus(),50)}
 render();
+lockCheck();
 if(syncOn())pull();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

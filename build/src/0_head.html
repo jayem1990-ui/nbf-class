@@ -65,6 +65,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--b);outline-offse
 #modal .mb{flex:1;overflow:auto;padding:12px;max-width:720px;width:100%;margin:0 auto}
 #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1c2428;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
 #toast.on{opacity:1}
+#lock{position:fixed;inset:0;background:var(--b);z-index:200;display:grid;place-items:center;padding:20px;color:#fff;text-align:center}
+#lock[hidden]{display:none}
+#lock h1{font-size:18px;margin:0 0 6px}
+#lock p{margin:0 0 12px}
+#lock input{font-size:28px;text-align:center;width:180px;border-radius:12px;border:0;padding:10px;color:#000;letter-spacing:8px}
 .nrs{display:flex;gap:3px;flex-wrap:wrap}
 .nrs button{flex:1;min-width:26px;border:1px solid var(--ln);background:#fff;border-radius:8px;padding:6px 0;font:inherit;font-size:13px;cursor:pointer;color:var(--t)}
 .nrs button.on{background:var(--b);color:#fff;border-color:var(--b);font-weight:800}
@@ -106,5 +111,7 @@ pre.msg{white-space:pre-wrap;font:inherit;font-size:13.5px;margin:8px 0 0;backgr
 <main id="main"></main>
 <nav id="nav"></nav>
 <div id="modal"><div class="mh"><span class="grow" id="mt"></span><button class="btn s o" data-act="mclose">닫기</button></div><div class="mb" id="mb"></div></div>
-<div id="toast"></div><datalist id="dlr"><option value="5"><option value="8"><option value="10"><option value="12"><option value="15"><option value="20"></datalist>
+<div id="toast"></div>
+<div id="lock" hidden><div><h1>🔒 뉴바핏 수업노트</h1><p>PIN을 입력하세요</p><input id="pin" type="password" inputmode="numeric" autocomplete="off"></div></div>
+<datalist id="dlr"><option value="5"><option value="8"><option value="10"><option value="12"><option value="15"><option value="20"></datalist>
 <div style="position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0" aria-hidden="true"><input type="file" id="phf" accept="image/*" multiple tabindex="-1"><input type="file" id="impf" tabindex="-1"></div>
