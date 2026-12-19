@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#53707f">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>뉴바핏 수업노트</title>
+<style>
+:root{--b:#53707f;--bd:#3d5560;--bl:#e9eff2;--r:#e24840;--g:#2f8f5b;--y:#ffd84d;--bg:#f4f5f3;--c:#fff;--t:#1c2428;--m:#6b767b;--ln:#e2e5e3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--b);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;font-weight:800;flex:1}
+header small{opacity:.8;font-size:12px}
+main{max-width:720px;margin:0 auto;padding:12px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--ln);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:9px 0 8px;font-size:11px;color:var(--m);display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit}
+nav button i{font-style:normal;font-size:20px;line-height:1}
+nav button.on{color:var(--b);font-weight:800}
+.card{background:var(--c);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+h2{font-size:16px;margin:4px 2px 10px}
+h3{font-size:14px;margin:16px 2px 8px;color:var(--bd)}
+label{font-size:12px;color:var(--m);display:block;margin-bottom:3px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--ln);border-radius:10px;background:#fff;color:var(--t)}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--b);outline-offset:-1px}
+.btn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;background:var(--b);color:#fff;cursor:pointer}
+.btn.s{padding:6px 10px;font-size:13px}
+.btn.o{background:var(--bl);color:var(--bd)}
+.btn.d{background:#fdecea;color:var(--r)}
+.btn.w{width:100%}
+.grid{display:grid;gap:8px}.g2{grid-template-columns:1fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--ln);background:#fff;border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer;font-family:inherit;color:var(--t)}
+.chip.on{background:var(--b);border-color:var(--b);color:#fff;font-weight:700}
+.chip.red.on{background:var(--r);border-color:var(--r)}
+.tag{display:inline-block;font-size:11px;border-radius:6px;padding:1px 6px;background:var(--bl);color:var(--bd);margin:0 3px 3px 0}
+.tag.r{background:#fdecea;color:var(--r);font-weight:700}.tag.g{background:#e4f4ea;color:var(--g);font-weight:700}.tag.y{background:#fff4c4;color:#7a5d00}
+.nm{font-weight:800;font-size:15px}
+.sub{font-size:12px;color:var(--m)}
+.cue{font-size:13px;margin-top:6px;white-space:pre-wrap}
+.warn{font-size:13px;color:#a8322c;margin-top:4px}
+.sec{display:flex;align-items:center;gap:8px;margin:18px 2px 8px;font-weight:800;color:var(--bd)}
+.sec span{flex:1}
+.it{border-left:4px solid var(--b)}
+.it.hit{border-left-color:var(--r)}
+.it .inp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.it .inp input{padding:8px 4px;text-align:center}
+.it .inp label{text-align:center;margin:0}
+.calc{font-size:12px;color:var(--m);margin-top:6px}
+.empty{text-align:center;color:var(--m);padding:28px 10px;font-size:14px}
+.li{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--ln);cursor:pointer}
+.li:last-child{border-bottom:0}
+.star{border:0;background:none;font-size:20px;padding:0 4px;cursor:pointer;color:#c9ced0}
+.star.on{color:#f0b400}
+#modal{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column}
+#modal.on{display:flex}
+#modal .mh{background:var(--b);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;font-weight:800}
+#modal .mb{flex:1;overflow:auto;padding:12px;max-width:720px;width:100%;margin:0 auto}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1c2428;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
+#toast.on{opacity:1}
+.nrs{display:flex;gap:3px;flex-wrap:wrap}
+.nrs button{flex:1;min-width:26px;border:1px solid var(--ln);background:#fff;border-radius:8px;padding:6px 0;font:inherit;font-size:13px;cursor:pointer;color:var(--t)}
+.nrs button.on{background:var(--b);color:#fff;border-color:var(--b);font-weight:800}
+.note{font-size:12px;color:var(--m);margin:6px 2px}
+a{color:var(--b)}
+details summary{cursor:pointer;font-weight:700;font-size:14px}
+.g3{grid-template-columns:repeat(3,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.it .inp select{padding:8px 2px;text-align:center;text-align-last:center}
+.bdg{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--bl);color:var(--bd);margin:0 4px 4px 0}
+.bdg.r{background:#fdecea;color:var(--r)}.bdg.y{background:#fff4c4;color:#7a5d00}.bdg.g{background:#e4f4ea;color:var(--g)}
+.up{color:var(--g);font-weight:700}.dn{color:#d9822b;font-weight:700}.bad{color:var(--r);font-weight:700}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{border-bottom:1px solid var(--ln);padding:6px 6px;text-align:left;vertical-align:top;white-space:nowrap}
+td.wr,th.wr{white-space:normal;min-width:150px}
+th{color:var(--m);font-weight:700;font-size:11.5px;background:#fafbfa}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px solid var(--ln);font-size:14px}
+.kv:last-child{border-bottom:0}.kv b{text-align:right}
+.phs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.ph{position:relative;aspect-ratio:1;background:var(--bl);border-radius:8px;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;cursor:pointer}
+.ph button{position:absolute;right:2px;top:2px;border:0;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;width:22px;height:22px;font-size:11px;padding:0}
+.zn{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:8px;text-align:center;font-size:12px}
+.zn div{background:var(--bl);border-radius:8px;padding:4px 0}.zn b{display:block;font-size:14px}
+.big{font-size:22px;font-weight:800;color:var(--bd)}
+.subt{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}
+.subt .chip{white-space:nowrap}
+.bx{background:var(--bl);border-radius:10px;padding:10px;font-size:13px;margin-top:8px;white-space:pre-wrap}
+.bx.r{background:#fdecea;color:#8a2720}.bx.y{background:#fff8dc;color:#6b5200}
+pre.msg{white-space:pre-wrap;font:inherit;font-size:13.5px;margin:8px 0 0;background:var(--bg);border-radius:10px;padding:10px}
+.mini{border:0;background:var(--bl);color:var(--bd);border-radius:8px;padding:4px 8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.mini.d{background:#fdecea;color:var(--r)}
+.fld{margin-bottom:8px}
+@media print{header,nav,.noprint{display:none!important}body{background:#fff;padding:0}#modal{position:static}#modal .mh{display:none}}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">뉴바핏 수업노트</h1><small id="hsub"></small><small id="syn"></small></header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<div id="modal"><div class="mh"><span class="grow" id="mt"></span><button class="btn s o" data-act="mclose">닫기</button></div><div class="mb" id="mb"></div></div>
+<div id="toast"></div><datalist id="dlr"><option value="5"><option value="8"><option value="10"><option value="12"><option value="15"><option value="20"></datalist>
+<div style="position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0" aria-hidden="true"><input type="file" id="phf" accept="image/*" multiple tabindex="-1"><input type="file" id="impf" tabindex="-1"></div>

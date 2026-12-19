@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();for(const s of [192,512]){const pg=await b.newPage({viewport:{width:s,height:s}});
+await pg.setContent(`<body style="margin:0;width:${s}px;height:${s}px;background:#53707f;display:grid;place-items:center;font-family:'Noto Sans CJK KR','Noto Sans KR',sans-serif"><div style="text-align:center;color:#fff;font-weight:900;line-height:1.08"><div style="font-size:${s*.105}px;letter-spacing:${s*.02}px;opacity:.9">NBF</div><div style="font-size:${s*.215}px;color:#ffd84d;margin-top:${s*.01}px">수업<br>노트</div></div></body>`);
+await pg.screenshot({path:`/home/user/nbf-class/icon-${s}.png`});await pg.close()}await b.close()})();

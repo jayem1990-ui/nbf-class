@@ -1,0 +1,124 @@
+'use strict';
+const DEF=/*DATA*/;
+const EVD=/*EV*/;
+const EV=EVD.ev,MEAS=EVD.meas;
+const CENTER='뉴트럴바디핏';
+const LS='nbfc_v1';
+const SECS=['웜업','본운동','쿨다운'];
+const SECI={'웜업':'🔥','본운동':'💪','쿨다운':'🧘','홈과제':'🏠'};
+const PURPOSE=['통증케어','체형교정','안정성운동','근력운동','다이어트'];
+const CONDS=['보통','적당','불편함','힘듬'],RPES=['1~3','3~6','6~8','8~10'],RPEMID={'1~3':2,'3~6':4.5,'6~8':7,'8~10':9};
+const HWD=['✔ 완료','△ 일부','✕ 안함'],HWF=['매일','주 5회','주 3회','주 2회'];
+const blank=()=>({members:[],sessions:[],fav:{},db:null,ui:{tab:'cls'}});
+let D=(()=>{try{return Object.assign(blank(),JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){return blank()}})();
+D.ui=Object.assign({tab:'cls'},D.ui||{});
+let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){toast('저장 공간이 부족해요. 설정에서 백업 후 정리해 주세요.')}queuePush()},150)};
+const DB=()=>D.db||DEF;
+const ownDb=()=>{if(!D.db){D.db=JSON.parse(JSON.stringify(DEF));D.db.asof=today()+' 앱에서 수정'}return D.db};
+let EX={},EXN={};
+const reindex=()=>{EX={};EXN={};DB().ex.forEach(e=>{EX[e.p+'|'+e.n]=e;if(!EXN[e.n])EXN[e.n]=e})};
+reindex();
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const h=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const num=v=>{if(v===''||v==null)return null;const n=Number(String(v).trim());return isFinite(n)?n:null};
+const fmt=(n,d)=>n==null||n===''?'':(Math.round(n*Math.pow(10,d==null?1:d))/Math.pow(10,d==null?1:d)).toLocaleString('ko-KR');
+const md=d=>d?(+d.slice(5,7))+'/'+(+d.slice(8,10)):'';
+const dow=d=>d?['일','월','화','수','목','금','토'][new Date(d+'T00:00:00').getDay()]+'요일':'';
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const pct=x=>x==null?'':Math.round(x*100)+'%';
+const uniq=a=>[...new Set(a)];
+let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)};
+const copy=(t,ok)=>(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(ok||'복사했어요.'),()=>prompt('아래 내용을 복사하세요',t));
+const mem=id=>D.members.find(m=>m.id===id);
+const exOf=(p,n)=>EX[p+'|'+n]||EXN[n]||null;
+const isFav=e=>{const k=e.p+'|'+e.n;return k in D.fav?D.fav[k]:!!e.f};
+const bodyTags=()=>DB().lists.body.filter(x=>!/^[·•]/.test(x));
+const opt=(arr,sel,ph)=>(ph==null?'':`<option value="">${h(ph)}</option>`)+arr.map(x=>`<option ${String(sel)===String(x)?'selected':''}>${h(x)}</option>`).join('')+(sel&&!arr.map(String).includes(String(sel))?`<option selected>${h(sel)}</option>`:'');
+const chips=(arr,sel,act,extra)=>arr.map(x=>`<button class="chip ${sel===x?'on':''}" data-act="${act}" data-v="${h(x)}" ${extra||''}>${h(x)}</button>`).join('');
+
+/* ---------- 상담카드 → 태그 자동 감지 (시트 F58·F59 수식과 같은 규칙) ---------- */
+const cf=m=>(m&&m.card&&m.card.f)||{};
+function autoTags(m){const f=cf(m),g=k=>f[k]||'',ab=(k,n)=>g(k)!==''&&g(k)!==n,b=[],c=[];
+  if(/거북목|일자목|역C자/.test(g('b0_1')))b.push('거북목');
+  if(/라운드|굽힘/.test(g('b1_1'))||/말림/.test(g('b1_0')))b.push('라운드숄더');
+  if(/후만|가동성/.test(g('b4_1')))b.push('흉추후만');
+  if(ab('b2_0','정상')||ab('b2_1','정상')||ab('b2_2','정상'))b.push('견갑불안정');
+  if(ab('m0_l','양호')||ab('m0_r','양호'))b.push('어깨가동성');
+  if(g('b6_1')==='전방경사'||g('b5_1')==='과전만')b.push('골반전방경사');
+  if(/후방경사|스웨이백/.test(g('b6_1'))||g('b5_1')==='편평')b.push('골반후방경사');
+  if(ab('b6_0','정상')||/높음/.test(g('b5_0'))||ab('b6_2','정상')||/주름/.test(g('b7_2')))b.push('골반비대칭');
+  if(/C형|S형/.test(g('b10_2'))||/볼록/.test(g('b10_0')+' '+g('b10_1')))b.push('측만');
+  if(g('m3_l')==='단축'||g('m3_r')==='단축')b.push('고관절굴곡근단축');
+  if(/처짐/.test(g('b7_2')))b.push('둔근약화');
+  if(ab('b8_0','정상')||ab('b8_1','정상')||ab('b8_2','정상'))b.push('무릎정렬');
+  if(ab('b9_0','정상')||ab('b9_1','정상')||ab('b9_2','정상'))b.push('발목·발');
+  if(/불안정|수행 불가/.test(g('m1_l')+' '+g('m1_r'))||/이탈|불안정/.test(g('m2_l')))b.push('균형');
+  if(g('b5_1')==='과전만'||g('b5_1')==='가동성 제한')b.push('코어안정');
+  const T=['q1','q2','q2x','q4','q5','q6','n1','n2','n3','n4','h0','h1','h2','h3','h4','h5','h6','h7x','hn1','hn2','hn3','hn4','note'].map(g).join(' ');
+  if(/허리|요추|[^목]디스크|^디스크|협착|추간판|좌골|꼬리뼈|척추.{0,4}(디스크|협착|통증|퇴행)/.test(T))c.push('허리');
+  if(/경추|목디스크|뒷목|상부목|목.{0,3}(통증|아프|불편|뻐근|결림)/.test(T))c.push('목');
+  if(/어깨|회전근|석회|오십견|충돌|견관절/.test(T))c.push('어깨');
+  if(/무릎|연골|반월|슬개/.test(T))c.push('무릎');
+  if(/손목|팔꿈치|엘보|터널/.test(T))c.push('손목');
+  if(/고관절|이상근|서혜|사타구니|골반.{0,3}(통증|아프)/.test(T))c.push('고관절');
+  if(g('p0')==='예'||g('p1')==='예'||/고혈압|심장|부정맥|협심/.test(T))c.push('심혈관');
+  if(/골다공증|골감소/.test(T))c.push('골다공증');
+  if(/낙상|어지럼|넘어/.test(T)||g('m1_l')==='수행 불가'||g('m1_r')==='수행 불가'||g('m2_l')==='불안정')c.push('낙상');
+  return {b,c}}
+let TC={};
+const tg=m=>{if(!m)return {b:[],c:[],ab:[],ac:[]};if(TC[m.id])return TC[m.id];const a=autoTags(m);return TC[m.id]={ab:a.b,ac:a.c,b:uniq(a.b.concat(m.body||[])),c:uniq(a.c.concat(m.caut||[]))}};
+const hits=(e,m)=>e&&m?(e.x||[]).filter(x=>tg(m).c.includes(x)):[];
+const fits=(e,m)=>e&&m?(e.t||[]).filter(x=>tg(m).b.includes(x)):[];
+const parqN=m=>['p0','p1','p2','p3'].filter(k=>cf(m)[k]==='예').length;
+
+/* ---------- 기록 계산 (시트 주차 시트·기록로그 수식과 같은 규칙) ---------- */
+const chrono=(a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ct||0)-(b.ct||0);
+const sessAsc=mid=>D.sessions.filter(s=>s.mid===mid).sort(chrono);
+const sessOf=mid=>sessAsc(mid).reverse();
+const noOf=s=>sessAsc(s.mid).findIndex(x=>x.id===s.id)+1;
+const kgNum=i=>num(i.kg);
+const kgSum=i=>{const k=String(i.kg==null?'':i.kg).trim();if(k==='')return null;const n=num(k);if(n!=null)return n;const p=k.split(/[\/+]/).map(x=>num(x)||0);return p.reduce((a,b)=>a+b,0)};
+// Volume = SET × KG × REPS · KG에 "20/25/30"처럼 적으면 합계로 계산 · 1000 이상은 제외
+const vol=i=>{const a=num(i.set),c=num(i.reps),k=String(i.kg==null?'':i.kg).trim();if(!a||!c||k==='')return null;const n=num(k);if(n!=null)return n>=1000?null:a*n*c;return a*c*kgSum(i)};
+const rm1s=i=>{const k=kgNum(i),r=num(i.reps);return k&&r!=null&&i.reps!==''?k*(1+(r+(num(i.rir)||0))/30):null};   // 주차 시트: (REPS+RIR)/30
+const rm1r=i=>{const k=kgNum(i),r=num(i.reps);return k&&k>0&&r!=null?k*(1+r/30):null};                               // 리포트: REPS/30
+const sessVol=s=>s.items.reduce((a,i)=>a+(i.sec==='본운동'?(vol(i)||0):0),0);
+const sessRir=s=>{const a=s.items.filter(i=>i.sec==='본운동'&&i.rir!==''&&num(i.rir)!=null).map(i=>num(i.rir));return avg(a)};
+const painD=s=>{const a=num(s.pre),b=num(s.post);return a!=null&&b!=null?b-a:null};
+let LC={};
+// 기록로그: 회원의 본운동 기록을 시간순으로 모은 것
+function logOf(mid){if(LC[mid])return LC[mid];const out=[];sessAsc(mid).forEach((s,si)=>s.items.forEach(i=>{if(i.sec==='본운동'&&i.n)out.push({s,si,i})}));
+  out.forEach((r,ix)=>{const k=kgNum(r.i);r.rec='';if(!(k>0))return;const pd=painD(r.s);if(pd>0){r.rec='통증';return}if(r.i.rir===''||num(r.i.rir)==null)return;
+    let prev=null;for(let j=ix-1;j>=0;j--)if(out[j].i.n===r.i.n&&kgNum(out[j].i)>0){prev=out[j];break}
+    r.rec=num(r.i.rir)>=3&&prev&&num(prev.i.rir)>=3&&prev.i.rir!==''?'증량':'유지'});
+  return LC[mid]=out}
+function hint(s,it){const L=logOf(s.mid),si=sessAsc(s.mid).findIndex(x=>x.id===s.id),o={last:null,rec:''};
+  for(let j=L.length-1;j>=0;j--){const r=L[j];if(r.si>=si||r.i.n!==it.n)continue;const k=String(r.i.kg==null?'':r.i.kg).trim();
+    if(!o.last&&k!==''&&(kgNum(r.i)==null||kgNum(r.i)>0))o.last=r;if(kgNum(r.i)>0){o.rec=r.rec;break}}
+  return o}
+// 대체 후보: 같은 부위 · 세트(+) 제외 · 주의에 안 걸리는 것 · 운동DB 순서대로 3개
+function alts(p,n,m){if(!m)return[];return DB().ex.filter(x=>x.p===p&&x.n!==n&&!x.n.includes('+')&&!hits(x,m).length).slice(0,3)}
+// 예상 시간: 웜업·쿨다운 종목당 1.5분 + 본운동 세트당 2분(연속 세트는 종목당 +1분), 5분 단위
+function estMin(items){let t=0;items.forEach(i=>{if(i.s==='웜업'||i.s==='쿨다운')t+=1.5;else if(i.s==='본운동')t+=(num(i.set)||0)*(2+(i.n.match(/\+/g)||[]).length)});return Math.round(t/5)*5}
+const presc=i=>[i.set?i.set+'세트':'',i.reps?i.reps+'회':'',(i.sec||i.t)?(String(i.sec||i.t).replace(/s$/,''))+'초':''].filter(Boolean).join(' × ');
+// 회원 전달용 처방 문구
+const prescMember=i=>i.n.includes('+')&&i.reps?`각 ${i.reps}회씩 쉬지 않고 연속 × ${i.set}세트`:`${i.set||''}세트`+(i.reps?` × ${i.reps}회`:(i.sec||i.t)?` × ${String(i.sec||i.t).replace(/s$/,'')}초`:'');
+/* 루틴 추천: 체형 맞춤 +2/개, 주의 -5/개(본운동), 주의 부위의 [재활] 루틴은 +10(감점 없음) */
+function rtScore(r,m){const main=r.items.filter(i=>i.s==='본운동');let fit=0,hit=0;main.forEach(i=>{const e=exOf(i.p,i.n);if(fits(e,m).length)fit++;if(hits(e,m).length)hit++});
+  const rehab=r.name.startsWith('[재활]')&&tg(m).c.some(c=>r.name.includes(c));
+  const memo=rehab?'🎯 주의 부위 재활 전용 루틴'+(hit?` (🚫 ${hit}개는 범위·강도 조절 전제)`:''):hit?`⚠ 주의 운동 ${hit}개 포함 → 루틴 보기에서 대체 후보 확인`:fit?`✅ 체형 맞춤 ${fit}개 · 주의 없음`:'✅ 주의 걸리는 운동 없음';
+  return {name:r.name,fit,hit,rehab,n:main.length,score:rehab?fit*2+10:fit*2-hit*5,memo}}
+const rtRank=m=>DB().routines.map((r,i)=>Object.assign(rtScore(r,m),{i})).sort((a,b)=>b.score-a.score||b.fit-a.fit||a.i-b.i);
+// 체형 태그별 추천 운동 (주의 운동 제외)
+function recoEx(m){const out={};tg(m).b.forEach(t=>{const g=[[],[],[]];DB().ex.forEach(e=>{if(!(e.t||[]).includes(t)||hits(e,m).length)return;
+  const k=/^(볼 릴리즈|스트레칭)/.test(e.p)?0:/^(기능|코어)/.test(e.p)?1:/^(하체전면|하체후면|가슴|등|어깨|팔|전완|전신)/.test(e.p)?2:-1;if(k>=0&&!g[k].includes(e.n))g[k].push(e.n)});out[t]=g});return out}
+/* 사진 저장소 (IndexedDB) */
+const IDB=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('nbfc',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const tx=(mode,f)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('ph',mode),q=f(t.objectStore('ph'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
+  return {put:(k,v)=>tx('readwrite',s=>s.put(v,k)),get:k=>tx('readonly',s=>s.get(k)),del:k=>tx('readwrite',s=>s.delete(k)),keys:()=>tx('readonly',s=>s.getAllKeys()),clear:()=>tx('readwrite',s=>s.clear())}})();
+function shrink(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const M=1280,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(file)})}
+const phImg=(id,del)=>`<div class="ph"><img data-ph="${h(id)}" data-act="phView" alt="">${del?`<button data-act="phDel" data-id="${h(id)}" data-t="${h(del)}">✕</button>`:''}</div>`;
+const hydrate=()=>$$('img[data-ph]').forEach(im=>{if(im.src)return;IDB.get(im.dataset.ph).then(v=>{if(v)im.src=v}).catch(()=>{})});
