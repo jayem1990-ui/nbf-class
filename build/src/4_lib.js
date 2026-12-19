@@ -34,13 +34,13 @@ function exForm(){const e=XE.e,L=DB().lists;return `<div class="card">${fld('부
 
 /* ---------- 설정 ---------- */
 function vSet(){const d=DB(),bytes=(localStorage.getItem(LS)||'').length;
-  $('#main').innerHTML=`<div class="card"><div class="nm">백업 · 복원</div><div class="note">기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 주 1회 백업 파일을 받아 두세요. 사진도 함께 담겨요.</div><div class="row"><button class="btn grow" data-act="exp">백업 파일 받기</button><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">백업에서 복원</label></div><div class="note">회원 ${D.members.length}명 · 수업 ${D.sessions.length}회 · ${Math.round(bytes/1024)}KB 사용 · 사진 <span id="phn">-</span>장</div></div>
+  $('#main').innerHTML=`<div class="card"><div class="nm">백업 · 복원</div><div class="note">기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 주 1회 백업 파일을 받아 두세요. 이 기기에 있는 사진도 함께 담겨요.</div><div class="row"><button class="btn grow" data-act="exp">백업 파일 받기</button><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">백업에서 복원</label></div><div class="note">회원 ${D.members.length}명 · 수업 ${D.sessions.length}회 · ${Math.round(bytes/1024)}KB 사용 · 사진 <span id="phn">-</span>장</div></div>
   <div class="card"><div class="nm">🔒 앱 잠금 PIN</div><div class="note">숫자 PIN을 넣으면 앱을 열 때마다 PIN을 입력해야 회원·수업 기록이 보여요. 비우고 저장하면 잠금이 꺼져요. PIN은 이 기기에만 저장돼요.</div><input id="pinset" type="password" inputmode="numeric" autocomplete="off" value="${h((D.cfg||{}).pin||'')}" placeholder="숫자 PIN (비우면 잠금 없음)"><button class="btn w" style="margin-top:8px" data-act="pinSave">잠금 설정 저장</button></div>
   ${syncHTML()}
   <div class="card"><div class="nm">운동DB · 루틴</div><div class="note">현재 운동 ${d.ex.length}개 · 루틴 ${d.routines.length}개${d.asof?' ('+h(d.asof)+' 기준)':''}<br>운동DB·루틴은 앱 파일에 들어 있지 않고 이 기기와 내 구글 드라이브(연동 시)에만 보관돼요. 운동 탭·루틴 탭에서 바로 추가·편집할 수 있어요.</div>${d.ex.length?'':'<div class="bx y">받아 둔 <b>운동DB_루틴.json</b> 파일을 아래 버튼으로 고르거나, 이 화면 위로 끌어다 놓으세요.</div>'}
    <div class="row"><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">운동DB 파일 불러오기</label>${d.ex.length?'<button class="btn o grow" data-act="dbExp">운동DB 파일로 내보내기</button>':''}</div>
    <details style="margin-top:8px"><summary>구글시트에서 붙여넣어 갱신</summary><div class="note">운동DB 시트: 제목 줄 포함 A~U열 전체를 복사 · 루틴 시트: 제목 줄 포함 A~K열 전체를 복사해서 붙여넣어 주세요.</div>${fld('운동DB',`<textarea id="pdb" placeholder="운동DB 시트 붙여넣기"></textarea>`)}${fld('루틴',`<textarea id="prt" placeholder="루틴 시트 붙여넣기"></textarea>`)}<button class="btn w" data-act="pasteDb">붙여넣은 내용으로 갱신</button></details></div>
-  <div class="card"><div class="nm">구글시트와 다른 점</div><div class="note">• 시트의 계산 규칙(볼륨·추정 1RM·증량 추천·예상 시간·태그 자동 감지·재평가 판정·리포트)을 그대로 옮겼어요.<br>• 회원 여러 명을 한 앱에서 관리해요 (시트는 회원마다 파일 1개).<br>• PC·핸드폰 연동을 켜면 내 기기끼리 기록이 맞춰져요(사진 제외). 회원이 직접 기록하는 기능은 없어요. 회원에게는 ‘회원 전달용’·‘메시지’·‘성과 리포트 인쇄’로 공유해 주세요.<br>• 센터관리 앱의 ‘회원 성과’와는 아직 연결되지 않아요.</div></div>
+  <div class="card"><div class="nm">구글시트와 다른 점</div><div class="note">• 시트의 계산 규칙(볼륨·추정 1RM·증량 추천·예상 시간·태그 자동 감지·재평가 판정·리포트)을 그대로 옮겼어요.<br>• 회원 여러 명을 한 앱에서 관리해요 (시트는 회원마다 파일 1개).<br>• PC·핸드폰 연동을 켜면 내 기기끼리 기록과 사진이 맞춰져요. 회원이 직접 기록하는 기능은 없어요. 회원에게는 ‘회원 전달용’·‘메시지’·‘성과 리포트 인쇄’로 공유해 주세요.<br>• 센터관리 앱의 ‘회원 성과’와는 아직 연결되지 않아요.</div></div>
   <div class="card"><div class="nm">전체 삭제</div><button class="btn d w" style="margin-top:8px" data-act="wipe">이 기기의 회원·수업 기록 모두 지우기</button></div>`;
   IDB.keys().then(k=>{const el=$('#phn');if(el)el.textContent=k.length}).catch(()=>{})}
 function tsv(t){const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"'&&c==='')q=true;else if(ch==='\t'){r.push(c);c=''}else if(ch==='\n'){r.push(c);rows.push(r);r=[];c=''}else if(ch!=='\r')c+=ch}if(c!==''||r.length){r.push(c);rows.push(r)}return rows}
@@ -56,7 +56,7 @@ function parseRt(t){const Rw=tsv(t),g=(r,i)=>(r[i]||'').trim(),hi=Rw.findIndex(r
   const out=names.filter(n=>rr[n]).map(n=>({name:n,items:rr[n].sort((a,b)=>ord.indexOf(a.s)-ord.indexOf(b.s)||a.o-b.o)}));return out.length?out:null}
 const phArr=t=>{const [k,id]=t.split(':');if(k==='s'){const s=D.sessions.find(x=>x.id===id);return s?(s.ph=s.ph||[]):null}const m=mem(id);return m?mph(m)[k==='c'?'card':'rv']:null};
 const allPh=()=>[].concat(...D.sessions.map(s=>s.ph||[]),...D.members.map(m=>m.ph?m.ph.card.concat(m.ph.rv):[]));
-const dropPh=ids=>ids.forEach(id=>IDB.del(id).catch(()=>{}));
+const dropPh=ids=>{ids.forEach(id=>IDB.del(id).catch(()=>{}));queuePhDel(ids)};
 let PHT='';
 
 /* ---------- 동작 ---------- */
@@ -161,7 +161,7 @@ function migrate(){D.sessions.forEach(s=>{s.ct=s.ct||0;s.ph=s.ph||[];s.hw=(s.hw|
   D.members.forEach(m=>{m.body=m.body||[];m.caut=m.caut||[];if(Array.isArray(m.reval))m.reval=null;if(m.card&&!m.card.f)m.card.f={}});
   D.cfg=Object.assign({pin:''},D.cfg||{})}
 migrate();
-window.__app={get D(){return D},render,DB,parseDb,parseRt,hint,estMin,rtRank,rtScore,autoTags,tg,report,revCmp,msgs,vol,rm1s,rm1r,logOf,weekly,handout,alts,measRow,strength,recoEx,queue,startSess,IDB,SY,pull,push,scriptText,dataJson};
+window.__app={get D(){return D},render,DB,parseDb,parseRt,hint,estMin,rtRank,rtScore,autoTags,tg,report,revCmp,msgs,vol,rm1s,rm1r,logOf,weekly,handout,alts,measRow,strength,recoEx,queue,startSess,IDB,SY,pull,push,scriptText,dataJson,photoSync};
 function lockCheck(){const p=(D.cfg||{}).pin;if(!p)return;$('#lock').hidden=false;const i=$('#pin');i.value='';i.oninput=()=>{if(i.value===p){$('#lock').hidden=true;i.value=''}};setTimeout(()=>i.focus(),50)}
 render();
 lockCheck();
