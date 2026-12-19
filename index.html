@@ -265,7 +265,7 @@ function spark(vals,color,max){const v=vals.map((x,i)=>[i,x]).filter(p=>p[1]!=nu
 
 /* ---------- 수업 ---------- */
 const hwRate=mid=>{const a=sessAsc(mid).map(s=>s.hwd).filter(Boolean);if(!a.length)return null;return a.reduce((t,x)=>t+(x[0]==='✔'?1:x[0]==='△'?.5:0),0)/a.length};
-const remain=m=>num(m.total)==null||m.total===''?null:num(m.total)-sessAsc(m.id).length;
+const remain=m=>{const c=cm(m);if(c)return c.rem;return num(m.total)==null||m.total===''?null:num(m.total)-sessAsc(m.id).length};
 function reregText(m){const r=remain(m);if(r==null)return '';return r<=0?'🔴 등록 횟수 소진 → 오늘 재등록 상담 · 성과 리포트로 변화 공유':r<=4?`🟠 남은 ${r}회 → 이번 주 재등록 상담 (재평가 비교·성과 리포트 보여주기)`:r<=8?`🟡 남은 ${r}회 (약 4주 전) → 재평가 진행하고 변화 공유 준비`:`🟢 남은 ${r}회 → 진행 중`}
 function queue(){const c={};D.sessions.forEach(s=>s.items.forEach(i=>{if(i.p==='기타(직접입력)'&&i.n&&!EXN[i.n])c[i.n]=(c[i.n]||0)+1}));return Object.keys(c).map(n=>({n,c:c[n]}))}
 const customNames=()=>uniq([].concat(...D.sessions.map(s=>s.items.filter(i=>i.p==='기타(직접입력)'&&i.n).map(i=>i.n))));
@@ -282,7 +282,7 @@ function vCls(){const s=D.sessions.find(x=>x.id===D.ui.sid);if(s)return vEdit(s)
   $('#main').innerHTML=`<div class="card"><div class="nm">수업 시작</div><div class="grid g2" style="margin-top:8px"><div><label>회원</label>${memSel(u.mid)}</div><div><label>운동일</label><input type="date" id="sdate" value="${today()}"></div></div>
    <div class="fld" style="margin-top:8px"><label>루틴 (선택 안 하면 빈 수업)</label><select id="srt"><option value="">루틴 없이 시작</option>${(m?rtRank(m):DB().routines.map(r=>({name:r.name}))).map((r,i)=>`<option value="${h(r.name)}">${m&&i<3&&(tg(m).b.length||tg(m).c.length)?'🎯 ':''}${h(r.name)}${m&&r.hit&&!r.rehab?' ⚠'+r.hit:''}</option>`).join('')}</select></div>
    ${m&&(tg(m).c.length||tg(m).b.length)?`<div class="note">${tg(m).c.map(x=>`<span class="tag r">🚫 ${h(x)}</span>`).join('')}${tg(m).b.map(x=>`<span class="tag">${h(x)}</span>`).join('')}</div>`:''}
-   <button class="btn w" data-act="start">수업 기록 시작</button>${lastS?`<button class="btn o w" style="margin-top:8px" data-act="startCopy">지난 수업 그대로 시작 <span class="sub">(${md(lastS.date)} · ${h(lastS.routine||'루틴 없음')})</span></button>`:''}${D.members.length?'':'<div class="note">먼저 회원 탭에서 회원을 등록해 주세요.</div>'}</div>
+   ${todayLessons()}<button class="btn w" data-act="start">수업 기록 시작</button>${lastS?`<button class="btn o w" style="margin-top:8px" data-act="startCopy">지난 수업 그대로 시작 <span class="sub">(${md(lastS.date)} · ${h(lastS.routine||'루틴 없음')})</span></button>`:''}${D.members.length?'':'<div class="note">먼저 회원 탭에서 회원을 등록해 주세요.</div>'}</div>
   ${reregCard()}${al.length?`<div class="card"><div class="nm">🔔 확인할 것 <span class="sub">${al.length}건</span></div>${alShow.map(a=>`<div class="bx ${a[0]}" ${a[2]?`data-act="memOpen" data-id="${a[2]}" style="cursor:pointer"`:''}>${h(a[1])}</div>`).join('')}${al.length>6?`<button class="mini" style="margin-top:8px" data-act="alMore">${u.alAll?'접기':'나머지 '+(al.length-6)+'건 더 보기'}</button>`:''}</div>`:''}
   <h3>최근 수업</h3><div class="card">${rec.length?rec.map(sessLi).join(''):'<div class="empty">아직 수업 기록이 없어요.</div>'}</div>${monthCard()}`}
 function sessLi(s){const m=mem(s.mid),v=sessVol(s),p=(s.pre!==''&&s.post!==''&&s.pre!=null&&s.post!=null)?` · 통증 ${s.pre}→${s.post}`:'';
@@ -357,7 +357,7 @@ function recoHtml(m){const r=recoEx(m),ks=Object.keys(r);if(!ks.length)return ''
 function vMemD(m){const sub=D.ui.msub||'sum';$('#hsub').textContent=m.name;const ss=sessOf(m.id);
   let o=`<div class="row" style="margin-bottom:8px"><button class="btn s o" data-act="memBack">‹ 회원 목록</button><span class="grow"></span><button class="btn s" data-act="startFor" data-id="${m.id}">수업 시작</button><button class="btn s o" data-act="msg" data-m="${m.id}">💬</button></div>
   <div class="subt">${[['sum','요약'],['card','📋 상담카드'],['rep','📈 성과 리포트'],['rev','재평가 비교'],['log','운동별 기록·주간요약']].map(t=>`<button class="chip ${sub===t[0]?'on':''}" data-act="msub" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>`;
-  if(sub==='sum'){const rr=reregText(m);o+=`<div class="card"><div class="grid g2">${fld('성함',inp(m,'name'))}${fld('운동목적',sel(m,'goal',GOALS,'선택',{nore:1}))}${fld('등록 횟수',inp(m,'total',{im:'numeric',re:1,ph:'예: 24'}))}${fld('진행',`<div class="big">${ss.length}회</div>`)}</div>${rr?`<div class="bx ${rr[0]==='🔴'?'r':rr[0]==='🟢'?'':'y'}">${h(rr)}</div>`:'<div class="note">등록 횟수를 넣으면 남은 횟수와 재등록 상담 시점이 표시돼요.</div>'}${m.total?`<button class="btn o w" style="margin:8px 0" data-act="rrDone" data-id="${m.id}">재등록 완료 기록 (추가 횟수 입력)</button>`:''}${(m.renew||[]).length?`<div class="note">재등록 기록: ${m.renew.map(x=>h(md(x.date))+' +'+x.add+'회').join(' · ')}</div>`:''}${fld('메모',txa(m,'memo'))}</div>
+  if(sub==='sum'){const rr=reregText(m);o+=`<div class="card"><div class="grid g2">${fld('성함',inp(m,'name'))}${fld('운동목적',sel(m,'goal',GOALS,'선택',{nore:1}))}${fld('등록 횟수',inp(m,'total',{im:'numeric',re:1,ph:'예: 24'}))}${fld('진행',`<div class="big">${ss.length}회</div>`)}</div>${rr?`<div class="bx ${rr[0]==='🔴'?'r':rr[0]==='🟢'?'':'y'}">${h(rr)}</div>`:'<div class="note">등록 횟수를 넣으면 남은 횟수와 재등록 상담 시점이 표시돼요.</div>'}${cm(m)?`<div class="note">🏢 센터 앱 기준 남은 ${cm(m).rem}회 (${cAge()} 가져옴). 위 ‘등록 횟수’는 이 회원에겐 쓰지 않아요.</div>`:''}${m.total&&!cm(m)?`<button class="btn o w" style="margin:8px 0" data-act="rrDone" data-id="${m.id}">재등록 완료 기록 (추가 횟수 입력)</button>`:''}${(m.renew||[]).length?`<div class="note">재등록 기록: ${m.renew.map(x=>h(md(x.date))+' +'+x.add+'회').join(' · ')}</div>`:''}${fld('메모',txa(m,'memo'))}</div>
     <div class="card">${tagBox(m)}</div><h3>🎯 루틴 추천 TOP 3</h3><div class="card">${top3Html(m)}</div>${tg(m).b.length?`<h3>추천 운동</h3><div class="card">${recoHtml(m)}</div>`:''}
     <h3>수업 기록 ${ss.length}회</h3><div class="card">${ss.length?ss.slice(0,40).map(sessLi).join(''):'<div class="empty">아직 수업 기록이 없어요.</div>'}</div><button class="btn d w" data-act="delMem" data-id="${m.id}">회원 삭제</button>`}
   else if(sub==='card')o+=vCard(m);else if(sub==='rep')o+=vReport(m);else if(sub==='rev')o+=vReval(m);else o+=vLog(m);
@@ -476,11 +476,81 @@ function msgs(m,s){const nm=(m.name?m.name+' ':'')+'회원님, ',o=[],n=sessAsc(
     o.push(['수업 후 메시지',`[${CENTER}] ${d.getMonth()+1}월 ${d.getDate()}일 수업 정리 💪\n\n■ 오늘 한 운동\n${ex.join('\n')||'• (기록 없음)'}${hw.length?`\n\n■ 홈 과제${s.hwf?' ('+s.hwf+')':''}\n${hw.join('\n')}`:''}\n\n오늘도 수고 많으셨어요. 운동 후 통증이나 불편한 느낌이 있으면 편하게 말씀해 주세요. 다음 수업 때 뵙겠습니다 :)`])}
   o.push(['① 수업 전날 리마인드',nm+'내일 수업 안내드려요 😊 편한 운동복과 물만 챙겨 오시면 됩니다. 몸 상태가 평소와 다르거나 통증이 있으면 미리 알려 주세요. 내일 뵙겠습니다!']);
   o.push(['② 결석한 날',nm+'오늘 수업에 못 오셔서 연락드려요. 혹시 몸이 안 좋으시거나 일이 생기신 건 아닌지요? 편하실 때 다음 수업 가능한 날짜 알려 주시면 일정 맞춰 드리겠습니다.']);
-  o.push(['③ 재등록 안내 (남은 횟수 자동)',tot?nm+`현재 등록하신 ${tot}회 중 ${n}회를 진행했고 ${Math.max(tot-n,0)}회 남았습니다. 남은 기간에 재평가를 한 번 진행해서 처음과 달라진 점을 같이 확인하고, 다음 단계 계획도 상의드리고 싶어요. 편하신 수업 날에 10분 정도 시간 괜찮으실까요?`:'(회원 요약 탭에 등록 횟수를 넣으면 남은 횟수가 들어간 문구가 나와요)']);
+  o.push(['③ 재등록 안내 (남은 횟수 자동)',cm(m)?nm+`현재 ${Math.max(cm(m).rem,0)}회 남았습니다. 남은 기간에 재평가를 한 번 진행해서 처음과 달라진 점을 같이 확인하고, 다음 단계 계획도 상의드리고 싶어요. 편하신 수업 날에 10분 정도 시간 괜찮으실까요?`:tot?nm+`현재 등록하신 ${tot}회 중 ${n}회를 진행했고 ${Math.max(tot-n,0)}회 남았습니다. 남은 기간에 재평가를 한 번 진행해서 처음과 달라진 점을 같이 확인하고, 다음 단계 계획도 상의드리고 싶어요. 편하신 수업 날에 10분 정도 시간 괜찮으실까요?`:'(회원 요약 탭에 등록 횟수를 넣으면 남은 횟수가 들어간 문구가 나와요)']);
   o.push(['④ 식단 사진 요청',nm+'오늘 드신 식사 사진 편하게 보내 주세요. 잘 드신 날도, 아쉬운 날도 그대로 보내 주시면 됩니다. 평가하려는 게 아니라 다음 주 계획을 잡기 위한 거예요 :)']);
   o.push(['⑤ 2주 이상 못 오신 회원',nm+'요즘 어떻게 지내세요? 한동안 못 뵈어서 안부 겸 연락드려요. 다시 시작하실 때는 강도를 낮춰서 천천히 맞춰 드릴 테니 부담 없이 편하신 날짜 알려 주세요.']);return o}
 let MSG=[];
 function msgModal(m,s){openM('💬 회원 메시지 · '+m.name,()=>{MSG=msgs(m,s);return MSG.map((x,i)=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">${h(x[0])}</div><button class="btn s" data-act="copyM" data-i="${i}">복사</button></div><pre class="msg">${h(x[1])}</pre></div>`).join('')+'<div class="note">카톡에 붙여넣기 전에 내용을 한 번 읽어 보고 보내 주세요.</div>'})}
+
+/* ---------- 센터 앱 → 수업노트 (읽기 전용 가져오기) ----------
+   센터 앱의 구글 스크립트에 'get'만 요청해요. 센터 앱 쪽 데이터는 절대 바꾸지 않아요.
+   가져오는 것: 이름 · 남은 횟수 · 결제 날짜/횟수 · 예정 수업. (전화번호·금액·메모는 버려요)
+   연결 정보와 가져온 내용은 이 기기의 localStorage('nbfc_center')에만 있고 동기화·백업에 들어가지 않아요. */
+const CK='nbfc_center';
+let CC=(()=>{try{return JSON.parse(localStorage.getItem(CK))||{}}catch(e){return{}}})();
+const cSave=()=>{try{localStorage.setItem(CK,JSON.stringify(CC))}catch(e){}};
+const cOn=()=>!!(CC.u&&CC.t);
+const cHas=()=>cOn()&&Array.isArray(CC.mem);
+const cNorm=s=>String(s||'').replace(/\s+/g,'').toLowerCase();
+const cm=m=>(m&&m.cid&&cHas())?CC.mem.find(x=>x.cid===m.cid)||null:null;
+function cDec(t){try{let x=String(t).replace(/[\s\u200B-\u200D\uFEFF\u00A0]/g,'');const k=x.match(/NBF1[.·]?([A-Za-z0-9+\/_=-]+)/i);x=(k?k[1]:x).replace(/-/g,'+').replace(/_/g,'/').replace(/=+$/,'');while(x.length%4)x+='=';return JSON.parse(decodeURIComponent(escape(atob(x))))}catch(e){return null}}
+// 센터 앱과 같은 계산식으로 남은 횟수를 구해요
+function cSnap(D0){const P=D0.passes||[],L=D0.lessons||[],M=D0.members||[];
+  const mem=M.map(m=>{const ps=P.filter(p=>(p.mids||[]).includes(m.id));
+    const b=ps.filter(p=>m.baseRemain==null||!p.hist).reduce((a,p)=>a+(+p.count||0),0);
+    const done=L.filter(l=>l.state==='done'&&(l.mids||[]).includes(m.id)&&l.date>=(m.baseDate||'0000')).length;
+    return{cid:m.id,name:String(m.name||''),st:m.status||'',rem:(+m.baseRemain||0)+b+(+m.adj||0)-done,
+      passes:ps.filter(p=>!p.hist).map(p=>({date:String(p.date||''),count:+p.count||0}))}});
+  const t=today(),bk=L.filter(l=>l.state==='booked'&&l.date>=t&&l.date<=shiftDay(t,7)).map(l=>({date:l.date,start:l.start||'',cids:l.mids||[]}));
+  return{mem,bk}}
+function shiftDay(d,n){const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return iso(x)}
+async function cPull(quiet){if(!cOn())return false;
+  try{const r=await fetch(CC.u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:CC.t,action:'get'}),redirect:'follow'}).then(x=>x.json());
+    if(!r||!r.ok||!r.data){if(!quiet)toast(r&&r.error==='auth'?'센터 앱 연결 코드가 달라요.':'센터 앱 내용을 못 가져왔어요.');return false}
+    const s=cSnap(r.data);CC.mem=s.mem;CC.bk=s.bk;CC.at=Date.now();cSave();render();if(!quiet)toast(`센터 앱에서 회원 ${s.mem.length}명을 가져왔어요.`);return true}
+  catch(e){if(!quiet)toast('인터넷 연결을 확인해 주세요.');return false}}
+const cAge=()=>{if(!CC.at)return '';const d=new Date(CC.at);return `${d.getMonth()+1}/${d.getDate()} ${d.toTimeString().slice(0,5)}`};
+// 연결 안내: 기기마다 한 번 붙여넣어요
+function centerHTML(){
+  if(!cOn())return `<div class="card"><div class="nm">🏢 센터 앱 연결 <span class="sub">읽기 전용</span></div><div class="note">센터 관리 앱의 회원 이름·남은 횟수를 수업노트로 가져와요. 센터 앱은 바꾸지 않고, 전화번호·결제 금액·메모는 가져오지 않아요. <b>이 기기에서 한 번</b> 연결 코드를 붙여넣어 주세요. (센터 앱 → 설정 → 동기화 → 다른 기기용 연결 코드 복사)</div>
+   <input id="cn_code" placeholder="NBF1.…"><button class="btn w" style="margin-top:8px" data-act="cConnect">센터 앱 연결하기</button><div class="note" id="cnres"></div></div>`;
+  const L=D.members.filter(m=>m.cid).length,mis=CC.mem?CC.mem.filter(x=>x.st!=='종료'&&!D.members.some(m=>m.cid===x.cid)).length:0;
+  return `<div class="card"><div class="nm">🏢 센터 앱 연결 <span class="sub">읽기 전용</span></div><div class="bx">${CC.mem?`회원 ${CC.mem.length}명 가져옴 (${cAge()}) · 수업노트 회원 ${L}명과 연결`:'아직 가져오지 않았어요'}</div>
+   ${mis?`<div class="note">센터 앱에만 있는 진행 중 회원 ${mis}명이 있어요. “회원 짝 맞추기”에서 연결하거나 추가할 수 있어요.</div>`:''}
+   <div class="row"><button class="btn grow" data-act="cNow">지금 가져오기</button><button class="btn o grow" data-act="cPair">회원 짝 맞추기</button></div>
+   <button class="btn d w" style="margin-top:8px" data-act="cOff">센터 앱 연결 해제</button><div class="note">앱을 열 때마다 자동으로 새로 가져와요. 센터 앱의 ‘수업 완료’ 처리와 결제 등록이 남은 횟수에 반영돼요. 연결된 회원은 이 앱에서 등록 횟수를 직접 고치지 않아요.</div></div>`}
+// 짝 맞추기 화면
+function pairHTML(){if(!cHas())return '<div class="note">먼저 “지금 가져오기”를 눌러 주세요.</div>';
+  const C=CC.mem.slice().sort((a,b)=>(a.st==='종료')-(b.st==='종료')||a.name.localeCompare(b.name,'ko'));
+  const byName={};CC.mem.forEach(x=>{(byName[cNorm(x.name)]=byName[cNorm(x.name)]||[]).push(x)});
+  const used=new Set(D.members.map(m=>m.cid).filter(Boolean));
+  const rows=D.members.map(m=>{let sel=m.cid||'',hint='';
+    if(!sel){const c=(byName[cNorm(m.name)]||[]).filter(x=>!used.has(x.cid));if(c.length===1)sel=c[0].cid;else if(c.length>1)hint='같은 이름이 여러 명이에요. 직접 골라 주세요.'}
+    return `<div class="li" style="cursor:default;flex-wrap:wrap"><div class="grow"><div class="nm">${h(m.name)}</div>${hint?`<div class="sub" style="color:#e24840">${hint}</div>`:''}</div>
+     <select class="pairsel" data-id="${m.id}" style="max-width:55%"><option value="">연결 안 함</option>${C.map(x=>`<option value="${h(x.cid)}"${x.cid===sel?' selected':''}>${h(x.name)}${x.st==='종료'?' (종료)':''} · ${x.rem}회</option>`).join('')}</select></div>`}).join('');
+  const only=C.filter(x=>x.st!=='종료'&&!D.members.some(m=>m.cid===x.cid)&&!(byName[cNorm(x.name)]&&D.members.some(m=>cNorm(m.name)===cNorm(x.name))));
+  return `<div class="note">이름이 같으면 미리 골라 놨어요. 맞는지 확인하고 <b>저장</b>을 눌러 주세요. 연결해도 수업노트 기록은 바뀌지 않아요.</div><div class="card">${rows||'<div class="note">수업노트에 회원이 없어요.</div>'}</div><button class="btn w" data-act="cPairSave">저장</button>
+   ${only.length?`<div class="card"><div class="nm">센터 앱에만 있는 진행 중 회원 <span class="sub">${only.length}명</span></div>${only.map(x=>`<div class="li" style="cursor:default"><div class="grow"><div class="nm">${h(x.name)}</div><div class="sub">남은 ${x.rem}회</div></div><button class="mini" data-act="cAdd" data-cid="${h(x.cid)}">수업노트에 추가</button></div>`).join('')}</div>`:''}`}
+// 오늘 수업 예정 (수업 시작 카드에서 빠르게 고르기)
+function todayLessons(){if(!cHas()||!CC.bk)return '';const t=today(),L=CC.bk.filter(l=>l.date===t).sort((a,b)=>a.start.localeCompare(b.start));if(!L.length)return '';
+  const items=[];L.forEach(l=>l.cids.forEach(c=>{const m=D.members.find(x=>x.cid===c),x=CC.mem.find(y=>y.cid===c);if(x)items.push(m?`<button class="mini" data-act="cPick" data-id="${m.id}">${h(l.start)} ${h(m.name)}</button>`:`<span class="tag">${h(l.start)} ${h(x.name)} (짝 안 맞음)</span>`)}));
+  return items.length?`<div class="note" style="margin-top:8px">📅 오늘 센터 앱 수업 예정 (눌러서 선택)<br>${items.join(' ')}</div>`:''}
+const CENTER_ACT={
+  async cConnect(){const res=$('#cnres'),o=cDec(($('#cn_code')||{}).value||'');if(!o||!o.u||!o.t){res.textContent='연결 코드를 읽지 못했어요. 센터 앱에서 “연결 코드 복사”를 다시 눌러 전체를 붙여넣어 주세요. (NBF1. 로 시작해요)';return}
+    if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(o.u)){res.textContent='센터 앱 주소가 올바르지 않아요.';return}
+    CC={u:o.u,t:o.t};cSave();res.textContent='가져오는 중…';const ok=await cPull(true);if(!ok){CC={};cSave();render();toast('연결하지 못했어요. 코드를 확인해 주세요.');return}render();toast('센터 앱과 연결됐어요. 회원 짝을 맞춰 주세요.');A.cPair()},
+  cNow(){cPull(false)},
+  cPair(){openM('🏢 회원 짝 맞추기',pairHTML)},
+  cPairSave(){const sels=[...document.querySelectorAll('.pairsel')],pick={};let dup=false;
+    sels.forEach(s=>{if(s.value){if(pick[s.value])dup=true;pick[s.value]=s.dataset.id}});
+    if(dup){toast('같은 센터 회원이 두 번 연결돼 있어요. 확인해 주세요.');return}
+    let n=0;sels.forEach(s=>{const m=mem(s.dataset.id);if(!m)return;if(s.value){if(m.cid!==s.value){m.cid=s.value;n++}}else if(m.cid){delete m.cid;n++}});
+    save();closeM();render();toast(n?`${n}명의 연결을 저장했어요.`:'바뀐 게 없어요.')},
+  cAdd(b){const x=cHas()&&CC.mem.find(y=>y.cid===b.dataset.cid);if(!x||D.members.some(m=>m.cid===x.cid))return;
+    const m={id:uid(),name:x.name,goal:'',memo:'',body:[],caut:[],age:'',rhr:'',total:'',created:today(),cid:x.cid};D.members.push(m);save();render();toast(`${x.name} 회원을 수업노트에 추가했어요.`)},
+  cOff(){if(!confirm('센터 앱 연결을 끊을까요?\n가져온 내용은 이 기기에서 지워지고, 회원의 연결 표시는 남아요. 수업노트 기록은 그대로예요.'))return;CC={};cSave();render();toast('센터 앱 연결을 해제했어요.')},
+  cPick(b){D.ui.mid=b.dataset.id;render()}
+};
 
 /* ---------- 운영 도구: 재등록 대상 · 확인할 것 · 월간 숫자 · 빠른 기록 ---------- */
 const curMon=()=>D.ui.mon||today().slice(0,7);
@@ -497,12 +567,12 @@ function moreAlerts(m,o){
 function reregList(){return D.members.map(m=>({m,r:remain(m),n:sessAsc(m.id).length})).filter(x=>x.r!=null&&x.r<=8).sort((a,b)=>a.r-b.r)}
 function reregCard(){const L=reregList(),no=D.members.filter(m=>remain(m)==null&&sessAsc(m.id).length).length;if(!L.length&&!no)return '';
   return `<div class="card"><div class="nm">🔁 재등록 대상 <span class="sub">${L.length}명 · 남은 횟수 8회 이하</span></div>${L.map(x=>{const t=x.r<=0?['r','횟수 소진']:x.r<=4?['y','남은 '+x.r+'회']:['','남은 '+x.r+'회'];
-    return `<div class="li" style="cursor:default;flex-wrap:wrap"><div class="grow" data-act="memOpen" data-id="${x.m.id}" style="cursor:pointer"><div class="nm">${h(x.m.name)} <span class="tag ${t[0]==='r'?'r':t[0]==='y'?'y':''}">${t[1]}</span></div><div class="sub">${x.n}회 진행 · 등록 ${h(x.m.total)}회${(x.m.renew||[]).length?' · 재등록 '+x.m.renew.length+'회':''}</div></div><button class="mini" data-act="rrMsg" data-id="${x.m.id}">안내 메시지</button><button class="mini" data-act="rrDone" data-id="${x.m.id}">재등록 완료</button></div>`}).join('')||'<div class="note">지금 재등록 시점인 회원이 없어요.</div>'}${no?`<div class="note">등록 횟수를 안 넣은 회원 ${no}명은 여기 안 나와요. 회원 요약에서 등록 횟수를 넣어 주세요.</div>`:''}</div>`}
+    return `<div class="li" style="cursor:default;flex-wrap:wrap"><div class="grow" data-act="memOpen" data-id="${x.m.id}" style="cursor:pointer"><div class="nm">${h(x.m.name)} <span class="tag ${t[0]==='r'?'r':t[0]==='y'?'y':''}">${t[1]}</span></div><div class="sub">${x.n}회 진행 · ${cm(x.m)?'센터 앱 기준':'등록 '+h(x.m.total)+'회'}${(x.m.renew||[]).length?' · 재등록 '+x.m.renew.length+'회':''}</div></div><button class="mini" data-act="rrMsg" data-id="${x.m.id}">안내 메시지</button><button class="mini" data-act="rrDone" data-id="${x.m.id}">재등록 완료</button></div>`}).join('')||'<div class="note">지금 재등록 시점인 회원이 없어요.</div>'}${no?`<div class="note">등록 횟수를 안 넣은 회원 ${no}명은 여기 안 나와요. 회원 요약에서 등록 횟수를 넣어 주세요.</div>`:''}</div>`}
 // 월간 숫자
 function monthCard(){const k=curMon(),cur=k===today().slice(0,7),S=D.sessions.filter(s=>s.date.slice(0,7)===k);
   const first={};D.members.forEach(m=>{const a=sessAsc(m.id);if(a.length)first[m.id]=a[0].date});
-  const act=uniq(S.map(s=>s.mid)).filter(id=>mem(id)).length,nw=D.members.filter(m=>(m.created||first[m.id]||'').slice(0,7)===k).length;
-  const ren=[].concat(...D.members.map(m=>(m.renew||[]).filter(x=>(x.date||'').slice(0,7)===k))).length;
+  const act=uniq(S.map(s=>s.mid)).filter(id=>mem(id)).length,nw=D.members.filter(m=>{const c=cm(m);if(c&&c.passes.length)return c.passes.map(p=>p.date).sort()[0].slice(0,7)===k;return (m.created||first[m.id]||'').slice(0,7)===k}).length;
+  const ren=[].concat(...D.members.map(m=>{const c=cm(m);if(c){const ps=c.passes.slice().sort((a,b)=>a.date.localeCompare(b.date));return ps.slice(1).filter(p=>p.date.slice(0,7)===k)}return (m.renew||[]).filter(x=>(x.date||'').slice(0,7)===k)})).length;
   const pend=D.members.filter(m=>remain(m)!=null&&remain(m)<=0).length,wait=D.members.filter(m=>{const r=remain(m);return r!=null&&r>0&&r<=8}).length;
   const pre=avg(S.map(s=>num(s.pre)).filter(x=>x!=null)),post=avg(S.map(s=>num(s.post)).filter(x=>x!=null)),vols=S.reduce((t,s)=>t+sessVol(s),0);
   const hws=S.map(s=>s.hwd).filter(Boolean),hw=hws.length?hws.reduce((t,x)=>t+(x[0]==='✔'?1:x[0]==='△'?.5:0),0)/hws.length:null;
@@ -517,7 +587,7 @@ const OPS_ACT={
   alMore(){D.ui.alAll=!D.ui.alAll;render()},
   rrMsg(b){const m=mem(b.dataset.id);if(!m)return;openM('🔁 재등록 안내 · '+m.name,()=>{MSG=msgs(m,null).filter(x=>x[0][0]==='③');const r=report(m);return `<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">${h(MSG[0][0])}</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><button class="btn o w" data-act="rrRep" data-id="${m.id}">📈 성과 리포트 보여주러 가기</button><div class="note">${r.n?h(r.sum):'수업 기록이 쌓이면 리포트 요약이 나와요.'}</div>`})},
   rrRep(b){closeM();D.ui.tab='mem';D.ui.mview=b.dataset.id;D.ui.msub='rep';D.ui.sid='';render();scrollTo(0,0)},
-  rrDone(b){const m=mem(b.dataset.id);if(!m)return;const n=parseInt(prompt(`${m.name} 회원이 몇 회를 추가로 등록했나요? (예: 12)\n지금 등록 ${m.total||0}회 · 진행 ${sessAsc(m.id).length}회`),10);if(!(n>0))return;
+  rrDone(b){const m=mem(b.dataset.id);if(!m)return;if(cm(m)){toast('센터 앱에 결제를 등록하면 남은 횟수가 자동으로 바뀌어요.');return}const n=parseInt(prompt(`${m.name} 회원이 몇 회를 추가로 등록했나요? (예: 12)\n지금 등록 ${m.total||0}회 · 진행 ${sessAsc(m.id).length}회`),10);if(!(n>0))return;
     m.total=String((num(m.total)||sessAsc(m.id).length)+n);m.renew=(m.renew||[]).concat({date:today(),add:n});render();toast(`${m.name} 회원 재등록 ${n}회를 기록했어요. 남은 ${remain(m)}회`)},
   startCopy(){const m=mem(D.ui.mid);if(!m){toast('회원을 선택해 주세요.');return}const l=sessOf(m.id)[0];if(!l){toast('이 회원의 지난 수업이 아직 없어요.');return}
     const s={id:uid(),mid:m.id,date:($('#sdate')||{}).value||today(),ct:Date.now(),routine:l.routine||'',purpose:l.purpose||'',cond:'',rpe:'',pre:'',post:'',note:'',hwf:l.hwf||'',hwd:'',ph:[],
@@ -730,6 +800,7 @@ function vSet(){const d=DB(),bytes=(localStorage.getItem(LS)||'').length;
   $('#main').innerHTML=`<div class="card"><div class="nm">백업 · 복원</div><div class="note">기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 주 1회 백업 파일을 받아 두세요. 이 기기에 있는 사진도 함께 담겨요.</div><div class="row"><button class="btn grow" data-act="exp">백업 파일 받기</button><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">백업에서 복원</label></div><div class="note">회원 ${D.members.length}명 · 수업 ${D.sessions.length}회 · ${Math.round(bytes/1024)}KB 사용 · 사진 <span id="phn">-</span>장</div></div>
   <div class="card"><div class="nm">🔒 앱 잠금 PIN</div><div class="note">숫자 PIN을 넣으면 앱을 열 때마다 PIN을 입력해야 회원·수업 기록이 보여요. 비우고 저장하면 잠금이 꺼져요. PIN은 이 기기에만 저장돼요.</div><input id="pinset" type="password" inputmode="numeric" autocomplete="off" value="${h((D.cfg||{}).pin||'')}" placeholder="숫자 PIN (비우면 잠금 없음)"><button class="btn w" style="margin-top:8px" data-act="pinSave">잠금 설정 저장</button></div>
   ${syncHTML()}
+  ${centerHTML()}
   <div class="card"><div class="nm">운동DB · 루틴</div><div class="note">현재 운동 ${d.ex.length}개 · 루틴 ${d.routines.length}개${d.asof?' ('+h(d.asof)+' 기준)':''}<br>운동DB·루틴은 앱 파일에 들어 있지 않고 이 기기와 내 구글 드라이브(연동 시)에만 보관돼요. 운동 탭·루틴 탭에서 바로 추가·편집할 수 있어요.</div>${d.ex.length?'':'<div class="bx y">받아 둔 <b>운동DB_루틴.json</b> 파일을 아래 버튼으로 고르거나, 이 화면 위로 끌어다 놓으세요.</div>'}
    <div class="row"><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">운동DB 파일 불러오기</label>${d.ex.length?'<button class="btn o grow" data-act="dbExp">운동DB 파일로 내보내기</button>':''}</div>
    <details style="margin-top:8px"><summary>구글시트에서 붙여넣어 갱신</summary><div class="note">운동DB 시트: 제목 줄 포함 A~U열 전체를 복사 · 루틴 시트: 제목 줄 포함 A~K열 전체를 복사해서 붙여넣어 주세요.</div>${fld('운동DB',`<textarea id="pdb" placeholder="운동DB 시트 붙여넣기"></textarea>`)}${fld('루틴',`<textarea id="prt" placeholder="루틴 시트 붙여넣기"></textarea>`)}<button class="btn w" data-act="pasteDb">붙여넣은 내용으로 갱신</button></details></div>
@@ -823,7 +894,7 @@ const A={
   wipe(){if(!confirm('이 기기의 회원·수업 기록·사진을 모두 지울까요? 백업이 없으면 되돌릴 수 없어요.'))return;if(!confirm('정말 지울까요?'))return;const db=D.db,st=(D.cfg||{}).syncToken||'';D=blank();D.db=db;D.cfg.syncToken=st;D.ui.tab='set';IDB.clear().catch(()=>{});render();toast('모두 지웠어요.')},
   pinSave(){const el=$('#pinset');const p=String(el?el.value:'').replace(/\D/g,'');D.cfg=D.cfg||{};D.cfg.pin=p;save();render();toast(p?'앱 잠금 PIN을 저장했어요.':'앱 잠금을 껐어요.')}
 };
-Object.assign(A,SYNC_ACT,OPS_ACT);
+Object.assign(A,SYNC_ACT,OPS_ACT,CENTER_ACT);
 const C={
   selMem(t){D.ui.mid=t.value;render()},selRt(t){D.ui.rt=t.value;render()},lexSel(t){D.ui.lex=t.value;render()},
   chRt(t){const s=curS();if(s.items.length&&!confirm('루틴을 바꾸면 지금 적은 운동 목록이 새 루틴으로 바뀌어요. 바꿀까요?')){render();return}applyRt(s,t.value);render()},
@@ -854,7 +925,7 @@ function migrate(){D.sessions.forEach(s=>{s.ct=s.ct||0;s.ph=s.ph||[];s.hw=(s.hw|
   D.members.forEach(m=>{m.body=m.body||[];m.caut=m.caut||[];if(Array.isArray(m.reval))m.reval=null;if(m.card&&!m.card.f)m.card.f={}});
   D.cfg=Object.assign({pin:'',syncToken:''},D.cfg||{})}
 migrate();
-window.__app={get D(){return D},render,DB,parseDb,parseRt,hint,estMin,rtRank,rtScore,autoTags,tg,report,revCmp,msgs,vol,rm1s,rm1r,logOf,weekly,handout,alts,measRow,strength,recoEx,queue,startSess,IDB,SY,pull,push,scriptText,dataJson,photoSync};
+window.__app={get D(){return D},render,DB,parseDb,parseRt,hint,estMin,rtRank,rtScore,autoTags,tg,report,revCmp,msgs,vol,rm1s,rm1r,logOf,weekly,handout,alts,measRow,strength,recoEx,queue,startSess,IDB,SY,pull,push,scriptText,dataJson,photoSync,remain,A};
 /* 잠금 · 10분 미사용 시 자동 잠금 */
 const LOCK_MS=600000;
 let lastAct=Date.now();
@@ -869,6 +940,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 render();
 lockCheck();
 if(syncOn())pull();
+if(cOn())cPull(true);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 </script>
