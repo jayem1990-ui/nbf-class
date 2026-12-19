@@ -85,7 +85,7 @@ const A={
   hoS(b){const s=D.sessions.find(x=>x.id===b.dataset.id),m=mem(s.mid),items=s.items.concat((s.hw||[]).map(x=>Object.assign({sec:'홈과제'},x))),H=handout((m?m.name+' 회원님 · ':'')+(s.routine||'오늘의 운동'),items,estMin(s.items.map(i=>({s:i.sec,n:i.n,set:i.set}))));COPY=H.txt;openM('🧾 회원 전달용',H.html)},
   hoR(){const r=DB().routines.find(x=>x.name===D.ui.rt),H=handout(r.name,r.items,estMin(r.items));COPY=H.txt;openM('🧾 회원 전달용',H.html)},
   memNew(){const m={id:uid(),name:'',goal:'',memo:'',body:[],caut:[],age:'',rhr:'',total:''};openM('회원 등록',()=>`<div class="card">${fld('성함',inp(m,'name'))}${fld('운동목적',sel(m,'goal',GOALS,'선택',{nore:1}))}${fld('등록 횟수',inp(m,'total',{im:'numeric',ph:'예: 24'}))}${fld('나이',inp(m,'age',{im:'numeric'}))}${fld('메모',txa(m,'memo'))}</div><button class="btn w" data-act="memSave">등록</button><div class="note">등록한 뒤 상담카드를 채우면 체형 태그·주의 대상이 자동으로 잡혀요.</div>`);A._nm=m},
-  memSave(){const m=A._nm;if(!m.name.trim()){toast('성함을 적어 주세요.');return}m.name=m.name.trim();D.members.push(m);D.ui.mview=m.id;D.ui.msub='card';D.ui.mid=m.id;closeM();render()},
+  memSave(){const m=A._nm;if(!m.name.trim()){toast('성함을 적어 주세요.');return}m.name=m.name.trim();m.created=today();D.members.push(m);D.ui.mview=m.id;D.ui.msub='card';D.ui.mid=m.id;closeM();render()},
   memOpen(b){D.ui.tab='mem';D.ui.mview=b.dataset.id;D.ui.msub=D.ui.msub||'sum';D.ui.sid='';render();scrollTo(0,0)},
   memBack(){D.ui.mview='';render()},msub(b){D.ui.msub=b.dataset.v;render();scrollTo(0,0)},
   delMem(b){const m=mem(b.dataset.id),n=sessOf(m.id).length;if(!confirm(`${m.name} 회원과 수업 기록 ${n}회를 모두 삭제할까요? 되돌릴 수 없어요.`))return;
@@ -130,7 +130,7 @@ const A={
   wipe(){if(!confirm('이 기기의 회원·수업 기록·사진을 모두 지울까요? 백업이 없으면 되돌릴 수 없어요.'))return;if(!confirm('정말 지울까요?'))return;const db=D.db,st=(D.cfg||{}).syncToken||'';D=blank();D.db=db;D.cfg.syncToken=st;D.ui.tab='set';IDB.clear().catch(()=>{});render();toast('모두 지웠어요.')},
   pinSave(){const el=$('#pinset');const p=String(el?el.value:'').replace(/\D/g,'');D.cfg=D.cfg||{};D.cfg.pin=p;save();render();toast(p?'앱 잠금 PIN을 저장했어요.':'앱 잠금을 껐어요.')}
 };
-Object.assign(A,SYNC_ACT);
+Object.assign(A,SYNC_ACT,OPS_ACT);
 const C={
   selMem(t){D.ui.mid=t.value;render()},selRt(t){D.ui.rt=t.value;render()},lexSel(t){D.ui.lex=t.value;render()},
   chRt(t){const s=curS();if(s.items.length&&!confirm('루틴을 바꾸면 지금 적은 운동 목록이 새 루틴으로 바뀌어요. 바꿀까요?')){render();return}applyRt(s,t.value);render()},
