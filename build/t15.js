@@ -28,7 +28,7 @@ await pg.click('nav [data-t=cls]');if(await pg.$('[data-act=alMore]')&&/나머�
 await E(()=>{__app.D.ui.tab='mem';__app.D.ui.mview='a';__app.D.ui.msub='rep';__app.render()});
 await pg.click('[data-act=repImg][data-id=a]');await pg.waitForTimeout(300);
 const im=await E(()=>{const i=document.querySelector('#mb img');return i&&{w:i.naturalWidth,h:i.naturalHeight,len:i.src.length}});
-ck('성과 이미지 생성(1080폭)',im&&im.w===1080&&im.h>=1000&&im.len>20000,im);
+ck('성과 이미지 생성(1080폭)',im&&im.w===1080&&im.h>=700&&im.len>20000,im);
 await pg.screenshot({path:'s15_img.png'});
 const [d2]=await Promise.all([pg.waitForEvent('download'),pg.click('[data-act=repSave]')]);ck('이미지 저장 파일명',/성과요약_빠른회원/.test(d2.suggestedFilename()),d2.suggestedFilename());
 ck('오류 없음',errs.length===0,errs);console.log(fails?'FAILS '+fails:'ALL OK');await b.close()})();

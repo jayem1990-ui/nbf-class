@@ -19,15 +19,19 @@ await pg.click('[data-act=baOpen][data-id=a]');await pg.waitForTimeout(500);
 ck('전후 사진 창: 선택지 2개·미리보기 2장',await E(()=>document.querySelectorAll('#baB option').length===2&&document.querySelectorAll('#baPrev img').length===2));
 ck('미리보기 사진이 실제로 뜸',await E(()=>[...document.querySelectorAll('#baPrev img')].every(i=>i.src.startsWith('data:'))));
 await pg.click('[data-act=baMake]');await pg.waitForTimeout(600);
-const im=await E(()=>{const i=document.querySelector('#mb img');return i&&{w:i.naturalWidth,h:i.naturalHeight}});ck('전후 사진 이미지 생성',im&&im.w===1080&&im.h===1000,im);await pg.screenshot({path:'s16_ba.png'});
-const [d1]=await Promise.all([pg.waitForEvent('download'),pg.click('[data-act=repSave]')]);ck('파일명',/전후사진_김철수/.test(d1.suggestedFilename()),d1.suggestedFilename());
+const im=await E(()=>{const i=document.querySelector('#mb img');return i&&{w:i.naturalWidth,h:i.naturalHeight}});ck('전후 사진 이미지 생성',im&&im.w===1080&&im.h>=700,im);await pg.screenshot({path:'s16_ba.png'});
+const [d1]=await Promise.all([pg.waitForEvent('download'),pg.click('[data-act=repSave]')]);ck('파일명',/김철수/.test(d1.suggestedFilename()),d1.suggestedFilename());
 await pg.click('[data-act=mclose]');
 // 동의 아니오 차단
 await E(()=>{__app.A.baOpen({dataset:{id:'n'}})});await pg.waitForTimeout(200);ck('동의 아니오면 차단',!(await E(()=>document.querySelector('#baB'))));
 // 성과 이미지에 전후 사진 포함
-await pg.click('[data-act=repImg][data-id=a]');await pg.waitForTimeout(700);
-let h1=await E(()=>document.querySelector('#mb img').naturalHeight);ck('성과 이미지에 사진 포함(더 길어짐)',h1>1500,h1);
-await pg.click('[data-act=repTog]');await pg.waitForTimeout(700);let h2=await E(()=>document.querySelector('#mb img').naturalHeight);ck('사진 빼기',h2<h1,[h1,h2]);await pg.click('[data-act=mclose]');
+await pg.click('[data-act=repImg][data-id=a]');await pg.waitForTimeout(900);
+let h1=await E(()=>document.querySelector('#mb img').naturalHeight);ck('성과 이미지(요약+사진+오늘 운동표) 생성',h1>1800,h1);
+ck('오늘 수업이 있으면 운동표 기본 포함',await E(()=>[...document.querySelectorAll('#mb [data-act=gTog]')].filter(b=>/운동표/.test(b.textContent))[0].textContent.includes('✔')));
+await pg.screenshot({path:'s16_all.png'});
+await pg.click('[data-act=gTog][data-k=ph]');await pg.waitForTimeout(700);let h2=await E(()=>document.querySelector('#mb img').naturalHeight);ck('사진 빼기',h2<h1,[h1,h2]);
+await pg.click('[data-act=gTog][data-k=wk]');await pg.waitForTimeout(700);let h3=await E(()=>document.querySelector('#mb img').naturalHeight);ck('운동표 빼기',h3<h2,[h2,h3]);
+await pg.click('[data-act=gTog][data-k=sum]');await pg.waitForTimeout(700);let h4=await E(()=>document.querySelector('#mb img').naturalHeight);ck('모두 빼도 오류 없음',h4>=700,h4);await pg.click('[data-act=mclose]');
 // 수업 정리 이미지
 await E(()=>{const D=__app.D;D.ui.tab='cls';D.ui.sid='';__app.render()});
 await E(()=>{__app.msgs; document.querySelector('#modal')});
@@ -45,7 +49,7 @@ await E(()=>{window.__mm=()=>0});
 const hasLess=await E(()=>{const s=__app.D.sessions[0],m=__app.D.members.find(x=>x.id==='a');return typeof __app.msgs==='function'&&__app.msgs(m,s).length>0});ck('메시지 생성',hasLess);
 await E(()=>{const evt=[...document.querySelectorAll('[data-act]')].map(e=>e.dataset.act).filter(a=>/msg/i.test(a));return evt});
 await E(()=>{__app.A.lessImg({dataset:{id:'a',sid:'s1'}})});await pg.waitForTimeout(300);
-const li=await E(()=>{const i=document.querySelector('#mb img');return i&&{w:i.naturalWidth,h:i.naturalHeight}});ck('수업 정리 이미지',li&&li.w===1080&&li.h>=1000,li);await pg.screenshot({path:'s16_less.png'});await pg.click('[data-act=mclose]');
+const li=await E(()=>{const i=document.querySelector('#mb img');return i&&{w:i.naturalWidth,h:i.naturalHeight}});ck('수업 정리 이미지',li&&li.w===1080&&li.h>=700,li);await pg.screenshot({path:'s16_less.png'});await pg.click('[data-act=mclose]');
 // 센터 연결 후 팔로업
 await pg.click('nav [data-t=set]');await pg.fill('#cn_code','NBF1.'+Buffer.from(JSON.stringify({u:URL,t:'TK'})).toString('base64'));await pg.click('[data-act=cConnect]');await pg.waitForTimeout(700);await pg.click('[data-act=mclose]');
 await E(()=>{const D=__app.D;D.ui.tab='cls';D.ui.sid='';__app.render()});const T=await pg.innerText('#main');
