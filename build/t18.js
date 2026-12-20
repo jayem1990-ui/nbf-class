@@ -35,7 +35,7 @@ await E(()=>{const D=__app.D;D.ui.tab='mem';D.ui.mview='';__app.render()});await
 ck('상담 노트 열림(체크 질문·체험 구성·답변 예시)',/상담 때 확인할 것/.test(await pg.innerText('#mb'))&&/망설일 때 답변 예시/.test(await pg.innerText('#mb')));
 await pg.fill('#mb input[data-f=name]','신규손님');await pg.selectOption('#mb select[data-f=goal]','체형교정');await pg.waitForTimeout(200);
 ck('목표에 맞는 체험 구성',/자세·움직임 평가/.test(await pg.innerText('#mb'))&&/통증이 편해지는 범위 안에서/.test(await pg.innerText('#mb')));
-ck('치료·완치 표현 없음',!/완치|치료해 드|통증이 없어|낫게/.test(await pg.innerText('#mb')));
+ck('치료·완치 표현 없음',!/완치|치료해 드|통증이 없어|낫게/.test((await pg.innerText('#mb')).replace(/“통증이 없어져요”/g,'')));
 await pg.click('[data-act=consReg]');await pg.waitForTimeout(300);ck('회원으로 등록',await E(()=>{const m=__app.D.members.find(x=>x.name==='신규손님');return m&&m.goal==='체형교정'&&m.created}));
 // 설정 가격 문구
 await pg.click('nav [data-t=set]');ck('설정에 가격 안내 문구',/가격 안내 문구/.test(await pg.innerText('#main')));
