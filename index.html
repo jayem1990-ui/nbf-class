@@ -855,6 +855,20 @@ function partSetsHtml(m){const W=partSets(m);if(!W.length)return '';const tot={}
   const row=(t,o)=>`<tr><td>${t}</td>${PSP.map(p=>`<td style="${col(p,o[p])}">${o[p]||''}</td>`).join('')}<td><b>${ratio(o)}</b></td></tr>`;
   return `<h3>부위별 세트 수 <span class="sub">본운동 · 세트 운동은 종목별로 나눠서 셈</span></h3><div class="card"><div class="tw"><table><tr><th>주차</th>${PSP.map(p=>`<th>${p}</th>`).join('')}<th>등:밀기</th></tr>${W.map((o,i)=>row((i+1)+'주차',o||{})).join('')}${row('합계',tot)}</table></div>
    <div class="note">세트 색 (하체·가슴·등·어깨, 시니어·재활 기준): 🟨 1~3세트 부족 · 🟩 4~15세트 적정 · 🟧 16세트 이상 많음. 등:밀기 1.0 이상이면 당기기 충분 (라운드숄더 1.0~1.5 권장) · 후면:전면 1 미만이면 둔근·햄스트링 보강</div></div>`}
+/* 시트 기록 가져오기 (기존 기록은 그대로, 없는 수업만 더함) */
+function importSheet(j){const nz=s=>String(s||'').replace(/[\s·,.\/()]/g,''),AL={'세민':'윤세민','정민':'조정민'};
+  const find=nm=>{const k=nz(nm),a=nz(AL[nm]);let m=D.members.find(x=>nz(x.name)===k)||(a&&D.members.find(x=>nz(x.name)===a));if(m)return m;
+    const c=D.members.filter(x=>{const q=nz(x.name);return q.length>=2&&k.length>=2&&(q.includes(k)||k.includes(q))});return c.length===1?c[0]:null};
+  const names=Object.keys(j.members||{}),tot=names.reduce((a,n)=>a+j.members[n].length,0);
+  if(!confirm(`시트 기록 ${names.length}명 · 수업 ${tot}회를 앱에 더할까요?\n(지금 앱 기록은 지우지 않고, 없는 수업만 더해요)`))return;
+  let add=0,skip=0;const nw=[];
+  names.forEach(nm=>{let m=find(nm);if(!m){m={id:uid(),name:nm,goal:'',memo:'',body:[],caut:[],age:'',rhr:'',total:'',created:today()};D.members.push(m);nw.push(nm)}
+    j.members[nm].forEach(x=>{const id='sh_'+m.id+'_'+x.no;
+      if(D.sessions.some(s=>s.id===id||(s.src!=='sheet'&&s.mid===m.id&&s.date===x.date&&s.items.length))){skip++;return}
+      D.sessions.push({id,mid:m.id,date:x.date,ct:Date.parse(x.date)||0,routine:x.routine||'',purpose:x.purpose||'',cond:x.cond||'',rpe:x.rpe||'',pre:x.pre||'',post:x.post||'',note:x.note||'',good:x.good||'',
+        items:(x.items||[]).map(i=>Object.assign({sec:'본운동',p:'',n:'',set:'',kg:'',reps:'',rir:'',t:'',int:'',done:'',memo:''},i)),hw:(x.hw||[]).map(h=>Object.assign({p:'',n:'',set:'',t:'',reps:'',cue:''},h)),hwf:x.hwf||'',hwd:x.hwd||'',ph:[],src:'sheet'});add++})});
+  migrate();reindex();render();if(typeof save==='function')save();
+  alert(`시트 기록을 가져왔어요.\n· 더한 수업 ${add}회\n· 이미 있어서 건너뜀 ${skip}회`+(nw.length?`\n· 앱에 없어서 새로 만든 회원: ${nw.join(', ')}`:''))}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
@@ -1457,7 +1471,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.chg)return C[t.dataset.chg](t);
   if(t.dataset.o==null)return;R[t.dataset.o][t.dataset.f]=t.type==='checkbox'?t.checked:t.value;dirty();if(t.dataset.up)U[t.dataset.up](t);if(t.dataset.re)render();else save()});
 async function addPhotos(files){const a=phArr(PHT);if(!a)return;let n=0;for(const f of [...files]){if(PHT[0]==='s'&&a.length>=12){toast('사진은 수업당 12장까지예요.');break}try{const lm=f.lastModified>1e12&&f.lastModified<=Date.now()?f.lastModified:Date.now(),id='p_'+lm.toString(36)+Math.random().toString(36).slice(2,6);await IDB.put(id,await shrink(f));a.push(id);n++}catch(e){toast('사진을 저장하지 못했어요.')}}if(n){render();toast('사진 '+n+'장을 저장했어요.')}}
-function restore(file){if(!file)return;const fr=new FileReader();fr.onerror=()=>alert('파일을 읽지 못했어요. 파일을 다시 내려받아 시도해 주세요.');fr.onload=async()=>{try{const j=JSON.parse(String(fr.result).replace(/^\uFEFF/,''));if(j.app==='nbf-class-db'&&j.db&&Array.isArray(j.db.ex)){if(DB().ex.length&&!confirm(`지금 운동DB(운동 ${DB().ex.length}개 · 루틴 ${DB().routines.length}개)를 파일 내용(운동 ${j.db.ex.length}개 · 루틴 ${j.db.routines.length}개)으로 바꿀까요?`))return;D.db=j.db;reindex();render();toast(`운동 ${j.db.ex.length}개 · 루틴 ${j.db.routines.length}개를 불러왔어요.`);return}if(j.app!=='nbf-class'||!Array.isArray(j.members))throw 0;
+function restore(file){if(!file)return;const fr=new FileReader();fr.onerror=()=>alert('파일을 읽지 못했어요. 파일을 다시 내려받아 시도해 주세요.');fr.onload=async()=>{try{const j=JSON.parse(String(fr.result).replace(/^\uFEFF/,''));if(j.app==='nbf-class-db'&&j.db&&Array.isArray(j.db.ex)){if(DB().ex.length&&!confirm(`지금 운동DB(운동 ${DB().ex.length}개 · 루틴 ${DB().routines.length}개)를 파일 내용(운동 ${j.db.ex.length}개 · 루틴 ${j.db.routines.length}개)으로 바꿀까요?`))return;D.db=j.db;reindex();render();toast(`운동 ${j.db.ex.length}개 · 루틴 ${j.db.routines.length}개를 불러왔어요.`);return}if(j.app==='nbf-class-import'&&j.members&&!Array.isArray(j.members)){importSheet(j);return}if(j.app!=='nbf-class'||!Array.isArray(j.members))throw 0;
     if(!confirm(`백업(${(j.at||'').slice(0,10)}) 회원 ${j.members.length}명 · 수업 ${j.sessions.length}회로 지금 기록을 바꿀까요?`))return;
     D.members=j.members;D.sessions=j.sessions;D.fav=j.fav||{};D.db=j.db||null;if(j.ph)for(const k of Object.keys(j.ph))await IDB.put(k,j.ph[k]);migrate();reindex();render();toast('복원했어요.')}catch(e){alert('수업노트 백업 파일이나 운동DB 파일이 아니에요.')}};fr.readAsText(file)}
 /* 예전 버전 기록 맞추기 */
