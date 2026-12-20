@@ -450,3 +450,15 @@ function hwFavHtml(s){const have=new Set((s.hw||[]).map(x=>x.n)),L=hwFav(s.mid).
 PRO_ACT.hwFavAdd=function(b){const s=curS();if(!s)return;const x=hwFav(s.mid).find(y=>y.n===b.dataset.n);if(!x)return;(s.hw=s.hw||[]).push(Object.assign({},x));save();render()};
 
 PRO_ACT.absAsk=function(b){const m=mem(b.dataset.id);if(m){m.absAsk=today();save();render();toast('연락함으로 표시했어요. 2주 뒤에 다시 보여요.')}};
+
+// 기록 빠르게: 자주 쓰는 문구 칩 → 누르면 글칸에 덧붙임 (다시 누르면 빼기)
+const NOTEQ=['수면 부족','야근·피로','식사 불규칙','회식·음주','스트레스','근육통 있음','생리 기간','컨디션 좋음'];
+const GOODQ=['자세가 안정적이었어요','무게를 올렸어요','불편감 없이 마쳤어요','움직임 범위가 넓어졌어요','호흡이 좋아졌어요','끝까지 집중하셨어요','과제를 잘 해 오셨어요'];
+const txParts=v=>String(v||'').split(/\s*\/\s*/).filter(Boolean);
+function txChips(o,f,L){const on=new Set(txParts(o[f]));return `<div class="chips" style="margin-top:6px">${L.map(x=>`<button class="chip ${on.has(x)?'on':''}" data-act="txQ" data-o="${ref(o)}" data-f="${f}" data-v="${h(x)}">${h(x)}</button>`).join('')}</div>`}
+PRO_ACT.txQ=function(b){const o=R[b.dataset.o],f=b.dataset.f,v=b.dataset.v;if(!o)return;const a=txParts(o[f]);o[f]=(a.includes(v)?a.filter(x=>x!==v):a.concat(v)).join(' / ');save();render()};
+const PAREA=['목','어깨','등·날개뼈','허리','골반·엉덩이','무릎','발목','손목·팔꿈치'];
+// 부위별 불편감 요약: 처음 4회 vs 최근 4회 등장 횟수와 평균 NRS
+function areaSum(m){const ss=sessAsc(m.id).filter(s=>s.pa);if(ss.length<2)return [];const c={};ss.forEach((s,i)=>txParts(s.pa).forEach(a=>{(c[a]=c[a]||[]).push({i,pre:num(s.pre)})}));
+  return Object.entries(c).map(([a,L])=>{const f=L.filter(x=>x.i<4).length,l=L.filter(x=>x.i>=ss.length-4).length,p=avg(L.map(x=>x.pre).filter(x=>x!=null));return {a,n:L.length,f,l,p}}).sort((x,y)=>y.n-x.n)}
+function areaCard(m){const A=areaSum(m);if(!A.length)return '';return `<h3>📍 불편한 부위 기록</h3><div class="card">${A.map(x=>kv(x.a,`${x.n}회 기록${x.p!=null?' · 수업 전 평균 '+fmt(x.p):''} ${sessAsc(m.id).filter(s=>s.pa).length>=8?`<span class="sub">(처음 4회 중 ${x.f}회 → 최근 4회 중 ${x.l}회)</span>`:''}`)).join('')}<div class="note">수업 기록의 ‘불편한 부위’를 모은 거예요. 최근에 덜 나오면 좋아지는 신호로 볼 수 있지만, 진단은 아니에요.</div></div>`}
