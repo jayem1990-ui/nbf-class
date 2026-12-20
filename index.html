@@ -353,7 +353,13 @@ const rv=m=>{m.reval=m.reval&&m.reval.cols?m.reval:{cols:[],m0:{},gi:'',gt:'',me
 const mph=m=>m.ph||(m.ph={card:[],rv:[]});
 function vMem(){const m=mem(D.ui.mview);if(m)return vMemD(m);
   $('#main').innerHTML=`<div class="row" style="margin-bottom:10px"><h2 class="grow" style="margin:0">회원 ${D.members.length}명</h2><button class="btn s o" data-act="consultOpen">🆕 상담 노트</button><button class="btn s" data-act="memNew">+ 회원 등록</button></div>
-  ${totCard()}${D.members.length>5?memBar():''}<div class="card">${D.members.length?memSorted().map(m=>{const n=sessAsc(m.id).length,r=remain(m),t=tg(m);return `<div class="li" data-act="memOpen" data-id="${m.id}"><div class="grow"><div class="nm">${stDot(m)}${h(m.name)} <span class="sub">${h(m.goal||'')}</span></div><div class="sub">${n}회 진행${r!=null?' · 남은 '+r+'회':''}</div><div>${t.c.map(x=>`<span class="tag r">🚫 ${h(x)}</span>`).join('')}${t.b.map(x=>`<span class="tag">${h(x)}</span>`).join('')}</div></div><span class="sub">›</span></div>`}).join('')+'<div class="note">🔴 횟수 소진 · 🟠 남은 4회 이하 · 🔶 2주 이상 미방문</div>':'<div class="empty">회원을 등록하면 상담카드·수업 기록·리포트를 회원별로 관리할 수 있어요.</div>'}</div>`}
+  ${totCard()}${D.members.length>5?memBar():''}<div class="card" id="meml">${memListHtml()}</div>`}
+function memListCore(){const L=memSorted();if(D.members.length&&!L.length&&(D.ui.mq||'').trim())return `<div class="empty">‘${h(D.ui.mq.trim())}’ 회원이 수업노트에 없어요.</div>`;return D.members.length?L.map(m=>{const n=sessAsc(m.id).length,r=remain(m),t=tg(m);return `<div class="li" data-act="memOpen" data-id="${m.id}"><div class="grow"><div class="nm">${stDot(m)}${h(m.name)} <span class="sub">${h(m.goal||'')}</span></div><div class="sub">${n}회 진행${r!=null?' · 남은 '+r+'회':''}</div><div>${t.c.map(x=>`<span class="tag r">🚫 ${h(x)}</span>`).join('')}${t.b.map(x=>`<span class="tag">${h(x)}</span>`).join('')}</div></div><span class="sub">›</span></div>`}).join('')+'<div class="note">🔴 횟수 소진 · 🟠 남은 4회 이하 · 🔶 2주 이상 미방문</div>':'<div class="empty">회원을 등록하면 상담카드·수업 기록·리포트를 회원별로 관리할 수 있어요.</div>'}
+// 검색 중이면 센터 앱에만 있는 회원도 같이 보여줘요 (바로 수업노트에 추가)
+function memListHtml(){const q=(D.ui.mq||'').trim();let x='';
+  if(q&&typeof cHas==='function'&&cHas()){const C=CC.mem.filter(c=>nameHit(c.name,q)&&!D.members.some(m=>m.cid===c.cid));
+    if(C.length)x=`<div class="nm" style="margin-top:12px">🏢 센터 앱에만 있는 회원 <span class="sub">${C.length}명</span></div>${C.map(c=>`<div class="li" style="cursor:default"><div class="grow"><div class="nm">${h(c.name)}${c.st==='종료'?' <span class="sub">(종료)</span>':''}</div><div class="sub">남은 ${c.rem}회</div></div><button class="mini" data-act="cAdd" data-cid="${h(c.cid)}">수업노트에 추가</button></div>`).join('')}`}
+  return memListCore()+x}
 function tagBox(m){const t=tg(m),L=DB().lists;return `<label>체형 태그 <span class="sub">(상담카드에서 자동 감지 + 직접 추가)</span></label>${tgl(m,'body',bodyTags(),'',t.ab)}<label style="margin-top:10px">주의 대상</label>${tgl(m,'caut',L.caut,'red',t.ac)}`}
 function top3Html(m){const t=tg(m);if(!t.b.length&&!t.c.length)return '<div class="note">상담카드를 채우거나 태그를 직접 고르면 회원에게 맞는 루틴을 추천해 드려요.</div>';
   const rk=rtRank(m);return rk.slice(0,3).map((r,i)=>`<div class="li" data-act="rtOpen" data-n="${h(r.name)}"><div class="grow"><div class="nm">${i+1}. ${h(r.name)} <span class="sub">${r.score}점</span></div><div class="sub">체형 맞춤 ${r.fit} · 주의 ${r.hit} · 본운동 ${r.n}종</div><div class="sub">${h(r.memo)}</div></div><span class="sub">›</span></div>`).join('')+
@@ -820,7 +826,11 @@ PRO_ACT.monSum=function(){MSM=today().slice(0,7);openM('📋 월말 정리',monS
 PRO_ACT.msMove=function(b){MSM=shiftMon(MSM,+b.dataset.d);$('#mb').innerHTML=monSumHtml()};
 
 // 회원 목록 검색·정렬
-function memSorted(){const q=(D.ui.mq||'').trim().toLowerCase(),k=D.ui.msort||'';let L=D.members.filter(m=>!q||String(m.name||'').toLowerCase().includes(q));
+// 초성 검색: 'ㅈㅇ' → 정아. 띄어쓰기 무시
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const choOf=s=>[...String(s||'')].map(c=>{const k=c.charCodeAt(0)-0xAC00;return k>=0&&k<11172?CHO[Math.floor(k/588)]:c}).join('');
+function nameHit(name,q){const n=String(name||'').replace(/\s+/g,'').toLowerCase(),k=String(q||'').replace(/\s+/g,'').toLowerCase();if(!k)return true;if(n.includes(k))return true;return /^[ㄱ-ㅎ]+$/.test(k)&&choOf(n).includes(k)}
+function memSorted(){const q=(D.ui.mq||'').trim().toLowerCase(),k=D.ui.msort||'';let L=D.members.filter(m=>!q||nameHit(m.name,q));
   const last=m=>{const l=sessOf(m.id)[0];return l?l.date:''},rv=m=>{const r=remain(m);return r==null?999:r};
   if(k==='remain')L=L.slice().sort((a,b)=>rv(a)-rv(b));else if(k==='recent')L=L.slice().sort((a,b)=>last(b).localeCompare(last(a)));else if(k==='old')L=L.slice().sort((a,b)=>(last(a)||'9').localeCompare(last(b)||'9'));else if(k==='name')L=L.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko'));
   return L}
@@ -1571,7 +1581,7 @@ const U={
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=A[b.dataset.act];if(f)f(b)});
 document.addEventListener('input',e=>{const t=e.target;
-  if(t.dataset.inp==='memq'){D.ui.mq=t.value;render();const e=document.querySelector('[data-inp=memq]');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}return}
+  if(t.dataset.inp==='memq'){D.ui.mq=t.value;const l=$('#meml');if(l)l.innerHTML=memListHtml();return}
   if(t.dataset.inp==='pkq'){PK.q=t.value;$('#pkl').innerHTML=pkList();return}
   if(t.dataset.inp==='exq'){D.ui.ex.q=t.value;exList();save();return}
   if(t.dataset.o==null||t.tagName==='SELECT'||t.type==='checkbox'||t.type==='date')return;R[t.dataset.o][t.dataset.f]=t.value;dirty();if(t.dataset.up)U[t.dataset.up](t);save()});
