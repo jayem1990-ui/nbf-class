@@ -186,3 +186,9 @@ PRO_ACT.trFr=function(b){C3.fr=+b.dataset.v;$('#mb').innerHTML=consultHtml()};
 PRO_ACT.trImg=function(){if(!(C3.ok||C3.fix)){toast('좋은 점이나 개선할 점을 한 줄 이상 적어 주세요.');return}const cv=drawTrial();REPIMG={name:C3.name||'체험',fn:'체험결과',cvs:[cv],sid:''};
   openM('📄 체험 결과 · '+(C3.name||''),()=>`<img src="${cv.toDataURL('image/png')}" style="width:100%;border-radius:10px"><div class="row" style="margin-top:10px"><button class="btn grow" data-act="repShare">카톡 등으로 보내기</button><button class="btn o grow" data-act="repSave">이미지 저장</button></div><button class="btn o w" style="margin-top:8px" data-act="consBack">‹ 상담 노트로 돌아가기 (입력 유지)</button>`)};
 PRO_ACT.consBack=function(){openM('🆕 신규 상담 · 체험수업 노트',consultHtml)};
+
+// 운동별 지난 3번 기록 (증량 판단용)
+function hist3(s,it){if(!it.n)return '';const L=logOf(s.mid),si=sessAsc(s.mid).findIndex(x=>x.id===s.id),r=[];
+  for(let j=L.length-1;j>=0&&r.length<3;j--){const x=L[j];if((si<0||x.si<si)&&x.i.n===it.n&&(String(x.i.kg||'').trim()!==''||x.i.reps))r.push(x)}
+  if(!r.length)return '';const rec=r[0].rec;
+  return `<div class="sub" style="margin-top:4px">📜 지난 기록 ${r.map(x=>`<span style="white-space:nowrap">${md(x.s.date)} <b>${h(x.i.kg||'-')}kg×${h(x.i.reps||'-')}${x.i.set?'×'+h(x.i.set):''}</b>${x.i.rir!==''&&x.i.rir!=null?' R'+h(x.i.rir):''}</span>`).join(' · ')}${rec==='증량'?' <span class="tag g">→ 증량 고려</span>':rec==='통증'?' <span class="tag r">→ 무게 유지·낮춤</span>':''}</div>`}
