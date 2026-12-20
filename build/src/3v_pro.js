@@ -130,7 +130,7 @@ function memSorted(){const q=(D.ui.mq||'').trim().toLowerCase(),k=D.ui.msort||''
   if(k==='remain')L=L.slice().sort((a,b)=>rv(a)-rv(b));else if(k==='recent')L=L.slice().sort((a,b)=>last(b).localeCompare(last(a)));else if(k==='old')L=L.slice().sort((a,b)=>(last(a)||'9').localeCompare(last(b)||'9'));else if(k==='name')L=L.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko'));
   return L}
 function memBar(){const k=D.ui.msort||'',b=(v,t)=>`<button class="chip ${k===v?'on':''}" data-act="mSort" data-v="${v}">${t}</button>`;
-  return `<div class="card"><input placeholder="🔎 회원 이름 검색" value="${h(D.ui.mq||'')}" data-inp="memq"><div class="chips" style="margin-top:8px">${b('','등록순')}${b('name','이름순')}${b('remain','남은 횟수 적은 순')}${b('recent','최근 수업 순')}${b('old','오래 안 온 순')}</div></div>`}
+  return `<div class="card"><input placeholder="🔎 회원 이름 검색" value="${h(D.ui.mq||'')}" data-inp="memq"><div class="chips" style="margin-top:8px">${b('','등록순')}${b('name','이름순')}${b('remain','남은 횟수 적은 순')}${b('recent','최근 수업 순')}${b('old','오래 안 온 순')}<button class="chip ${D.ui.mact?'on':''}" data-act="mAct">재등록 안 함 숨기기</button></div></div>`}
 PRO_ACT.mSort=function(b){D.ui.msort=b.dataset.v;render()};
 // 재등록 상담: 다음 12주 계획 (통증 관리 → 가동성 → 안정화 → 강화 → 목표 운동)
 const STG=[['통증 관리·움직임 회복','불편한 동작을 줄이고 통증 없는 범위에서 움직이기 · 호흡·릴리즈·가벼운 활성화'],
@@ -437,3 +437,12 @@ function drawCase(m){const P=report(m),T=tg(m).b.slice(0,3),cv=document.createEl
   c.fillStyle='#888';c.font='24px sans-serif';wrapTxt(c,'※ 회원 동의 후 공개한 개인 기록이에요. 같은 결과를 보장하지 않으며 의학적 진단·치료를 대신하지 않아요.',70,1268,940,34);return cv}
 PRO_ACT.caseImg=function(b){const m=mem(b.dataset.id);if(!m)return;const cv=drawCase(m);REPIMG={name:'사례',fn:'사례카드',cvs:[cv],sid:''};
   openM('📷 인스타 사례 카드',()=>`<img src="${cv.toDataURL('image/png')}" style="width:100%;border-radius:10px"><div class="row" style="margin-top:6px"><button class="btn grow" data-act="repShare">이미지 보내기</button><button class="btn o grow" data-act="repSave">이미지 저장</button></div><div class="note">이름은 들어가지 않아요. 올리기 전에 회원님 동의를 꼭 받아 주세요.</div>`)};
+
+PRO_ACT.mAct=function(){D.ui.mact=!D.ui.mact;render()};
+
+// 자주 낸 홈 과제 칩: 이 회원 → 센터 전체 순으로 많이 낸 과제 8개 (최근 값 그대로)
+function hwFav(mid){const c={},last={};sessAsc(mid).concat(D.sessions).forEach((s,ix)=>(s.hw||[]).forEach(x=>{if(!x.n)return;c[x.n]=(c[x.n]||0)+(s.mid===mid?100:1);last[x.n]=x}));
+  return Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,8).map(n=>last[n])}
+function hwFavHtml(s){const have=new Set((s.hw||[]).map(x=>x.n)),L=hwFav(s.mid).filter(x=>!have.has(x.n));if(!L.length)return '';
+  return `<div style="margin-bottom:8px"><label>자주 낸 과제 <span class="sub">(누르면 바로 추가)</span></label><div class="chips">${L.map(x=>`<button class="chip" data-act="hwFavAdd" data-n="${h(x.n)}">+ ${h(x.n)}</button>`).join('')}</div></div>`}
+PRO_ACT.hwFavAdd=function(b){const s=curS();if(!s)return;const x=hwFav(s.mid).find(y=>y.n===b.dataset.n);if(!x)return;(s.hw=s.hw||[]).push(Object.assign({},x));save();render()};
