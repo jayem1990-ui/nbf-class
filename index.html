@@ -305,11 +305,11 @@ function vEdit(s){const m=mem(s.mid)||{id:'',name:'(삭제된 회원)'},no=noOf(
    ${fld('일상 기록 · 코멘트',txa(s,'note',{ph:'수면·식사·컨디션·특이사항'}))}
    <div class="fld" style="margin-top:10px"><label>😊 오늘 좋았던 점 <span class="sub">(수업 정리 메시지·이미지에 들어가요)</span></label>${txa(s,'good',{ph:'예: 스쿼트 때 무릎 모임이 줄었어요 / 계단이 편해졌다고 하셨어요'})}<button class="mini" style="margin-top:6px" data-act="voice" data-o="${ref(s)}" data-f="good">🎤 말로 입력</button></div></div>
   <div class="card"><label>통증 (수업 전) NRS</label>${nrs(s,'pre')}<label style="margin-top:10px">통증 (수업 후) NRS</label>${nrs(s,'post')}${painText(s)?`<div class="bx ${painD(s)>0?'r':''}">통증 변화: ${painText(s)}</div>`:''}</div>`;
-  if(prevHw.length||no>1)o+=`<div class="card"><div class="nm">🏠 지난 과제 수행</div>${prevHw.length?`<div class="sub">${prevHw.map(x=>h(x.n)).join(' · ')}</div>`:''}<div style="margin-top:8px">${pick(s,'hwd',HWD)}</div></div>`;
+  if(prevHw.length||no>1)o+=`<div class="card"><div class="nm">🏠 지난 과제 수행</div>${prevHw.length?`<div class="sub">${prevHw.map(x=>h(x.n)).join(' · ')}</div>`:'<div class="sub">지난 수업에 적은 과제는 없어요. 말로 준 과제가 있었다면 골라 주세요.</div>'}<div style="margin-top:8px">${pick(s,'hwd',HWD)}</div></div>`;
   SECS.forEach(sec=>{const idx=s.items.map((it,ix)=>[it,ix]).filter(p=>p[0].sec===sec);
     o+=`<div class="sec" id="es_${sec}"><span>${SECI[sec]} ${sec} <span class="sub">${idx.length}종목</span></span>${sec==='본운동'?'<button class="btn s o" data-act="fillAll">지난 값 모두 채우기</button>':sec==='홈과제'?'':'<button class="btn s o" data-act="doneAll" data-sec="'+sec+'">모두 ✔</button>'}<button class="btn s o" data-act="add" data-sec="${sec}">+ 추가</button></div>`+(idx.length?idx.map(p=>itCard(s,m,p[0],p[1])).join(''):'<div class="note">운동을 추가해 주세요.</div>');
     if(sec==='본운동'){const v=sessVol(s),r=sessRir(s);o+=`<div class="card" id="tot"><div class="row"><div class="grow"><div class="sub">Total Volume</div><div class="big">${fmt(v,0)}</div></div><div class="grow"><div class="sub">평균 RIR</div><div class="big">${r==null?'-':fmt(r)}</div></div></div></div>`}});
-  o+=`<div class="sec" id="es_hw"><span>🏠 이번 홈 과제</span><button class="btn s o" data-act="add" data-sec="홈과제">+ 추가</button></div><div class="card">${fld('과제 빈도',pick(s,'hwf',HWF))}
+  o+=`<div class="sec" id="es_hw"><span>🏠 이번 홈 과제</span>${prevHw.length&&!s.hw.length?`<button class="btn s o" data-act="hwCopy">지난 과제 그대로</button>`:''}<button class="btn s o" data-act="add" data-sec="홈과제">+ 추가</button></div><div class="card">${fld('과제 빈도',pick(s,'hwf',HWF))}
    ${(s.hw||[]).map((x,i)=>`<div style="border-top:1px solid var(--ln);padding-top:8px;margin-top:8px"><div class="row"><div class="grow"><span class="nm">${h(x.n)}</span> <span class="sub">${h(x.p)}</span></div><button class="mini d" data-act="hwDel" data-i="${i}">삭제</button></div>
      ${qkOn()?`<div style="margin-top:6px">${qkSub(x,0)}</div>`:`<div class="grid g3" style="margin-top:6px">${fld('SET',sel(x,'set',[1,2,3,4,5,6],'-',{nore:1}))}${fld('시간',sel(x,'t',['30s','60s','90s','120s','150s','180s'],'-',{nore:1}))}${fld('횟수',sel(x,'reps',[5,8,10,12,15,20],'-',{nore:1}))}</div>`}${fld('방법·큐잉 (고쳐 써도 돼요)',txa(x,'cue'))}</div>`).join('')||'<div class="note">과제 운동을 추가하면 회원 메시지에 함께 들어가요.</div>'}</div>
   <div class="sec" id="es_ph"><span>📷 사진 <span class="sub">${(s.ph||[]).length}/12</span></span><button class="btn s o" data-act="phAdd" data-t="s:${s.id}">+ 사진</button></div><div class="card">${(s.ph||[]).length?`<div class="phs">${s.ph.map(id=>phImg(id,'s:'+s.id)).join('')}</div>`:'<div class="note">자세·동작 사진을 12장까지 남길 수 있어요.</div>'}</div>
@@ -957,6 +957,7 @@ function importSheet(j){const nz=s=>String(s||'').replace(/[\s·,.\/()]/g,''),AL
 function totCard(){const n=D.members.filter(m=>!(num(m.total)>0)).length;if(!n)return '';
   return `<div class="card" style="border:1.5px solid #f0c36d"><div class="nm">🧮 등록 횟수가 빈 회원 ${n}명</div><div class="note">등록 횟수를 넣어야 남은 횟수 · 재등록 알림 · 소진 표시(🔴🟠)가 켜져요.</div><button class="btn w" style="margin-top:8px" data-act="totOpen">한 화면에서 한꺼번에 넣기</button></div>`}
 Object.assign(PRO_ACT,{
+  hwCopy(){const s=curS();if(!s)return;const a=sessAsc(s.mid),i=a.findIndex(x=>x.id===s.id),p=i>0?a[i-1]:null;if(!p||!(p.hw||[]).length)return;s.hw=JSON.parse(JSON.stringify(p.hw));if(!s.hwf)s.hwf=p.hwf||'';save();render();toast('지난 과제 '+s.hw.length+'개를 그대로 넣었어요')},
   allS(e){D.ui.allS=e.dataset.id;render()},
   totOpen(){const L=D.members.slice().sort((a,b)=>(num(a.total)>0)-(num(b.total)>0)||a.name.localeCompare(b.name,'ko'));
     openM('🧮 등록 횟수 넣기',()=>`<div class="note">이번 등록권의 총 횟수를 넣어 주세요 (예: 24). 재등록했다면 이전 횟수까지 합친 누적 횟수로 넣어요. 진행 횟수는 앱 기록 기준이에요.</div>
@@ -1318,7 +1319,7 @@ function monthCard(){const k=curMon(),cur=k===today().slice(0,7),S=D.sessions.fi
   const ren=[].concat(...D.members.map(m=>{const c=cm(m);if(c){const ps=c.passes.slice().sort((a,b)=>a.date.localeCompare(b.date));return ps.slice(1).filter(p=>p.date.slice(0,7)===k)}return (m.renew||[]).filter(x=>(x.date||'').slice(0,7)===k)})).length;
   const pend=D.members.filter(m=>remain(m)!=null&&remain(m)<=0).length,wait=D.members.filter(m=>{const r=remain(m);return r!=null&&r>0&&r<=8}).length;
   const pre=avg(S.map(s=>num(s.pre)).filter(x=>x!=null)),post=avg(S.map(s=>num(s.post)).filter(x=>x!=null)),vols=S.reduce((t,s)=>t+sessVol(s),0);
-  const hws=S.map(s=>s.hwd).filter(Boolean),hw=hws.length?hws.reduce((t,x)=>t+(x[0]==='✔'?1:x[0]==='△'?.5:0),0)/hws.length:null;
+  const hws=S.map(s=>s.hwd).filter(Boolean),hw=hws.length>=3?hws.reduce((t,x)=>t+(x[0]==='✔'?1:x[0]==='△'?.5:0),0)/hws.length:null;
   const gone=cur?D.members.filter(m=>{const l=sessOf(m.id)[0];return l&&daysSince(l.date)>=14}).length:null;
   return `<div class="row" style="margin:18px 2px 8px"><h3 class="grow" style="margin:0">📊 월간 숫자</h3><button class="mini" data-act="monGo" data-d="-1">‹</button><b>${k.replace('-','.')}</b><button class="mini" data-act="monGo" data-d="1">›</button></div>
   <div class="card">${kv('수업 횟수',S.length+'회')}${kv('수업한 회원',act+'명')}${kv('신규 회원 (목표 5명)',`${nw}명 <span class="${nw>=5?'up':'sub'}">${nw>=5?'✅ 달성':'목표까지 '+(5-nw)+'명'}</span>`)}${kv('재등록 완료',ren+'건')}
