@@ -65,20 +65,21 @@ async function composeImg(){const m=mem(G.mid),P=report(m),W=1080,cv0=document.c
   const s=G.wk?D.sessions.find(x=>x.id===G.wk):null;let pair=null;
   if(G.ph&&G.a&&G.b){try{pair=await pairOf(G.a,G.b)}catch(e){}}
   c.fillStyle='#f4f3f0';c.fillRect(0,0,W,6000);c.fillStyle='#53707f';c.fillRect(0,0,W,300);c.fillStyle='#ffd84d';c.fillRect(0,300,W,10);c.textBaseline='alphabetic';c.fillStyle='#fff';
-  const ttl=G.sum?'운동 기록 요약':(pair&&!s)?'자세 사진 비교':'수업 정리';c.font='bold 40px sans-serif';c.fillText(CENTER+' '+ttl,70,110);c.font='bold 76px sans-serif';c.fillText(m.name+' 회원님',70,215);
-  c.font='34px sans-serif';const sub=G.sum&&P.n?`${P.from.replace(/-/g,'.')} ~ ${P.to.replace(/-/g,'.')} · ${P.weeks}주 · ${P.n}회 운동`:s?s.date.replace(/-/g,'.')+' 수업':today().replace(/-/g,'.');c.fillText(sub,70,268);
+  const ttl=G.mon?'월간 변화 리포트':G.sum?'운동 기록 요약':(pair&&!s)?'자세 사진 비교':'수업 정리';c.font='bold 40px sans-serif';c.fillText(CENTER+' '+ttl,70,110);c.font='bold 76px sans-serif';c.fillText(m.name+' 회원님',70,215);
+  c.font='34px sans-serif';const sub=G.mon?monLab(G.mon):G.sum&&P.n?`${P.from.replace(/-/g,'.')} ~ ${P.to.replace(/-/g,'.')} · ${P.weeks}주 · ${P.n}회 운동`:s?s.date.replace(/-/g,'.')+' 수업':today().replace(/-/g,'.');c.fillText(sub,70,268);
   let y=390;const notes=[];
   if(G.sum){y=drawSum(c,y,m);notes.push('수업 기록을 바탕으로 한 개인별 변화 요약이에요. 의학적 진단이나 치료 효과를 의미하지 않아요. 통증이 계속되면 의료진 상담을 권해요.')}
+  if(G.mon){y=drawMon(c,y,m,G.mon);notes.push('수업 기록을 바탕으로 한 월간 요약이에요. 의학적 진단이나 치료 효과를 의미하지 않아요.')}
   if(pair){if(y>390)y+=30;y=drawPair(c,y,pair);notes.push('같은 자세·각도로 찍은 기록 사진이에요. 보이는 변화는 사진 조건에 따라 달라질 수 있어요.')}
-  if(s){if(y>390)y+=30;y=drawWork(c,y,s);if(!notes.length)notes.push('오늘도 수고 많으셨어요. 운동 후 통증이나 불편한 느낌이 있으면 편하게 말씀해 주세요.')}
+  if(s){if(y>390)y+=30;if(G.sp&&!consentNo(m))y=await drawSess(c,y,s);y=drawWork(c,y,s);y=drawGood(c,y,s);if(!notes.length)notes.push('오늘도 수고 많으셨어요. 운동 후 통증이나 불편한 느낌이 있으면 편하게 말씀해 주세요.')}
   if(y<=390){c.fillStyle='#666';c.font='32px sans-serif';y=wrapTxt(c,'위의 버튼에서 넣을 내용을 골라 주세요.',70,y+50,940,48)}
   c.fillStyle='#888';c.font='25px sans-serif';const fy=wrapTxt(c,'※ '+notes.join(' '),70,y+50,940,36);
   const H=Math.max(700,fy+40),cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(cv0,0,0,W,H,0,0,W,H);return cv}
 async function showImg(){const m=mem(G.mid);if(!m)return;const L=mPhotos(m),can=L.length>=2&&!consentNo(m);if(!can)G.ph=false;
   if(can&&!G.a){G.a=L[0];G.b=L[L.length-1]}
   const cv=await composeImg(),ses=sessOf(m.id).slice(0,12),tb=(k,t)=>`<button class="btn s${G[k]?'':' o'}" data-act="gTog" data-k="${k}">${G[k]?'✔ ':''}${t}</button>`;
-  REPIMG={name:m.name,fn:G.sum?'성과요약':(G.ph&&!G.wk)?'전후사진':'수업정리',cv};
-  openM('📷 보낼 이미지 · '+m.name,()=>`<img src="${cv.toDataURL('image/png')}" style="width:100%;border-radius:10px"><div class="note" style="margin-top:8px">넣을 내용을 골라요 (누르면 바로 바뀌어요)</div><div class="row">${tb('sum','성과 요약')}${can?tb('ph','전후 사진'):''}${tb('wk','운동표')}</div>
+  REPIMG={name:m.name,fn:G.mon?'월간리포트':G.sum?'성과요약':(G.ph&&!G.wk)?'전후사진':'수업정리',cv};
+  openM('📷 보낼 이미지 · '+m.name,()=>`<img src="${cv.toDataURL('image/png')}" style="width:100%;border-radius:10px"><div class="note" style="margin-top:8px">넣을 내용을 골라요 (누르면 바로 바뀌어요)</div><div class="row">${tb('sum','성과 요약')}${can?tb('ph','전후 사진'):''}${tb('wk','운동표')}${G.wk&&(((D.sessions.find(x=>x.id===G.wk)||{}).ph||[]).length)&&!consentNo(m)?tb('sp','수업 사진'):''}${tb('mon','월간 변화')}</div>${G.mon?`<div class="row" style="margin-top:8px"><button class="mini" data-act="gMon" data-d="-1">‹</button><b>${monLab(G.mon)}</b><button class="mini" data-act="gMon" data-d="1">›</button></div>`:''}
    ${G.wk?`<div class="fld" style="margin-top:8px"><label>어느 수업의 운동표?</label><select class="gws">${ses.map(x=>`<option value="${x.id}"${x.id===G.wk?' selected':''}>${md(x.date)} ${h(x.routine||'')}</option>`).join('')}</select></div>`:''}
    ${can&&G.ph?`<button class="btn o w" style="margin-top:8px" data-act="baOpen" data-id="${m.id}">전후 사진 다시 고르기</button>`:''}${!can&&L.length>=2&&consentNo(m)?'<div class="note">상담카드의 사진 촬영 동의가 “아니오”라 사진은 넣지 않았어요.</div>':''}
    <div class="row" style="margin-top:10px"><button class="btn grow" data-act="repShare">카톡 등으로 보내기</button><button class="btn o grow" data-act="repSave">이미지 저장</button></div><div class="note">보내기 전에 내용을 한 번 확인해 주세요. 기록된 내용만 담았어요.</div>`)}
@@ -103,12 +104,12 @@ function leadCard(){if(!cHas()||!CC.leads||!CC.leads.length)return '';const t=to
   return `<div class="card"><div class="nm">📞 신규 문의 팔로업 <span class="sub">${R.length}건 · 센터 앱 기준</span></div>${R.slice(0,8).map(x=>`<div class="li" style="cursor:default"><div class="grow"><div class="nm">${h(x.l.name)} <span class="tag ${x.u<=2?'y':''}">${h(x.l.st)}</span></div><div class="sub">${h(x.why)}${x.l.prob==='높음'?' · 가능성 높음':''}</div></div></div>`).join('')}<div class="note">연락한 뒤에는 센터 앱 → 상담·문의에서 상태와 다음 연락일을 바꿔 주세요. 수업노트는 읽기만 해요.</div></div>`}
 const MORE_ACT={
   repImg(b){const m=mem(b.dataset.id);if(!m)return;if(!sessAsc(m.id).length){toast('수업 기록이 있어야 만들 수 있어요.');return}const l=sessOf(m.id)[0];G={mid:m.id,sum:true,ph:true,wk:l&&l.date===today()?l.id:'',a:null,b:null};showImg()},
-  gTog(b){const k=b.dataset.k;if(k==='wk'){const l=sessOf(G.mid)[0];G.wk=G.wk?'':(l?l.id:'')}else G[k]=!G[k];showImg()},
+  gTog(b){const k=b.dataset.k;if(k==='mon'){G.mon=G.mon?'':today().slice(0,7)}else if(k==='wk'){const l=sessOf(G.mid)[0];G.wk=G.wk?'':(l?l.id:'')}else G[k]=!G[k];showImg()},
   repSave(){if(!REPIMG)return;REPIMG.cv.toBlob(bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`${REPIMG.fn||'성과요약'}_${REPIMG.name}_${today()}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)})},
   repShare(){if(!REPIMG)return;REPIMG.cv.toBlob(async bl=>{const f=new File([bl],`${REPIMG.fn||'성과요약'}_${REPIMG.name}.png`,{type:'image/png'});
     try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
     A.repSave();toast('이 기기에서는 바로 보내기가 안 돼서 이미지로 저장했어요.')})},
-  lessImg(b){const m=mem(b.dataset.id),s=D.sessions.find(x=>x.id===b.dataset.sid);if(!m||!s)return;G={mid:m.id,sum:false,ph:false,wk:s.id,a:null,b:null};showImg()},
+  lessImg(b){const m=mem(b.dataset.id),s=D.sessions.find(x=>x.id===b.dataset.sid);if(!m||!s)return;G={mid:m.id,sum:false,ph:false,wk:s.id,sp:!!(s.ph||[]).length&&!consentNo(m),a:null,b:null};showImg()},
   baOpen(b){const m=mem(b.dataset.id);if(!m)return;if(consentNo(m)){toast('상담카드의 사진 촬영 동의가 “아니오”예요. 동의를 받은 뒤에 만들어 주세요.');return}
     const L=mPhotos(m);if(L.length<2){toast('비교하려면 사진이 2장 이상 필요해요. (상담카드·재평가·수업 사진)');return}
     REPST={id:m.id,L};const opt=sel=>L.map((p,i)=>`<option value="${i}"${i===sel?' selected':''}>${h(p.lab)}</option>`).join('');
