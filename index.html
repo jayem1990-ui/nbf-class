@@ -798,14 +798,19 @@ const MORE_ACT={
     A.repSave();toast('이 기기에서는 바로 보내기가 안 돼서 이미지로 저장했어요.')},
   lessImg(b){const m=mem(b.dataset.id),s=D.sessions.find(x=>x.id===b.dataset.sid);if(!m||!s)return;G=newG(m,{wk:s.id,sp:!!(s.ph||[]).length&&!consentNo(m)});showImg()},
   baOpen(b){const m=mem(b.dataset.id);if(!m)return;if(consentNo(m)){toast('상담카드의 사진 촬영 동의가 “아니오”예요. 동의를 받은 뒤에 만들어 주세요.');return}
-    const L=mPhotos(m);if(L.length<2){toast('비교하려면 사진이 2장 이상 필요해요. (상담카드·재평가·수업 사진)');return}
-    REPST={id:m.id,L};const opt=sel=>L.map((p,i)=>`<option value="${i}"${i===sel?' selected':''}>${h(p.lab)}</option>`).join('');
-    openM('📸 전후 사진 비교 · '+m.name,()=>`<div class="grid g2"><div><label>BEFORE</label><select id="baB" class="baph">${opt(0)}</select></div><div><label>AFTER</label><select id="baA" class="baph">${opt(L.length-1)}</select></div></div><div class="grid g2" id="baPrev" style="margin-top:8px"></div>${(cf(m).cons||'')===''?'<div class="note">⚠ 상담카드에 사진 촬영·사용 동의가 기록돼 있지 않아요. 보내기 전에 회원 동의를 꼭 확인해 주세요.</div>':''}<button class="btn w" style="margin-top:8px" data-act="baMake">이미지로 만들기</button>`);baPrev()},
-  async baMake(){const m=mem((REPST||{}).id);if(!m)return;const L=REPST.L,a=L[+$('#baB').value],b=L[+$('#baA').value];if(a===b){toast('서로 다른 사진을 골라 주세요.');return}
+    const L0=mPhotos(m);REPST={id:m.id,L:L0,b:0,a:Math.max(0,L0.length-1),pick:'b'};
+    openM('📸 전후 사진 고르기 · '+m.name,()=>{const L=REPST.L=mPhotos(m),R=REPST;if(R.b>=L.length)R.b=0;if(R.a>=L.length)R.a=Math.max(0,L.length-1);
+      const slot=(k,t)=>`<div data-act="baSlot" data-k="${k}" style="border:3px solid ${R.pick===k?'#e24840':'transparent'};border-radius:12px;padding:3px;cursor:pointer"><label>${t}</label><div class="ph" style="aspect-ratio:3/4">${L[R[k]]?`<img data-ph="${h(L[R[k]].id)}" alt="">`:''}</div><div class="sub" style="text-align:center">${L[R[k]]?h(L[R[k]].lab):'사진 없음'}</div></div>`;
+      return `<div class="grid g2">${slot('b','BEFORE')}${slot('a','AFTER')}</div><div class="note" style="margin-top:8px">아래 사진첩에서 <b>${R.pick==='b'?'BEFORE':'AFTER'}</b>로 쓸 사진을 눌러요. (위 칸을 누르면 바꿀 칸이 바뀌어요)</div>
+       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:46vh;overflow:auto">${L.map((p,i)=>`<div class="ph" data-act="baPick" data-i="${i}" style="aspect-ratio:3/4;outline:${i===R.b?'3px solid #53707f':i===R.a?'3px solid #e24840':'none'};outline-offset:-3px"><img data-ph="${h(p.id)}" alt=""><span style="position:absolute;left:0;right:0;bottom:0;background:#0007;color:#fff;font-size:11px;text-align:center;padding:2px">${h(p.lab.replace(/^\d{4}\./,''))}${i===R.b?' · B':i===R.a?' · A':''}</span></div>`).join('')||'<div class="note">아직 사진이 없어요.</div>'}</div>
+       <button class="btn o w" style="margin-top:8px" data-act="phAdd" data-t="r:${m.id}">📁 사진첩·카메라에서 사진 추가</button><div class="note">추가한 사진은 이 회원의 ‘재평가 사진’으로 저장되고, 같이 동기화돼요.</div>
+       ${(cf(m).cons||'')===''?'<div class="note">⚠ 상담카드에 사진 촬영·사용 동의가 기록돼 있지 않아요. 보내기 전에 회원 동의를 꼭 확인해 주세요.</div>':''}<button class="btn w" style="margin-top:8px" data-act="baMake">이미지로 만들기</button>`})},
+  baSlot(b){REPST.pick=b.dataset.k;render()},
+  baPick(b){const R=REPST;R[R.pick]=+b.dataset.i;R.pick=R.pick==='b'?'a':'b';render()},
+  async baMake(){const m=mem((REPST||{}).id);if(!m)return;const L=REPST.L,a=L[REPST.b],b=L[REPST.a];if(!a||!b){toast('BEFORE와 AFTER 사진을 골라 주세요.');return}if(a===b){toast('서로 다른 사진을 골라 주세요.');return}
     const keep=G&&G.mid===m.id?G:null,l=sessOf(m.id)[0];G=keep?Object.assign(keep,{ph:true,a,b}):newG(m,{ph:true,wk:l&&l.date===today()?l.id:'',a,b});showImg()}
 };
-function baPrev(){const L=(REPST||{}).L,el=$('#baPrev');if(!el||!L)return;el.innerHTML=[$('#baB'),$('#baA')].map(s=>`<div class="ph"><img data-ph="${h(L[+s.value].id)}" alt=""></div>`).join('');hydrate()}
-document.addEventListener('change',e=>{const t=e.target;if(!t.classList)return;if(t.classList.contains('baph'))baPrev();if(t.classList.contains('gws')){G.wk=t.value;showImg()}if(t.classList.contains('gnx')){G.nx=t.value;showImg()}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.classList)return;if(t.classList.contains('gws')){G.wk=t.value;showImg()}if(t.classList.contains('gnx')){G.nx=t.value;showImg()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act=restTog],[data-act=restGo]');if(!b)return;const r=$('#rest');
   if(b.dataset.act==='restTog'){r.classList.toggle('open');return}
   const s=+b.dataset.s;clearInterval(REST.tm);r.classList.remove('open');if(!s){REST.end=0;r.classList.remove('run');r.querySelector('.rp').textContent='⏱ 휴식';return}
