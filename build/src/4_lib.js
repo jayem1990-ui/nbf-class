@@ -34,7 +34,7 @@ function exForm(){const e=XE.e,L=DB().lists;return `<div class="card">${fld('부
 
 /* ---------- 설정 ---------- */
 function vSet(){const d=DB(),bytes=(localStorage.getItem(LS)||'').length;
-  $('#main').innerHTML=`${guideSet()}${gradCard()}<div class="card"><div class="nm">백업 · 복원</div><div class="note">기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 주 1회 백업 파일을 받아 두세요. 이 기기에 있는 사진도 함께 담겨요.</div><div class="row"><button class="btn grow" data-act="exp">백업 파일 받기</button><button class="btn o w" style="margin-top:8px" data-act="csvAll">📤 전체 회원 기록로그 엑셀(CSV)</button><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">백업에서 복원</label></div><div class="note">회원 ${D.members.length}명 · 수업 ${D.sessions.length}회 · ${Math.round(bytes/1024)}KB 사용 · 사진 <span id="phn">-</span>장</div></div>
+  $('#main').innerHTML=`${guideSet()}${comfortCard()}${gradCard()}<div class="card"><div class="nm">백업 · 복원</div><div class="note">기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 주 1회 백업 파일을 받아 두세요. 이 기기에 있는 사진도 함께 담겨요.</div><div class="row"><button class="btn grow" data-act="exp">백업 파일 받기</button><button class="btn o w" style="margin-top:8px" data-act="csvAll">📤 전체 회원 기록로그 엑셀(CSV)</button><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">백업에서 복원</label></div><div class="note">회원 ${D.members.length}명 · 수업 ${D.sessions.length}회 · ${Math.round(bytes/1024)}KB 사용 · 사진 <span id="phn">-</span>장</div></div>
   <div class="card"><div class="nm">🔒 앱 잠금 PIN</div><div class="note">숫자 PIN을 넣으면 앱을 열 때마다 PIN을 입력해야 회원·수업 기록이 보여요. 비우고 저장하면 잠금이 꺼져요. PIN은 이 기기에만 저장돼요.</div><input id="pinset" type="password" inputmode="numeric" autocomplete="off" value="${h((D.cfg||{}).pin||'')}" placeholder="숫자 PIN (비우면 잠금 없음)"><button class="btn w" style="margin-top:8px" data-act="pinSave">잠금 설정 저장</button></div>
    <div class="card"><div class="nm">⚡ 입력 방식</div><div class="note">수업 중 SET·REPS·RIR을 한 번 터치로 고르는 칩 방식이에요. 예전 드롭다운 방식이 편하면 켜세요. 이 기기에만 저장돼요.</div><label class="row" style="margin-top:6px"><input type="checkbox" data-o="${ref((D.cfg=D.cfg||{}))}" data-f="slowInput" data-re="1" ${D.cfg.slowInput?'checked':''} style="width:22px;height:22px;margin-right:8px"><span>예전 드롭다운 방식 쓰기</span></label></div><div class="card"><div class="nm">💰 가격 안내 문구</div><div class="note">상담 노트의 등록 안내 문구에 그대로 들어가요. 이 기기에만 저장돼요.</div>${txa((D.cfg=D.cfg||{}),'priceText',{ph:'예: 1:1 PT 12회 ○○만원 · 24회 ○○만원 ...'})}</div>
    <div class="card"><div class="nm">⭐ 후기 링크</div><div class="note">네이버 플레이스 후기 링크를 넣어 두면 후기 요청 문구에 자동으로 들어가요.</div>${inp((D.cfg=D.cfg||{}),'reviewUrl',{ph:'후기 링크 붙여넣기'})}</div>
@@ -133,7 +133,7 @@ const A={
   wipe(){if(!confirm('이 기기의 회원·수업 기록·사진을 모두 지울까요? 백업이 없으면 되돌릴 수 없어요.'))return;if(!confirm('정말 지울까요?'))return;const db=D.db,st=(D.cfg||{}).syncToken||'';D=blank();D.db=db;D.cfg.syncToken=st;D.ui.tab='set';IDB.clear().catch(()=>{});render();toast('모두 지웠어요.')},
   pinSave(){const el=$('#pinset');const p=String(el?el.value:'').replace(/\D/g,'');D.cfg=D.cfg||{};D.cfg.pin=p;save();render();toast(p?'앱 잠금 PIN을 저장했어요.':'앱 잠금을 껐어요.')}
 };
-Object.assign(A,SYNC_ACT,OPS_ACT,CENTER_ACT,MORE_ACT,PRO_ACT,PLUS_ACT,PLAN_ACT,GRAD_ACT,MON_ACT,GUIDE_ACT);
+Object.assign(A,SYNC_ACT,OPS_ACT,CENTER_ACT,MORE_ACT,PRO_ACT,PLUS_ACT,PLAN_ACT,GRAD_ACT,MON_ACT,GUIDE_ACT,COMFORT_ACT);
 const C={
   selMem(t){D.ui.mid=t.value;render()},selRt(t){D.ui.rt=t.value;render()},lexSel(t){D.ui.lex=t.value;render()},
   chRt(t){const s=curS();if(s.items.length&&!confirm('루틴을 바꾸면 지금 적은 운동 목록이 새 루틴으로 바뀌어요. 바꿀까요?')){render();return}applyRt(s,t.value);render()},
@@ -146,7 +146,7 @@ const U={
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=A[b.dataset.act];if(f)f(b)});
 document.addEventListener('input',e=>{const t=e.target;
-  if(t.dataset.inp==='memq'){D.ui.mq=t.value;const l=$('#meml');if(l)l.innerHTML=memListHtml();return}
+  if(t.dataset.inp==='memq'){D.ui.mq=t.value;render();const e=document.querySelector('[data-inp=memq]');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}return}
   if(t.dataset.inp==='pkq'){PK.q=t.value;$('#pkl').innerHTML=pkList();return}
   if(t.dataset.inp==='exq'){D.ui.ex.q=t.value;exList();save();return}
   if(t.dataset.o==null||t.tagName==='SELECT'||t.type==='checkbox'||t.type==='date')return;R[t.dataset.o][t.dataset.f]=t.value;dirty();if(t.dataset.up)U[t.dataset.up](t);save()});

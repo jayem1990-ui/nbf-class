@@ -125,11 +125,7 @@ PRO_ACT.monSum=function(){MSM=today().slice(0,7);openM('📋 월말 정리',monS
 PRO_ACT.msMove=function(b){MSM=shiftMon(MSM,+b.dataset.d);$('#mb').innerHTML=monSumHtml()};
 
 // 회원 목록 검색·정렬
-// 초성 검색: 'ㅈㅇ' → 정아. 띄어쓰기 무시
-const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
-const choOf=s=>[...String(s||'')].map(c=>{const k=c.charCodeAt(0)-0xAC00;return k>=0&&k<11172?CHO[Math.floor(k/588)]:c}).join('');
-function nameHit(name,q){const n=String(name||'').replace(/\s+/g,'').toLowerCase(),k=String(q||'').replace(/\s+/g,'').toLowerCase();if(!k)return true;if(n.includes(k))return true;return /^[ㄱ-ㅎ]+$/.test(k)&&choOf(n).includes(k)}
-function memSorted(){const q=(D.ui.mq||'').trim().toLowerCase(),k=D.ui.msort||'';let L=D.members.filter(m=>!q||nameHit(m.name,q));
+function memSorted(){const q=(D.ui.mq||'').trim().toLowerCase(),k=D.ui.msort||'';let L=D.members.filter(m=>!q||String(m.name||'').toLowerCase().includes(q));
   const last=m=>{const l=sessOf(m.id)[0];return l?l.date:''},rv=m=>{const r=remain(m);return r==null?999:r};
   if(k==='remain')L=L.slice().sort((a,b)=>rv(a)-rv(b));else if(k==='recent')L=L.slice().sort((a,b)=>last(b).localeCompare(last(a)));else if(k==='old')L=L.slice().sort((a,b)=>(last(a)||'9').localeCompare(last(b)||'9'));else if(k==='name')L=L.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko'));
   return L}

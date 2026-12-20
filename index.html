@@ -300,7 +300,7 @@ function zones(m){const a=num(m.age),r=num(m.rhr);if(!a)return '';const mx=220-a
   return `<div class="note">최대심박수 ${mx} (220−나이) · 카보넨 공식</div><div class="zn">${[40,50,60,70,80,90].map(p=>`<div>${p}%<b>${Math.round((mx-r)*p/100+r)}</b></div>`).join('')}</div>`}
 function vEdit(s){const m=mem(s.mid)||{id:'',name:'(삭제된 회원)'},no=noOf(s),hr=hwRate(s.mid);$('#hsub').textContent=m.name+' · '+no+'회차';
   const prevHw=(()=>{const a=sessAsc(s.mid),i=a.findIndex(x=>x.id===s.id);return i>0?a[i-1].hw||[]:[]})();
-  let o=`<div class="row" style="margin-bottom:8px"><button class="btn s o" data-act="back">‹ 목록</button><span class="grow"></span><button class="btn s o" data-act="brief" data-id="${m.id}">⚡ 브리핑</button><button class="btn s o" data-act="msg" data-id="${s.id}">💬 메시지</button><button class="btn s o" data-act="hoS" data-id="${s.id}">🧾 전달용</button></div>${edJump(s)}
+  let o=`<div class="row" style="margin-bottom:8px"><button class="btn s o" data-act="back">‹ 목록</button><span class="grow"></span><button class="btn s o" data-act="brief" data-id="${m.id}">⚡ 브리핑</button><button class="btn s o" data-act="msg" data-id="${s.id}">💬 메시지</button><button class="btn s o" data-act="hoS" data-id="${s.id}">🧾 전달용</button></div>
   <div class="card"><div><span class="bdg">${no}회차</span>${no%10===0?'<span class="bdg y">🔔 재평가</span>':''}${parqN(m)?'<span class="bdg r">⚠ PAR-Q 주의</span>':''}${hr!=null?`<span class="bdg g">🏠 과제 ${pct(hr)}</span>`:''}${tg(m).c.map(x=>`<span class="bdg r">🚫 ${h(x)}</span>`).join('')}</div>
    <div class="grid g2" style="margin-top:6px">${fld('운동일 · '+dow(s.date),inp(s,'date',{type:'date',re:1}))}${fld('운동목적',sel(s,'purpose',PURPOSE,'선택'))}${fld('컨디션',sel(s,'cond',CONDS,'선택'))}${fld('운동 강도 (RPE)',sel(s,'rpe',RPES,'선택'))}
    ${fld('나이',inp(m,'age',{im:'numeric',re:1}))}${fld('안정시심박수',inp(m,'rhr',{im:'numeric',re:1}))}</div>${zones(m)}
@@ -310,7 +310,7 @@ function vEdit(s){const m=mem(s.mid)||{id:'',name:'(삭제된 회원)'},no=noOf(
   <div class="card"><label>통증 (수업 전) NRS</label>${nrs(s,'pre')}<label style="margin-top:10px">통증 (수업 후) NRS</label>${nrs(s,'post')}${painText(s)?`<div class="bx ${painD(s)>0?'r':''}">통증 변화: ${painText(s)}</div>`:''}</div>`;
   if(prevHw.length||no>1)o+=`<div class="card"><div class="nm">🏠 지난 과제 수행</div>${prevHw.length?`<div class="sub">${prevHw.map(x=>h(x.n)).join(' · ')}</div>`:'<div class="sub">지난 수업에 적은 과제는 없어요. 말로 준 과제가 있었다면 골라 주세요.</div>'}<div style="margin-top:8px">${pick(s,'hwd',HWD)}</div></div>`;
   SECS.forEach(sec=>{const idx=s.items.map((it,ix)=>[it,ix]).filter(p=>p[0].sec===sec);
-    o+=`<div class="sec" id="es_${sec}"><span>${SECI[sec]} ${sec} <span class="sub">${idx.length}종목</span></span>${sec==='본운동'?'<button class="btn s o" data-act="fillAll">지난 값 모두 채우기</button>':sec==='홈과제'?'':'<button class="btn s o" data-act="doneAll" data-sec="'+sec+'">모두 ✔</button>'}<button class="btn s o" data-act="add" data-sec="${sec}">+ 추가</button></div>`+(idx.length?idx.map(p=>itCard(s,m,p[0],p[1])).join(''):'<div class="note">운동을 추가해 주세요.</div>');
+    o+=`<div class="sec"><span>${SECI[sec]} ${sec} <span class="sub">${idx.length}종목</span></span>${sec==='본운동'?'<button class="btn s o" data-act="fillAll">지난 값 모두 채우기</button>':sec==='홈과제'?'':'<button class="btn s o" data-act="doneAll" data-sec="'+sec+'">모두 ✔</button>'}<button class="btn s o" data-act="add" data-sec="${sec}">+ 추가</button></div>`+(idx.length?idx.map(p=>itCard(s,m,p[0],p[1])).join(''):'<div class="note">운동을 추가해 주세요.</div>');
     if(sec==='본운동'){const v=sessVol(s),r=sessRir(s);o+=`<div class="card" id="tot"><div class="row"><div class="grow"><div class="sub">Total Volume</div><div class="big">${fmt(v,0)}</div></div><div class="grow"><div class="sub">평균 RIR</div><div class="big">${r==null?'-':fmt(r)}</div></div></div></div>`}});
   o+=`<div class="sec" id="es_hw"><span>🏠 이번 홈 과제</span>${prevHw.length&&!s.hw.length?`<button class="btn s o" data-act="hwCopy">지난 과제 그대로</button>`:''}<button class="btn s o" data-act="add" data-sec="홈과제">+ 추가</button></div><div class="card">${fld('과제 빈도',pick(s,'hwf',HWF))}
    ${(s.hw||[]).map((x,i)=>`<div style="border-top:1px solid var(--ln);padding-top:8px;margin-top:8px"><div class="row"><div class="grow"><span class="nm">${h(x.n)}</span> <span class="sub">${h(x.p)}</span></div><button class="mini d" data-act="hwDel" data-i="${i}">삭제</button></div>
@@ -357,13 +357,7 @@ const rv=m=>{m.reval=m.reval&&m.reval.cols?m.reval:{cols:[],m0:{},gi:'',gt:'',me
 const mph=m=>m.ph||(m.ph={card:[],rv:[]});
 function vMem(){const m=mem(D.ui.mview);if(m)return vMemD(m);
   $('#main').innerHTML=`<div class="row" style="margin-bottom:10px"><h2 class="grow" style="margin:0">회원 ${D.members.length}명</h2><button class="btn s o" data-act="consultOpen">🆕 상담 노트</button><button class="btn s" data-act="memNew">+ 회원 등록</button></div>
-  ${totCard()}${D.members.length>5?memBar():''}<div class="card" id="meml">${memListHtml()}</div>`}
-function memListCore(){const L=memSorted();if(D.members.length&&!L.length&&(D.ui.mq||'').trim())return `<div class="empty">‘${h(D.ui.mq.trim())}’ 회원이 수업노트에 없어요.</div>`;return D.members.length?L.map(m=>{const n=sessAsc(m.id).length,r=remain(m),t=tg(m);return `<div class="li" data-act="memOpen" data-id="${m.id}"><div class="grow"><div class="nm">${stDot(m)}${h(m.name)} <span class="sub">${h(m.goal||'')}</span></div><div class="sub">${n}회 진행${r!=null?' · 남은 '+r+'회':''}</div><div>${t.c.map(x=>`<span class="tag r">🚫 ${h(x)}</span>`).join('')}${t.b.map(x=>`<span class="tag">${h(x)}</span>`).join('')}</div></div><span class="sub">›</span></div>`}).join('')+'<div class="note">🔴 횟수 소진 · 🟠 남은 4회 이하 · 🔶 2주 이상 미방문</div>':'<div class="empty">회원을 등록하면 상담카드·수업 기록·리포트를 회원별로 관리할 수 있어요.</div>'}
-// 검색 중이면 센터 앱에만 있는 회원도 같이 보여줘요 (바로 수업노트에 추가)
-function memListHtml(){const q=(D.ui.mq||'').trim();let x='';
-  if(q&&typeof cHas==='function'&&cHas()){const C=CC.mem.filter(c=>nameHit(c.name,q)&&!D.members.some(m=>m.cid===c.cid));
-    if(C.length)x=`<div class="nm" style="margin-top:12px">🏢 센터 앱에만 있는 회원 <span class="sub">${C.length}명</span></div>${C.map(c=>`<div class="li" style="cursor:default"><div class="grow"><div class="nm">${h(c.name)}${c.st==='종료'?' <span class="sub">(종료)</span>':''}</div><div class="sub">남은 ${c.rem}회</div></div><button class="mini" data-act="cAdd" data-cid="${h(c.cid)}">수업노트에 추가</button></div>`).join('')}`}
-  return memListCore()+x}
+  ${totCard()}${D.members.length>5?memBar():''}<div class="card">${D.members.length?memSorted().map(m=>{const n=sessAsc(m.id).length,r=remain(m),t=tg(m);return `<div class="li" data-act="memOpen" data-id="${m.id}"><div class="grow"><div class="nm">${stDot(m)}${h(m.name)} <span class="sub">${h(m.goal||'')}</span></div><div class="sub">${n}회 진행${r!=null?' · 남은 '+r+'회':''}</div><div>${t.c.map(x=>`<span class="tag r">🚫 ${h(x)}</span>`).join('')}${t.b.map(x=>`<span class="tag">${h(x)}</span>`).join('')}</div></div><span class="sub">›</span></div>`}).join('')+'<div class="note">🔴 횟수 소진 · 🟠 남은 4회 이하 · 🔶 2주 이상 미방문</div>':'<div class="empty">회원을 등록하면 상담카드·수업 기록·리포트를 회원별로 관리할 수 있어요.</div>'}</div>`}
 function tagBox(m){const t=tg(m),L=DB().lists;return `<label>체형 태그 <span class="sub">(상담카드에서 자동 감지 + 직접 추가)</span></label>${tgl(m,'body',bodyTags(),'',t.ab)}<label style="margin-top:10px">주의 대상</label>${tgl(m,'caut',L.caut,'red',t.ac)}`}
 function top3Html(m){const t=tg(m);if(!t.b.length&&!t.c.length)return '<div class="note">상담카드를 채우거나 태그를 직접 고르면 회원에게 맞는 루틴을 추천해 드려요.</div>';
   const rk=rtRank(m);return rk.slice(0,3).map((r,i)=>`<div class="li" data-act="rtOpen" data-n="${h(r.name)}"><div class="grow"><div class="nm">${i+1}. ${h(r.name)} <span class="sub">${r.score}점</span></div><div class="sub">체형 맞춤 ${r.fit} · 주의 ${r.hit} · 본운동 ${r.n}종</div><div class="sub">${h(r.memo)}</div></div><span class="sub">›</span></div>`).join('')+
@@ -385,23 +379,23 @@ const EVK={};EV.forEach(e=>EVK[e.k]=e);
 const esel=(f,k,ph)=>`<select data-o="${ref(f)}" data-f="${k}" data-up="ctags">${opt(EVK[k].o,f[k]||'',ph)}</select>`;
 function cardWarn(m){const f=cf(m),p=parqN(m);return (p?`<div class="bx r">⚠ PAR-Q 주의 ${p}건 — 의료진 소견을 확인한 뒤 진행해 주세요.</div>`:'')+(f.cons==='아니오'?'<div class="bx y">⚠ 동의 미확인 — 사진 촬영·활용 전에 동의를 받아 주세요.</div>':'')}
 function ctagsHtml(m){const t=tg(m);return `<div><span class="sub">체형 태그 (자동 감지)</span><br>${t.ab.map(x=>`<span class="tag">${h(x)}</span>`).join('')||'<span class="sub">-</span>'}</div><div style="margin-top:6px"><span class="sub">주의 대상 (자동 감지)</span><br>${t.ac.map(x=>`<span class="tag r">🚫 ${h(x)}</span>`).join('')||'<span class="sub">-</span>'}</div>`}
-function vCard(m){const CS=k=>{const x=cSecOf(m);return x===k||(x==='all'&&k!=='sum')?'':'none'},c=card(m),f=c.f,T=(k,l,ph)=>fld(l,inp(f,k,{up:'ctags',ph})),S=(k,l,arr)=>fld(l,`<select data-o="${ref(f)}" data-f="${k}" data-up="ctags">${opt(arr,f[k]||'','선택')}</select>`),P=mph(m);
-  return `<div id="cwarn">${cardWarn(m)}</div><div class="card"><div class="grid g2">${fld('성함',inp(m,'name'))}${fld('운동목적',sel(m,'goal',GOALS,'선택',{nore:1}))}${fld('상담일 '+dow(c.date),inp(c,'date',{type:'date',re:1}))}</div></div>${cardTabs(m)}<div class="csec" data-cs="sum" style="display:${CS('sum')}">${cardSum(m)}</div>
-  <div class="csec" data-cs="q" style="display:${CS('q')}"><h3>문진</h3><div class="card">${T('q0','① 운동 목적')}${T('q1','② 불편한 곳 (가장 불편한 곳)')}<div class="grid g2">${S('q2','③ 통증 양상',['뻐근함','찌릿함','저림','날카로움','묵직함','쑤심','기타'])}${T('q2x','양상 직접 입력')}</div>
+function vCard(m){const c=card(m),f=c.f,T=(k,l,ph)=>fld(l,inp(f,k,{up:'ctags',ph})),S=(k,l,arr)=>fld(l,`<select data-o="${ref(f)}" data-f="${k}" data-up="ctags">${opt(arr,f[k]||'','선택')}</select>`),P=mph(m);
+  return `<div id="cwarn">${cardWarn(m)}</div><div class="card"><div class="grid g2">${fld('성함',inp(m,'name'))}${fld('운동목적',sel(m,'goal',GOALS,'선택',{nore:1}))}${fld('상담일 '+dow(c.date),inp(c,'date',{type:'date',re:1}))}</div></div>
+  <h3>문진</h3><div class="card">${T('q0','① 운동 목적')}${T('q1','② 불편한 곳 (가장 불편한 곳)')}<div class="grid g2">${S('q2','③ 통증 양상',['뻐근함','찌릿함','저림','날카로움','묵직함','쑤심','기타'])}${T('q2x','양상 직접 입력')}</div>
    <div class="fld"><label>④ 통증 강도 (NRS 0~10)</label>${nrs(f,'q3')}</div>${T('q4','⑤ 직업 · 업무 패턴')}${T('q5','⑥ 발생 시기 · 원인')}${T('q6','⑦ 악화 동작 / 완화 동작')}
    <div class="grid g2">${S('q7','⑧ 스트레스 · 피로도',['낮음','보통','높음'])}${S('q9','⑩ 수면의 질',['좋음','보통','나쁨'])}</div>${T('q8','⑨ 식습관 · 음주 · 흡연')}
    <label>⑪ PAR-Q</label><div class="grid g2">${S('p0','① 심장질환 · 고혈압',['예','아니오'])}${S('p1','② 운동 중 흉통 · 어지럼',['예','아니오'])}${S('p2','③ 관절 · 뼈 문제',['예','아니오'])}${S('p3','④ 임신 · 최근 수술',['예','아니오'])}</div>
    ${T('q11','⑫ 희망 빈도 · 가능 요일 / 시간')}${S('cons','⑬ 개인정보 · 사진촬영 동의',['예','아니오'])}<div class="note">레슨 중 피드백을 위해 사진·영상을 자주 찍어요. 동의하시면 홍보용으로 활용될 수 있음을 안내</div>
    ${[1,2,3,4].map(i=>T('n'+i,'메모 '+i)).join('')}</div>
-  </div><div class="csec" data-cs="h" style="display:${CS('h')}"><h3>과거력</h3><div class="card">${['① 병원 진단명','② 사고 · 낙상 이력','③ 시술 · 수술 여부','④ 현재 치료 · 복용 약','⑤ 가족력','⑥ 재발 빈도 · 지속 기간','⑦ 의사 소견 · 주의사항'].map((l,i)=>T('h'+i,l)).join('')}
+  <h3>과거력</h3><div class="card">${['① 병원 진단명','② 사고 · 낙상 이력','③ 시술 · 수술 여부','④ 현재 치료 · 복용 약','⑤ 가족력','⑥ 재발 빈도 · 지속 기간','⑦ 의사 소견 · 주의사항'].map((l,i)=>T('h'+i,l)).join('')}
    <div class="grid g2">${S('h7','⑧ 영상검사 (X-ray · MRI)',['없음','X-ray','MRI','X-ray+MRI','기타'])}${T('h7x','영상검사 내용')}</div>${[1,2,3,4].map(i=>T('hn'+i,'메모 '+i)).join('')}</div>
-  </div><div class="csec" data-cs="b" style="display:${CS('b')}"><h3>체형분석</h3>${BODYP.map((b,i)=>`<div class="card"><div class="nm">${b}</div><div class="grid g3" style="margin-top:6px">${['정면','측면','후면'].map((v,j)=>fld(v,esel(f,'b'+i+'_'+j,'-'))).join('')}</div>${inp(f,'b'+i+'_m',{ph:'메모 (각도 · 수치 등)'})}</div>`).join('')}
+  <h3>체형분석</h3>${BODYP.map((b,i)=>`<div class="card"><div class="nm">${b}</div><div class="grid g3" style="margin-top:6px">${['정면','측면','후면'].map((v,j)=>fld(v,esel(f,'b'+i+'_'+j,'-'))).join('')}</div>${inp(f,'b'+i+'_m',{ph:'메모 (각도 · 수치 등)'})}</div>`).join('')}
   <div class="card"><div class="nm">척추 측만</div><div class="grid g3" style="margin-top:6px">${fld('흉추',esel(f,'b10_0','-'))}${fld('요추',esel(f,'b10_1','-'))}${fld('형태',esel(f,'b10_2','-'))}</div>${inp(f,'b10_m',{ph:'메모 (Cobb 각 등)'})}</div>
-  </div><div class="csec" data-cs="m" style="display:${CS('m')}"><h3>동작 검사</h3><div class="card">${[['후면 상지 컴플렉스','좌','우'],['한발 서기','좌','우'],['눈 감고 보행','결과','이탈 방향'],['토마스 테스트','좌','우']].map((r,i)=>`<div class="nm" style="margin-top:${i?10:0}px">${r[0]}</div><div class="grid g2" style="margin-top:4px">${fld(r[1],esel(f,'m'+i+'_l','-'))}${fld(r[2],esel(f,'m'+i+'_r','-'))}</div>${inp(f,'m'+i+'_n',{ph:'비고'})}`).join('')}</div>
+  <h3>동작 검사</h3><div class="card">${[['후면 상지 컴플렉스','좌','우'],['한발 서기','좌','우'],['눈 감고 보행','결과','이탈 방향'],['토마스 테스트','좌','우']].map((r,i)=>`<div class="nm" style="margin-top:${i?10:0}px">${r[0]}</div><div class="grid g2" style="margin-top:4px">${fld(r[1],esel(f,'m'+i+'_l','-'))}${fld(r[2],esel(f,'m'+i+'_r','-'))}</div>${inp(f,'m'+i+'_n',{ph:'비고'})}`).join('')}</div>
   <h3>기타 (부위 직접 입력)</h3><div class="card">${[1,2,3,4].map(i=>`<div class="grid g2" style="margin-bottom:6px">${inp(f,'o'+i+'_n',{ph:'부위'})}${inp(f,'o'+i+'_v',{ph:'내용'})}</div>`).join('')}${fld('특이사항',txa(f,'note',{up:'ctags'}))}${fld('키워드',inp(f,'kw'))}</div>
   <div class="sec"><span>📷 상담 사진 <span class="sub">① 정면 ② 측면 ③ 후면 ④ 동작</span></span><button class="btn s o" data-act="phAdd" data-t="c:${m.id}">+ 사진</button></div><div class="card">${P.card.length?`<div class="phs">${P.card.map(id=>phImg(id,'c:'+m.id)).join('')}</div>`:'<div class="note">정면·측면·후면·동작 사진을 남겨 두면 재평가 때 나란히 비교할 수 있어요.</div>'}</div>
-  </div><div class="csec" data-cs="r" style="display:${CS('r')}"><h3>🎯 자동 분석 · 추천 운동</h3><div class="card"><div id="ctags">${ctagsHtml(m)}</div><div style="margin-top:10px">${tagBox(m)}</div><button class="btn o w" style="margin-top:10px" data-act="rerender">추천 운동 새로 보기</button></div>
-  ${tg(m).b.length?`<div class="card">${recoHtml(m)}</div>`:''}<h3>루틴 추천 TOP 3</h3><div class="card">${top3Html(m)}</div></div>`}
+  <h3>🎯 자동 분석 · 추천 운동</h3><div class="card"><div id="ctags">${ctagsHtml(m)}</div><div style="margin-top:10px">${tagBox(m)}</div><button class="btn o w" style="margin-top:10px" data-act="rerender">추천 운동 새로 보기</button></div>
+  ${tg(m).b.length?`<div class="card">${recoHtml(m)}</div>`:''}<h3>루틴 추천 TOP 3</h3><div class="card">${top3Html(m)}</div>`}
 
 /* ---------- 성과 리포트 ---------- */
 function exStats(m,filterKg){const g={},L=logOf(m.id);L.forEach(r=>{const k=kgNum(r.i);if(filterKg&&!(k>0))return;(g[r.i.n]=g[r.i.n]||[]).push(r)});return g}
@@ -499,6 +493,21 @@ function msgs(m,s){const nm=(m.name?m.name+' ':'')+'회원님, ',o=[],n=sessAsc(
   o.push(['⑤ 2주 이상 못 오신 회원',nm+'요즘 어떻게 지내세요? 한동안 못 뵈어서 안부 겸 연락드려요. 다시 시작하실 때는 강도를 낮춰서 천천히 맞춰 드릴 테니 부담 없이 편하신 날짜 알려 주세요.']);o.push(reviewMsg(m));return o}
 let MSG=[];
 function msgModal(m,s){openM('💬 회원 메시지 · '+m.name,()=>{MSG=msgs(m,s);return (s?`<button class="btn w" data-act="lessImg" data-id="${m.id}" data-sid="${s.id}" style="margin-bottom:8px">📷 수업 정리를 이미지 한 장으로 보내기</button>`:'')+MSG.map((x,i)=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">${h(x[0])}</div><button class="btn s" data-act="copyM" data-i="${i}">복사</button></div><pre class="msg">${h(x[1])}</pre></div>`).join('')+'<div class="note">카톡에 붙여넣기 전에 내용을 한 번 읽어 보고 보내 주세요.</div>'})}
+
+// 편의: 글자 크기 · 수업 중 화면 꺼짐 방지 (이 기기에만 저장)
+const FS_OPT=[['보통',1],['크게',1.12],['아주 크게',1.25]];
+const cmf=()=>{D.cfg=D.cfg||{};return D.cfg};
+function fsApply(){const f=FS_OPT[+cmf().fs||0]||FS_OPT[0];document.documentElement.style.zoom=f[1]===1?'':String(f[1])}
+let WL=null;
+async function wlSync(){const want=!!D.ui.sid&&cmf().wake!==false&&document.visibilityState==='visible'&&!!navigator.wakeLock;
+  try{if(want&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!want&&WL){const w=WL;WL=null;await w.release()}}catch(e){WL=null}}
+setInterval(wlSync,2500);document.addEventListener('visibilitychange',()=>{wlSync()});
+try{fsApply()}catch(e){}
+function comfortCard(){const c=cmf(),fs=+c.fs||0;
+  return `<div class="card"><div class="nm">🔆 보기 편의</div><div class="note">이 기기에만 저장돼요.</div>
+  <label style="margin-top:8px">글자 크기</label><div class="chips">${FS_OPT.map((o,i)=>`<button class="chip ${fs===i?'on':''}" data-act="fsSet" data-v="${i}">${o[0]}</button>`).join('')}</div>
+  <label class="row" style="margin-top:12px;align-items:flex-start;font-size:14px"><input type="checkbox" data-act="wakeTog" ${c.wake===false?'':'checked'} style="width:22px;height:22px;margin-right:8px"><span class="grow">수업 기록 중에는 화면이 꺼지지 않게 하기${navigator.wakeLock?'':' <span class="sub">(이 브라우저는 지원하지 않아요)</span>'}</span></label></div>`}
+const COMFORT_ACT={fsSet(b){cmf().fs=+b.dataset.v;fsApply();save();render()},wakeTog(b){cmf().wake=!!b.checked;save();wlSync()}};
 
 // 첫 사용 안내: 시작 체크리스트(수업 탭 맨 위) + 기능 지도(설정)
 const gData=()=>{D.cfg=D.cfg||{};const g=D.cfg.guide=D.cfg.guide||{hide:false,img:false};if(!g.init){g.init=true;if(D.sessions.length>=3)g.hide=true}return g};
@@ -833,11 +842,7 @@ PRO_ACT.monSum=function(){MSM=today().slice(0,7);openM('📋 월말 정리',monS
 PRO_ACT.msMove=function(b){MSM=shiftMon(MSM,+b.dataset.d);$('#mb').innerHTML=monSumHtml()};
 
 // 회원 목록 검색·정렬
-// 초성 검색: 'ㅈㅇ' → 정아. 띄어쓰기 무시
-const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
-const choOf=s=>[...String(s||'')].map(c=>{const k=c.charCodeAt(0)-0xAC00;return k>=0&&k<11172?CHO[Math.floor(k/588)]:c}).join('');
-function nameHit(name,q){const n=String(name||'').replace(/\s+/g,'').toLowerCase(),k=String(q||'').replace(/\s+/g,'').toLowerCase();if(!k)return true;if(n.includes(k))return true;return /^[ㄱ-ㅎ]+$/.test(k)&&choOf(n).includes(k)}
-function memSorted(){const q=(D.ui.mq||'').trim().toLowerCase(),k=D.ui.msort||'';let L=D.members.filter(m=>!q||nameHit(m.name,q));
+function memSorted(){const q=(D.ui.mq||'').trim().toLowerCase(),k=D.ui.msort||'';let L=D.members.filter(m=>!q||String(m.name||'').toLowerCase().includes(q));
   const last=m=>{const l=sessOf(m.id)[0];return l?l.date:''},rv=m=>{const r=remain(m);return r==null?999:r};
   if(k==='remain')L=L.slice().sort((a,b)=>rv(a)-rv(b));else if(k==='recent')L=L.slice().sort((a,b)=>last(b).localeCompare(last(a)));else if(k==='old')L=L.slice().sort((a,b)=>(last(a)||'9').localeCompare(last(b)||'9'));else if(k==='name')L=L.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko'));
   return L}
@@ -1575,7 +1580,7 @@ function exForm(){const e=XE.e,L=DB().lists;return `<div class="card">${fld('부
 
 /* ---------- 설정 ---------- */
 function vSet(){const d=DB(),bytes=(localStorage.getItem(LS)||'').length;
-  $('#main').innerHTML=`${guideSet()}${gradCard()}<div class="card"><div class="nm">백업 · 복원</div><div class="note">기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 주 1회 백업 파일을 받아 두세요. 이 기기에 있는 사진도 함께 담겨요.</div><div class="row"><button class="btn grow" data-act="exp">백업 파일 받기</button><button class="btn o w" style="margin-top:8px" data-act="csvAll">📤 전체 회원 기록로그 엑셀(CSV)</button><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">백업에서 복원</label></div><div class="note">회원 ${D.members.length}명 · 수업 ${D.sessions.length}회 · ${Math.round(bytes/1024)}KB 사용 · 사진 <span id="phn">-</span>장</div></div>
+  $('#main').innerHTML=`${guideSet()}${comfortCard()}${gradCard()}<div class="card"><div class="nm">백업 · 복원</div><div class="note">기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 주 1회 백업 파일을 받아 두세요. 이 기기에 있는 사진도 함께 담겨요.</div><div class="row"><button class="btn grow" data-act="exp">백업 파일 받기</button><button class="btn o w" style="margin-top:8px" data-act="csvAll">📤 전체 회원 기록로그 엑셀(CSV)</button><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">백업에서 복원</label></div><div class="note">회원 ${D.members.length}명 · 수업 ${D.sessions.length}회 · ${Math.round(bytes/1024)}KB 사용 · 사진 <span id="phn">-</span>장</div></div>
   <div class="card"><div class="nm">🔒 앱 잠금 PIN</div><div class="note">숫자 PIN을 넣으면 앱을 열 때마다 PIN을 입력해야 회원·수업 기록이 보여요. 비우고 저장하면 잠금이 꺼져요. PIN은 이 기기에만 저장돼요.</div><input id="pinset" type="password" inputmode="numeric" autocomplete="off" value="${h((D.cfg||{}).pin||'')}" placeholder="숫자 PIN (비우면 잠금 없음)"><button class="btn w" style="margin-top:8px" data-act="pinSave">잠금 설정 저장</button></div>
    <div class="card"><div class="nm">⚡ 입력 방식</div><div class="note">수업 중 SET·REPS·RIR을 한 번 터치로 고르는 칩 방식이에요. 예전 드롭다운 방식이 편하면 켜세요. 이 기기에만 저장돼요.</div><label class="row" style="margin-top:6px"><input type="checkbox" data-o="${ref((D.cfg=D.cfg||{}))}" data-f="slowInput" data-re="1" ${D.cfg.slowInput?'checked':''} style="width:22px;height:22px;margin-right:8px"><span>예전 드롭다운 방식 쓰기</span></label></div><div class="card"><div class="nm">💰 가격 안내 문구</div><div class="note">상담 노트의 등록 안내 문구에 그대로 들어가요. 이 기기에만 저장돼요.</div>${txa((D.cfg=D.cfg||{}),'priceText',{ph:'예: 1:1 PT 12회 ○○만원 · 24회 ○○만원 ...'})}</div>
    <div class="card"><div class="nm">⭐ 후기 링크</div><div class="note">네이버 플레이스 후기 링크를 넣어 두면 후기 요청 문구에 자동으로 들어가요.</div>${inp((D.cfg=D.cfg||{}),'reviewUrl',{ph:'후기 링크 붙여넣기'})}</div>
@@ -1674,7 +1679,7 @@ const A={
   wipe(){if(!confirm('이 기기의 회원·수업 기록·사진을 모두 지울까요? 백업이 없으면 되돌릴 수 없어요.'))return;if(!confirm('정말 지울까요?'))return;const db=D.db,st=(D.cfg||{}).syncToken||'';D=blank();D.db=db;D.cfg.syncToken=st;D.ui.tab='set';IDB.clear().catch(()=>{});render();toast('모두 지웠어요.')},
   pinSave(){const el=$('#pinset');const p=String(el?el.value:'').replace(/\D/g,'');D.cfg=D.cfg||{};D.cfg.pin=p;save();render();toast(p?'앱 잠금 PIN을 저장했어요.':'앱 잠금을 껐어요.')}
 };
-Object.assign(A,SYNC_ACT,OPS_ACT,CENTER_ACT,MORE_ACT,PRO_ACT,PLUS_ACT,PLAN_ACT,GRAD_ACT,MON_ACT,GUIDE_ACT);
+Object.assign(A,SYNC_ACT,OPS_ACT,CENTER_ACT,MORE_ACT,PRO_ACT,PLUS_ACT,PLAN_ACT,GRAD_ACT,MON_ACT,GUIDE_ACT,COMFORT_ACT);
 const C={
   selMem(t){D.ui.mid=t.value;render()},selRt(t){D.ui.rt=t.value;render()},lexSel(t){D.ui.lex=t.value;render()},
   chRt(t){const s=curS();if(s.items.length&&!confirm('루틴을 바꾸면 지금 적은 운동 목록이 새 루틴으로 바뀌어요. 바꿀까요?')){render();return}applyRt(s,t.value);render()},
@@ -1687,7 +1692,7 @@ const U={
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=A[b.dataset.act];if(f)f(b)});
 document.addEventListener('input',e=>{const t=e.target;
-  if(t.dataset.inp==='memq'){D.ui.mq=t.value;const l=$('#meml');if(l)l.innerHTML=memListHtml();return}
+  if(t.dataset.inp==='memq'){D.ui.mq=t.value;render();const e=document.querySelector('[data-inp=memq]');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}return}
   if(t.dataset.inp==='pkq'){PK.q=t.value;$('#pkl').innerHTML=pkList();return}
   if(t.dataset.inp==='exq'){D.ui.ex.q=t.value;exList();save();return}
   if(t.dataset.o==null||t.tagName==='SELECT'||t.type==='checkbox'||t.type==='date')return;R[t.dataset.o][t.dataset.f]=t.value;dirty();if(t.dataset.up)U[t.dataset.up](t);save()});
