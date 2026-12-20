@@ -24,4 +24,10 @@ ck('시트 주간요약과 같은 주차별 볼륨 [30,1485,29025,13860]',JSON.s
 ck('3·4주차 운동 횟수 5·4 (시트와 같음)',r.w[2][1]===5&&r.w[3][1]===4);
 ck('전체 볼륨 합계 44,400',r.w.reduce((t,x)=>t+x[2],0)===44400);
 ck('주차 번호 없으면 6회=1주차',await E(()=>{const D=__app.D;D.sessions.forEach(s=>delete s.wk);return __app.weekly(D.members[0]).map(w=>w.n).join()})==='6,5');
+
+// 통증: 시트 4주차 탭 — 12/11 10→3, 12/14 10→2, 12/16 빈칸 / 시트 주간요약: 평균 10.0 → 2.5, 변화 -7.5
+await E(()=>{const D=__app.D;D.sessions.forEach((s,i)=>{s.wk=[1,2,3,3,3,3,3,4,4,4,4][i]});const f=d=>D.sessions.find(s=>s.date===d);f('2026-12-11').pre='10';f('2026-12-11').post='3';f('2026-12-14').pre='10';f('2026-12-14').post='2';__app.render()});
+const pw=await E(()=>{const w=__app.weekly(__app.D.members[0]);const x=w[w.length-1];const ss=__app.D.sessions;const av=a=>a.length?a.reduce((t,y)=>t+y,0)/a.length:null;return {w:x.w,pre:x.pre,post:x.post,allpre:av(ss.map(s=>+s.pre).filter((v,i)=>ss[i].pre!=='')),allpost:av(ss.map(s=>+s.post).filter((v,i)=>ss[i].post!==''))}});
+ck('4주차 통증 평균 10.0 → 2.5 (시트와 같음)',pw.w===4&&pw.pre===10&&pw.post===2.5,pw);
+ck('통증 변화 -7.5',pw.post-pw.pre===-7.5);
 console.log('errors',errs);await b.close()})()
