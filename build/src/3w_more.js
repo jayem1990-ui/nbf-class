@@ -73,21 +73,22 @@ async function composeImgs(){G.secs=G.secs||{};const m=mem(G.mid),P=report(m),W=
   if(G.ph&&G.a&&G.b){try{pair=await pairOf(G.a,G.b)}catch(e){}}
   const wr=s?sessRows(s,G.secs):[],nr=G.nx?nextRows(G.nx,G.secs):[],per=G.big?6:9;
   const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o.length?o:[[]]};
-  const parts=[];if(G.sum)parts.push({k:'sum'});if(G.mon)parts.push({k:'mon'});if(pair)parts.push({k:'ph'});
+  const parts=[];if(G.sum)parts.push({k:'sum'});if(G.mon)parts.push({k:'mon'});if(G.wsum)parts.push({k:'wsum'});if(pair)parts.push({k:'ph'});
   if(s){const cs=G.split?chunk(wr,per):[wr];cs.forEach((r,i)=>parts.push({k:'wk',rows:r,cont:i>0,last:i===cs.length-1}))}
   if(G.nx){const cs=G.split?chunk(nr,per):[nr];cs.forEach((r,i)=>parts.push({k:'nx',rows:r,cont:i>0}))}
-  let pages;if(G.split&&parts.length>1){pages=[];let cur=[];parts.forEach(p=>{if((p.k==='sum'||p.k==='ph'||p.k==='mon')){cur.push(p)}else{if(cur.length){pages.push(cur);cur=[]}pages.push([p])}});if(cur.length)pages.push(cur)}else pages=[parts];
+  let pages;if(G.split&&parts.length>1){pages=[];let cur=[];parts.forEach(p=>{if((p.k==='sum'||p.k==='ph'||p.k==='mon'||p.k==='wsum')){cur.push(p)}else{if(cur.length){pages.push(cur);cur=[]}pages.push([p])}});if(cur.length)pages.push(cur)}else pages=[parts];
   const out=[];
   for(let pi=0;pi<pages.length;pi++){const pg=pages[pi],cv0=document.createElement('canvas');cv0.width=W;cv0.height=7000;const c=cv0.getContext('2d');
     c.fillStyle='#f4f3f0';c.fillRect(0,0,W,7000);c.fillStyle='#53707f';c.fillRect(0,0,W,300);c.fillStyle='#ffd84d';c.fillRect(0,300,W,10);c.textBaseline='alphabetic';c.fillStyle='#fff';
-    const ks=pg.map(p=>p.k),ttl=ks.includes('mon')?'월간 변화 리포트':ks.includes('sum')?'운동 기록 요약':(ks.includes('ph')&&!ks.includes('wk'))?'자세 사진 비교':ks.every(k=>k==='nx')?'다음 수업 예고':'수업 정리';
+    const ks=pg.map(p=>p.k),ttl=ks.includes('wsum')&&!ks.includes('mon')&&!ks.includes('sum')?'주차별 변화 리포트':ks.includes('mon')?'월간 변화 리포트':ks.includes('sum')?'운동 기록 요약':(ks.includes('ph')&&!ks.includes('wk'))?'자세 사진 비교':ks.every(k=>k==='nx')?'다음 수업 예고':'수업 정리';
     c.font='bold 40px sans-serif';c.fillText(CENTER+' '+ttl,70,110);if(pages.length>1){c.textAlign='right';c.fillText(`${pi+1} / ${pages.length}`,1010,110);c.textAlign='left'}
     c.font='bold 76px sans-serif';c.fillText(m.name+' 회원님',70,215);c.font='34px sans-serif';
-    const sub=ks.includes('mon')?monLab(G.mon):ks.includes('sum')&&P.n?`${P.from.replace(/-/g,'.')} ~ ${P.to.replace(/-/g,'.')} · ${P.weeks}주 · ${P.n}회 운동`:ks.includes('wk')&&s?s.date.replace(/-/g,'.')+' 수업':ks.every(k=>k==='nx')?G.nx:today().replace(/-/g,'.');c.fillText(sub,70,268);
+    const sub=ks.includes('wsum')&&!ks.includes('mon')&&!ks.includes('sum')?`최근 ${Math.min(5,weekly(m).length)}주차 · 수업 6회 = 1주차`:ks.includes('mon')?monLab(G.mon):ks.includes('sum')&&P.n?`${P.from.replace(/-/g,'.')} ~ ${P.to.replace(/-/g,'.')} · ${P.weeks}주 · ${P.n}회 운동`:ks.includes('wk')&&s?s.date.replace(/-/g,'.')+' 수업':ks.every(k=>k==='nx')?G.nx:today().replace(/-/g,'.');c.fillText(sub,70,268);
     let y=390;const notes=[];
     for(const p of pg){if(y>390)y+=30;
       if(p.k==='sum'){y=drawSum(c,y,m);notes.push(NOTE.sum)}
       else if(p.k==='mon'){y=drawMon(c,y,m,G.mon);notes.push('수업 기록을 바탕으로 한 월간 요약이에요. 의학적 진단이나 치료 효과를 의미하지 않아요.')}
+      else if(p.k==='wsum'){y=drawWeeks(c,y,m);notes.push(NOTE.sum,'수업 6회를 1주차로 묶어 회당 운동량으로 비교했어요.')}
       else if(p.k==='ph'){y=drawPair(c,y,pair);notes.push(NOTE.ph)}
       else if(p.k==='wk'){if(!p.cont&&G.sp&&!consentNo(m))y=await drawSess(c,y,s);y=drawTable(c,y,'오늘 진행한 운동'+(p.cont?' (이어서)':''),p.rows,{big:G.big});if(!p.cont||true){if(p.last)y=drawGood(c,y,s)}notes.push(NOTE.wk)}
       else if(p.k==='nx'){y=drawTable(c,y,'다음 수업 예고'+(p.cont?' (이어서)':''),p.rows,{big:G.big});notes.push(NOTE.nx)}}
@@ -101,7 +102,7 @@ async function showImg(){const m=mem(G.mid);if(!m)return;gDone('img');const L=mP
   if(can&&!G.a){G.a=L[0];G.b=L[L.length-1]}
   const cvs=await composeImgs(),ses=sessOf(m.id).slice(0,12),rts=DB().routines.map(r=>r.name),tb=(k,t)=>`<button class="btn s${G[k]?'':' o'}" data-act="gTog" data-k="${k}">${G[k]?'✔ ':''}${t}</button>`,sb=k=>`<button class="btn s${G.secs[k]===false?' o':''}" data-act="gSec" data-k="${k}">${G.secs[k]===false?'':'✔ '}${k}</button>`;
   REPIMG={name:m.name,fn:G.mon?'월간리포트':G.sum?'성과요약':(G.ph&&!G.wk&&!G.nx)?'전후사진':(G.nx&&!G.wk)?'다음수업예고':'수업정리',cvs,sid:G.wk||''};
-  openM('📷 보낼 이미지 · '+m.name,()=>`${cvs.map(cv=>`<img src="${cv.toDataURL('image/png')}" style="width:100%;border-radius:10px;margin-bottom:8px">`).join('')}${cvs.length>1?`<div class="note">${cvs.length}장으로 나눴어요. “보내기”를 누르면 한 번에 보내져요.</div>`:''}<div class="note" style="margin-top:4px">넣을 내용 (누르면 바로 바뀌어요)</div><div class="row" style="flex-wrap:wrap">${tb('sum','성과 요약')}${can?tb('ph','전후 사진'):''}${tb('wk','오늘 운동표')}${G.wk&&(((D.sessions.find(x=>x.id===G.wk)||{}).ph||[]).length)&&!consentNo(m)?tb('sp','수업 사진'):''}${tb('mon','월간 변화')}<button class="btn s${G.nx?'':' o'}" data-act="gTog" data-k="nx">${G.nx?'✔ ':''}다음 수업 예고</button></div>${G.mon?`<div class="row" style="margin-top:8px"><button class="mini" data-act="gMon" data-d="-1">‹</button><b>${monLab(G.mon)}</b><button class="mini" data-act="gMon" data-d="1">›</button><button class="mini" data-act="monGoal">🎯 다음 달 목표${((m.monGoal||{})[G.mon])?' ✔':''}</button></div>`:''}
+  openM('📷 보낼 이미지 · '+m.name,()=>`${cvs.map(cv=>`<img src="${cv.toDataURL('image/png')}" style="width:100%;border-radius:10px;margin-bottom:8px">`).join('')}${cvs.length>1?`<div class="note">${cvs.length}장으로 나눴어요. “보내기”를 누르면 한 번에 보내져요.</div>`:''}<div class="note" style="margin-top:4px">넣을 내용 (누르면 바로 바뀌어요)</div><div class="row" style="flex-wrap:wrap">${tb('sum','성과 요약')}${can?tb('ph','전후 사진'):''}${tb('wk','오늘 운동표')}${G.wk&&(((D.sessions.find(x=>x.id===G.wk)||{}).ph||[]).length)&&!consentNo(m)?tb('sp','수업 사진'):''}${tb('mon','월간 변화')}${tb('wsum','주차별 변화')}<button class="btn s${G.nx?'':' o'}" data-act="gTog" data-k="nx">${G.nx?'✔ ':''}다음 수업 예고</button></div>${G.mon?`<div class="row" style="margin-top:8px"><button class="mini" data-act="gMon" data-d="-1">‹</button><b>${monLab(G.mon)}</b><button class="mini" data-act="gMon" data-d="1">›</button><button class="mini" data-act="monGoal">🎯 다음 달 목표${((m.monGoal||{})[G.mon])?' ✔':''}</button></div>`:''}
    ${G.wk?`<div class="fld" style="margin-top:8px"><label>어느 수업의 운동표?</label><select class="gws">${ses.map(x=>`<option value="${x.id}"${x.id===G.wk?' selected':''}>${md(x.date)} ${h(x.routine||'')}</option>`).join('')}</select></div>`:''}
    ${G.nx?`<div class="fld" style="margin-top:8px"><label>예고할 루틴</label><select class="gnx">${rts.map(n=>`<option value="${h(n)}"${n===G.nx?' selected':''}>${h(n)}</option>`).join('')}</select></div>`:''}
    ${(G.wk||G.nx)?`<div class="note" style="margin-top:8px">운동표에 넣을 구간</div><div class="row" style="flex-wrap:wrap">${IMGSECS.map(sb).join('')}</div>`:''}

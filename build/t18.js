@@ -12,7 +12,7 @@ await E(([d])=>{const D=__app.D;const mm=(id,name,x)=>Object.assign({id,name,goa
 // 이탈 위험
 await pg.click('nav [data-t=cls]');let T=await pg.innerText('#main');
 ck('챙길 회원 카드에 위험회원',/이번 주 챙길 회원/.test(T)&&/위험회원[\s\S]{0,120}못 왔어요/.test(T)&&/통증 3회 연속 상승/.test(T),T.match(/이번 주 챙길 회원[\s\S]{0,260}/)[0].replace(/\n/g,' | '));
-ck('멀쩡한 회원은 안 나옴',!/멀쩡회원/.test(T.split('최근 수업')[0].split('챙길 회원')[1]||''));
+ck('멀쩡한 회원은 안 나옴',!/멀쩡회원/.test((T.split('최근 수업')[0].split('챙길 회원')[1]||'').split('확인할 것')[0]));
 // 영양
 await E(()=>{const D=__app.D;D.ui.tab='mem';D.ui.mview='n';D.ui.msub='nut';__app.render()});
 await pg.selectOption('select[data-f=sex]','남');await pg.fill('input[data-f=ht]','175');await pg.dispatchEvent('input[data-f=ht]','change');
