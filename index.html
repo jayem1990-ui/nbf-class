@@ -38,6 +38,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--b);outline-offse
 .grid{display:grid;gap:8px}.g2{grid-template-columns:1fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--ln);background:#fff;border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer;font-family:inherit;color:var(--t)}
+.qk{margin-top:6px;align-items:center}.qk .sub{width:44px}.qk .chip{min-width:40px;padding:8px 10px;font-size:15px;text-align:center}
 .chip.on{background:var(--b);border-color:var(--b);color:#fff;font-weight:700}
 .chip.red.on{background:var(--r);border-color:var(--r)}
 .tag{display:inline-block;font-size:11px;border-radius:6px;padding:1px 6px;background:var(--bl);color:var(--bd);margin:0 3px 3px 0}
@@ -319,7 +320,7 @@ function itCard(s,m,it,ix){const e=exOf(it.p,it.n),hit=hits(e,m),main=it.sec==='
   return `<div class="card it ${hit.length?'hit':''}"><div class="row"><div class="grow"><span class="nm">${h(it.n.replace(/\+/g,' + '))}</span> <span class="sub">${h(it.p)}</span></div><button class="mini" data-act="swap" data-i="${ix}">교체</button><button class="mini" data-act="mv" data-i="${ix}" data-d="-1">▲</button><button class="mini" data-act="mv" data-i="${ix}" data-d="1">▼</button><button class="mini d" data-act="del" data-i="${ix}">✕</button></div>
    ${flags?`<div style="margin-top:6px">${flags}</div>`:''}${e&&e.c?`<div class="cue">💡 ${h(e.c)}</div>`:''}${e&&e.w?`<div class="warn">⚠ ${h(e.w)}</div>`:''}${e&&e.v?`<div class="sub"><a href="${h(e.v)}" target="_blank" rel="noopener">▶ 영상</a></div>`:''}
    ${hit.length?`<div class="note">대체 후보: ${al.length?al.map(a=>`<button class="mini" data-act="swapTo" data-i="${ix}" data-k="${h(a.p+'|'+a.n)}">${h(a.n)}</button>`).join(' '):'(같은 부위에 대체 없음 → 강도·가동범위 조절)'}</div>`:''}
-   ${main?`<div class="inp"><div><label>SET</label>${sel(it,'set',[1,2,3,4,5,6],'-')}</div><div><label>KG</label>${inp(it,'kg',{up:'calc',at:`data-i="${ix}"`,ph:hn.last&&String(hn.last.i.kg)!==''?String(hn.last.i.kg):'20/25'})}</div><div><label>REPS</label>${inp(it,'reps',{im:'numeric',up:'calc',ph:hn.last&&hn.last.i.reps!==''?String(hn.last.i.reps):'',at:`data-i="${ix}" list="dlr"`})}</div><div><label>RIR</label>${sel(it,'rir',[0,1,2,3,4,5,6],'-')}</div></div><div class="calc" id="calc${ix}">${calcText(s,it)}</div>${hist3(s,it)}${hn.last?`<div style="margin-top:6px"><button class="mini" data-act="fillLast" data-i="${ix}">지난 값 채우기 (${h(hn.last.i.kg)}kg × ${h(hn.last.i.reps)}회)</button></div>`:''}${stepRow(ix)}`
+   ${main?`${qkOn()?qkRows(it):''}<div class="inp">${qkOn()?'':`<div><label>SET</label>${sel(it,'set',[1,2,3,4,5,6],'-')}</div>`}<div><label>KG</label>${inp(it,'kg',{up:'calc',at:`data-i="${ix}"`,ph:hn.last&&String(hn.last.i.kg)!==''?String(hn.last.i.kg):'20/25'})}</div><div><label>REPS</label>${inp(it,'reps',{im:'numeric',up:'calc',ph:hn.last&&hn.last.i.reps!==''?String(hn.last.i.reps):'',at:`data-i="${ix}" list="dlr"`})}</div>${qkOn()?'':`<div><label>RIR</label>${sel(it,'rir',[0,1,2,3,4,5,6],'-')}</div>`}</div><div class="calc" id="calc${ix}">${calcText(s,it)}</div>${hist3(s,it)}${hn.last?`<div style="margin-top:6px"><button class="mini" data-act="fillLast" data-i="${ix}">지난 값 채우기 (${h(hn.last.i.kg)}kg × ${h(hn.last.i.reps)}회)</button></div>`:''}${stepRow(ix)}`
      :`<div class="inp"><div><label>SET</label>${sel(it,'set',[1,2,3,4,5,6],'-',{nore:1})}</div><div><label>시간</label>${sel(it,'t',['30s','60s','90s','120s','150s','180s'],'-',{nore:1})}</div><div><label>횟수</label>${sel(it,'reps',[5,8,10,12,15,20],'-',{nore:1})}</div><div><label>강도</label>${sel(it,'int',['약','중','강'],'-',{nore:1})}</div></div><div class="row" style="margin-top:8px"><span class="sub">완료</span>${pick(it,'done',['✔','△','✕'])}</div>`}
    <div style="margin-top:8px">${inp(it,'memo',{ph:'메모'})}</div></div>`}
 const secT=v=>v?String(v).replace(/s$/,'')+'s':'';
@@ -482,6 +483,11 @@ function msgs(m,s){const nm=(m.name?m.name+' ':'')+'회원님, ',o=[],n=sessAsc(
   o.push(['⑤ 2주 이상 못 오신 회원',nm+'요즘 어떻게 지내세요? 한동안 못 뵈어서 안부 겸 연락드려요. 다시 시작하실 때는 강도를 낮춰서 천천히 맞춰 드릴 테니 부담 없이 편하신 날짜 알려 주세요.']);o.push(reviewMsg(m));return o}
 let MSG=[];
 function msgModal(m,s){openM('💬 회원 메시지 · '+m.name,()=>{MSG=msgs(m,s);return (s?`<button class="btn w" data-act="lessImg" data-id="${m.id}" data-sid="${s.id}" style="margin-bottom:8px">📷 수업 정리를 이미지 한 장으로 보내기</button>`:'')+MSG.map((x,i)=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">${h(x[0])}</div><button class="btn s" data-act="copyM" data-i="${i}">복사</button></div><pre class="msg">${h(x[1])}</pre></div>`).join('')+'<div class="note">카톡에 붙여넣기 전에 내용을 한 번 읽어 보고 보내 주세요.</div>'})}
+
+// 빠른 입력: SET·REPS·RIR을 한 번 터치로 (설정에서 끌 수 있음)
+const qkOn=()=>!(D.cfg&&D.cfg.slowInput);
+const qkChips=(it,f,arr,lab)=>`<div class="row qk"><span class="sub">${lab}</span><div class="chips">${arr.map(x=>`<button class="chip ${String(it[f]==null?'':it[f])===String(x)?'on':''}" data-act="pick" data-o="${ref(it)}" data-f="${f}" data-v="${x}">${x}</button>`).join('')}</div></div>`;
+const qkRows=it=>qkChips(it,'set',[1,2,3,4,5,6],'SET')+qkChips(it,'reps',[5,6,8,10,12,15],'REPS')+qkChips(it,'rir',[0,1,2,3,4],'RIR');
 
 // 시트 졸업 점검: 앱 사용 실적·백업·대조 도구 (시트는 읽기만, 건드리지 않음)
 let GR={mid:''};
@@ -1331,7 +1337,7 @@ function exForm(){const e=XE.e,L=DB().lists;return `<div class="card">${fld('부
 function vSet(){const d=DB(),bytes=(localStorage.getItem(LS)||'').length;
   $('#main').innerHTML=`${gradCard()}<div class="card"><div class="nm">백업 · 복원</div><div class="note">기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 주 1회 백업 파일을 받아 두세요. 이 기기에 있는 사진도 함께 담겨요.</div><div class="row"><button class="btn grow" data-act="exp">백업 파일 받기</button><button class="btn o w" style="margin-top:8px" data-act="csvAll">📤 전체 회원 기록로그 엑셀(CSV)</button><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">백업에서 복원</label></div><div class="note">회원 ${D.members.length}명 · 수업 ${D.sessions.length}회 · ${Math.round(bytes/1024)}KB 사용 · 사진 <span id="phn">-</span>장</div></div>
   <div class="card"><div class="nm">🔒 앱 잠금 PIN</div><div class="note">숫자 PIN을 넣으면 앱을 열 때마다 PIN을 입력해야 회원·수업 기록이 보여요. 비우고 저장하면 잠금이 꺼져요. PIN은 이 기기에만 저장돼요.</div><input id="pinset" type="password" inputmode="numeric" autocomplete="off" value="${h((D.cfg||{}).pin||'')}" placeholder="숫자 PIN (비우면 잠금 없음)"><button class="btn w" style="margin-top:8px" data-act="pinSave">잠금 설정 저장</button></div>
-   <div class="card"><div class="nm">💰 가격 안내 문구</div><div class="note">상담 노트의 등록 안내 문구에 그대로 들어가요. 이 기기에만 저장돼요.</div>${txa((D.cfg=D.cfg||{}),'priceText',{ph:'예: 1:1 PT 12회 ○○만원 · 24회 ○○만원 ...'})}</div>
+   <div class="card"><div class="nm">⚡ 입력 방식</div><div class="note">수업 중 SET·REPS·RIR을 한 번 터치로 고르는 칩 방식이에요. 예전 드롭다운 방식이 편하면 켜세요. 이 기기에만 저장돼요.</div><label class="row" style="margin-top:6px"><input type="checkbox" data-o="${ref((D.cfg=D.cfg||{}))}" data-f="slowInput" data-re="1" ${D.cfg.slowInput?'checked':''} style="width:22px;height:22px;margin-right:8px"><span>예전 드롭다운 방식 쓰기</span></label></div><div class="card"><div class="nm">💰 가격 안내 문구</div><div class="note">상담 노트의 등록 안내 문구에 그대로 들어가요. 이 기기에만 저장돼요.</div>${txa((D.cfg=D.cfg||{}),'priceText',{ph:'예: 1:1 PT 12회 ○○만원 · 24회 ○○만원 ...'})}</div>
    <div class="card"><div class="nm">⭐ 후기 링크</div><div class="note">네이버 플레이스 후기 링크를 넣어 두면 후기 요청 문구에 자동으로 들어가요.</div>${inp((D.cfg=D.cfg||{}),'reviewUrl',{ph:'후기 링크 붙여넣기'})}</div>
   ${syncHTML()}
   ${centerHTML()}
