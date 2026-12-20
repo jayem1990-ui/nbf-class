@@ -412,7 +412,7 @@ function vReport(m){const P=report(m);if(!P.n)return '<div class="empty">수업 
   <h3>주요 운동 중량 변화</h3><div class="card">${P.top.length?`<div class="tw"><table><tr><th>운동</th><th>횟수</th><th>처음 KG</th><th>최근 KG</th><th>변화</th><th>처음 1RM</th><th>최근 1RM</th><th>근력 변화</th></tr>${P.top.map(t=>`<tr><td>${h(t.n)}</td><td>${t.c}</td><td>${fmt(t.k0)}</td><td>${fmt(t.k1)}</td><td>${t.k1>t.k0?`<span class="up">▲ ${fmt(t.k1-t.k0)}</span>`:t.k1<t.k0?`<span class="dn">▼ ${fmt(t.k0-t.k1)}</span>`:'-'}</td><td>${fmt(t.r0)}</td><td>${fmt(t.r1)}</td><td>${t.p==null?'-':(t.p>0?'+':'')+Math.round(t.p*100)+'%'}</td></tr>`).join('')}</table></div><div class="note">※ 추정 1RM = 무게 × (1 + 반복수 ÷ 30) (Epley 공식). 반복수가 달라져도 근력이 얼마나 늘었는지 비교할 수 있어요. 맨몸 운동은 빠져요.</div>`:'<div class="note">무게를 기록한 운동이 아직 없어요.</div>'}</div>
   ${measCard(m)}<h3>😊 재평가에서 좋아진 항목</h3><div class="card">${P.imp.length?P.imp.map(r=>`<div class="kv"><span>${h(r.l)}</span><b>${h(r.i)} → ${h(r.v)}</b></div>`).join(''):'<div class="note">재평가를 입력하면 좋아진 항목이 여기에 모여요.</div>'}</div>
   <h3>🎯 다음 목표</h3><div class="card">${P.pri.length?P.pri.map(r=>`<div class="kv"><span>${h(r.l)}</span><b>${h(r.v)}</b></div>`).join(''):'<div class="note">재평가 비교에서 남은 과제가 여기에 나와요.</div>'}${fld('다음 목표 메모',txa(rv(m),'next'))}</div>
-  <button class="btn w noprint" data-act="repImg" data-id="${m.id}">📷 카톡용 성과 이미지 만들기</button><button class="btn o w noprint" style="margin-top:8px" data-act="monImg" data-id="${m.id}">📅 월간 변화 리포트 이미지</button><button class="btn o w noprint" style="margin-top:8px" data-act="planOpen" data-id="${m.id}">🗺 다음 12주 계획 (재등록 상담용)</button><button class="btn o w noprint" style="margin-top:8px" data-act="baOpen" data-id="${m.id}">📸 전후 사진 비교 이미지</button><button class="btn o w noprint" style="margin-top:8px" data-act="print">인쇄 · PDF 저장</button>`}
+  <button class="btn w noprint" data-act="repImg" data-id="${m.id}">📷 카톡용 성과 이미지 만들기</button><button class="btn o w noprint" style="margin-top:8px" data-act="monImg" data-id="${m.id}">📅 월간 변화 리포트 이미지</button><button class="btn o w noprint" style="margin-top:8px" data-act="planOpen" data-id="${m.id}">🗺 다음 12주 계획 (재등록 상담용)</button><button class="btn o w noprint" style="margin-top:8px" data-act="csvOne" data-id="${m.id}">📤 기록로그 엑셀(CSV) 받기 · 시트 대조용</button><button class="btn o w noprint" style="margin-top:8px" data-act="baOpen" data-id="${m.id}">📸 전후 사진 비교 이미지</button><button class="btn o w noprint" style="margin-top:8px" data-act="print">인쇄 · PDF 저장</button>`}
 
 /* ---------- 재평가 비교 ---------- */
 const MDIR=[1,1,1,1,1,1,1,1,-1,0,-1,1,-1];
@@ -827,6 +827,15 @@ function todoBox(L){L=L.filter(x=>x[1]);if(!L.length)return '';const cnt=x=>{con
   const tot=L.reduce((t,x)=>t+cnt(x),0),open=!!D.ui.tdOpen;
   return `<div class="card" data-act="tdTog" style="cursor:pointer"><div class="row"><div class="nm grow">📌 오늘 챙길 것 <span class="sub">${tot}건</span></div><span class="sub">${open?'접기 ▲':'펼치기 ▼'}</span></div><div class="chips" style="margin-top:6px">${L.map(x=>`<span class="chip">${x[0]} ${cnt(x)}</span>`).join('')}</div></div>${open?L.map(x=>x[1]).join(''):''}`}
 PRO_ACT.tdTog=function(){D.ui.tdOpen=!D.ui.tdOpen;render()};
+// 기록로그 내려받기 (시트 '기록로그'와 같은 열 순서 · 엑셀에서 바로 열림)
+function logRows(m){const ss=sessAsc(m.id),out=[];let seq=0;const L=logOf(m.id);
+  L.forEach(r=>{seq++;const n=r.si+1,v=vol(r.i),pd=painD(r.s);out.push([m.name,seq,Math.ceil(n/6),(n-1)%6+1,r.i.p||'',r.i.n,r.i.kg,r.i.reps,r.i.set,v==null?'':Math.round(v*10)/10,r.s.date,r.i.rir,pd==null?'':pd,r.rec||'',r.i.memo||''])});return out}
+function csvDown(name,ms){const hd=['회원','seq','주차','회차','부위','운동종목','KG','REPS','SET','볼륨','운동일','RIR','통증 변화','다음 추천','메모'],rows=[hd].concat(...ms.map(logRows));
+  if(rows.length<2){toast('내려받을 본운동 기록이 없어요.');return}
+  const q=x=>{const s=String(x==null?'':x);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s},txt='\uFEFF'+rows.map(r=>r.map(q).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'}));a.download=`기록로그_${name}_${today()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast(`${rows.length-1}줄을 내려받았어요.`)}
+PRO_ACT.csvOne=function(b){const m=mem(b.dataset.id);if(m)csvDown(m.name,[m])};
+PRO_ACT.csvAll=function(){csvDown('전체회원',D.members)};
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
@@ -1305,7 +1314,7 @@ function exForm(){const e=XE.e,L=DB().lists;return `<div class="card">${fld('부
 
 /* ---------- 설정 ---------- */
 function vSet(){const d=DB(),bytes=(localStorage.getItem(LS)||'').length;
-  $('#main').innerHTML=`${gradCard()}<div class="card"><div class="nm">백업 · 복원</div><div class="note">기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 주 1회 백업 파일을 받아 두세요. 이 기기에 있는 사진도 함께 담겨요.</div><div class="row"><button class="btn grow" data-act="exp">백업 파일 받기</button><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">백업에서 복원</label></div><div class="note">회원 ${D.members.length}명 · 수업 ${D.sessions.length}회 · ${Math.round(bytes/1024)}KB 사용 · 사진 <span id="phn">-</span>장</div></div>
+  $('#main').innerHTML=`${gradCard()}<div class="card"><div class="nm">백업 · 복원</div><div class="note">기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 주 1회 백업 파일을 받아 두세요. 이 기기에 있는 사진도 함께 담겨요.</div><div class="row"><button class="btn grow" data-act="exp">백업 파일 받기</button><button class="btn o w" style="margin-top:8px" data-act="csvAll">📤 전체 회원 기록로그 엑셀(CSV)</button><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">백업에서 복원</label></div><div class="note">회원 ${D.members.length}명 · 수업 ${D.sessions.length}회 · ${Math.round(bytes/1024)}KB 사용 · 사진 <span id="phn">-</span>장</div></div>
   <div class="card"><div class="nm">🔒 앱 잠금 PIN</div><div class="note">숫자 PIN을 넣으면 앱을 열 때마다 PIN을 입력해야 회원·수업 기록이 보여요. 비우고 저장하면 잠금이 꺼져요. PIN은 이 기기에만 저장돼요.</div><input id="pinset" type="password" inputmode="numeric" autocomplete="off" value="${h((D.cfg||{}).pin||'')}" placeholder="숫자 PIN (비우면 잠금 없음)"><button class="btn w" style="margin-top:8px" data-act="pinSave">잠금 설정 저장</button></div>
    <div class="card"><div class="nm">💰 가격 안내 문구</div><div class="note">상담 노트의 등록 안내 문구에 그대로 들어가요. 이 기기에만 저장돼요.</div>${txa((D.cfg=D.cfg||{}),'priceText',{ph:'예: 1:1 PT 12회 ○○만원 · 24회 ○○만원 ...'})}</div>
    <div class="card"><div class="nm">⭐ 후기 링크</div><div class="note">네이버 플레이스 후기 링크를 넣어 두면 후기 요청 문구에 자동으로 들어가요.</div>${inp((D.cfg=D.cfg||{}),'reviewUrl',{ph:'후기 링크 붙여넣기'})}</div>
