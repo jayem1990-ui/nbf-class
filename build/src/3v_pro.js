@@ -258,7 +258,7 @@ Object.assign(PRO_ACT,{
   totDone(){save();closeM();render();toast('등록 횟수를 저장했어요.')}});
 /* 묶은 알림 → 회원 목록 */
 Object.assign(PRO_ACT,{
-  alGrp(e){if(e.dataset.k==='date:')return dateFix();const [k,ids]=e.dataset.k.split(':'),L=ids.split(',').map(mem).filter(Boolean),rv=k==='rev';
+  alGrp(e){if(e.dataset.k==='date:')return dateFix();if(e.dataset.k==='tot:')return PRO_ACT.totOpen();const [k,ids]=e.dataset.k.split(':'),L=ids.split(',').map(mem).filter(Boolean),rv=k==='rev';
     const info=m=>{const a=sessAsc(m.id),r=remain(m),l=a[a.length-1];return `${a.length}회 진행${r!=null?' · 남은 '+r+'회':''}${l?' · 마지막 '+md(l.date):''}`};
     const S=rv?L.slice().sort((a,b)=>(remain(a)??999)-(remain(b)??999)):L;
     openM(rv?'🔄 재평가 할 회원':'📋 상담카드가 빈 회원',()=>`<div class="note">${rv?'남은 횟수가 적은 회원부터 보여요. 재등록 상담 전에 재평가를 해 두면 변화를 숫자로 보여줄 수 있어요.':'다음 수업 때 5분만 물어보고 채워 주세요. 주의 부위가 들어가야 루틴 추천에서 위험한 운동이 빠져요.'}</div>
@@ -363,7 +363,7 @@ function oddDates(){const G={},out=[];D.sessions.forEach(s=>{const r=/^sh_(.+)_(
 function dateFix(){openM('📅 날짜 확인이 필요한 수업',()=>{const L=oddDates();if(!L.length)return '<div class="empty">확인할 수업이 없어요. 모두 정리됐어요 👍</div>';
   return `<div class="note">시트에서 가져올 때 날짜가 잘못 들어갔을 수 있는 수업이에요(빈 날짜가 04-07로 들어간 경우 등). 앞·뒤 회차 날짜를 보고 맞는 날짜로 고치거나, 맞으면 [이대로 맞아요]를 눌러 주세요.</div>`+
   L.map(x=>{const m=mem(x.s.mid)||{name:'?'};return `<div class="card" style="margin-top:8px"><div class="nm">${h(m.name)} <span class="sub">시트 ${x.no}회차 · ${h(exSum(x.s))}</span></div><div class="sub">${x.why} · 앞 ${x.p?md(x.p):'-'} / 뒤 ${x.n?md(x.n):'-'}</div>
-    <div style="display:flex;gap:6px;align-items:center;margin-top:6px">${inp(x.s,'date',{type:'date',re:1})}<button class="mini" style="white-space:nowrap" data-act="dOk" data-id="${x.s.id}">이대로 맞아요</button></div></div>`}).join('')})}
+    <div style="display:flex;gap:6px;align-items:center;margin-top:6px">${inp(x.s,'date',{type:'date',re:1})}<button class="mini" style="white-space:nowrap" data-act="dOk" data-id="${x.s.id}">이대로 맞아요</button></div>${x.p&&x.n&&x.p<x.n&&(x.s.date<x.p||x.s.date>x.n)?`<button class="mini" style="margin-top:6px" data-act="dMid" data-id="${x.s.id}" data-d="${midDate(x.p,x.n)}">앞뒤 사이 날짜(${md(midDate(x.p,x.n))})로 넣기</button>`:''}</div>`}).join('')})}
 Object.assign(PRO_ACT,{dOk(b){const s=D.sessions.find(x=>x.id===b.dataset.id);if(s){s.dok=1;save();render()}}});
 
 // 재등록 상담 준비: 한 화면에서 순서대로 (재평가 → 성과 이미지 → 12주 계획 → 안내 메시지 → 완료)
@@ -386,10 +386,18 @@ const LOSTW=['가격 부담','시간·일정','효과 체감 부족','이사·�
 function isLost(m){const l=(m.lost||[]).slice(-1)[0];if(!l)return false;const r=(m.renew||[]).slice(-1)[0];return !r||(l.date||'')>(r.date||'')||((l.date||'')===(r.date||'')&&(l.ct||0)>(r.ct||0))}
 function lostWhy(L){const c={};L.forEach(x=>(x.why||[]).forEach(w=>c[w]=(c[w]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([w,n])=>w+' '+n).join(' · ')}
 let LOT=null;
-Object.assign(PRO_ACT,{lostOpen(b){const m=mem(b.dataset.id);if(!m)return;LOT={id:m.id,why:[],memo:''};openM('재등록 안 함 · '+m.name,()=>`<div class="note">해당하는 이유를 모두 눌러 주세요. 회원에게는 보이지 않아요.</div>
+Object.assign(PRO_ACT,{lostOpen(b){const m=mem(b.dataset.id);if(!m)return;LOT={id:m.id,why:[],memo:'',re:3};openM('재등록 안 함 · '+m.name,()=>`<div class="note">해당하는 이유를 모두 눌러 주세요. 회원에게는 보이지 않아요.</div>
     <div class="chips" style="margin-top:8px">${LOSTW.map(w=>`<button class="chip ${LOT.why.includes(w)?'on':''}" data-act="lostW" data-v="${w}">${w}</button>`).join('')}</div>
-    <div class="fld" style="margin-top:10px"><label>메모 (선택)</label><textarea id="lostMemo" rows="2" placeholder="예: 3월에 다시 연락 · 주말 수업이면 가능">${h(LOT.memo)}</textarea></div>
+    <div class="fld" style="margin-top:10px"><label>다시 연락할 때</label><div class="chips">${[[0,'안 함'],[1,'1개월 뒤'],[3,'3개월 뒤'],[6,'6개월 뒤']].map(([v,t])=>`<button class="chip ${LOT.re===v?'on':''}" data-act="lostRe" data-v="${v}">${t}</button>`).join('')}</div></div><div class="fld" style="margin-top:10px"><label>메모 (선택)</label><textarea id="lostMemo" rows="2" placeholder="예: 3월에 다시 연락 · 주말 수업이면 가능">${h(LOT.memo)}</textarea></div>
     <button class="btn w" style="margin-top:10px" data-act="lostSave">저장</button>`)},
   lostW(b){const v=b.dataset.v,a=LOT.why;LOT.memo=($('#lostMemo')||{}).value||LOT.memo;LOT.why=a.includes(v)?a.filter(x=>x!==v):a.concat(v);render()},
   lostSave(){const m=mem(LOT.id);if(!m)return;if(!LOT.why.length){toast('이유를 하나 이상 골라 주세요');return}const memo=($('#lostMemo')||{}).value||'';
-    m.lost=(m.lost||[]).concat({date:today(),why:LOT.why.slice(),memo,ct:Date.now()});save();closeM();render();toast(m.name+' 회원 재등록 안 함을 기록했어요')}});
+    m.lost=(m.lost||[]).concat({date:today(),why:LOT.why.slice(),memo,ct:Date.now(),re:LOT.re?addMon(today(),LOT.re):''});save();closeM();render();toast(m.name+' 회원 재등록 안 함을 기록했어요')}});
+
+const midDate=(a,b)=>{const t=(new Date(a).getTime()+new Date(b).getTime())/2;return new Date(t).toISOString().slice(0,10)};
+const addMon=(d,n)=>{const x=new Date(d);x.setMonth(x.getMonth()+n);return x.toISOString().slice(0,10)};
+function lostBox(m){if(!isLost(m))return '';const l=m.lost[m.lost.length-1];
+  return `<div class="bx y" style="margin-bottom:8px">🔁 재등록 안 함 (${md(l.date)}) · ${h((l.why||[]).join(', '))}${l.memo?'<br>메모: '+h(l.memo):''}${l.re?`<br>${l.reDone?'✔ 다시 연락함':'📞 다시 연락할 날: '+md(l.re)}`:''}${l.re&&!l.reDone?`<div style="margin-top:6px"><button class="mini" data-act="lostDone" data-id="${m.id}">연락했어요</button> <button class="mini" data-act="msg" data-m="${m.id}">💬 메시지 만들기</button></div>`:''}</div>`}
+Object.assign(PRO_ACT,{dMid(b){const s=D.sessions.find(x=>x.id===b.dataset.id);if(s){s.date=b.dataset.d;save();render()}},
+  lostRe(b){LOT.memo=($('#lostMemo')||{}).value||LOT.memo;LOT.re=+b.dataset.v;render()},
+  lostDone(b){const m=mem(b.dataset.id),l=m&&(m.lost||[]).slice(-1)[0];if(l){l.reDone=today();save();render();toast('연락 완료로 표시했어요')}}});
