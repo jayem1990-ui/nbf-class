@@ -484,6 +484,23 @@ function msgs(m,s){const nm=(m.name?m.name+' ':'')+'회원님, ',o=[],n=sessAsc(
 let MSG=[];
 function msgModal(m,s){openM('💬 회원 메시지 · '+m.name,()=>{MSG=msgs(m,s);return (s?`<button class="btn w" data-act="lessImg" data-id="${m.id}" data-sid="${s.id}" style="margin-bottom:8px">📷 수업 정리를 이미지 한 장으로 보내기</button>`:'')+MSG.map((x,i)=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">${h(x[0])}</div><button class="btn s" data-act="copyM" data-i="${i}">복사</button></div><pre class="msg">${h(x[1])}</pre></div>`).join('')+'<div class="note">카톡에 붙여넣기 전에 내용을 한 번 읽어 보고 보내 주세요.</div>'})}
 
+// 월간 리포트 보강: 출석 도장 · 늘어난 중량 · 다음 달 목표
+function monStamps(c,y,S,k){const [Y,M]=k.split('-').map(Number),dim=new Date(Y,M,0).getDate(),first=new Date(Y,M-1,1).getDay(),att=new Set(S.map(s=>+s.date.slice(8,10)));
+  y+=56;c.fillStyle='#222';c.font='bold 38px sans-serif';c.fillText('📅 이번 달 출석 도장',70,y);y+=16;
+  const rowsN=Math.ceil((first+dim)/7),W=960/7,H=62,hh=36+rowsN*H+16;c.fillStyle='#fff';c.fillRect(60,y+10,960,hh);
+  c.textAlign='center';c.font='bold 22px sans-serif';'일월화수목금토'.split('').forEach((d,i)=>{c.fillStyle=i===0?'#e24840':'#888';c.fillText(d,60+W*i+W/2,y+42)});
+  for(let d=1;d<=dim;d++){const pos=first+d-1,cx=60+W*(pos%7)+W/2,cy=y+46+H*Math.floor(pos/7)+H/2;
+    if(att.has(d)){c.fillStyle='#e24840';c.beginPath();c.arc(cx,cy,24,0,7);c.fill();c.fillStyle='#fff';c.font='bold 22px sans-serif';c.fillText(d,cx,cy+8)}
+    else{c.fillStyle='#bbb';c.font='22px sans-serif';c.fillText(d,cx,cy+8)}}
+  c.textAlign='left';return y+hh+10}
+function monGain(c,y,S,k){const by={};S.forEach(s=>s.items.forEach(i=>{if(i.sec!=='본운동'||!i.n)return;const kg=kgNum(i);if(!(kg>0))return;(by[i.n]=by[i.n]||[]).push({d:s.date,kg})}));
+  const L=Object.keys(by).map(n=>{const a=by[n].sort((x,z)=>x.d.localeCompare(z.d)),f=a[0],l=a[a.length-1];return a.length>=2&&l.kg>f.kg?{n,f:f.kg,l:l.kg}:null}).filter(Boolean).sort((a,b)=>(b.l/b.f)-(a.l/a.f)).slice(0,3);
+  if(!L.length)return y;y+=56;c.fillStyle='#222';c.font='bold 38px sans-serif';c.fillText('💪 이번 달 늘어난 중량',70,y);y+=16;
+  L.forEach(g=>{c.fillStyle='#fff';c.fillRect(60,y+10,960,70);c.fillStyle='#222';c.font='28px sans-serif';c.fillText(g.n.replace(/\+/g,' → ').slice(0,18),90,y+55);c.textAlign='right';c.fillStyle='#e24840';c.font='bold 30px sans-serif';c.fillText(`${fmt(g.f)}kg → ${fmt(g.l)}kg  (+${fmt(g.l-g.f)})`,990,y+55);c.textAlign='left';y+=78});return y}
+function monGoalBox(c,y,m,k){const t=((m.monGoal||{})[k]||'').trim();if(!t)return y;y+=40;c.font='30px sans-serif';const hh=lineN(c,t,880)*44+90;
+  c.fillStyle='#fff8d6';c.fillRect(60,y+10,960,hh);c.fillStyle='#ffd84d';c.fillRect(60,y+10,8,hh);c.fillStyle='#222';c.font='bold 34px sans-serif';c.fillText('🎯 다음 달 목표',90,y+62);c.fillStyle='#444';c.font='30px sans-serif';wrapTxt(c,t,90,y+110,880,44);return y+hh+20}
+const MON_ACT={monGoal(){const m=mem(G&&G.mid);if(!m||!G.mon)return;m.monGoal=m.monGoal||{};const v=prompt('다음 달 목표를 한두 줄로 적어 주세요. (비우면 삭제)',m.monGoal[G.mon]||'');if(v==null)return;if(v.trim())m.monGoal[G.mon]=v.trim();else delete m.monGoal[G.mon];save();showImg()}};
+
 // 빠른 입력: SET·REPS·RIR을 한 번 터치로 (설정에서 끌 수 있음)
 const qkOn=()=>!(D.cfg&&D.cfg.slowInput);
 const qkChips=(it,f,arr,lab)=>`<div class="row qk"><span class="sub">${lab}</span><div class="chips">${arr.map(x=>`<button class="chip ${String(it[f]==null?'':it[f])===String(x)?'on':''}" data-act="pick" data-o="${ref(it)}" data-f="${f}" data-v="${x}">${x}</button>`).join('')}</div></div>`;
@@ -686,11 +703,14 @@ function drawMon(c,y,m,k){const S=sessAsc(m.id).filter(s=>s.date.slice(0,7)===k)
   if(pre!=null&&post!=null)rows.push(['수업 전 → 후 통증 평균',`${fmt(pre)} → ${fmt(post)}`,post<pre]);
   if(v)rows.push(['총 운동량(볼륨)',fmt(v,0)+(pv?`  (${v>=pv?'+':''}${Math.round((v/pv-1)*100)}%)`:''),pv>0&&v>pv]);
   if(hw!=null)rows.push(['홈 과제 수행률',pct(hw),hw>=.7]);
+  try{measTrend(m).forEach(t=>rows.push([t.l,`${fmt(t.a)} → ${fmt(t.b)} ${t.u}`,t.good]))}catch(e){}
   rows.forEach(r=>{c.fillStyle='#fff';c.fillRect(60,y+10,960,100);c.fillStyle='#555';c.font='30px sans-serif';c.fillText(r[0],90,y+72);c.textAlign='right';c.fillStyle=r[2]?'#e24840':'#222';c.font='bold 38px sans-serif';c.fillText(r[1],990,y+74);c.textAlign='left';y+=116});
+  y=monStamps(c,y,S,k);y=monGain(c,y,S);
   const cnt={};S.forEach(s=>s.items.forEach(i=>{if(i.sec==='본운동'&&i.n)cnt[i.n]=(cnt[i.n]||0)+1}));const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,5);
-  if(top.length){y+=30;c.fillStyle='#222';c.font='bold 38px sans-serif';c.fillText('이번 달 자주 한 운동',70,y);y+=16;top.forEach(n=>{c.fillStyle='#fff';c.fillRect(60,y+10,960,64);c.fillStyle='#222';c.font='28px sans-serif';c.fillText(n.replace(/\+/g,' → ').slice(0,22),90,y+53);c.textAlign='right';c.fillStyle='#53707f';c.font='bold 28px sans-serif';c.fillText(cnt[n]+'회',990,y+53);c.textAlign='left';y+=72})}
-  const gd=S.filter(s=>s.good).slice(-3);if(gd.length){y+=30;c.fillStyle='#222';c.font='bold 38px sans-serif';c.fillText('😊 이번 달 좋았던 점',70,y);y+=16;
+  if(top.length){y+=56;c.fillStyle='#222';c.font='bold 38px sans-serif';c.fillText('이번 달 자주 한 운동',70,y);y+=16;top.forEach(n=>{c.fillStyle='#fff';c.fillRect(60,y+10,960,64);c.fillStyle='#222';c.font='28px sans-serif';c.fillText(n.replace(/\+/g,' → ').slice(0,22),90,y+53);c.textAlign='right';c.fillStyle='#53707f';c.font='bold 28px sans-serif';c.fillText(cnt[n]+'회',990,y+53);c.textAlign='left';y+=72})}
+  const gd=S.filter(s=>s.good).slice(-3);if(gd.length){y+=56;c.fillStyle='#222';c.font='bold 38px sans-serif';c.fillText('😊 이번 달 좋았던 점',70,y);y+=16;
     gd.forEach(s=>{c.font='28px sans-serif';const nn=lineN(c,s.good,880),hh=nn*40+60;c.fillStyle='#fff';c.fillRect(60,y+10,960,hh);c.fillStyle='#888';c.font='24px sans-serif';c.fillText(md(s.date),90,y+46);c.fillStyle='#333';c.font='28px sans-serif';wrapTxt(c,s.good,90,y+84,880,40);y+=hh+10})}
+  y=monGoalBox(c,y,m,k);
   return y+20}
 let CKD='';
 function missingOf(s){const o=[];if(!s.items.length)return o;
@@ -973,7 +993,7 @@ async function showImg(){const m=mem(G.mid);if(!m)return;const L=mPhotos(m),can=
   if(can&&!G.a){G.a=L[0];G.b=L[L.length-1]}
   const cvs=await composeImgs(),ses=sessOf(m.id).slice(0,12),rts=DB().routines.map(r=>r.name),tb=(k,t)=>`<button class="btn s${G[k]?'':' o'}" data-act="gTog" data-k="${k}">${G[k]?'✔ ':''}${t}</button>`,sb=k=>`<button class="btn s${G.secs[k]===false?' o':''}" data-act="gSec" data-k="${k}">${G.secs[k]===false?'':'✔ '}${k}</button>`;
   REPIMG={name:m.name,fn:G.mon?'월간리포트':G.sum?'성과요약':(G.ph&&!G.wk&&!G.nx)?'전후사진':(G.nx&&!G.wk)?'다음수업예고':'수업정리',cvs,sid:G.wk||''};
-  openM('📷 보낼 이미지 · '+m.name,()=>`${cvs.map(cv=>`<img src="${cv.toDataURL('image/png')}" style="width:100%;border-radius:10px;margin-bottom:8px">`).join('')}${cvs.length>1?`<div class="note">${cvs.length}장으로 나눴어요. “보내기”를 누르면 한 번에 보내져요.</div>`:''}<div class="note" style="margin-top:4px">넣을 내용 (누르면 바로 바뀌어요)</div><div class="row" style="flex-wrap:wrap">${tb('sum','성과 요약')}${can?tb('ph','전후 사진'):''}${tb('wk','오늘 운동표')}${G.wk&&(((D.sessions.find(x=>x.id===G.wk)||{}).ph||[]).length)&&!consentNo(m)?tb('sp','수업 사진'):''}${tb('mon','월간 변화')}<button class="btn s${G.nx?'':' o'}" data-act="gTog" data-k="nx">${G.nx?'✔ ':''}다음 수업 예고</button></div>${G.mon?`<div class="row" style="margin-top:8px"><button class="mini" data-act="gMon" data-d="-1">‹</button><b>${monLab(G.mon)}</b><button class="mini" data-act="gMon" data-d="1">›</button></div>`:''}
+  openM('📷 보낼 이미지 · '+m.name,()=>`${cvs.map(cv=>`<img src="${cv.toDataURL('image/png')}" style="width:100%;border-radius:10px;margin-bottom:8px">`).join('')}${cvs.length>1?`<div class="note">${cvs.length}장으로 나눴어요. “보내기”를 누르면 한 번에 보내져요.</div>`:''}<div class="note" style="margin-top:4px">넣을 내용 (누르면 바로 바뀌어요)</div><div class="row" style="flex-wrap:wrap">${tb('sum','성과 요약')}${can?tb('ph','전후 사진'):''}${tb('wk','오늘 운동표')}${G.wk&&(((D.sessions.find(x=>x.id===G.wk)||{}).ph||[]).length)&&!consentNo(m)?tb('sp','수업 사진'):''}${tb('mon','월간 변화')}<button class="btn s${G.nx?'':' o'}" data-act="gTog" data-k="nx">${G.nx?'✔ ':''}다음 수업 예고</button></div>${G.mon?`<div class="row" style="margin-top:8px"><button class="mini" data-act="gMon" data-d="-1">‹</button><b>${monLab(G.mon)}</b><button class="mini" data-act="gMon" data-d="1">›</button><button class="mini" data-act="monGoal">🎯 다음 달 목표${((m.monGoal||{})[G.mon])?' ✔':''}</button></div>`:''}
    ${G.wk?`<div class="fld" style="margin-top:8px"><label>어느 수업의 운동표?</label><select class="gws">${ses.map(x=>`<option value="${x.id}"${x.id===G.wk?' selected':''}>${md(x.date)} ${h(x.routine||'')}</option>`).join('')}</select></div>`:''}
    ${G.nx?`<div class="fld" style="margin-top:8px"><label>예고할 루틴</label><select class="gnx">${rts.map(n=>`<option value="${h(n)}"${n===G.nx?' selected':''}>${h(n)}</option>`).join('')}</select></div>`:''}
    ${(G.wk||G.nx)?`<div class="note" style="margin-top:8px">운동표에 넣을 구간</div><div class="row" style="flex-wrap:wrap">${IMGSECS.map(sb).join('')}</div>`:''}
@@ -1448,7 +1468,7 @@ const A={
   wipe(){if(!confirm('이 기기의 회원·수업 기록·사진을 모두 지울까요? 백업이 없으면 되돌릴 수 없어요.'))return;if(!confirm('정말 지울까요?'))return;const db=D.db,st=(D.cfg||{}).syncToken||'';D=blank();D.db=db;D.cfg.syncToken=st;D.ui.tab='set';IDB.clear().catch(()=>{});render();toast('모두 지웠어요.')},
   pinSave(){const el=$('#pinset');const p=String(el?el.value:'').replace(/\D/g,'');D.cfg=D.cfg||{};D.cfg.pin=p;save();render();toast(p?'앱 잠금 PIN을 저장했어요.':'앱 잠금을 껐어요.')}
 };
-Object.assign(A,SYNC_ACT,OPS_ACT,CENTER_ACT,MORE_ACT,PRO_ACT,PLUS_ACT,PLAN_ACT,GRAD_ACT);
+Object.assign(A,SYNC_ACT,OPS_ACT,CENTER_ACT,MORE_ACT,PRO_ACT,PLUS_ACT,PLAN_ACT,GRAD_ACT,MON_ACT);
 const C={
   selMem(t){D.ui.mid=t.value;render()},selRt(t){D.ui.rt=t.value;render()},lexSel(t){D.ui.lex=t.value;render()},
   chRt(t){const s=curS();if(s.items.length&&!confirm('루틴을 바꾸면 지금 적은 운동 목록이 새 루틴으로 바뀌어요. 바꿀까요?')){render();return}applyRt(s,t.value);render()},
