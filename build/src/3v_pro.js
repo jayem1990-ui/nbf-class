@@ -17,7 +17,7 @@ function briefHtml(m){const ss=sessAsc(m.id),n=ss.length,l=ss[n-1],r=remain(m),t
   ${hw.length?`<div class="card"><div class="nm">🏠 지난 홈 과제</div><div class="sub">${hw.map(x=>h(x.n)).join(' · ')}</div><div class="note">수행: ${h(((sessAsc(m.id)[n-1]||{}).hwd)||'아직 확인 전 (오늘 물어보세요)')}</div></div>`:''}
   ${rk?`<div class="note">추천 루틴: <b>${h(rk.name)}</b></div>`:''}`}
 // 2주 이상 못 온 회원: 재등록 안 함·횟수 소진·최근 14일 안에 연락한 회원은 빼고, 최근에 빠진 회원(되돌리기 쉬운 순)부터
-function absentList(){return D.members.map(m=>({m,d:lastD(m)})).filter(x=>x.d!=null&&x.d>=14&&x.d<=90&&!isLost(x.m)&&!(remain(x.m)!=null&&remain(x.m)<=0)&&!(x.m.absAsk&&daysSince(x.m.absAsk)<14)).sort((a,b)=>a.d-b.d)}
+function absentList(){return D.members.map(m=>({m,d:lastD(m)})).filter(x=>x.d!=null&&x.d>=14&&x.d<=90&&!isLost(x.m)&&!(remain(x.m)!=null&&remain(x.m)<=0)&&!(x.m.absAsk&&daysSince(x.m.absAsk)<14)&&!(x.m.calls||[]).some(c=>daysSince(c.date)<14)).sort((a,b)=>a.d-b.d)}
 const absentOld=()=>D.members.filter(m=>{const d=lastD(m);return d!=null&&d>90&&!isLost(m)}).length;
 function slowList(){return D.members.map(m=>{const a=sessAsc(m.id).slice(-6);if(a.length<4)return null;const gap=daysSince(a[0].date)-daysSince(a[a.length-1].date),g=gap/(a.length-1),d=Math.floor(daysSince(a[a.length-1].date));
     return {m,d,g:Math.round(g*10)/10}}).filter(x=>x&&x.d<14&&x.g>0&&x.d>=Math.max(5,x.g*1.8)).sort((a,b)=>b.d/b.g-a.d/a.g)}
@@ -512,7 +512,9 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-20c',NEWS=[
+const NEWS_V='2026-12-20d',NEWS=[
+ ['🔎 운동 탭','최근 90일 많이 한 본운동 TOP 15'],
+ ['📝 불편한 부위','지난 수업에 누른 부위가 옆에 보여요'],
  ['📞 연락 기록','회원 요약 → 연락 기록에서 안부·결석 확인·재등록 안내 등을 한 번에 기록 (월간 숫자에 집계)'],
  ['🧭 유입 경로','회원 탭 → 유입 경로 빈 회원 → 한꺼번에 넣기'],
  ['👤 회원 목록','마지막 수업 n일 전 · 빈도 ↓ 표시 · 회원 화면 위 ⚡ 브리핑 버튼'],
@@ -557,3 +559,10 @@ PRO_ACT.callAdd=function(b){const m=mem(b.dataset.id);if(!m)return;addCall(m,b.d
 // 기존 버튼도 연락 기록에 남기기
 (()=>{const w=(k,t)=>{const f=PRO_ACT[k];if(!f)return;PRO_ACT[k]=function(b){const id=b&&b.dataset&&(b.dataset.id||(b.dataset.k||'').split(':')[1]),m=id&&mem(id);const r=f.apply(this,arguments);if(m)addCall(m,typeof t==='function'?t(b):t);return r}};
   w('absAsk','결석 확인');w('lostDone','재등록 안내');w('celDone',b=>b.dataset.k.startsWith('w1')?'안부':'축하')})();
+
+// 운동 탭: 최근 90일 많이 한 운동
+function exUseCard(){const c={};D.sessions.filter(s=>daysSince(s.date)<=90).forEach(s=>uniq((s.items||[]).filter(i=>i.sec==='본운동'&&i.n).map(i=>i.n)).forEach(n=>{const x=c[n]||(c[n]={n:0,m:new Set()});x.n++;x.m.add(s.mid)}));
+  const L=Object.entries(c).sort((a,b)=>b[1].n-a[1].n).slice(0,15);if(!L.length)return '';
+  return `<details class="card"><summary class="nm">📊 최근 90일 많이 한 본운동 TOP ${L.length}</summary><div class="tw"><table><tr><th>운동</th><th>수업</th><th>회원</th></tr>${L.map(([n,x])=>`<tr><td>${h(n)}</td><td>${x.n}</td><td>${x.m.size}</td></tr>`).join('')}</table></div><div class="note">자주 쓰는 운동은 블로그·인스타 운동 설명 콘텐츠로 쓰기 좋아요.</div></details>`}
+// 식단 피드백 복사 → 연락 기록 자동
+(()=>{const f=PLUS_ACT.fbCopy,g=PLUS_ACT.nutCopy;PLUS_ACT.fbCopy=function(){const r=f.apply(this,arguments),m=mem(D.ui.mview);if(m)addCall(m,'식단 피드백');return r};if(g)PLUS_ACT.nutCopy=function(){const r=g.apply(this,arguments),m=mem(D.ui.mview);if(m)addCall(m,'식단 피드백');return r}})();
