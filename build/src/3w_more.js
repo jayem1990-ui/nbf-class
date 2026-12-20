@@ -6,7 +6,7 @@ function eta(m,r){if(r==null||r<=0)return null;const c=cm(m);let cnt;
 function etaTxt(m,r){const e=eta(m,r);if(!e)return '';if(e.none)return ' · 최근 4주 수업이 없어 예정일 계산 불가';
   return ` · 최근 4주 주 ${fmt(e.pace)}회 기준 약 ${e.days<=10?e.days+'일':Math.round(e.days/7)+'주'} 뒤(${md(e.date)}) 소진 예상`}
 // 2) 재평가 시점: 마지막 재평가(없으면 첫 수업) 후 4주 이상, 최근 한 달 안에 수업한 회원
-function revAlert(m,o){const ss=sessAsc(m.id);if(ss.length<4)return;
+function revAlert(m,o){const ss=sessAsc(m.id);if(ss.length<4||(typeof revPlanned==='function'&&revPlanned(m)))return;
   if(daysSince(ss[ss.length-1].date)>30)return;
   if(o.some(a=>a[2]===m.id&&/재평가 할 차례/.test(a[1])))return;
   const ds=((m.reval&&m.reval.cols)||[]).map(c=>c.date).filter(Boolean).sort(),base=ds.length?ds[ds.length-1]:ss[0].date,w=Math.floor(daysSince(base)/7);

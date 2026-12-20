@@ -30,7 +30,7 @@ const customNames=()=>uniq([].concat(...D.sessions.map(s=>s.items.filter(i=>i.p=
 function alerts(){const o=[];D.members.forEach(m=>{const n=sessAsc(m.id).length,r=remain(m),t=tg(m);
     if(parqN(m))o.push(['r',`⚠ ${m.name} · PAR-Q 주의 ${parqN(m)}건 (의료진 소견 확인)`,m.id]);
     if(cf(m).cons==='아니오')o.push(['y',`⚠ ${m.name} · 개인정보·사진촬영 동의 미확인`,m.id]);
-    if(n&&n%10===0&&!((m.reval&&m.reval.cols||[])[n/10-1]||{}).date)o.push(['y',`🔔 ${m.name} · ${n}회 완료 → 재평가 할 차례`,m.id]);
+    if(n&&n%10===0&&!revPlanned(m)&&!((m.reval&&m.reval.cols||[])[n/10-1]||{}).date)o.push(['y',`🔔 ${m.name} · ${n}회 완료 → 재평가 할 차례`,m.id]);
     if(r!=null&&r<=4&&!isLost(m)&&!(r<0&&!cm(m)))o.push([r<=0?'r':'y',`${m.name} · ${reregText(m)}`,m.id]);
     moreAlerts(m,o)});
   {const sq=o.filter(x=>x[1].startsWith('🙂 '));if(sq.length>2){sq.forEach(x=>o.splice(o.indexOf(x),1));o.push(['y',`🙂 만족도 물어볼 회원 ${sq.length}명 · ${sq.slice(0,4).map(x=>(mem(x[2])||{}).name).join(', ')}${sq.length>4?' 외':''} (눌러서 목록)`,'','satg:'])}}
@@ -65,7 +65,7 @@ function exSum(s){const n=[...new Set((s.items||[]).filter(i=>i.sec==='본운동
 function painText(s){const d=painD(s);return d==null?'':d<0?`▼ ${-d} 감소 (개선)`:d>0?`▲ ${d} 증가 (확인)`:'변화 없음'}
 function zones(m){const a=num(m.age),r=num(m.rhr);if(!a)return '';const mx=220-a;if(r==null)return `<div class="note">최대심박수 ${mx} · 안정시심박수를 넣으면 목표 심박 구간이 나와요.</div>`;
   return `<div class="note">최대심박수 ${mx} (220−나이) · 카보넨 공식</div><div class="zn">${[40,50,60,70,80,90].map(p=>`<div>${p}%<b>${Math.round((mx-r)*p/100+r)}</b></div>`).join('')}</div>`}
-function vEdit(s){const m=mem(s.mid)||{id:'',name:'(삭제된 회원)'},no=noOf(s),hr=hwRate(s.mid);{const r=remain(m);$('#hsub').textContent=m.name+' · '+no+'회차'+(r==null?'':r<0?' · ⚠ 등록 횟수 초과':' · 남은 '+r+'회')+(stgOf(m)?' · '+stgOf(m).s:'')}
+function vEdit(s){const m=mem(s.mid)||{id:'',name:'(삭제된 회원)'},no=noOf(s),hr=hwRate(s.mid);{const r=remain(m);$('#hsub').textContent=m.name+' · '+no+'회차'+(r==null?'':r<0?' · ⚠ 등록 횟수 초과':' · 남은 '+r+'회')+(stgOf(m)?' · '+stgOf(m).s:'')+(m.memo?' · 📌 '+m.memo:'')}
   const prevHw=(()=>{const a=sessAsc(s.mid),i=a.findIndex(x=>x.id===s.id);return i>0?a[i-1].hw||[]:[]})();
   let o=`<div class="row" style="margin-bottom:8px"><button class="btn s o" data-act="back">‹ 목록</button><span class="grow"></span><button class="btn s o" data-act="brief" data-id="${m.id}">⚡ 브리핑</button><button class="btn s o" data-act="msg" data-id="${s.id}">💬 메시지</button><button class="btn s o" data-act="hoS" data-id="${s.id}">🧾 전달용</button></div>
   <div class="card"><div><span class="bdg">${no}회차</span>${no%10===0?'<span class="bdg y">🔔 재평가</span>':''}${parqN(m)?'<span class="bdg r">⚠ PAR-Q 주의</span>':''}${hr!=null?`<span class="bdg g">🏠 과제 ${pct(hr)}</span>`:''}${tg(m).c.map(x=>`<span class="bdg r">🚫 ${h(x)}</span>`).join('')}</div>
