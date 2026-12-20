@@ -319,7 +319,7 @@ function itCard(s,m,it,ix){const e=exOf(it.p,it.n),hit=hits(e,m),main=it.sec==='
   return `<div class="card it ${hit.length?'hit':''}"><div class="row"><div class="grow"><span class="nm">${h(it.n.replace(/\+/g,' + '))}</span> <span class="sub">${h(it.p)}</span></div><button class="mini" data-act="swap" data-i="${ix}">교체</button><button class="mini" data-act="mv" data-i="${ix}" data-d="-1">▲</button><button class="mini" data-act="mv" data-i="${ix}" data-d="1">▼</button><button class="mini d" data-act="del" data-i="${ix}">✕</button></div>
    ${flags?`<div style="margin-top:6px">${flags}</div>`:''}${e&&e.c?`<div class="cue">💡 ${h(e.c)}</div>`:''}${e&&e.w?`<div class="warn">⚠ ${h(e.w)}</div>`:''}${e&&e.v?`<div class="sub"><a href="${h(e.v)}" target="_blank" rel="noopener">▶ 영상</a></div>`:''}
    ${hit.length?`<div class="note">대체 후보: ${al.length?al.map(a=>`<button class="mini" data-act="swapTo" data-i="${ix}" data-k="${h(a.p+'|'+a.n)}">${h(a.n)}</button>`).join(' '):'(같은 부위에 대체 없음 → 강도·가동범위 조절)'}</div>`:''}
-   ${main?`<div class="inp"><div><label>SET</label>${sel(it,'set',[1,2,3,4,5,6],'-')}</div><div><label>KG</label>${inp(it,'kg',{up:'calc',at:`data-i="${ix}"`,ph:hn.last&&String(hn.last.i.kg)!==''?String(hn.last.i.kg):'20/25'})}</div><div><label>REPS</label>${inp(it,'reps',{im:'numeric',up:'calc',ph:hn.last&&hn.last.i.reps!==''?String(hn.last.i.reps):'',at:`data-i="${ix}" list="dlr"`})}</div><div><label>RIR</label>${sel(it,'rir',[0,1,2,3,4,5,6],'-')}</div></div><div class="calc" id="calc${ix}">${calcText(s,it)}</div>${hist3(s,it)}${hn.last?`<div style="margin-top:6px"><button class="mini" data-act="fillLast" data-i="${ix}">지난 값 채우기 (${h(hn.last.i.kg)}kg × ${h(hn.last.i.reps)}회)</button></div>`:''}${stepRow(ix)}`
+   ${main?`<div class="inp"><div><label>SET</label>${sel(it,'set',[1,2,3,4,5,6],'-')}</div><div><label>KG</label>${inp(it,'kg',{up:'calc',at:`data-i="${ix}"`,ph:hn.last&&String(hn.last.i.kg)!==''?String(hn.last.i.kg):'20/25'})}</div><div><label>REPS</label>${inp(it,'reps',{im:'numeric',up:'calc',ph:hn.last&&hn.last.i.reps!==''?String(hn.last.i.reps):'',at:`data-i="${ix}" list="dlr"`})}</div><div><label>RIR</label>${sel(it,'rir',[0,1,2,3,4,5,6],'-')}</div></div><div class="calc" id="calc${ix}">${calcText(s,it)}</div>${hn.last?`<div style="margin-top:6px"><button class="mini" data-act="fillLast" data-i="${ix}">지난 값 채우기 (${h(hn.last.i.kg)}kg × ${h(hn.last.i.reps)}회)</button></div>`:''}${stepRow(ix)}`
      :`<div class="inp"><div><label>SET</label>${sel(it,'set',[1,2,3,4,5,6],'-',{nore:1})}</div><div><label>시간</label>${sel(it,'t',['30s','60s','90s','120s','150s','180s'],'-',{nore:1})}</div><div><label>횟수</label>${sel(it,'reps',[5,8,10,12,15,20],'-',{nore:1})}</div><div><label>강도</label>${sel(it,'int',['약','중','강'],'-',{nore:1})}</div></div><div class="row" style="margin-top:8px"><span class="sub">완료</span>${pick(it,'done',['✔','△','✕'])}</div>`}
    <div style="margin-top:8px">${inp(it,'memo',{ph:'메모'})}</div></div>`}
 const secT=v=>v?String(v).replace(/s$/,'')+'s':'';
@@ -482,6 +482,37 @@ function msgs(m,s){const nm=(m.name?m.name+' ':'')+'회원님, ',o=[],n=sessAsc(
   o.push(['⑤ 2주 이상 못 오신 회원',nm+'요즘 어떻게 지내세요? 한동안 못 뵈어서 안부 겸 연락드려요. 다시 시작하실 때는 강도를 낮춰서 천천히 맞춰 드릴 테니 부담 없이 편하신 날짜 알려 주세요.']);o.push(reviewMsg(m));return o}
 let MSG=[];
 function msgModal(m,s){openM('💬 회원 메시지 · '+m.name,()=>{MSG=msgs(m,s);return (s?`<button class="btn w" data-act="lessImg" data-id="${m.id}" data-sid="${s.id}" style="margin-bottom:8px">📷 수업 정리를 이미지 한 장으로 보내기</button>`:'')+MSG.map((x,i)=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">${h(x[0])}</div><button class="btn s" data-act="copyM" data-i="${i}">복사</button></div><pre class="msg">${h(x[1])}</pre></div>`).join('')+'<div class="note">카톡에 붙여넣기 전에 내용을 한 번 읽어 보고 보내 주세요.</div>'})}
+
+// 시트 졸업 점검: 앱 사용 실적·백업·대조 도구 (시트는 읽기만, 건드리지 않음)
+let GR={mid:''};
+const GRAD_MAN=[['cmp','시트와 값 대조: 회원 3명의 최근 수업에서 볼륨·1RM이 같다'],['rst','백업 파일로 복원해 봤다 (다른 기기나 새 브라우저에서)'],['ro','구글 시트를 “읽기 전용 보관본”으로 바꿨다 (삭제 X)']];
+function gradData(){const g=(D.cfg=D.cfg||{}).grad=(D.cfg.grad||{start:'',chk:{}});g.chk=g.chk||{};return g}
+function gradAuto(){const t=new Date(),d14=iso(new Date(t.getTime()-14*864e5)),rec=D.sessions.filter(s=>s.date>=d14),days=new Set(rec.map(s=>s.date)).size,bk=+localStorage.getItem('nbfc_lastbk')||0,bkd=bk?Math.floor((Date.now()-bk)/864e5):null,d=DB();
+  return [
+   [d.ex.length>0&&d.routines.length>0,`운동DB·루틴이 앱에 있다 (운동 ${d.ex.length}개 · 루틴 ${d.routines.length}개)`,'설정 → 운동DB 파일 불러오기'],
+   [days>=6,`최근 14일 수업 기록 ${rec.length}회 · ${days}일 (6일 이상이면 통과)`,'수업을 앱에만 입력해 보세요'],
+   [bkd!=null&&bkd<=7,bkd==null?'백업 파일을 아직 받은 적이 없다':`마지막 백업 ${bkd}일 전 (7일 이내면 통과)`,'아래 “백업 파일 받기”'],
+   [syncOn(),syncOn()?'드라이브 연동이 켜져 있다 (기록이 클라우드에도 보관돼요)':'드라이브 연동이 꺼져 있다 (폰 분실·초기화에 취약)','설정 → PC·핸드폰 연동']]}
+function gradCard(){const g=gradData(),A1=gradAuto(),st=g.start,dd=st?Math.floor((Date.now()-new Date(st+'T00:00:00'))/864e5):null,okDay=dd!=null&&dd>=14;
+  const manOk=GRAD_MAN.every(x=>g.chk[x[0]]),all=A1.every(x=>x[0])&&okDay&&manOk,left=A1.filter(x=>!x[0]).length+(okDay?0:1)+GRAD_MAN.filter(x=>!g.chk[x[0]]).length;
+  const row=(ok,t,hint)=>`<div class="row" style="align-items:flex-start;margin-top:6px"><div style="width:22px">${ok?'✅':'⬜'}</div><div class="grow" style="font-size:14px">${h(t)}${ok||!hint?'':`<div class="sub">→ ${h(hint)}</div>`}</div></div>`;
+  return `<div class="card"><div class="nm">🎓 구글 시트 졸업 점검</div>
+  <div class="bx ${all?'g':'y'}" style="margin-top:6px">${all?'<b>모두 통과했어요.</b> 시트를 읽기 전용 보관본으로 두고 앱만 쓰셔도 돼요.':`아직 <b>${left}가지</b>가 남았어요. 다 통과하기 전에는 시트를 지우거나 입력을 끊지 마세요.`}</div>
+  ${A1.map(x=>row(x[0],x[1],x[2])).join('')}
+  <div class="row" style="align-items:flex-start;margin-top:6px"><div style="width:22px">${okDay?'✅':'⬜'}</div><div class="grow" style="font-size:14px">앱·시트 병행 2주 ${st?`(시작 ${h(st)} · ${dd}일째)`:'(아직 시작 안 함)'}<div class="row" style="margin-top:4px">${st?'<button class="mini" data-act="gStart" data-r="1">시작일 지우기</button>':'<button class="mini" data-act="gStart">오늘부터 병행 시작</button>'}</div></div></div>
+  ${GRAD_MAN.map(x=>`<label class="row" style="align-items:flex-start;margin-top:8px;font-size:14px"><input type="checkbox" data-act="gTick" data-k="${x[0]}" ${g.chk[x[0]]?'checked':''} style="width:22px;height:22px;margin-right:8px"><span class="grow">${h(x[1])}</span></label>`).join('')}
+  <button class="btn o w" style="margin-top:10px" data-act="gCmp">🔍 시트 대조용 계산 보기</button>
+  <div class="note">앱이 계산한 볼륨(SET×KG×REPS)과 1RM을 회원별로 보여줘요. 시트의 같은 날 수업 숫자와 비교해 보세요. 이 점검표는 이 기기에만 저장돼요.</div></div>`}
+function gradCmp(){const ms=D.members.filter(m=>sessOf(m.id).length).sort((a,b)=>sessOf(b.id)[0].date.localeCompare(sessOf(a.id)[0].date)).slice(0,12);if(!GR.mid&&ms[0])GR.mid=ms[0].id;
+  const m=mem(GR.mid),S=m?sessOf(m.id).slice(0,3):[];
+  return `<div class="row" style="flex-wrap:wrap;gap:6px">${ms.map(x=>`<button class="mini ${x.id===GR.mid?'':'o'}" data-act="gCmpM" data-id="${h(x.id)}">${h(x.name)}</button>`).join('')||'<div class="note">수업 기록이 있는 회원이 아직 없어요.</div>'}</div>`+S.map(s=>{const it=s.items.filter(i=>i.sec==='본운동'&&i.n);
+   return `<div class="card" style="margin-top:8px"><div class="nm" style="font-size:15px">${h(s.date)} · 본운동 총 볼륨 <b>${Math.round(sessVol(s)).toLocaleString()}</b></div>${it.length?`<table style="width:100%;font-size:13px;border-collapse:collapse"><tr style="text-align:left;color:#777"><th>운동</th><th>세트×kg×회</th><th>볼륨</th><th>1RM</th></tr>${it.map(i=>{const v=vol(i),r=rm1s(i);return `<tr style="border-top:1px solid #eee"><td>${h(i.n)}</td><td>${h(i.set)}×${h(i.kg)}×${h(i.reps)}</td><td>${v==null?'-':Math.round(v*10)/10}</td><td>${r?Math.round(r*10)/10:'-'}</td></tr>`}).join('')}</table>`:'<div class="note">본운동 기록 없음</div>'}</div>`}).join('')+'<div class="note">1RM은 시트 주차 규칙(무게×(1+(회수+RIR)/30))이에요. 시트 값과 다르면 그 운동·날짜를 알려 주세요.</div>'}
+const GRAD_ACT={
+  gStart(b){const g=gradData();g.start=b.dataset.r?'':today();save();render()},
+  gTick(b){const g=gradData();g.chk[b.dataset.k]=!!b.checked;save();render()},
+  gCmp(){GR.mid='';openM('🔍 시트 대조용 계산',gradCmp)},
+  gCmpM(b){GR.mid=b.dataset.id;openM('🔍 시트 대조용 계산',gradCmp)}
+};
 
 /* ---------- 오늘 수업 일정표 · 사진 가이드선 · 슬라이더 비교 ---------- */
 const GUIDE_BG={v:'linear-gradient(to right,transparent calc(50% - 1px),rgba(255,216,77,.95) calc(50% - 1px),rgba(255,216,77,.95) calc(50% + 1px),transparent calc(50% + 1px))',
@@ -784,12 +815,6 @@ PRO_ACT.trFr=function(b){C3.fr=+b.dataset.v;$('#mb').innerHTML=consultHtml()};
 PRO_ACT.trImg=function(){if(!(C3.ok||C3.fix)){toast('좋은 점이나 개선할 점을 한 줄 이상 적어 주세요.');return}const cv=drawTrial();REPIMG={name:C3.name||'체험',fn:'체험결과',cvs:[cv],sid:''};
   openM('📄 체험 결과 · '+(C3.name||''),()=>`<img src="${cv.toDataURL('image/png')}" style="width:100%;border-radius:10px"><div class="row" style="margin-top:10px"><button class="btn grow" data-act="repShare">카톡 등으로 보내기</button><button class="btn o grow" data-act="repSave">이미지 저장</button></div><button class="btn o w" style="margin-top:8px" data-act="consBack">‹ 상담 노트로 돌아가기 (입력 유지)</button>`)};
 PRO_ACT.consBack=function(){openM('🆕 신규 상담 · 체험수업 노트',consultHtml)};
-
-// 운동별 지난 3번 기록 (증량 판단용)
-function hist3(s,it){if(!it.n)return '';const L=logOf(s.mid),si=sessAsc(s.mid).findIndex(x=>x.id===s.id),r=[];
-  for(let j=L.length-1;j>=0&&r.length<3;j--){const x=L[j];if((si<0||x.si<si)&&x.i.n===it.n&&(String(x.i.kg||'').trim()!==''||x.i.reps))r.push(x)}
-  if(!r.length)return '';const rec=r[0].rec;
-  return `<div class="sub" style="margin-top:4px">📜 지난 기록 ${r.map(x=>`<span style="white-space:nowrap">${md(x.s.date)} <b>${h(x.i.kg||'-')}kg×${h(x.i.reps||'-')}${x.i.set?'×'+h(x.i.set):''}</b>${x.i.rir!==''&&x.i.rir!=null?' R'+h(x.i.rir):''}</span>`).join(' · ')}${rec==='증량'?' <span class="tag g">→ 증량 고려</span>':rec==='통증'?' <span class="tag r">→ 무게 유지·낮춤</span>':''}</div>`}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
@@ -1268,7 +1293,7 @@ function exForm(){const e=XE.e,L=DB().lists;return `<div class="card">${fld('부
 
 /* ---------- 설정 ---------- */
 function vSet(){const d=DB(),bytes=(localStorage.getItem(LS)||'').length;
-  $('#main').innerHTML=`<div class="card"><div class="nm">백업 · 복원</div><div class="note">기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 주 1회 백업 파일을 받아 두세요. 이 기기에 있는 사진도 함께 담겨요.</div><div class="row"><button class="btn grow" data-act="exp">백업 파일 받기</button><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">백업에서 복원</label></div><div class="note">회원 ${D.members.length}명 · 수업 ${D.sessions.length}회 · ${Math.round(bytes/1024)}KB 사용 · 사진 <span id="phn">-</span>장</div></div>
+  $('#main').innerHTML=`${gradCard()}<div class="card"><div class="nm">백업 · 복원</div><div class="note">기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 주 1회 백업 파일을 받아 두세요. 이 기기에 있는 사진도 함께 담겨요.</div><div class="row"><button class="btn grow" data-act="exp">백업 파일 받기</button><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">백업에서 복원</label></div><div class="note">회원 ${D.members.length}명 · 수업 ${D.sessions.length}회 · ${Math.round(bytes/1024)}KB 사용 · 사진 <span id="phn">-</span>장</div></div>
   <div class="card"><div class="nm">🔒 앱 잠금 PIN</div><div class="note">숫자 PIN을 넣으면 앱을 열 때마다 PIN을 입력해야 회원·수업 기록이 보여요. 비우고 저장하면 잠금이 꺼져요. PIN은 이 기기에만 저장돼요.</div><input id="pinset" type="password" inputmode="numeric" autocomplete="off" value="${h((D.cfg||{}).pin||'')}" placeholder="숫자 PIN (비우면 잠금 없음)"><button class="btn w" style="margin-top:8px" data-act="pinSave">잠금 설정 저장</button></div>
    <div class="card"><div class="nm">💰 가격 안내 문구</div><div class="note">상담 노트의 등록 안내 문구에 그대로 들어가요. 이 기기에만 저장돼요.</div>${txa((D.cfg=D.cfg||{}),'priceText',{ph:'예: 1:1 PT 12회 ○○만원 · 24회 ○○만원 ...'})}</div>
    <div class="card"><div class="nm">⭐ 후기 링크</div><div class="note">네이버 플레이스 후기 링크를 넣어 두면 후기 요청 문구에 자동으로 들어가요.</div>${inp((D.cfg=D.cfg||{}),'reviewUrl',{ph:'후기 링크 붙여넣기'})}</div>
@@ -1367,7 +1392,7 @@ const A={
   wipe(){if(!confirm('이 기기의 회원·수업 기록·사진을 모두 지울까요? 백업이 없으면 되돌릴 수 없어요.'))return;if(!confirm('정말 지울까요?'))return;const db=D.db,st=(D.cfg||{}).syncToken||'';D=blank();D.db=db;D.cfg.syncToken=st;D.ui.tab='set';IDB.clear().catch(()=>{});render();toast('모두 지웠어요.')},
   pinSave(){const el=$('#pinset');const p=String(el?el.value:'').replace(/\D/g,'');D.cfg=D.cfg||{};D.cfg.pin=p;save();render();toast(p?'앱 잠금 PIN을 저장했어요.':'앱 잠금을 껐어요.')}
 };
-Object.assign(A,SYNC_ACT,OPS_ACT,CENTER_ACT,MORE_ACT,PRO_ACT,PLUS_ACT,PLAN_ACT);
+Object.assign(A,SYNC_ACT,OPS_ACT,CENTER_ACT,MORE_ACT,PRO_ACT,PLUS_ACT,PLAN_ACT,GRAD_ACT);
 const C={
   selMem(t){D.ui.mid=t.value;render()},selRt(t){D.ui.rt=t.value;render()},lexSel(t){D.ui.lex=t.value;render()},
   chRt(t){const s=curS();if(s.items.length&&!confirm('루틴을 바꾸면 지금 적은 운동 목록이 새 루틴으로 바뀌어요. 바꿀까요?')){render();return}applyRt(s,t.value);render()},
