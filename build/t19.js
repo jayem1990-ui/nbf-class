@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');const fs=require('fs');(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844}});const pg=await ctx.newPage();const errs=[];let fails=0;
+pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());
+const ck=(n,v,x)=>{if(!v)fails++;console.log(v?'OK  ':'FAIL',n,x===undefined?'':JSON.stringify(x))};const E=(f,a)=>pg.evaluate(f,a);
+const P='/tmp/claude-0/s/518675832593/scratchpad/old_photo.png';fs.writeFileSync(P,Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mP8z8BQz0AEYBxVSF+FABJADq0m3mGPAAAAAElFTkSuQmCC','base64'));
+const old=new Date('2026-10-01T10:00:00');fs.utimesSync(P,old,old);
+await pg.goto('file:///home/user/nbf-class/index.html');
+await E(()=>{__app.D.members.push({id:'a',name:'사진회원',goal:'',memo:'',body:[],caut:[],age:'',rhr:'',total:'10',created:'2025-01-01',card:{f:{cons:'예'}}});__app.D.ui.tab='mem';__app.render()});
+await E(()=>__app.A.baOpen({dataset:{id:'a'}}));await pg.waitForTimeout(300);
+const [fc]=await Promise.all([pg.waitForEvent('filechooser'),pg.click('[data-act=phAdd]')]);await fc.setFiles(P);await pg.waitForTimeout(800);
+ck('사진첩에서 올린 사진이 목록에 들어옴',await E(()=>document.querySelectorAll('[data-act=baPick]').length===1));
+const lab=await E(()=>document.querySelector('[data-act=baPick] span').textContent);ck('날짜가 올린 날이 아니라 사진 원래 날짜(10/01)',/10\.01/.test(lab),lab);
+ck('재평가 사진으로 저장',await E(()=>__app.D.members[0].ph.rv.length===1));
+ck('오류 없음',errs.length===0,errs);console.log(fails?'FAILS '+fails:'ALL OK');await b.close()})();
