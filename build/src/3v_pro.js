@@ -252,6 +252,7 @@ function importSheet(j){const nz=s=>String(s||'').replace(/[\s·,.\/()]/g,''),AL
 function totCard(){const n=D.members.filter(m=>!(num(m.total)>0)).length;if(!n)return '';
   return `<div class="li" data-act="totOpen" style="margin:0 0 8px;padding:8px 12px;border-radius:10px;background:#fff7e6"><div class="grow sub">🧮 등록 횟수 빈 회원 <b>${n}명</b> <span style="opacity:.7">(재등록 알림용)</span></div><span class="sub">넣기 ›</span></div>`}
 Object.assign(PRO_ACT,{
+  hwQ(b){const s=D.sessions.find(x=>x.id===b.dataset.id);if(!s)return;s.hwd=b.dataset.v;save();render();toast('지난 과제 '+b.dataset.v.slice(2)+' 체크했어요')},
   hwCopy(){const s=curS();if(!s)return;const a=sessAsc(s.mid),i=a.findIndex(x=>x.id===s.id),p=i>0?a[i-1]:null;if(!p||!(p.hw||[]).length)return;s.hw=JSON.parse(JSON.stringify(p.hw));if(!s.hwf)s.hwf=p.hwf||'';save();render();toast('지난 과제 '+s.hw.length+'개를 그대로 넣었어요')},
   allS(e){D.ui.allS=e.dataset.id;render()},
   totOpen(){const L=D.members.slice().sort((a,b)=>(num(a.total)>0)-(num(b.total)>0)||a.name.localeCompare(b.name,'ko'));
