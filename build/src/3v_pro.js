@@ -286,3 +286,8 @@ function cardSum(m){const o=cardRows(m),t=tg(m),G=[['q','문진'],['h','과거�
 Object.assign(PRO_ACT,{cSec(e){const m=mem(e.dataset.id),k=e.dataset.k;if(!m)return;(D.ui.cs=D.ui.cs||{})[m.id]=k;
   if(k==='sum'){render();}else{document.querySelectorAll('.csec').forEach(x=>x.style.display=x.dataset.cs===k?'':'none');document.querySelectorAll('#ctabs .chip').forEach(x=>x.classList.toggle('on',x.dataset.k===k))}
   const sec=document.querySelector(`.csec[data-cs="${k}"]`),tb=$('#ctabs');if(sec&&tb){const y=sec.getBoundingClientRect().top-tb.offsetHeight-4;if(y<0)scrollBy(0,y)}save()}});
+/* 수업 기록 화면: 바로가기 줄 */
+function edJump(s){const n=k=>s.items.filter(i=>i.sec===k).length,L=[['top','정보',''],['웜업','웜업',n('웜업')],['본운동','본운동',n('본운동')],['쿨다운','쿨다운',n('쿨다운')],['hw','과제',(s.hw||[]).length],['ph','사진',(s.ph||[]).length]];
+  return `<div id="ejump" style="position:sticky;top:0;z-index:5;background:var(--bg,#f4f5f5);padding:6px 0;margin-bottom:6px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px">${L.map(([k,l,c])=>`<button class="chip" style="padding:5px 0;margin:0;width:100%;text-align:center;font-size:13.5px;line-height:1.25;white-space:nowrap" data-act="eJ" data-k="${k}">${l}${c!==''?`<br><span style="font-size:11px;opacity:.7">${c}</span>`:''}</button>`).join('')}</div>`}
+Object.assign(PRO_ACT,{eJ(e){const k=e.dataset.k;if(k==='top'){scrollTo(0,0);return}const el=document.getElementById('es_'+k),b=$('#ejump');
+  if(!el){toast(k==='쿨다운'||k==='웜업'?`${k} 운동이 없어요. 아래 + 추가로 넣을 수 있어요.`:'해당 칸이 없어요.');return}scrollBy(0,el.getBoundingClientRect().top-(b?b.offsetHeight:0)-6)}});
