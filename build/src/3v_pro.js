@@ -401,3 +401,39 @@ function lostBox(m){if(!isLost(m))return '';const l=m.lost[m.lost.length-1];
 Object.assign(PRO_ACT,{dMid(b){const s=D.sessions.find(x=>x.id===b.dataset.id);if(s){s.date=b.dataset.d;save();render()}},
   lostRe(b){LOT.memo=($('#lostMemo')||{}).value||LOT.memo;LOT.re=+b.dataset.v;render()},
   lostDone(b){const m=mem(b.dataset.id),l=m&&(m.lost||[]).slice(-1)[0];if(l){l.reDone=today();save();render();toast('연락 완료로 표시했어요')}}});
+
+// 블로그·인스타 사례 글 초안: 이름 없이 · 과장 표현(치료·완치·통증 소멸) 없이 · 회원 동의 전제
+function anonOf(m){const a=num(m.age),sx=(m.nut||{}).sex||'';return (a?Math.floor(a/10)*10+'대 ':'')+(sx?sx+' ':'')+'회원님'}
+function blogDraft(m){const P=report(m),T=tg(m).b.slice(0,3),g=m.goal||'',who=anonOf(m),L=[];
+  const kw=['서산PT','서산 헬스','예천동 PT',g==='체형교정'||T.length?'서산 체형교정':'',g==='통증케어'||g==='재활'?'서산 재활운동':'',g==='다이어트'?'서산 다이어트 PT':''].filter(Boolean);
+  L.push(`[제목] ${who} ${g||'PT'} ${P.weeks}주 기록${T.length?' | '+T.join('·'):''} | 서산 예천동 ${CENTER}`,'');
+  L.push(`안녕하세요, 서산 예천동 ${CENTER}입니다.`,`오늘은 ${who}의 ${P.weeks}주(${P.n}회) 운동 기록을 회원님 동의를 받아 공유드려요.`,'');
+  L.push('■ 처음 오셨을 때');const cc=card(m);if(T.length)L.push(`- 체형 평가에서 ${T.join(', ')} 경향이 보였어요.`);if(P.p0!=null)L.push(`- 운동 전 불편감 점수(회원님이 느끼는 정도, 0~10)는 평균 ${fmt(P.p0)}점이었어요.`);if(g)L.push(`- 목표: ${g}`);L.push('');
+  L.push('■ 이렇게 진행했어요','- 불편감 관리 → 가동성 → 안정화 → 근력 강화 순서로 단계를 나눠 진행했어요.');const tp=(P.top||[]).slice(0,3).map(t=>t.n);if(tp.length)L.push(`- 자주 한 운동: ${tp.join(', ')}`);L.push('- 매 수업 전·후 불편감 점수와 운동량을 기록해서 다음 수업 강도를 정했어요.','');
+  L.push('■ 기록으로 본 변화');let any=0;if(P.p0!=null&&P.p1!=null&&P.p1<P.p0){L.push(`- 불편감 점수 평균 ${fmt(P.p0)} → ${fmt(P.p1)}`);any=1}
+  (P.top||[]).filter(t=>t.k0&&t.k1&&t.k1>t.k0).slice(0,2).forEach(t=>{L.push(`- ${t.n} ${fmt(t.k0)}kg → ${fmt(t.k1)}kg`);any=1});
+  if(P.vp>0){L.push(`- 회당 운동량 +${Math.round(P.vp*100)}%`);any=1}(P.imp||[]).slice(0,3).forEach(r=>{L.push(`- 재평가: ${r.l} 개선`);any=1});if(!any)L.push('- (기록이 더 쌓이면 숫자 변화가 여기에 들어가요)');L.push('');
+  L.push('■ 트레이너 한마디',`- ${who}께서 꾸준히 나와 주셔서 가능했던 변화예요. (직접 고쳐 써 주세요)`,'');
+  L.push('※ 개인별 운동 기록을 정리한 글이며, 같은 결과를 보장하지 않아요. 의학적 진단·치료를 대신하지 않으며, 통증이 계속되면 의료진 상담을 먼저 권해 드려요.','');
+  L.push(kw.map(k=>'#'+k.replace(/\s/g,'')).join(' '));return L.join('\n')}
+Object.assign(PRO_ACT,{blogOpen(b){const m=mem(b.dataset.id);if(!m)return;openM('📝 사례 글 초안 · 익명',()=>`${consentNo(m)?'<div class="bx r">⚠ 상담카드에 사진·사례 공개 <b>비동의</b>로 되어 있는 회원이에요. 올리지 마세요.</div>':''}<div class="bx y">올리기 전에 꼭: ① 회원님께 공개 동의 받기 ② 사진은 얼굴·문신 등 알아볼 수 있는 부분 가리기 ③ ‘치료·완치·통증 없어짐’ 같은 표현 쓰지 않기</div>
+    <pre class="msg" style="white-space:pre-wrap">${h(blogDraft(m))}</pre><div class="row"><button class="btn grow" data-act="blogCopy">글 복사</button><button class="btn o grow" data-act="caseImg" data-id="${m.id}">📷 인스타 카드 이미지</button></div><div class="note">네이버 블로그에 붙여 넣은 뒤 전후 사진(📸 전후 사진 비교 이미지)과 운동 사진을 넣으면 좋아요.</div>`)},
+  blogCopy(){const t=document.querySelector('#mb pre.msg');if(t)copy(t.textContent,'글을 복사했어요.')}});
+
+// 인스타용 익명 사례 카드 (1080×1350)
+function caseFacts(m){const P=report(m),F=[];if(P.p0!=null&&P.p1!=null&&P.p1<P.p0)F.push(['불편감 점수 (0~10)',`${fmt(P.p0)} → ${fmt(P.p1)}`]);
+  (P.top||[]).filter(t=>t.k0&&t.k1&&t.k1>t.k0).slice(0,2).forEach(t=>F.push([t.n,`${fmt(t.k0)} → ${fmt(t.k1)}kg`]));
+  if(P.vp>0)F.push(['회당 운동량',`+${Math.round(P.vp*100)}%`]);(P.imp||[]).slice(0,2).forEach(r=>F.push(['재평가 · '+r.l,'개선']));return F.slice(0,5)}
+function drawCase(m){const P=report(m),T=tg(m).b.slice(0,3),cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const c=cv.getContext('2d');
+  c.fillStyle='#f4f2ee';c.fillRect(0,0,1080,1350);c.fillStyle='#53707f';c.fillRect(0,0,1080,430);c.fillStyle='#ffd84d';c.fillRect(0,430,1080,10);
+  c.fillStyle='#ffd84d';c.font='bold 34px sans-serif';c.fillText('REAL RECORD · 서산 예천동',70,100);
+  c.fillStyle='#fff';c.font='bold 72px sans-serif';c.fillText(anonOf(m),70,200);c.font='bold 52px sans-serif';c.fillText(`${m.goal||'PT'} ${P.weeks}주 · ${P.n}회`,70,285);
+  if(T.length){c.font='34px sans-serif';c.fillStyle='#dfe7ea';c.fillText(T.join(' · '),70,360)}
+  const F=caseFacts(m);let y=520;c.fillStyle='#222';c.font='bold 44px sans-serif';c.fillText('기록으로 본 변화',70,y);y+=40;
+  if(!F.length){c.fillStyle='#666';c.font='34px sans-serif';c.fillText('기록이 더 쌓이면 변화가 표시돼요.',70,y+60)}
+  F.forEach(([k,v])=>{c.fillStyle='#fff';c.fillRect(60,y,960,110);c.fillStyle='#ffd84d';c.fillRect(60,y,8,110);c.fillStyle='#444';c.font='36px sans-serif';c.fillText(k.length>16?k.slice(0,16)+'…':k,95,y+68);
+    c.textAlign='right';c.fillStyle='#e24840';c.font='bold 44px sans-serif';c.fillText(v,990,y+70);c.textAlign='left';y+=126});
+  c.fillStyle='#53707f';c.font='bold 40px sans-serif';c.fillText(CENTER+' PT&헬스 서산점',70,1220);
+  c.fillStyle='#888';c.font='24px sans-serif';wrapTxt(c,'※ 회원 동의 후 공개한 개인 기록이에요. 같은 결과를 보장하지 않으며 의학적 진단·치료를 대신하지 않아요.',70,1268,940,34);return cv}
+PRO_ACT.caseImg=function(b){const m=mem(b.dataset.id);if(!m)return;const cv=drawCase(m);REPIMG={name:'사례',fn:'사례카드',cvs:[cv],sid:''};
+  openM('📷 인스타 사례 카드',()=>`<img src="${cv.toDataURL('image/png')}" style="width:100%;border-radius:10px"><div class="row" style="margin-top:6px"><button class="btn grow" data-act="repShare">이미지 보내기</button><button class="btn o grow" data-act="repSave">이미지 저장</button></div><div class="note">이름은 들어가지 않아요. 올리기 전에 회원님 동의를 꼭 받아 주세요.</div>`)};
