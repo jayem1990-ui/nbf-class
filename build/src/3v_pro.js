@@ -133,7 +133,7 @@ function memSorted(){const q=(D.ui.mq||'').trim().toLowerCase(),k=D.ui.msort||''
   if(k==='remain')L=L.slice().sort((a,b)=>rv(a)-rv(b));else if(k==='recent')L=L.slice().sort((a,b)=>last(b).localeCompare(last(a)));else if(k==='old')L=L.slice().sort((a,b)=>(last(a)||'9').localeCompare(last(b)||'9'));else if(k==='name')L=L.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko'));
   return L}
 function memBar(){const k=D.ui.msort||'',b=(v,t)=>`<button class="chip ${k===v?'on':''}" data-act="mSort" data-v="${v}">${t}</button>`;
-  return `<div class="card"><input placeholder="🔎 회원 이름 검색" value="${h(D.ui.mq||'')}" data-inp="memq"><div class="chips" style="margin-top:8px">${b('','등록순')}${b('name','이름순')}${b('remain','남은 횟수 적은 순')}${b('recent','최근 수업 순')}${b('old','오래 안 온 순')}<button class="chip ${D.ui.mact?'on':''}" data-act="mAct">재등록 안 함 숨기기</button><button class="chip ${D.ui.mf==='hold'?'on':''}" data-act="mFil" data-v="hold">⏸ 홀딩</button><button class="chip ${D.ui.mf==='nostg'?'on':''}" data-act="mFil" data-v="nostg">🪜 단계 미선택</button></div></div>`}
+  return `<div class="card"><input placeholder="🔎 회원 이름 · 수업 기록 검색 (예: 무릎)" value="${h(D.ui.mq||'')}" data-inp="memq"><div class="chips" style="margin-top:8px">${b('','등록순')}${b('name','이름순')}${b('remain','남은 횟수 적은 순')}${b('recent','최근 수업 순')}${b('old','오래 안 온 순')}<button class="chip ${D.ui.mact?'on':''}" data-act="mAct">재등록 안 함 숨기기</button><button class="chip ${D.ui.mf==='hold'?'on':''}" data-act="mFil" data-v="hold">⏸ 홀딩</button><button class="chip ${D.ui.mf==='nostg'?'on':''}" data-act="mFil" data-v="nostg">🪜 단계 미선택</button></div></div>`}
 PRO_ACT.mSort=function(b){D.ui.msort=b.dataset.v;render()};
 // 재등록 상담: 다음 12주 계획 (통증 관리 → 가동성 → 안정화 → 강화 → 목표 운동)
 const STG=[['통증 관리·움직임 회복','불편한 동작을 줄이고 통증 없는 범위에서 움직이기 · 호흡·릴리즈·가벼운 활성화'],
@@ -380,7 +380,7 @@ function rrPrepHtml(m){const P=report(m),r=remain(m),ld=lastRev(m),age=ld?Math.r
    row(2,'성과 이미지 보여주기',st(P.n>=4,P.n>=4?'보여줄 기록 충분':'기록 4회 이상부터 보기 좋아요'),`<button class="btn s o" data-act="repImg" data-id="${m.id}">📷 성과 이미지 만들기</button>`,'상담 때 휴대폰으로 보여주거나 카톡으로 미리 보내요.')+
    row(3,'다음 12주 계획 제안',st(true,stgOf(m)?'지금 '+stgTxt(m)+(m.stg.length>1?' (지나온 단계 '+m.stg.length+'개)':'')+' → 이 단계부터 제안':'통증 단계에 맞춰 자동 제안'),`<button class="btn s o" data-act="planOpen" data-id="${m.id}">🗺 12주 계획 보기</button>`,'\"그다음엔 무엇을 하나요?\"에 대한 답이에요. 재등록 이유가 돼요.')+
    row(4,'안내 메시지 보내기','',`<button class="btn s o" data-act="rrMsg" data-id="${m.id}">💬 재등록 안내 메시지</button>`,'')+
-   row(5,'상담 후 기록',isLost(m)?st(false,'재등록 안 함 기록됨 · '+lostWhy(m.lost.slice(-1))):'',`<button class="btn s" data-act="rrDone" data-id="${m.id}">✅ 재등록 완료</button> <button class="btn s o" data-act="lostOpen" data-id="${m.id}">재등록 안 함 · 이유 고르기</button>`,'안 하신 이유를 골라 두면 월간 숫자에 이유별로 쌓여요. 어떤 이유가 많은지 보고 가격·시간표·상담 방식을 고칠 수 있어요.')}
+   row(5,'상담 후 기록',isLost(m)?st(false,'재등록 안 함 기록됨 · '+lostWhy(m.lost.slice(-1))):'',`<button class="btn s" data-act="rrDone" data-id="${m.id}">✅ 재등록 완료</button> <button class="btn s o" data-act="lostOpen" data-id="${m.id}">재등록 안 함 · 이유 고르기</button>${rrwBtns(m)}${rrwOf(m)?`<div class="sub" style="margin-top:4px">🤔 고민 중 · ${md(rrwOf(m).re)}에 다시 연락</div>`:''}`,'안 하신 이유를 골라 두면 월간 숫자에 이유별로 쌓여요. 어떤 이유가 많은지 보고 가격·시간표·상담 방식을 고칠 수 있어요.')}
 Object.assign(PRO_ACT,{rrPrep(b){const m=mem(b.dataset.id);if(m)openM('🔁 재등록 상담 준비 · '+m.name,()=>rrPrepHtml(m))},
   goSub(b){closeM();D.ui.tab='mem';D.ui.mview=b.dataset.id;D.ui.msub=b.dataset.v;render();scrollTo(0,0)}});
 
@@ -513,7 +513,11 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-20n',NEWS=[
+const NEWS_V='2026-12-20o',NEWS=[
+ ['🙂 만족도','회원 요약에서 0~10점 기록 · 8회차·3개월마다 묻기 알림·문구 · 6점 이하면 상담 알림 · 월간 평균'],
+ ['👋 신규 안부','첫 수업 2주·한 달째 안부 알림·문구 (한 달엔 기록 이미지 함께)'],
+ ['🤔 재등록 고민 중','상담 준비 5번에서 ‘3일·1주·2주 뒤’ 다시 연락 → 그날 알림·후속 문구 · 재등록 목록에 표시'],
+ ['🔎 기록 검색','회원 탭 검색에 ‘무릎’처럼 넣으면 모든 회원의 수업 기록에서 찾아요'],
  ['❌ 취소·노쇼','회원 요약에서 [+ 당일 취소][+ 노쇼] 한 번 누르기 → 30일 2번 이상이면 알림·일정 조율 문구 · 월간 집계 · 설정에 취소 규정 문구'],
  ['🎂 생일','회원 요약에 생일(예: 3-15) → 3일 전부터 알림·축하 문구 · 수업 시작 때 알림 · 월간 숫자에 이달 생일'],
  ['🎯 주 목표 횟수','회원 요약에서 주 1~4회 목표 → 최근 4주 평균과 비교해 부족한 횟수 표시'],
@@ -761,3 +765,41 @@ PRO_ACT.carrotOpen=function(b){const x=ideaList()[+b.dataset.i];if(!x)return;MSG
 const bdLeft=m=>{const d=bdNext(m);return d==null?null:-Math.round(daysSince(d))};
 (()=>{const f=startSess;startSess=function(mid){const r=f.apply(this,arguments),m=mem(mid);if(m&&bdLeft(m)===0)setTimeout(()=>toast(`🎂 오늘 ${m.name} 회원 생일이에요! 축하 인사 잊지 마세요`),1400);return r}})();
 function memMini(m){const o=[],b=bdLeft(m),n=nosOf(m,30).filter(x=>x.t!=='일정 변경').length;if(b!=null&&b<=7)o.push(`<span class="tag y">🎂 ${b===0?'오늘':b+'일 뒤'}</span>`);if(n>=2)o.push(`<span class="tag y">❌ ${n}</span>`);return o.length?' '+o.join(' '):''}
+
+// 🙂 만족도 (0~10 · "주변에 추천할 마음"): 8회차·3개월마다 묻기 알림 · 6 이하면 상담 알림 · 월간 평균
+const satOf=m=>{const a=m.sat||[];return a.length?a[a.length-1]:null};
+function satBox(m){const x=satOf(m);return `<div class="fld" style="margin-top:8px"><label>🙂 만족도 <span class="sub">${x?`마지막 ${md(x.date)} · ${x.v}점`:'(0~10 · 회원님 답을 그대로 눌러요)'}</span></label><div class="chips">${[0,1,2,3,4,5,6,7,8,9,10].map(v=>`<button class="chip" style="min-width:34px;padding:6px 0" data-act="satSet" data-id="${m.id}" data-v="${v}">${v}</button>`).join('')}</div><div style="margin-top:4px"><button class="mini" data-act="satAsk" data-id="${m.id}">💬 만족도 묻는 문구</button></div>${x&&x.v<=6?`<div class="sub" style="margin-top:4px;color:var(--r)">${x.v}점 — 아쉬운 점을 직접 여쭤보고 수업에 반영해 주세요</div>`:''}</div>`}
+function satAskMsg(m){const nm=m.name.split(/[,·]/)[0];return `${nm} 회원님, 늘 열심히 해 주셔서 감사해요 😊\n수업을 더 잘 맞춰 드리고 싶어서 짧게 여쭤봐요!\n\n1) 지금 수업을 주변 분께 추천하고 싶은 마음은 0~10점 중 몇 점인가요?\n2) 좋았던 점 한 가지, 아쉬웠던 점 한 가지만 알려 주세요.\n\n솔직하게 말씀해 주시면 바로 반영할게요 🙏`}
+function satDue(m){const n=sessAsc(m.id).length,x=satOf(m);if(isLost(m)||isHold(m)||(lastD(m)??99)>21)return false;if(!x)return n>=8;return daysSince(x.date)>=90&&n>=8}
+Object.assign(PRO_ACT,{
+  satSet(b){const m=mem(b.dataset.id),v=+b.dataset.v;if(!m)return;const x=satOf(m);if(x&&x.date===today())x.v=v;else m.sat=(m.sat||[]).concat({date:today(),v});save();render();toast(`만족도 ${v}점 기록했어요`+(v<=6?' · 아쉬운 점을 꼭 여쭤봐 주세요':''))},
+  satAsk(b){const m=mem(b.dataset.id);if(!m)return;MSG=[['만족도 묻기',satAskMsg(m)]];openM('🙂 만족도 묻기 · '+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">만족도 묻는 문구</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><button class="btn w" data-act="satSent" data-id="${m.id}">보냈어요 (알림 30일 끄기)</button><div class="note">답이 오면 회원 요약 ‘만족도’에서 점수를 눌러 기록하세요. 수업 중에 직접 물어봐도 돼요.</div>`)},
+  satSent(b){const m=mem(b.dataset.id);if(!m)return;m.satAsk=today();addCall(m,'기타','만족도 질문');closeM();render();toast('기록했어요')}});
+function satAlert(m,o){const x=satOf(m);if(x&&x.v<=6&&daysSince(x.date)<=30&&!(m.calls||[]).some(c=>c.date>x.date))o.push(['r',`🙁 ${m.name} · 만족도 ${x.v}점 (${md(x.date)}) → 아쉬운 점 직접 여쭤보기`,m.id]);
+  else if(satDue(m)&&!(m.satAsk&&daysSince(m.satAsk)<30))o.push(['y',`🙂 ${m.name} · 만족도 물어볼 때예요 (${sessAsc(m.id).length}회차)`,m.id,'sat:'+m.id])}
+function satKv(k){const a=[].concat(...D.members.map(m=>(m.sat||[]).filter(x=>x.date.slice(0,7)===k)));if(!a.length)return '';const av=a.reduce((t,x)=>t+x.v,0)/a.length,pro=a.filter(x=>x.v>=9).length,det=a.filter(x=>x.v<=6).length;return kv('🙂 만족도',`평균 ${fmt(av)}점 · ${a.length}명 (9~10점 ${pro} · 6점 이하 ${det})`)}
+
+// 👋 신규 2주·4주 안부 (첫 수업 기준)
+function onbMsg(m,k){const nm=m.name.split(/[,·]/)[0],n=sessAsc(m.id).length;return k==='w2'?`${nm} 회원님, 운동 시작하신 지 2주가 됐어요 👏 벌써 ${n}회 하셨네요!\n처음보다 몸이 조금 익숙해지셨나요? 불편한 곳이나 일정 고민이 있으면 편하게 말씀해 주세요.\n다음 수업도 지금 몸 상태에 맞춰 하나씩 쌓아 갈게요!`:`${nm} 회원님, 운동 시작하신 지 한 달이 됐어요 🎉 ${n}회 꾸준히 해 주셨어요!\n한 달 동안 처음과 비교해 좋아진 점이 있다면 알려 주세요. 다음 수업 때 기록도 함께 보여 드릴게요.\n앞으로도 무리하지 않게 차근차근 가요!`}
+function onbAlert(m,o){const a=sessAsc(m.id);if(!a.length||isLost(m)||isHold(m))return;const d=daysSince(a[0].date);if(d>=12&&d<=18&&!m.w2&&a.length<=8)o.push(['y',`👋 ${m.name} · 시작 2주 안부 보낼 때예요 (눌러서 문구)`,m.id,'w2:'+m.id]);else if(d>=26&&d<=35&&!m.w4&&a.length<=14)o.push(['y',`🎉 ${m.name} · 시작 한 달 안부 보낼 때예요 (눌러서 문구)`,m.id,'w4:'+m.id])}
+function onbOpen(k,id){const m=mem(id);if(!m)return;MSG=[[k==='w2'?'2주 안부':'한 달 안부',onbMsg(m,k)]];openM((k==='w2'?'👋 2주 안부 · ':'🎉 한 달 안부 · ')+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">${MSG[0][0]}</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><button class="btn w" data-act="onbDone" data-k="${k}" data-id="${m.id}">보냈어요 (알림 끄기)</button>${k==='w4'?`<button class="btn o w" style="margin-top:8px" data-act="monImg" data-id="${m.id}">📷 한 달 기록 이미지</button>`:''}`)}
+PRO_ACT.onbDone=function(b){const m=mem(b.dataset.id),k=b.dataset.k;if(!m)return;m[k]=today();addCall(m,'안부',k==='w2'?'시작 2주':'시작 한 달');closeM();render();toast('알림을 껐어요')};
+
+// 🤔 재등록 고민 중: 다시 연락할 날 정하기 → 그날 알림 · 재등록 목록에 표시
+const rrwOf=m=>{const x=m.rrw;if(!x||x.done)return null;if((m.renew||[]).some(r=>r.date>=x.date)||isLost(m))return null;return x};
+function rrwMsg(m){const nm=m.name.split(/[,·]/)[0];return `${nm} 회원님, 안녕하세요 😊\n지난번 말씀 나눈 다음 일정은 편하게 생각해 보셨어요?\n궁금하신 점(횟수·요일·시간·금액)이 있으면 편하게 물어봐 주세요. 상황에 맞게 같이 맞춰 볼게요.\n어떤 결정이든 괜찮으니 편하실 때 답 주세요!`}
+Object.assign(PRO_ACT,{
+  rrwSet(b){const m=mem(b.dataset.id),d=+b.dataset.v;if(!m)return;m.rrw={date:today(),re:addDays(today(),d)};addCall(m,'재등록 안내','고민 중 · '+md(m.rrw.re)+' 다시 연락');save();closeM();render();toast(md(m.rrw.re)+'에 다시 알려 드릴게요')},
+  rrwMsg(b){const m=mem(b.dataset.id);if(!m)return;MSG=[['고민 중 후속',rrwMsg(m)]];openM('🤔 재등록 후속 연락 · '+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">후속 연락</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><button class="btn w" data-act="rrwSent" data-id="${m.id}">보냈어요</button><div class="note">재촉보다 궁금한 점을 묻는 문구예요. 답을 받으면 [재등록 완료] 또는 [재등록 안 함]을 눌러 정리하세요.</div>`)},
+  rrwSent(b){const m=mem(b.dataset.id),x=rrwOf(m);if(!x)return;x.done=today();addCall(m,'재등록 안내','고민 중 후속');closeM();render();toast('기록했어요')}});
+function rrwAlert(m,o){const x=rrwOf(m);if(x&&x.re<=today())o.push(['y',`🤔 ${m.name} · 재등록 고민 중 (${md(x.date)} 상담) → 다시 연락할 날`,m.id,'rrw:'+m.id])}
+const rrwBtns=m=>`<div class="sub" style="margin-top:8px">🤔 고민 중이세요? 다시 연락할 날: ${[[3,'3일 뒤'],[7,'1주 뒤'],[14,'2주 뒤']].map(([v,t])=>`<button class="mini" data-act="rrwSet" data-id="${m.id}" data-v="${v}">${t}</button>`).join(' ')}</div>`;
+
+(()=>{const f=PRO_ACT.alGrp;PRO_ACT.alGrp=function(e){const k=e&&e.dataset&&e.dataset.k||'';if(/^w[24]:/.test(k))return onbOpen(k.slice(0,2),k.slice(3));if(k.startsWith('sat:'))return PRO_ACT.satAsk({dataset:{id:k.slice(4)}});if(k.startsWith('rrw:'))return PRO_ACT.rrwMsg({dataset:{id:k.slice(4)}});return f.apply(this,arguments)}})();
+
+// 🔎 전체 수업 기록 검색 (회원 탭): 메모·좋았던 점·부위·운동·과제
+function allSearch(q){q=(q||'').trim().toLowerCase();if(q.length<2)return '';const L=D.sessions.filter(s=>mem(s.mid)&&[s.note,s.good,s.pa,s.tnx,...(s.items||[]).map(i=>i.n+' '+(i.memo||'')),...(s.hw||[]).map(x=>x.n)].join(' ').toLowerCase().includes(q)).sort((a,b)=>-chrono(a,b));if(!L.length)return `<div class="note" style="margin-top:6px">수업 기록에는 ‘${h(q)}’가 없어요.</div>`;
+  const by={};L.forEach(s=>by[s.mid]=(by[s.mid]||0)+1);return `<div class="bx" style="margin-top:8px">📝 수업 기록에 ‘${h(q)}’ ${L.length}회 · 회원 ${Object.keys(by).length}명: ${Object.keys(by).sort((a,b)=>by[b]-by[a]).slice(0,8).map(id=>`<a data-act="memOpen" data-id="${id}" style="text-decoration:underline;cursor:pointer">${h(mem(id).name)} ${by[id]}</a>`).join(' · ')}</div>${L.slice(0,8).map(sessLi).join('')}`}
+// 만족도 묻기 알림이 3명 이상이면 1줄로 묶고 목록 창에서 하나씩
+function satGrpOpen(){const L=D.members.filter(m=>satDue(m)&&!(m.satAsk&&daysSince(m.satAsk)<30));openM('🙂 만족도 물어볼 회원 '+L.length+'명',()=>`<div class="note">한 번에 다 보내지 말고 이번 주 수업 오는 회원부터 2~3명씩 물어보세요. 수업 중 직접 물어보고 점수만 눌러도 돼요.</div>${L.map(m=>`<div class="li" style="cursor:default"><div class="grow" data-act="memOpen" data-id="${m.id}" style="cursor:pointer"><div class="nm">${h(m.name)}</div><div class="sub">${sessAsc(m.id).length}회차${satOf(m)?' · 지난 '+satOf(m).v+'점':''}</div></div><button class="mini" data-act="satAsk" data-id="${m.id}">💬 문구</button></div>`).join('')}`)}
+(()=>{const f=PRO_ACT.alGrp;PRO_ACT.alGrp=function(e){const k=e&&e.dataset&&e.dataset.k||'';if(k==='satg:')return satGrpOpen();return f.apply(this,arguments)}})();
