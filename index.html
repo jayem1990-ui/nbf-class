@@ -906,7 +906,13 @@ function importSheet(j){const nz=s=>String(s||'').replace(/[\s·,.\/()]/g,''),AL
   const find=nm=>{const k=nz(nm),a=nz(AL[nm]);let m=D.members.find(x=>nz(x.name)===k)||(a&&D.members.find(x=>nz(x.name)===a));if(m)return m;
     const c=D.members.filter(x=>{const q=nz(x.name);return q.length>=2&&k.length>=2&&(q.includes(k)||k.includes(q))});return c.length===1?c[0]:null};
   const names=Object.keys(j.members||{}),tot=names.reduce((a,n)=>a+j.members[n].length,0);
-  if(!confirm(`시트 기록 ${names.length}명 · 수업 ${tot}회를 앱에 더할까요?\n(지금 앱 기록은 지우지 않고, 없는 수업만 더해요)`))return;
+  const cn=Object.keys(j.cards||{});
+  if(!confirm(names.length?`시트 기록 ${names.length}명 · 수업 ${tot}회를 앱에 더할까요?\n(지금 앱 기록은 지우지 않고, 없는 수업만 더해요)`:`시트 상담카드 ${cn.length}명분을 앱에 더할까요?\n(앱에 이미 적힌 칸은 그대로 두고, 빈 칸만 채워요)`))return;
+  let cf0=0;cn.forEach(nm=>{const m=find(nm);if(!m)return;const x=j.cards[nm],c=card(m);let k0=0;
+    Object.keys(x.f||{}).forEach(k=>{if(!c.f[k]&&x.f[k]){c.f[k]=x.f[k];k0++}});if(!c.date&&x.date)c.date=x.date;
+    if(!m.goal){const t=[x.goal,x.f&&x.f.q0].filter(Boolean).join(' ');const g=GOALS.includes(x.goal)?x.goal:[[/통증|디스크|협착/,'통증케어'],[/재활|수술/,'재활'],[/체형|교정|자세/,'체형교정'],[/다이어트|감량/,'다이어트'],[/근육|근력|체력/,'근력운동'],[/안정/,'안정성운동']].reduce((r,[re,v])=>r||(re.test(t)?v:''),'');if(g)m.goal=g}
+    m.body=uniq((m.body||[]).concat(x.body||[]));m.caut=uniq((m.caut||[]).concat(x.caut||[]));if(k0||(x.body||[]).length||(x.caut||[]).length)cf0++});
+  if(!names.length){migrate();reindex();render();save();alert(`상담카드를 채웠어요: ${cf0}명\n회원 → 📋 상담카드에서 확인해 주세요.`);return}
   let add=0,skip=0;const nw=[];
   names.forEach(nm=>{let m=find(nm);if(!m){m={id:uid(),name:nm,goal:'',memo:'',body:[],caut:[],age:'',rhr:'',total:'',created:today()};D.members.push(m);nw.push(nm)}
     j.members[nm].forEach(x=>{const id='sh_'+m.id+'_'+x.no;
