@@ -141,6 +141,7 @@ const C={
 };
 const U={
   calc(t){const s=curS(),ix=+t.dataset.i,el=$('#calc'+ix);LC={};if(el)el.innerHTML=calcText(s,s.items[ix]);const tt=$('#tot');if(tt){const b=tt.querySelectorAll('.big');b[0].textContent=fmt(sessVol(s),0);const r=sessRir(s);b[1].textContent=r==null?'-':fmt(r)}},
+  totR(t){const m=mem(t.dataset.mid),el=$('#tr_'+t.dataset.mid);if(m&&el)el.innerHTML=totRem(m)},
   ctags(){const m=mem(D.ui.mview);if(!m)return;TC={};const a=$('#ctags'),w=$('#cwarn');if(a)a.innerHTML=ctagsHtml(m);if(w)w.innerHTML=cardWarn(m)}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=A[b.dataset.act];if(f)f(b)});

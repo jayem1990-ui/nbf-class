@@ -250,7 +250,7 @@ Object.assign(PRO_ACT,{
   allS(e){D.ui.allS=e.dataset.id;render()},
   totOpen(){const L=D.members.slice().sort((a,b)=>(num(a.total)>0)-(num(b.total)>0)||a.name.localeCompare(b.name,'ko'));
     openM('🧮 등록 횟수 넣기',()=>`<div class="note">이번 등록권의 총 횟수를 넣어 주세요 (예: 24). 재등록했다면 이전 횟수까지 합친 누적 횟수로 넣어요. 진행 횟수는 앱 기록 기준이에요.</div>
-    ${L.map(m=>{const n=sessAsc(m.id).length;return `<div class="row" style="margin-top:8px;align-items:center"><div class="grow"><b>${h(m.name)}</b> <span class="sub">진행 ${n}회</span></div><div style="width:96px">${inp(m,'total',{im:'numeric',ph:'예: 24'})}</div></div>`}).join('')}
+    ${L.map(m=>{const n=sessAsc(m.id).length;return `<div class="row" style="margin-top:8px;align-items:center"><div class="grow"><b>${h(m.name)}</b> <span class="sub">진행 ${n}회</span></div><div style="width:96px">${inp(m,'total',{im:'numeric',ph:'예: 24',up:'totR',at:`data-mid="${m.id}"`})}</div></div><div id="tr_${m.id}" style="text-align:right;font-size:13px">${totRem(m)}</div>`}).join('')}
     <button class="btn w" style="margin-top:14px" data-act="totDone">저장하고 닫기</button>`)},
   totDone(){save();closeM();render();toast('등록 횟수를 저장했어요.')}});
 /* 묶은 알림 → 회원 목록 */
@@ -261,3 +261,4 @@ Object.assign(PRO_ACT,{
     openM(rv?'🔄 재평가 할 회원':'📋 상담카드가 빈 회원',()=>`<div class="note">${rv?'남은 횟수가 적은 회원부터 보여요. 재등록 상담 전에 재평가를 해 두면 변화를 숫자로 보여줄 수 있어요.':'다음 수업 때 5분만 물어보고 채워 주세요. 주의 부위가 들어가야 루틴 추천에서 위험한 운동이 빠져요.'}</div>
     ${S.map(m=>`<div class="li" style="cursor:default"><div class="grow"><div class="nm">${h(m.name)}</div><div class="sub">${info(m)}</div></div><button class="btn s o" data-act="alGo" data-id="${m.id}" data-s="${rv?'rev':'card'}">${rv?'재평가 입력':'카드 채우기'}</button></div>`).join('')}`)},
   alGo(e){closeM();D.ui.tab='mem';D.ui.mview=e.dataset.id;D.ui.msub=e.dataset.s;D.ui.sid='';render();scrollTo(0,0)}});
+function totRem(m){const r=remain(m);if(r==null)return '';return r<0?`<span style="color:#c0392b">남은 ${r}회 — 누적 횟수로 넣어 주세요</span>`:`<span class="sub">→ 남은 ${r}회</span>`}
