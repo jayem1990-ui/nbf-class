@@ -262,7 +262,7 @@ Object.assign(PRO_ACT,{
   totDone(){save();closeM();render();toast('등록 횟수를 저장했어요.')}});
 /* 묶은 알림 → 회원 목록 */
 Object.assign(PRO_ACT,{
-  alGrp(e){const [k,ids]=e.dataset.k.split(':'),L=ids.split(',').map(mem).filter(Boolean),rv=k==='rev';
+  alGrp(e){if(e.dataset.k==='date:')return dateFix();const [k,ids]=e.dataset.k.split(':'),L=ids.split(',').map(mem).filter(Boolean),rv=k==='rev';
     const info=m=>{const a=sessAsc(m.id),r=remain(m),l=a[a.length-1];return `${a.length}회 진행${r!=null?' · 남은 '+r+'회':''}${l?' · 마지막 '+md(l.date):''}`};
     const S=rv?L.slice().sort((a,b)=>(remain(a)??999)-(remain(b)??999)):L;
     openM(rv?'🔄 재평가 할 회원':'📋 상담카드가 빈 회원',()=>`<div class="note">${rv?'남은 횟수가 적은 회원부터 보여요. 재등록 상담 전에 재평가를 해 두면 변화를 숫자로 보여줄 수 있어요.':'다음 수업 때 5분만 물어보고 채워 주세요. 주의 부위가 들어가야 루틴 추천에서 위험한 운동이 빠져요.'}</div>
@@ -354,3 +354,18 @@ PRO_ACT.scrImg=function(b){const m=mem(b.dataset.id),k=b.dataset.s;if(!m)return;
   openM('📷 '+SCRT[k]+' 이미지',()=>`${cvs.map(cv=>`<img src="${cv.toDataURL('image/png')}" style="width:100%;border-radius:10px;margin-bottom:8px">`).join('')}
    <div class="row" style="margin-top:6px"><button class="btn grow" data-act="repShare">이미지 보내기</button><button class="btn o grow" data-act="repSave">이미지 저장</button></div>
    <div class="note">${cvs.length>1?`길어서 ${cvs.length}장으로 나눴어요. `:''}회원에게 보내기 전에 내용을 한 번 확인해 주세요. 메모 칸에 적은 내부 메모도 그대로 들어가요.</div>`)};
+
+// 시트에서 가져온 수업 중 날짜가 앞뒤 회차와 안 맞는 것(04-07 등) · 같은 날 두 번 들어간 것 찾기
+function oddDates(){const G={},out=[];D.sessions.forEach(s=>{const r=/^sh_(.+)_(\d+)$/.exec(s.id);if(r)(G[s.mid]=G[s.mid]||[]).push([+r[2],s])});
+  Object.values(G).forEach(L=>{L.sort((a,b)=>a[0]-b[0]);const d=i=>L[i]&&L[i][1].date;
+    L.forEach(([no,s],i)=>{if(s.dok)return;const dt=s.date,p=d(i-1),n=d(i+1);let why='';
+      if(p&&n&&p<=n&&(dt<p||dt>n))why='앞뒤 회차와 날짜 순서가 안 맞아요';
+      else if(!p&&n&&d(i+2)&&dt>n&&n<=d(i+2))why='다음 회차보다 날짜가 늦어요';
+      else if(!n&&p&&d(i-2)&&dt<p&&d(i-2)<=p)why='이전 회차보다 날짜가 빨라요';
+      else if((p&&dt===p)||(n&&dt===n))why='같은 날 수업이 2번 있어요';
+      if(why)out.push({s,no,p,n,why})})});return out}
+function dateFix(){openM('📅 날짜 확인이 필요한 수업',()=>{const L=oddDates();if(!L.length)return '<div class="empty">확인할 수업이 없어요. 모두 정리됐어요 👍</div>';
+  return `<div class="note">시트에서 가져올 때 날짜가 잘못 들어갔을 수 있는 수업이에요(빈 날짜가 04-07로 들어간 경우 등). 앞·뒤 회차 날짜를 보고 맞는 날짜로 고치거나, 맞으면 [이대로 맞아요]를 눌러 주세요.</div>`+
+  L.map(x=>{const m=mem(x.s.mid)||{name:'?'};return `<div class="card" style="margin-top:8px"><div class="nm">${h(m.name)} <span class="sub">시트 ${x.no}회차 · ${h(exSum(x.s))}</span></div><div class="sub">${x.why} · 앞 ${x.p?md(x.p):'-'} / 뒤 ${x.n?md(x.n):'-'}</div>
+    <div style="display:flex;gap:6px;align-items:center;margin-top:6px">${inp(x.s,'date',{type:'date',re:1})}<button class="mini" style="white-space:nowrap" data-act="dOk" data-id="${x.s.id}">이대로 맞아요</button></div></div>`}).join('')})}
+Object.assign(PRO_ACT,{dOk(b){const s=D.sessions.find(x=>x.id===b.dataset.id);if(s){s.dok=1;save();render()}}});

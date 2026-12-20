@@ -35,6 +35,7 @@ function alerts(){const o=[];D.members.forEach(m=>{const n=sessAsc(m.id).length,
     moreAlerts(m,o)});
   {const rv=o.filter(x=>/재평가 할 (차례|시점)/.test(x[1]));if(rv.length>2){const ids=uniq(rv.map(x=>x[2])),nm=ids.map(i=>(mem(i)||{}).name);rv.forEach(x=>o.splice(o.indexOf(x),1));o.push(['y',`🔄 재평가 할 때가 된 회원 ${ids.length}명 · ${nm.slice(0,5).join(', ')}${ids.length>5?' 외 '+(ids.length-5)+'명':''} (눌러서 목록 보기)`,ids[0],'rev:'+ids.join(',')])}}
   if(o.cardEmpty){const L=o.cardEmpty;o.push(['y',`📋 상담카드가 빈 회원 ${L.length}명 · ${L.slice(0,4).map(m=>m.name).join(', ')}${L.length>4?' 외 '+(L.length-4)+'명':''} (눌러서 목록 보기)`,L[0].id,'card:'+L.map(m=>m.id).join(',')])}
+  {const od=oddDates();if(od.length)o.push(['y',`📅 날짜 확인이 필요한 수업 ${od.length}건 · 시트에서 가져온 기록 (눌러서 고치기)`,'','date:'])}
   bkAlert(o);const q=queue();if(q.length)o.push(['y',`➕ 신규 운동 대기 ${q.length}개 → 운동 탭에서 운동DB에 추가`,'']);return o.map((a,i)=>[a,i]).sort((x,y)=>((x[0][0]==='r')?0:1)-((y[0][0]==='r')?0:1)||x[1]-y[1]).map(x=>x[0])}
 function vCls(){const s=D.sessions.find(x=>x.id===D.ui.sid);if(s)return vEdit(s);
   if(!DB().ex.length){$('#main').innerHTML=`<div class="card"><div class="nm">운동DB가 아직 없어요</div><div class="note" style="font-size:14px">운동DB·루틴은 앱 파일에 들어 있지 않아요. 아래 둘 중 하나로 한 번만 불러오면 돼요.<br><br>• 이미 다른 기기에서 쓰고 있다면 → 설정에서 <b>연결 코드</b>로 연동<br>• 처음이라면 → 설정에서 <b>운동DB 파일 불러오기</b></div><button class="btn w" data-act="tab" data-t="set">설정으로 가기</button></div>`;return}
