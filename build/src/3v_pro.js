@@ -525,3 +525,12 @@ const NEWS_V='2026-12-20b',NEWS=[
  ['🧮 등록 횟수','‘남은’ 칸에 남은 횟수만 넣으면 누적은 자동 계산']];
 function newsCard(){if((D.ui||{}).news===NEWS_V)return '';return `<details class="card" style="border:2px solid #ffd84d"><summary class="nm">🆕 새로 생긴 기능 ${NEWS.length}가지 <span class="sub">눌러서 보기</span></summary>${NEWS.map(x=>`<div class="sub" style="margin-top:6px"><b>${x[0]}</b> · ${h(x[1])}</div>`).join('')}<button class="btn s o" style="margin-top:10px" data-act="newsOk">다 봤어요 (닫기)</button></details>`}
 PRO_ACT.newsOk=function(){D.ui.news=NEWS_V;save();render()};
+
+const TNXQ=['무게 올리기','같은 루틴 한 번 더','가동성 먼저','자세 다시 확인','강도 낮추기','새 운동 넣기','재평가 하기','사진 찍기'];
+
+function freqDrop(m){const a=sessAsc(m.id);if(a.length<4||isLost(m))return false;const c=(f,t)=>a.filter(s=>{const d=daysSince(s.date);return d>=f&&d<t}).length,r=c(0,28),p=c(28,56);return p>=3&&r<p*0.6}
+// 유입 경로 한꺼번에 넣기
+function srcCard(){const n=D.members.filter(m=>!m.src&&!isLost(m)).length;if(!n)return '';return `<div class="li" data-act="srcOpen" style="margin:0 0 8px;padding:8px 12px;border-radius:10px;background:#eef4f6"><div class="grow sub">🧭 유입 경로 빈 회원 <b>${n}명</b> <span style="opacity:.7">(마케팅 판단용)</span></div><span class="sub">넣기 ›</span></div>`}
+PRO_ACT.srcOpen=function(){const L=D.members.slice().sort((a,b)=>(!!a.src)-(!!b.src)||a.name.localeCompare(b.name,'ko'));
+  openM('🧭 유입 경로 넣기',()=>`<div class="note">회원마다 처음에 어떻게 알고 오셨는지 골라 주세요. 모르면 비워 두세요.</div>${L.map(m=>`<div class="row" style="margin-top:8px;align-items:center"><div class="grow"><b>${h(m.name)}</b></div><div style="width:150px">${sel(m,'src',SRCQ,'선택',{nore:1})}</div></div>`).join('')}<button class="btn w" style="margin-top:14px" data-act="srcDone">저장하고 닫기</button>`)};
+PRO_ACT.srcDone=function(){save();closeM();render();toast('유입 경로를 저장했어요.')};
