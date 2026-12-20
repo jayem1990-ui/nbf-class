@@ -93,7 +93,9 @@ async function composeImgs(){G.secs=G.secs||{};const m=mem(G.mid),P=report(m),W=
       else if(p.k==='nx'){y=drawTable(c,y,'다음 수업 예고'+(p.cont?' (이어서)':''),p.rows,{big:G.big});notes.push(NOTE.nx)}}
     if(y<=390){c.fillStyle='#666';c.font='32px sans-serif';y=wrapTxt(c,'아래 버튼에서 넣을 내용을 골라 주세요.',70,y+50,940,48)}
     c.fillStyle='#888';c.font='25px sans-serif';const fy=wrapTxt(c,'※ '+[...new Set(notes)].join(' '),70,y+50,940,36);
-    const H=Math.max(700,fy+40),cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(cv0,0,0,W,H,0,0,W,H);out.push(cv)}
+    if(fy+40>7000&&!G.split){G.split=true;G.autoSplit=true;return composeImgs()}
+    const H=Math.min(7000,Math.max(700,fy+40)),cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(cv0,0,0,W,H,0,0,W,H);out.push(cv)}
+  if(G.autoSplit){G.autoSplit=false;setTimeout(()=>toast('내용이 길어서 잘리지 않게 여러 장으로 나눴어요.'),300)}
   return out}
 async function showImg(){const m=mem(G.mid);if(!m)return;const L=mPhotos(m),can=L.length>=2&&!consentNo(m);if(!can)G.ph=false;
   if(can&&!G.a){G.a=L[0];G.b=L[L.length-1]}
