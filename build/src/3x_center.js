@@ -51,8 +51,8 @@ function pairHTML(){if(!cHas())return '<div class="note">먼저 “지금 가져
    ${only.length?`<div class="card"><div class="nm">센터 앱에만 있는 진행 중 회원 <span class="sub">${only.length}명</span></div>${only.map(x=>`<div class="li" style="cursor:default"><div class="grow"><div class="nm">${h(x.name)}</div><div class="sub">남은 ${x.rem}회</div></div><button class="mini" data-act="cAdd" data-cid="${h(x.cid)}">수업노트에 추가</button></div>`).join('')}</div>`:''}`}
 // 오늘 수업 예정 (수업 시작 카드에서 빠르게 고르기)
 function todayLessons(){if(!cHas()||!CC.bk)return '';const t=today(),L=CC.bk.filter(l=>l.date===t).sort((a,b)=>a.start.localeCompare(b.start));if(!L.length)return '';
-  const items=[];L.forEach(l=>l.cids.forEach(c=>{const m=D.members.find(x=>x.cid===c),x=CC.mem.find(y=>y.cid===c);if(x)items.push(m?`<button class="mini" data-act="cPick" data-id="${m.id}">${h(l.start)} ${h(m.name)}</button>`:`<span class="tag">${h(l.start)} ${h(x.name)} (짝 안 맞음)</span>`)}));
-  return items.length?`<div class="note" style="margin-top:8px">📅 오늘 센터 앱 수업 예정 (눌러서 선택)<br>${items.join(' ')}</div>`:''}
+  const items=[];L.forEach(l=>l.cids.forEach(c=>{const m=D.members.find(x=>x.cid===c),x=CC.mem.find(y=>y.cid===c);if(x)items.push(m?`<button class="mini" data-act="cPick" data-id="${m.id}">${h(l.start)} ${h(m.name)}</button><button class="mini" data-act="brief" data-id="${m.id}">⚡</button>`:`<span class="tag">${h(l.start)} ${h(x.name)} (짝 안 맞음)</span>`)}));
+  return items.length?`<div class="note" style="margin-top:8px">📅 오늘 센터 앱 수업 예정 (이름=선택, ⚡=브리핑)<br>${items.join(' ')}</div>`:''}
 const CENTER_ACT={
   async cConnect(){const res=$('#cnres'),o=cDec(($('#cn_code')||{}).value||'');if(!o||!o.u||!o.t){res.textContent='연결 코드를 읽지 못했어요. 센터 앱에서 “연결 코드 복사”를 다시 눌러 전체를 붙여넣어 주세요. (NBF1. 로 시작해요)';return}
     if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(o.u)){res.textContent='센터 앱 주소가 올바르지 않아요.';return}

@@ -49,7 +49,18 @@ function drawMon(c,y,m,k){const S=sessAsc(m.id).filter(s=>s.date.slice(0,7)===k)
   const gd=S.filter(s=>s.good).slice(-3);if(gd.length){y+=30;c.fillStyle='#222';c.font='bold 38px sans-serif';c.fillText('😊 이번 달 좋았던 점',70,y);y+=16;
     gd.forEach(s=>{c.font='28px sans-serif';const nn=lineN(c,s.good,880),hh=nn*40+60;c.fillStyle='#fff';c.fillRect(60,y+10,960,hh);c.fillStyle='#888';c.font='24px sans-serif';c.fillText(md(s.date),90,y+46);c.fillStyle='#333';c.font='28px sans-serif';wrapTxt(c,s.good,90,y+84,880,40);y+=hh+10})}
   return y+20}
+let CKD='';
+function missingOf(s){const o=[];if(!s.items.length)return o;
+  s.items.forEach(i=>{if(i.sec==='본운동'&&i.n&&(String(i.kg||'').trim()===''||i.reps===''||i.reps==null))o.push('본운동 KG·REPS 비어 있음: '+i.n)});
+  if(s.pre===''||s.pre==null)o.push('수업 전 통증(NRS)');if(s.post===''||s.post==null)o.push('수업 후 통증(NRS)');
+  const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix>0&&(a[ix-1].hw||[]).length&&!s.hwd)o.push('지난 홈 과제 수행 여부');
+  if(!s.good)o.push('😊 오늘 좋았던 점');if(!(s.hw||[]).filter(x=>x.n).length)o.push('이번 홈 과제');return o}
 const PRO_ACT={
+  back(){const s=curS();const close=()=>{D.ui.sid='';render();scrollTo(0,0)};if(!s||CKD===s.id){CKD='';close();return}
+    const L=missingOf(s);if(!L.length){close();return}CKD=s.id;
+    openM('✅ 마무리 체크',()=>`<div class="note">빠진 게 있어요. 채우거나, 괜찮으면 그냥 닫으세요.</div><div class="card">${L.slice(0,10).map(x=>`<div class="bx y">${h(x)}</div>`).join('')}${L.length>10?`<div class="note">외 ${L.length-10}건</div>`:''}</div><button class="btn w" data-act="ckKeep">계속 입력하기</button><button class="btn o w" style="margin-top:8px" data-act="backForce">그냥 닫기</button>`)},
+  ckKeep(){closeM();CKD=''},
+  backForce(){closeM();CKD='';D.ui.sid='';render();scrollTo(0,0)},
   brief(b){const m=mem(b.dataset.id)||mem(D.ui.mid);if(!m){toast('회원을 선택해 주세요.');return}
     openM('⚡ 30초 브리핑 · '+m.name,()=>briefHtml(m)+(sessOf(m.id)[0]?`<button class="btn w" style="margin-top:8px" data-act="briefGo" data-id="${m.id}">지난 수업 그대로 시작</button>`:'')+`<button class="btn o w" style="margin-top:8px" data-act="briefNew" data-id="${m.id}">빈 수업으로 시작 (루틴은 수업 화면에서)</button>`)},
   briefGo(b){D.ui.mid=b.dataset.id;closeM();D.ui.tab='cls';D.ui.sid='';A.startCopy()},
