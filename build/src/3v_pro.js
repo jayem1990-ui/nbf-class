@@ -534,3 +534,20 @@ function srcCard(){const n=D.members.filter(m=>!m.src&&!isLost(m)).length;if(!n)
 PRO_ACT.srcOpen=function(){const L=D.members.slice().sort((a,b)=>(!!a.src)-(!!b.src)||a.name.localeCompare(b.name,'ko'));
   openM('🧭 유입 경로 넣기',()=>`<div class="note">회원마다 처음에 어떻게 알고 오셨는지 골라 주세요. 모르면 비워 두세요.</div>${L.map(m=>`<div class="row" style="margin-top:8px;align-items:center"><div class="grow"><b>${h(m.name)}</b></div><div style="width:150px">${sel(m,'src',SRCQ,'선택',{nore:1})}</div></div>`).join('')}<button class="btn w" style="margin-top:14px" data-act="srcDone">저장하고 닫기</button>`)};
 PRO_ACT.srcDone=function(){save();closeM();render();toast('유입 경로를 저장했어요.')};
+
+// 루틴 사용 통계
+function rtUse(){const u={};D.sessions.forEach(s=>{if(!s.routine)return;const x=u[s.routine]||(u[s.routine]={n:0,last:'',m:new Set()});x.n++;x.m.add(s.mid);if(s.date>x.last)x.last=s.date});return u}
+function rtUseCard(rts){const u=rtUse(),L=rts.map(r=>({n:r.name,u:u[r.name]})).sort((a,b)=>((b.u||{}).n||0)-((a.u||{}).n||0)),z=L.filter(x=>!x.u).length;
+  return `<details class="card"><summary class="nm">📊 루틴 사용 순위 <span class="sub">${rts.length-z}개 사용 · ${z}개 안 씀</span></summary><div class="tw"><table><tr><th>루틴</th><th>횟수</th><th>마지막</th></tr>${L.map(x=>`<tr data-act="rtPick" data-n="${h(x.n)}"><td>${h(x.n)}</td><td>${x.u?x.u.n:0}</td><td>${x.u?md(x.u.last):'-'}</td></tr>`).join('')}</table></div><div class="note">한 번도 안 쓴 루틴은 정리하거나, 잘 맞는 회원에게 써 볼 후보예요.</div></details>`}
+PRO_ACT.rtPick=function(b){D.ui.rt=b.dataset.n;render();scrollTo(0,0)};
+
+// 📞 연락 기록: 회원별로 누가·언제·왜 연락했는지 (관리 누락 방지)
+const CALLT=['안부','결석 확인','일정 조율','재등록 안내','식단 피드백','후기 요청','기타'];
+const addCall=(m,t,memo)=>{m.calls=(m.calls||[]).concat({date:today(),t,memo:memo||''});save()};
+function callBox(m){const L=(m.calls||[]).slice(-3).reverse();return `<details style="margin-top:8px"><summary class="sub">📞 연락 기록 ${(m.calls||[]).length}건${L[0]?` · 마지막 ${md(L[0].date)} ${h(L[0].t)}`:''}</summary>
+  <div class="chips" style="margin-top:6px">${CALLT.map(t=>`<button class="chip" data-act="callAdd" data-id="${m.id}" data-v="${t}">+ ${t}</button>`).join('')}</div>
+  ${L.map(c=>`<div class="sub">${md(c.date)} · ${h(c.t)}${c.memo?' · '+h(c.memo):''}</div>`).join('')}<div class="note">메시지·전화한 뒤 눌러 두면 ‘언제 마지막으로 연락했는지’가 남아요.</div></details>`}
+PRO_ACT.callAdd=function(b){const m=mem(b.dataset.id);if(!m)return;addCall(m,b.dataset.v);render();toast(`${b.dataset.v} 연락을 기록했어요`)};
+// 기존 버튼도 연락 기록에 남기기
+(()=>{const w=(k,t)=>{const f=PRO_ACT[k];if(!f)return;PRO_ACT[k]=function(b){const id=b&&b.dataset&&(b.dataset.id||(b.dataset.k||'').split(':')[1]),m=id&&mem(id);const r=f.apply(this,arguments);if(m)addCall(m,typeof t==='function'?t(b):t);return r}};
+  w('absAsk','결석 확인');w('lostDone','재등록 안내');w('celDone',b=>b.dataset.k.startsWith('w1')?'안부':'축하')})();

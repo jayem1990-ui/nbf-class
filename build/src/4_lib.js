@@ -2,9 +2,10 @@
 function vRt(){const rts=DB().routines,r=rts.find(x=>x.name===D.ui.rt)||rts[0],m=mem(D.ui.mid);D.ui.rt=r?r.name:'';
   let o=`<div class="card"><div class="grid g2"><div><label>회원 (주의·맞춤 표시)</label>${memSel(D.ui.mid,'회원 선택 안 함')}</div><div><label>루틴 ${rts.length}개</label><select data-chg="selRt">${(m?rtRank(m):rts.map(x=>({name:x.name}))).map((x,i)=>`<option value="${h(x.name)}" ${r&&x.name===r.name?'selected':''}>${m&&i<3&&(tg(m).b.length||tg(m).c.length)?'🎯 ':''}${h(x.name)}</option>`).join('')}</select></div></div>
    <div class="row" style="margin-top:8px"><button class="mini" data-act="rtNew">+ 새 루틴</button>${r?`<button class="mini" data-act="rtEdit">편집</button><button class="mini" data-act="rtDup">복제</button><button class="mini d" data-act="rtDel">삭제</button>`:''}</div></div>`;
+  o+=rtUseCard(rts);
   if(!r){$('#main').innerHTML=o+'<div class="empty">루틴이 없어요.</div>';return}
   const min=estMin(r.items),sc=m?rtScore(r,m):null,hitN=m?r.items.filter(i=>i.s!=='홈과제'&&hits(exOf(i.p,i.n),m).length).length:0;
-  o+=`<div class="card"><div class="nm">${h(r.name)}</div><div class="sub">⏱ 예상 시간 약 ${min}분 <span class="sub">(1종 세트 2분, 연속 세트는 종목당 +1분)</span></div>
+  o+=`<div class="card"><div class="nm">${h(r.name)}</div><div class="sub">⏱ 예상 시간 약 ${min}분 <span class="sub">(1종 세트 2분, 연속 세트는 종목당 +1분)</span></div>${(()=>{const u=rtUse()[r.name];return `<div class="sub">📊 ${u?`수업에서 ${u.n}회 사용 · 마지막 ${md(u.last)} · 회원 ${u.m.size}명`:'아직 수업에서 쓴 적 없어요'}</div>`})()}
    ${m?(hitN?`<div class="bx r">🚫 ${h(m.name)} 회원 주의 운동 ${hitN}개 (${h(tg(m).c.join('·'))}) → 아래 대체 후보 확인</div>`:tg(m).c.length?`<div class="bx">✅ ${h(m.name)} 회원 주의에 걸리는 운동 없음</div>`:'')+(sc?`<div class="note">추천 점수 ${sc.score}점 · ${h(sc.memo)}</div>`:''):''}
    <div class="row" style="margin-top:10px"><button class="btn grow" data-act="startRt">이 루틴으로 수업 시작</button><button class="btn o" data-act="hoR">🧾 회원 전달용</button></div></div>`;
   SECS.concat('홈과제').forEach(sec=>{const it=r.items.filter(i=>i.s===sec);if(!it.length)return;o+=`<div class="sec"><span>${SECI[sec]} ${sec} <span class="sub">${it.length}종목</span></span></div><div class="card">`+it.map(i=>{const e=exOf(i.p,i.n),hit=hits(e,m),al=hit.length?alts(i.p,i.n,m):[];
