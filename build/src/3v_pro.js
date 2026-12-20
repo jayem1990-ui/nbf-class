@@ -105,7 +105,7 @@ function goalBar(){const k=today().slice(0,7),first={};D.members.forEach(m=>{con
   const nw=D.members.filter(m=>{const c=cm(m);if(c&&c.passes.length)return c.passes.map(p=>p.date).sort()[0].slice(0,7)===k;return ([m.created,first[m.id]].filter(Boolean).sort()[0]||'').slice(0,7)===k}).length;
   const ren=[].concat(...D.members.map(m=>{const c=cm(m);if(c){const ps=c.passes.slice().sort((a,b)=>a.date.localeCompare(b.date));return ps.slice(1).filter(p=>p.date.slice(0,7)===k)}return (m.renew||[]).filter(x=>(x.date||'').slice(0,7)===k)})).length;
   const n=D.sessions.filter(s=>s.date===today()).length,G5=goalN(),w=Math.min(100,Math.round(nw/G5*100));
-  return `<div class="card"><div class="row"><div class="nm grow">📈 이번 달 · 신규 ${nw}/${G5}명 <span class="sub">${nw>=G5?'✅ 달성':'목표까지 '+(G5-nw)+'명'}</span></div><span class="sub">재등록 ${ren}건 · 오늘 수업 ${n}회</span></div>${(()=>{const L=LEADS().filter(leadOpen);if(!L.length)return nw>=G5?'':'<div class="sub" style="margin-top:4px">진행 중인 상담이 없어요 · 이번 주 📍 플레이스 소식 1개 올려 보세요</div>';const t=L.filter(l=>l.tday&&l.tday>=today()).length;return `<div class="sub" style="margin-top:4px">🆕 진행 중 상담 ${L.length}건${t?` · 체험 예약 ${t}건`:''}${nw<G5?` → 목표까지 ${G5-nw}명`:''}</div>`})()}${rrGoalTxt()}<div style="height:8px;background:#e6e3dc;border-radius:6px;margin-top:8px"><div style="height:8px;width:${w}%;background:#53707f;border-radius:6px"></div></div><button class="btn s o" style="margin-top:8px" data-act="monSum">📋 이번 달 정리 (한 일·놓친 일)</button></div>`}
+  return `<div class="card"><div class="row"><div class="nm grow">📈 이번 달 · 신규 ${nw}/${G5}명 <span class="sub">${nw>=G5?'✅ 달성':'목표까지 '+(G5-nw)+'명'}</span></div><span class="sub">재등록 ${ren}건 · 오늘 수업 ${n}회</span></div>${(()=>{const L=LEADS().filter(leadOpen);if(!L.length)return nw>=G5?'':'<div class="sub" style="margin-top:4px">진행 중인 상담이 없어요 · 이번 주 📍 플레이스 소식 1개 올려 보세요</div>';const t=L.filter(l=>l.tday&&l.tday>=today()).length;return `<div class="sub" style="margin-top:4px">🆕 진행 중 상담 ${L.length}건${t?` · 체험 예약 ${t}건`:''}${nw<G5?` → 목표까지 ${G5-nw}명`:''}</div>`})()}${rrGoalTxt()}${gradLine()}<div style="height:8px;background:#e6e3dc;border-radius:6px;margin-top:8px"><div style="height:8px;width:${w}%;background:#53707f;border-radius:6px"></div></div><button class="btn s o" style="margin-top:8px" data-act="monSum">📋 이번 달 정리 (한 일·놓친 일)</button></div>`}
 
 // 회원 목록 상태 점
 function stDot(m){const r=remain(m),d=isHold(m)?null:lastD(m);return (r!=null&&r<=0?'🔴':r!=null&&r<=4?'🟠':'')+(d!=null&&d>=14?'🔶':'')+(((r!=null&&r<=4)||(d!=null&&d>=14))?' ':'')}
@@ -513,7 +513,10 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-20p',NEWS=[
+const NEWS_V='2026-12-20q',NEWS=[
+ ['🎓 시트 졸업','수업 탭 목표 바에 졸업 진행(n/12) · 앱에 직접 입력한 수업만 셈 · 마이너스·등록 횟수·날짜 정리 항목 · 시트 사진 저장 체크'],
+ ['💾 백업 점검','설정 → 시트 졸업 점검 → 백업 파일을 복원하지 않고 열어서 개수 확인'],
+ ['📅 미래 날짜','내일 이후 날짜로 저장된 수업 알림'],
  ['⏰ 알림 미루기','알림마다 [⏰ 7일] → 7일 동안 숨김 · 아래 ‘미룬 알림 다시 보기’'],
  ['📌 회원 챙길 것','회원 화면 맨 위에 그 회원 알림만 모아서 보여요'],
  ['💚 만족도 9~10점','소개 부탁·후기 요청 알림 · 후기 요청 목록 맨 앞 · 만족도 지난 기록 · 브리핑에 표시'],
@@ -833,3 +836,25 @@ const satHist=m=>(m.sat||[]).length>1?`<div class="sub" style="margin-top:4px">�
 // 📞 연락 공백: 30일 넘게 기록된 연락이 없는 활성 회원 (월말 정리)
 const lastCall=m=>{const a=m.calls||[];return a.length?a.map(c=>c.date).sort().pop():null};
 function noCallList(){return D.members.filter(m=>!isLost(m)&&!isHold(m)&&(lastD(m)??99)<=21&&sessAsc(m.id).length>=4).filter(m=>{const c=lastCall(m);return !c||daysSince(c)>30}).map(m=>({m}))}
+
+// 🎓 시트 졸업 점검 보강: 앱에 직접 입력한 수업만 세기 + 데이터 정리 항목(마이너스·날짜·미래 날짜·등록 횟수)
+const futSess=()=>D.sessions.filter(s=>s.date>today()&&mem(s.mid));
+const appSess=d=>D.sessions.filter(s=>s.src!=='sheet'&&daysSince(s.date)>=0&&daysSince(s.date)<=d);
+{const _g=gradAuto;gradAuto=function(){const A=_g.apply(this,arguments),R=appSess(14),days=new Set(R.map(s=>s.date)).size;
+  A[1]=[days>=6,`최근 14일 앱에 직접 입력한 수업 ${R.length}회 · ${days}일 (6일 이상이면 통과 · 시트에서 가져온 기록은 빼고 셈)`,'이제 수업은 앱에만 입력하세요'];
+  const neg=D.members.filter(m=>!cm(m)&&!isLost(m)&&remain(m)!=null&&remain(m)<0).length,od=oddDates().length,fu=futSess().length,nt=D.members.filter(m=>remain(m)==null&&sessAsc(m.id).length&&!isLost(m)).length;
+  A.push([neg===0,neg?`남은 횟수가 마이너스인 회원 ${neg}명`:'남은 횟수 마이너스 회원 없음','🔔 알림 ‘마이너스 회원’ → ‘남은’ 칸 고치기']);
+  A.push([nt===0,nt?`등록 횟수가 빈 회원 ${nt}명`:'모든 회원 등록 횟수 입력됨','🔔 알림 ‘등록 횟수 빈 회원’ → 한꺼번에 넣기']);
+  A.push([od===0&&fu===0,(od||fu)?`날짜 확인 필요 ${od}건${fu?` · 미래 날짜 수업 ${fu}건`:''}`:'수업 날짜 이상 없음','🔔 알림 ‘날짜 확인’에서 고치기']);
+  return A}}
+function gradLeft(){const g=gradData(),A=gradAuto(),st=g.start,dd=st?Math.floor((Date.now()-new Date(st+'T00:00:00'))/864e5):null;return A.filter(x=>!x[0]).length+(dd!=null&&dd>=14?0:1)+GRAD_MAN.filter(x=>!g.chk[x[0]]).length}
+function gradLine(){const n=gradLeft(),tot=gradAuto().length+1+GRAD_MAN.length;return `<div class="sub" style="margin-top:4px;cursor:pointer" data-act="gradGo">🎓 시트 졸업 ${tot-n}/${tot}${n?' · 남은 '+n+'개 (눌러서 보기)':' ✅ 졸업 가능'}</div>`}
+PRO_ACT.gradGo=function(){D.ui.tab='set';render();setTimeout(()=>{const e=[...document.querySelectorAll('.nm')].find(x=>x.textContent.includes('구글 시트 졸업 점검'));if(e)e.scrollIntoView({block:'start'})},50)};
+function futAlert(o){const L=futSess();if(L.length)o.push(['y',`📅 미래 날짜로 저장된 수업 ${L.length}건 · ${L.slice(0,3).map(s=>(mem(s.mid)||{}).name+' '+md(s.date)).join(', ')} → 날짜 확인`,L[0].mid])}
+// 💾 백업 파일 점검: 복원하지 않고 파일만 열어서 회원·수업·사진 수가 지금과 같은지 확인
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='bkchk'||!t.files||!t.files[0])return;const r=new FileReader();r.onload=()=>{let j=null;try{j=JSON.parse(r.result)}catch(x){}
+  if(!j||!Array.isArray(j.members)||!Array.isArray(j.sessions)){openM('💾 백업 파일 점검',()=>'<div class="bx r">수업노트 백업 파일이 아니거나 망가진 파일이에요. 설정 → [백업 파일 받기]로 새로 받아 주세요.</div>');return}
+  const ph=Object.keys(j.ph||{}).length,cur=[D.members.length,D.sessions.length],ok=j.members.length===cur[0]&&j.sessions.length===cur[1];
+  openM('💾 백업 파일 점검',()=>`<div class="bx ${ok?'g':'y'}">${ok?'✅ 이 백업 파일로 지금 기록을 그대로 되살릴 수 있어요.':'⚠ 지금 기록과 개수가 달라요. 최근 기록이 빠진 예전 파일일 수 있어요. 새로 받아 두세요.'}</div>${kv('받은 날',h((j.at||'').slice(0,10)||'-'))}${kv('회원',j.members.length+'명 (지금 '+cur[0]+'명)')}${kv('수업 기록',j.sessions.length+'회 (지금 '+cur[1]+'회)')}${kv('사진',ph+'장')}${kv('운동DB',((j.db||{}).ex||[]).length+'개')}<div class="note">복원은 하지 않았어요. 파일을 열어 보기만 했어요.</div>${ok?'<button class="btn w" style="margin-top:8px" data-act="bkOk">확인했어요 (졸업 점검에 체크)</button>':''}`)};r.readAsText(t.files[0])});
+PRO_ACT.bkChk=function(){const i=$('#bkchk');if(i){i.value='';i.click()}};
+PRO_ACT.bkOk=function(){const g=gradData();g.chk.rst=true;save();closeM();render();toast('졸업 점검에 체크했어요')};
