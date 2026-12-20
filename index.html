@@ -1395,7 +1395,7 @@ Object.assign(PRO_ACT,{leadTday(b){const l=LEADS().find(x=>x.id===b.dataset.id);
 
 const goalN=()=>Math.max(1,num((D.cfg||{}).goalNew)||5);
 // 신규 회원 체크리스트 (등록 후 14일): 관리 누락 방지
-function newCheck(m){const c=m.created||(sessAsc(m.id)[0]||{}).date;if(!c||daysSince(c)>14)return '';const a=sessAsc(m.id),it=[['상담카드',Object.values(cf(m)).some(v=>v)],['등록 횟수',num(m.total)>0||!!cm(m)],['유입 경로',!!m.src],['첫 수업 기록',a.length>0],['첫 주 안부',!!m.w1||(m.calls||[]).some(x=>x.t==='안부')]];
+function newCheck(m){const c=[m.created,(sessAsc(m.id)[0]||{}).date].filter(Boolean).sort()[0];if(!c||daysSince(c)>14)return '';const a=sessAsc(m.id),it=[['상담카드',Object.values(cf(m)).some(v=>v)],['등록 횟수',num(m.total)>0||!!cm(m)],['유입 경로',!!m.src],['첫 수업 기록',a.length>0],['첫 주 안부',!!m.w1||(m.calls||[]).some(x=>x.t==='안부')]];
   const left=it.filter(x=>!x[1]).length;if(!left)return '';return `<div class="bx y" style="margin-bottom:8px">🆕 신규 회원 체크 (${it.length-left}/${it.length}) ${it.map(([t,ok])=>`<span style="margin-right:8px;${ok?'opacity:.5;text-decoration:line-through':''}">${ok?'✔':'☐'} ${t}</span>`).join('')}</div>`}
 function leadHist(m){const l=LEADS().find(x=>x.mid===m.id);if(!l||l.date===l.done)return '';return `<div class="note" style="margin-top:6px">🆕 상담 ${md(l.date)} → 등록 ${md(l.done)} (${Math.round(daysSince(l.date)-daysSince(l.done))}일)${(l.hist||[]).length?' · 후속 연락 '+l.hist.length+'번':''}</div>`}
 
