@@ -16,7 +16,9 @@ function briefHtml(m){const ss=sessAsc(m.id),n=ss.length,l=ss[n-1],r=remain(m),t
   <div class="card"><div class="nm">지난 본운동 · 오늘 참고</div>${L.length?L.map(x=>`<div class="li" style="cursor:default"><div class="grow"><div class="nm">${h(x.i.n.replace(/\+/g,' + '))}</div><div class="sub">${h(x.i.kg||'-')}kg × ${h(x.i.reps||'-')}회 × ${h(x.i.set||'-')}세트${x.i.rir!==''&&x.i.rir!=null?' · RIR '+h(x.i.rir):''}</div>${rec(x)}${x.i.memo?`<div class="sub">📝 ${h(x.i.memo)}</div>`:''}</div></div>`).join(''):'<div class="note">지난 수업에 본운동 기록이 없어요.</div>'}</div>
   ${hw.length?`<div class="card"><div class="nm">🏠 지난 홈 과제</div><div class="sub">${hw.map(x=>h(x.n)).join(' · ')}</div><div class="note">수행: ${h(((sessAsc(m.id)[n-1]||{}).hwd)||'아직 확인 전 (오늘 물어보세요)')}</div></div>`:''}
   ${rk?`<div class="note">추천 루틴: <b>${h(rk.name)}</b></div>`:''}`}
-function absentList(){return D.members.map(m=>({m,d:lastD(m)})).filter(x=>x.d!=null&&x.d>=14).sort((a,b)=>b.d-a.d)}
+// 2주 이상 못 온 회원: 재등록 안 함·횟수 소진·최근 14일 안에 연락한 회원은 빼고, 최근에 빠진 회원(되돌리기 쉬운 순)부터
+function absentList(){return D.members.map(m=>({m,d:lastD(m)})).filter(x=>x.d!=null&&x.d>=14&&x.d<=90&&!isLost(x.m)&&!(remain(x.m)!=null&&remain(x.m)<=0)&&!(x.m.absAsk&&daysSince(x.m.absAsk)<14)).sort((a,b)=>a.d-b.d)}
+const absentOld=()=>D.members.filter(m=>{const d=lastD(m);return d!=null&&d>90&&!isLost(m)}).length;
 function slowList(){return D.members.map(m=>{const a=sessAsc(m.id).slice(-6);if(a.length<4)return null;const gap=daysSince(a[0].date)-daysSince(a[a.length-1].date),g=gap/(a.length-1),d=Math.floor(daysSince(a[a.length-1].date));
     return {m,d,g:Math.round(g*10)/10}}).filter(x=>x&&x.d<14&&x.g>0&&x.d>=Math.max(5,x.g*1.8)).sort((a,b)=>b.d/b.g-a.d/a.g)}
 function slowCard(){const L=slowList();if(!L.length)return '';
@@ -24,7 +26,7 @@ function slowCard(){const L=slowList();if(!L.length)return '';
 // '이번 주 챙길 회원'(riskCard)과 겹치지 않게: 거기 안 나오는 장기 미방문만 따로 보여준다
 function absentCard(){const ids=(typeof riskList==='function'?riskList():[]).map(x=>x.m.id);return absentCard0(ids)}
 function absentCard0(skip){const L=absentList().filter(x=>!(skip||[]).includes(x.m.id));if(!L.length)return '';
-  return `<div class="card"><div class="nm">😴 2주 이상 못 온 회원 <span class="sub">${L.length}명</span></div>${L.slice(0,5).map(x=>`<div class="li" style="cursor:default"><div class="grow" data-act="memOpen" data-id="${x.m.id}" style="cursor:pointer"><div class="nm">${h(x.m.name)} <span class="tag y">${x.d}일째</span></div></div><button class="btn s" data-act="absMsg" data-id="${x.m.id}">안부 문구</button></div>`).join('')}${L.length>5?`<div class="note">나머지 ${L.length-5}명은 회원 탭에서 확인</div>`:''}</div>`}
+  return `<div class="card"><div class="nm">😴 2주 이상 못 온 회원 <span class="sub">${L.length}명</span></div>${L.slice(0,5).map(x=>`<div class="li" style="cursor:default"><div class="grow" data-act="memOpen" data-id="${x.m.id}" style="cursor:pointer"><div class="nm">${h(x.m.name)} <span class="tag y">${x.d}일째</span></div></div><button class="btn s" data-act="absMsg" data-id="${x.m.id}">안부 문구</button><button class="btn s o" data-act="absAsk" data-id="${x.m.id}">연락함</button></div>`).join('')}${L.length>5?`<div class="note">나머지 ${L.length-5}명은 회원 탭 ‘오래 안 온 순’에서 확인</div>`:''}<div class="note">빠진 지 얼마 안 된 회원부터 보여요. [연락함]을 누르면 2주 동안 숨겨요.${absentOld()?` 90일 넘게 안 온 회원 ${absentOld()}명은 여기서 빠져요 — 회원 화면 요약에서 ‘재등록 안 함’으로 정리해 두세요.`:''}</div></div>`}
 // (8) 후기 요청 타이밍
 function reviewList(){return D.members.map(m=>({m,n:sessAsc(m.id).length})).filter(x=>x.n>=10&&!x.m.rvAsk&&(lastD(x.m)||0)<=21&&!consentNoFeedback(x.m)).map(x=>{const P=report(x.m);return Object.assign(x,{up:P.pd!=null&&P.pd<0})}).sort((a,b)=>(b.up-a.up)||(b.n-a.n))}
 const consentNoFeedback=m=>false;
@@ -396,7 +398,7 @@ Object.assign(PRO_ACT,{lostOpen(b){const m=mem(b.dataset.id);if(!m)return;LOT={i
 
 const midDate=(a,b)=>{const t=(new Date(a).getTime()+new Date(b).getTime())/2;return new Date(t).toISOString().slice(0,10)};
 const addMon=(d,n)=>{const x=new Date(d);x.setMonth(x.getMonth()+n);return x.toISOString().slice(0,10)};
-function lostBox(m){if(!isLost(m))return '';const l=m.lost[m.lost.length-1];
+function lostBox(m){if(!isLost(m)){const r=remain(m),d=lastD(m);return (r!=null&&r<=0)||(d!=null&&d>60)?`<div class="bx y" style="margin-bottom:8px">${r!=null&&r<=0?'등록 횟수를 다 썼어요.':d+'일째 수업이 없어요.'} 재등록하지 않으셨다면 이유를 남겨 두세요.<div style="margin-top:6px"><button class="mini" data-act="lostOpen" data-id="${m.id}">재등록 안 함 · 이유 고르기</button> <button class="mini" data-act="rrPrep" data-id="${m.id}">상담 준비</button></div></div>`:''}const l=m.lost[m.lost.length-1];
   return `<div class="bx y" style="margin-bottom:8px">🔁 재등록 안 함 (${md(l.date)}) · ${h((l.why||[]).join(', '))}${l.memo?'<br>메모: '+h(l.memo):''}${l.re?`<br>${l.reDone?'✔ 다시 연락함':'📞 다시 연락할 날: '+md(l.re)}`:''}${l.re&&!l.reDone?`<div style="margin-top:6px"><button class="mini" data-act="lostDone" data-id="${m.id}">연락했어요</button> <button class="mini" data-act="msg" data-m="${m.id}">💬 메시지 만들기</button></div>`:''}</div>`}
 Object.assign(PRO_ACT,{dMid(b){const s=D.sessions.find(x=>x.id===b.dataset.id);if(s){s.date=b.dataset.d;save();render()}},
   lostRe(b){LOT.memo=($('#lostMemo')||{}).value||LOT.memo;LOT.re=+b.dataset.v;render()},
@@ -446,3 +448,5 @@ function hwFav(mid){const c={},last={};sessAsc(mid).concat(D.sessions).forEach((
 function hwFavHtml(s){const have=new Set((s.hw||[]).map(x=>x.n)),L=hwFav(s.mid).filter(x=>!have.has(x.n));if(!L.length)return '';
   return `<div style="margin-bottom:8px"><label>자주 낸 과제 <span class="sub">(누르면 바로 추가)</span></label><div class="chips">${L.map(x=>`<button class="chip" data-act="hwFavAdd" data-n="${h(x.n)}">+ ${h(x.n)}</button>`).join('')}</div></div>`}
 PRO_ACT.hwFavAdd=function(b){const s=curS();if(!s)return;const x=hwFav(s.mid).find(y=>y.n===b.dataset.n);if(!x)return;(s.hw=s.hw||[]).push(Object.assign({},x));save();render()};
+
+PRO_ACT.absAsk=function(b){const m=mem(b.dataset.id);if(m){m.absAsk=today();save();render();toast('연락함으로 표시했어요. 2주 뒤에 다시 보여요.')}};
