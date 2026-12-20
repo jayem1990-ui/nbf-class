@@ -19,7 +19,9 @@ function bkAlert(o){if(!D.sessions.length)return;let t=+localStorage.getItem(BK)
   if(!t){t=+localStorage.getItem(BF)||0;if(!t){try{localStorage.setItem(BF,String(Date.now()))}catch(e){}return}}
   const d=Math.floor((Date.now()-t)/864e5);if(d>=7)o.push(['y',`💾 ${+localStorage.getItem(BK)?'마지막 백업 후':'백업 파일을 받은 적 없이'} ${d}일 지났어요 → 설정 탭에서 “백업 파일 받기”`,''])}
 // 3) 재등록 상담용 성과 이미지 (카톡으로 보내는 한 장)
-function wrapTxt(c,t,x,y,w,lh){let line='',yy=y;for(const ch of String(t)){const s=line+ch;if(c.measureText(s).width>w&&line){c.fillText(line,x,yy);line=ch;yy+=lh}else line=s}if(line){c.fillText(line,x,yy);yy+=lh}return yy}
+function wrapLines(c,t,w){const out=[];String(t==null?'':t).split('\n').forEach(par=>{let line='';const put=tk=>{if(c.measureText(line+tk).width<=w||!line.trim()){if(c.measureText(line+tk).width>w){for(const ch of tk){if(c.measureText(line+ch).width>w&&line){out.push(line.trimEnd());line=ch.trimStart()}else line+=ch}}else line+=tk}else{out.push(line.trimEnd());line='';put(tk.trimStart())}};
+  (par.match(/\S+\s*|\s+/g)||['']).reduce((a,t)=>{if(a.length&&/^[·×→+\-]\s*$/.test(a[a.length-1]))a[a.length-1]+=t;else a.push(t);return a},[]).forEach(put);out.push(line.trimEnd())});return out}
+function wrapTxt(c,t,x,y,w,lh){let yy=y;const L=wrapLines(c,t,w);if(L.length===1&&!L[0])return yy;L.forEach(l=>{c.fillText(l,x,yy);yy+=lh});return yy}
 function drawCover(c,im,x,y,w,h){const r=Math.max(w/im.width,h/im.height),sw=w/r,sh=h/r;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,x,y,w,h);c.restore()}
 function drawPair(c,y,pair){c.fillStyle='#222';c.font='bold 40px sans-serif';c.fillText('자세 사진 변화',70,y);y+=30;[[pair.a,pair.la,60],[pair.b,pair.lb,550]].forEach(p=>{c.fillStyle='#53707f';c.fillRect(p[2],y,470,52);c.fillStyle='#fff';c.font='bold 28px sans-serif';c.textAlign='center';c.fillText(p[1],p[2]+235,y+36);c.textAlign='left';drawCover(c,p[0],p[2],y+52,470,560);if(G&&G.guide)drawGuide(c,p[2],y+52,470,560,G.guide)});return y+632}
 // 사진 목록(상담카드·재평가·수업 사진) — 올린 시각 순
@@ -37,13 +39,13 @@ const scol=sec=>sec==='웜업'?'#e8a33d':sec==='본운동'?'#53707f':sec==='쿨�
 const IMGSECS=['웜업','본운동','쿨다운','홈과제'];
 // 시트의 '회원 전달용' 표와 같은 행 만들기 (구간 · 운동 · 처방 · 이렇게 해보세요)
 function rowsOf(items,secs,kgShow){return items.filter(i=>i.n).map(i=>{const e=exOf(i.p,i.n),sec=i.s||i.sec;let rx=prescMember({n:i.n,set:i.set,reps:i.reps,sec:i.s?i.sec:i.t});
-  if(kgShow&&sec==='본운동'&&String(i.kg||'').trim()!=='')rx+=' · '+i.kg+'kg';return{sec,n:i.n.replace(/\+/g,' → '),rx,cue:i.cue||(e?e.c:'')||''}}).filter(r=>!secs||secs[r.sec]!==false)}
+  if(kgShow&&sec==='본운동'&&String(i.kg||'').trim()!==''){const k=String(i.kg).trim();rx+=' · '+k+(/\d$/.test(k)?'kg':'')}return{sec,n:i.n.replace(/\+/g,' → '),rx,cue:i.cue||(e?e.c:'')||''}}).filter(r=>!secs||secs[r.sec]!==false)}
 const sessRows=(s,secs)=>rowsOf(s.items.concat((s.hw||[]).filter(x=>x.n).map(x=>Object.assign({sec:'홈과제'},x))),secs,true);
 const nextRows=(name,secs)=>{const r=DB().routines.find(x=>x.name===name);return r?rowsOf(r.items,secs,false):[]};
 function drawTable(c,y,title,rows,o){o=o||{};c.fillStyle='#222';c.font='bold 40px sans-serif';c.fillText(title,70,y);y+=24;
   const big=o.big,X=big?[60,190,640]:[60,160,430,720,1020],H=big?['구간','운동','처방']:['구간','운동','처방','이렇게 해보세요'];
   c.fillStyle='#53707f';c.fillRect(60,y,960,60);c.fillStyle='#fff';c.font='bold '+(big?30:26)+'px sans-serif';H.forEach((t,i)=>c.fillText(t,X[i]+12,y+41));y+=60;
-  const wN=(t,w,font)=>{c.font=font;let n=1,l='';for(const ch of String(t)){if(c.measureText(l+ch).width>w&&l){n++;l=ch}else l+=ch}return n};
+  const wN=(t,w,font)=>{c.font=font;return Math.max(1,wrapLines(c,t,w).length)};
   const fs=big?{n:'bold 36px sans-serif',r:'34px sans-serif',s:'bold 28px sans-serif',lh:48}:{n:'bold 27px sans-serif',r:'26px sans-serif',s:'bold 25px sans-serif',c:'24px sans-serif',lh:36};
   const wn=big?X[2]-X[1]-300-24:X[2]-X[1]-24,wr=big?356:X[3]-X[2]-24,wc=big?0:X[4]-X[3]-24;
   rows.forEach((r,k)=>{const nl=Math.max(wN(r.n,big?420:wn,fs.n),wN(r.rx,wr,fs.r),big?1:wN(r.cue,wc,fs.c),1),rh=Math.max(big?96:70,nl*fs.lh+28);

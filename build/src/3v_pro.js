@@ -35,7 +35,7 @@ function reviewCard(){const L=reviewList();if(!L.length)return '';
 // (5) 세트 한 번 터치
 const stepRow=ix=>`<div class="row" style="margin-top:6px;flex-wrap:wrap;gap:6px"><span class="sub">KG</span><button class="mini" data-act="step" data-i="${ix}" data-f="kg" data-d="-2.5">−2.5</button><button class="mini" data-act="step" data-i="${ix}" data-f="kg" data-d="2.5">+2.5</button><button class="mini" data-act="step" data-i="${ix}" data-f="kg" data-d="5">+5</button><span class="sub">회</span><button class="mini" data-act="step" data-i="${ix}" data-f="reps" data-d="-1">−1</button><button class="mini" data-act="step" data-i="${ix}" data-f="reps" data-d="1">+1</button><span class="sub">세트</span><button class="mini" data-act="step" data-i="${ix}" data-f="set" data-d="1">+1 ✔</button></div>`;
 // (1)(6) 이미지: 오늘 좋았던 점 · 수업 사진 · 월간 변화
-const lineN=(c,t,w)=>{let n=1,l='';for(const ch of String(t)){if(c.measureText(l+ch).width>w&&l){n++;l=ch}else l+=ch}return n};
+const lineN=(c,t,w)=>Math.max(1,wrapLines(c,t,w).length);
 function drawGood(c,y,s){if(!s.good)return y;c.font='30px sans-serif';const n=lineN(c,s.good,880),hh=n*44+90;
   c.fillStyle='#fff';c.fillRect(60,y,960,hh);c.fillStyle='#ffd84d';c.fillRect(60,y,8,hh);c.fillStyle='#222';c.font='bold 34px sans-serif';c.fillText('😊 오늘 좋았던 점',90,y+52);
   c.fillStyle='#444';c.font='30px sans-serif';wrapTxt(c,s.good,90,y+100,880,44);return y+hh+20}
@@ -325,7 +325,7 @@ function drawScr(m,title,B){const W=1080,PH=2600,pages=[];let c,cv,y;
     if(first){c.font='bold 38px sans-serif';c.fillText(CENTER+' '+title,70,95);c.font='bold 66px sans-serif';c.fillText(m.name+' 회원님',70,180);c.font='30px sans-serif';c.fillText(today().replace(/-/g,'.')+' 기준',70,228)}
     else{c.font='bold 40px sans-serif';c.fillText(m.name+' 회원님 · '+title+' (이어서)',70,92)}
     y=hh+70;pages.push({cv,c,get y(){return y}})};
-  const lines=(t,w,font)=>{c.font=font;const out=[];String(t).split('\n').forEach(par=>{let l='';for(const ch of par){if(c.measureText(l+ch).width>w&&l){out.push(l);l=ch}else l+=ch}out.push(l)});return out};
+  const lines=(t,w,font)=>{c.font=font;return wrapLines(c,t,w)};
   const need=hgt=>{if(y+hgt>PH&&y>400)page()};
   page();
   B.forEach(b=>{
