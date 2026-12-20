@@ -5,7 +5,7 @@ function briefHtml(m){const ss=sessAsc(m.id),n=ss.length,l=ss[n-1],r=remain(m),t
   if(!l)return `<div class="empty">아직 수업 기록이 없어요. 첫 수업이에요 👋</div>${cardWarn(m)}`;
   const L=logOf(m.id).filter(x=>x.si===n-1),pd=painD(l),rk=rtRank(m)[0],nxt=n+1,hw=(l.hw||[]).filter(x=>x.n);
   const rec=x=>x.rec==='통증'?'<span class="tag r">🟥 통증↑ → 강도 유지·낮춤</span>':x.rec==='증량'?'<span class="tag g">🟩 증량 추천</span>':'';
-  return `${cardWarn(m)}${stgOf(m)?`<div class="sub" style="margin-bottom:6px">🪜 ${stgTxt(m)}</div>`:''}${t.c.length?`<div class="bx r">🚫 주의 대상: ${t.c.map(h).join(' · ')}</div>`:''}
+  return `${cardWarn(m)}${bdLeft(m)!=null&&bdLeft(m)<=3?`<div class="bx y">🎂 ${bdLeft(m)===0?'오늘 생일이에요!':bdLeft(m)+'일 뒤 생일이에요'}</div>`:''}${nosOf(m,30).filter(x=>x.t!=='일정 변경').length>=2?`<div class="sub" style="margin-bottom:6px">❌ 최근 30일 취소·노쇼 ${nosOf(m,30).filter(x=>x.t!=='일정 변경').length}번 → 다음 일정 확실히 잡기</div>`:''}${m.wk?`<div class="sub" style="margin-bottom:6px">🎯 목표 주 ${m.wk}회</div>`:''}${stgOf(m)?`<div class="sub" style="margin-bottom:6px">🪜 ${stgTxt(m)}</div>`:''}${t.c.length?`<div class="bx r">🚫 주의 대상: ${t.c.map(h).join(' · ')}</div>`:''}
   <div class="card"><div class="nm">${h(m.name)} <span class="sub">다음 ${nxt}회차${nxt%10===0?' · 🔔 재평가 차례':''}${r!=null?' · 남은 '+r+'회':''}</span></div>
    ${t.b.length?`<div class="sub">체형 태그: ${t.b.map(h).join(' · ')}</div>`:''}
    ${l.tnx?`<div class="bx g">📌 지난번 메모: ${h(l.tnx)}</div>`:''}<div class="sub" style="margin-top:6px">지난 수업 ${md(l.date)} (${Math.floor(daysSince(l.date))}일 전) · ${h(l.routine||exSum(l))}${l.cond?' · 컨디션 '+h(l.cond):''}</div>
@@ -122,7 +122,7 @@ function monSumHtml(){const k=MSM,S=D.sessions.filter(s=>s.date.slice(0,7)===k),
   <div class="card"><div class="nm">✅ 이번 달 한 일</div>${kv('수업 횟수',S.length+'회')}${kv('수업한 회원',mids.length+'명')}${kv('남긴 수업 사진',ph+'장')}
    ${per.length?`<div class="note">${per.slice(0,10).map(x=>h(x[0])+' '+x[1]+'회').join(' · ')}</div>`:''}</div>
   <div class="card"><div class="nm">⚠ 놓친 기록 (${k.replace('-','.')} 수업 기준)</div>${kv('통증 점수 빠진 수업',noPain+'건')}${kv('KG 안 적은 수업',noKg+'건')}${kv('좋았던 점 안 적은 수업',noGood+'건')}${kv('홈과제 안 낸 수업',nohw+'건')}</div>
-  <div class="card"><div class="nm">📌 챙길 회원 (지금 기준)</div>${li('🔁 남은 4회 이하·소진',rr)||''}${li('🐢 평소보다 뜸함',slow)}${li('😴 2주 이상 미방문',gone)}${li('⭐ 후기 요청 대상',rv)}${li('⏸ 홀딩 중',D.members.filter(isHold).map(m=>({m})))}${li('💤 90일 이상 미방문',sleepList())}${li('🪜 단계 점검 (오래 머묾)',stgLate())}${(()=>{const mk=monSendKey();return mk?li('📅 '+(+mk.slice(5))+'월 리포트 안 보냄',monSendList(mk).filter(x=>!(x.m.monSent||[]).includes(mk))):''})()}${(rr.length+slow.length+gone.length+rv.length)?'':'<div class="note">챙길 회원이 없어요 👏</div>'}</div>
+  <div class="card"><div class="nm">📌 챙길 회원 (지금 기준)</div>${li('🔁 남은 4회 이하·소진',rr)||''}${li('🐢 평소보다 뜸함',slow)}${li('😴 2주 이상 미방문',gone)}${li('⭐ 후기 요청 대상',rv)}${li('❌ 취소·노쇼 2번 이상 (30일)',D.members.filter(m=>nosOf(m,30).filter(x=>x.t!=='일정 변경').length>=2).map(m=>({m})))}${li('🎂 이달 생일',bdList(k).map(m=>({m})))}${li('⏸ 홀딩 중',D.members.filter(isHold).map(m=>({m})))}${li('💤 90일 이상 미방문',sleepList())}${li('🪜 단계 점검 (오래 머묾)',stgLate())}${(()=>{const mk=monSendKey();return mk?li('📅 '+(+mk.slice(5))+'월 리포트 안 보냄',monSendList(mk).filter(x=>!(x.m.monSent||[]).includes(mk))):''})()}${(rr.length+slow.length+gone.length+rv.length)?'':'<div class="note">챙길 회원이 없어요 👏</div>'}</div>
   <div class="note">대략적인 참고 정리예요. 숫자는 앱에 기록한 것만 기준이에요.</div>`}
 PRO_ACT.monSum=function(){MSM=today().slice(0,7);openM('📋 월말 정리',monSumHtml)};
 PRO_ACT.msMove=function(b){MSM=shiftMon(MSM,+b.dataset.d);$('#mb').innerHTML=monSumHtml()};
@@ -482,7 +482,7 @@ function ideaList(){const act=D.members.filter(m=>!isLost(m)&&(lastD(m)??999)<=6
   const [aa]=top(ac)[0]||[];if(aa)I.push({t:`${aa}가 불편할 때 운동, 이렇게 시작해요`,w:`최근 수업에서 가장 많이 기록된 불편 부위(${aa}). ‘무리하지 않는 범위’, ‘의료진 상담이 먼저인 경우’를 꼭 함께 적기`,k:['서산재활운동','서산PT']});
   const cs=D.members.filter(m=>sessAsc(m.id).length>=12&&!consentNo(m)&&!isLost(m)).length;if(cs)I.push({t:'회원 사례 글 (익명)',w:`12회 이상 진행한 회원 ${cs}명. 회원 화면 → 📈 성과 리포트 → 📝 사례 글 초안 (동의 먼저)`,k:['서산PT후기']});
   return I}
-function ideaCard(){const I=ideaList();if(!I.length)return '';return `<details class="card" style="margin-top:12px"><summary class="nm">📣 이번 달 블로그·인스타 주제 추천 <span class="sub">${I.length}개</span></summary>${I.map((x,i)=>`<div class="li" style="cursor:default;display:block"><div class="nm">${i+1}. ${h(x.t)}</div><div class="sub">${h(x.w)}</div><div class="sub" style="color:var(--bd)">${x.k.map(k=>'#'+h(k)).join(' ')}</div>${x.t.startsWith('회원 사례')?'':`<button class="mini" style="margin-top:4px" data-act="placeOpen" data-i="${i}">📍 플레이스 소식 초안</button>`}</div>`).join('')}<div class="note">우리 회원 기록에서 많이 나온 주제예요. ‘치료·완치·통증 없어짐’ 같은 표현은 쓰지 말고 ‘개인차가 있어요’를 함께 적어 주세요.</div></details>`}
+function ideaCard(){const I=ideaList();if(!I.length)return '';return `<details class="card" style="margin-top:12px"><summary class="nm">📣 이번 달 블로그·인스타 주제 추천 <span class="sub">${I.length}개</span></summary>${I.map((x,i)=>`<div class="li" style="cursor:default;display:block"><div class="nm">${i+1}. ${h(x.t)}</div><div class="sub">${h(x.w)}</div><div class="sub" style="color:var(--bd)">${x.k.map(k=>'#'+h(k)).join(' ')}</div>${x.t.startsWith('회원 사례')?'':`<button class="mini" style="margin-top:4px" data-act="placeOpen" data-i="${i}">📍 플레이스 소식 초안</button> <button class="mini" style="margin-top:4px" data-act="carrotOpen" data-i="${i}">🥕 당근 소식 초안</button>`}</div>`).join('')}<div class="note">우리 회원 기록에서 많이 나온 주제예요. ‘치료·완치·통증 없어짐’ 같은 표현은 쓰지 말고 ‘개인차가 있어요’를 함께 적어 주세요.</div></details>`}
 
 // 첫 주 안부 · 10회 단위 달성 축하 메시지
 function celMsg(m,k){const nm=m.name.split(/[,·]/)[0],n=sessAsc(m.id).length;
@@ -502,7 +502,7 @@ function nextRevTxt(m){const n=sessAsc(m.id).length;if(n<3)return '';const done=
 
 // 출석 빈도: 최근 4주 vs 이전 4주
 function freqTxt(m){const a=sessAsc(m.id);if(a.length<4)return '';const c=(f,t)=>a.filter(s=>{const d=daysSince(s.date);return d>=f&&d<t}).length,r=c(0,28),p=c(28,56);if(!r&&!p)return '';
-  const tx=`📆 최근 4주 주 ${fmt(r/4)}회${p?` (이전 4주 주 ${fmt(p/4)}회)`:''}`;return `<div class="${p&&r<p*0.6?'bx y':'note'}" style="margin-top:6px">${tx}${p&&r<p*0.6?' — 빈도가 줄었어요. 일정이 괜찮은지 물어봐 주세요':''}</div>`}
+  const tx=`📆 최근 4주 주 ${fmt(r/4)}회${p?` (이전 4주 주 ${fmt(p/4)}회)`:''}${wkGoalTxt(m,r)}`;return `<div class="${p&&r<p*0.6?'bx y':'note'}" style="margin-top:6px">${tx}${p&&r<p*0.6?' — 빈도가 줄었어요. 일정이 괜찮은지 물어봐 주세요':''}</div>`}
 
 function topKv(S){const c={};S.forEach(s=>c[s.mid]=(c[s.mid]||0)+1);const L=Object.entries(c).filter(([id])=>mem(id)).sort((a,b)=>b[1]-a[1]).slice(0,3);if(L.length<2)return '';
   return kv('출석 많은 회원',L.map(([id,n],i)=>`${['🥇','🥈','🥉'][i]} ${h(mem(id).name)} ${n}회`).join(' ')+'<div class="sub">칭찬 한마디 보내 주면 꾸준함이 이어져요</div>')}
@@ -513,7 +513,11 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-20m',NEWS=[
+const NEWS_V='2026-12-20n',NEWS=[
+ ['❌ 취소·노쇼','회원 요약에서 [+ 당일 취소][+ 노쇼] 한 번 누르기 → 30일 2번 이상이면 알림·일정 조율 문구 · 월간 집계 · 설정에 취소 규정 문구'],
+ ['🎂 생일','회원 요약에 생일(예: 3-15) → 3일 전부터 알림·축하 문구 · 수업 시작 때 알림 · 월간 숫자에 이달 생일'],
+ ['🎯 주 목표 횟수','회원 요약에서 주 1~4회 목표 → 최근 4주 평균과 비교해 부족한 횟수 표시'],
+ ['🥕 당근 소식','📣 주제 추천에서 [🥕 당근 소식 초안] → 비즈프로필 소식에 붙여 넣기'],
  ['🪜 단계 응원','단계를 올리면 회원에게 보낼 ‘다음 단계’ 응원 문구 · 성과 리포트·월간 이미지에 단계 표시 · 블로그 초안에 단계 흐름'],
  ['⏸ 홀딩 확인 문구','홀딩 저장하면 쉬는 동안 할 가벼운 과제가 들어간 확인 문구 (부상·병원이면 의료진 안내 우선)'],
  ['👤 회원 목록','⏸ 홀딩 · 🪜 단계 미선택 필터 · 오늘 일정에 단계 표시'],
@@ -722,3 +726,38 @@ function stgKv(){const A=D.members.filter(m=>!isLost(m)&&(lastD(m)??999)<=60),c=
 function holdStartMsg(m,x){const nm=m.name.split(/[,·]/)[0],med=/병원|부상/.test((x.why||[]).join()),hw=uniq([].concat(...sessAsc(m.id).slice(-4).map(s=>(s.hw||[]).filter(y=>y.n).map(y=>y.n)))).slice(0,3);
   return `${nm} 회원님, ${x.to?md(x.to)+'까지 ':''}쉬어 가는 일정 확인했어요 🙂\n${med?'지금은 병원·의료진 안내를 먼저 따라 주세요. 불편한 동작은 무리하지 마시고, 운동을 다시 해도 된다는 이야기를 들으시면 알려 주세요.':hw.length?`쉬는 동안 아래 동작만 가볍게 해 두시면 다시 시작할 때 훨씬 편해요 (불편하면 쉬셔도 돼요).\n${hw.map(n=>'• '+n).join('\n')}`:'쉬는 동안에도 가볍게 걷기·스트레칭 정도만 해 두시면 다시 시작할 때 편해요.'}\n${x.to?'끝날 즈음 제가 먼저 연락드릴게요!':'다시 시작하실 때 편하게 연락 주세요!'}`}
 (()=>{const f=PRO_ACT.holdSave;PRO_ACT.holdSave=function(){const id=HOT&&HOT.id,r=f.apply(this,arguments),m=mem(id),x=holdOf(m);if(x&&x.ct&&Date.now()-x.ct<5000){MSG=[['홀딩 확인',holdStartMsg(m,x)]];openM('⏸ 홀딩 확인 문구 · '+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">홀딩 확인 문구</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><button class="btn w" data-act="mclose">닫기</button>`)}return r}})();
+
+// 🚫 당일 취소·노쇼 기록: 회원 요약에서 한 번 누르기 → 30일 2회 이상이면 알림·일정 조율 문구 · 월간 집계
+const NOST=['당일 취소','노쇼','일정 변경'];
+const nosOf=(m,d)=>(m.nos||[]).filter(x=>daysSince(x.date)<=(d||30));
+function nosBox(m){const L=nosOf(m,30),a=m.nos||[];return `<div class="fld" style="margin-top:8px"><label>❌ 취소·노쇼 기록 ${a.length?`<span class="sub">최근 30일 ${L.length}건 · 전체 ${a.length}건${a.length?' · 마지막 '+md(a[a.length-1].date)+' '+a[a.length-1].t:''}</span>`:'<span class="sub">(누르면 오늘 날짜로 기록돼요)</span>'}</label><div class="chips">${NOST.map(t=>`<button class="chip" data-act="nosAdd" data-id="${m.id}" data-v="${t}">+ ${t}</button>`).join('')}${a.length?`<button class="chip" data-act="nosUndo" data-id="${m.id}">↩ 마지막 취소</button>`:''}</div>${L.filter(x=>x.t!=='일정 변경').length>=2?`<div class="sub" style="margin-top:4px;color:var(--r)">한 달에 ${L.filter(x=>x.t!=='일정 변경').length}번 빠졌어요 → <button class="mini" data-act="nosMsg" data-id="${m.id}">💬 일정 조율 문구</button></div>`:''}</div>`}
+function nosMsg(m){const nm=m.name.split(/[,·]/)[0],pol=((D.cfg||{}).cancelPolicy||'').trim();return `${nm} 회원님, 안녕하세요! 뉴트럴바디핏입니다 🙂\n요즘 일정이 많이 바쁘시죠? 최근 수업이 몇 번 어긋나서, 회원님께 더 편한 요일·시간이 있는지 여쭤보고 싶어요.\n운동은 꾸준히 이어 가는 게 가장 중요해서, 지금 생활에 맞게 시간을 다시 맞춰 보면 좋겠어요.${pol?'\n\n참고로 '+pol:''}\n편하신 시간대 알려 주시면 맞춰 볼게요!`}
+Object.assign(PRO_ACT,{
+  nosAdd(b){const m=mem(b.dataset.id);if(!m)return;m.nos=(m.nos||[]).concat({date:today(),t:b.dataset.v});save();render();toast(b.dataset.v+' 기록했어요')},
+  nosUndo(b){const m=mem(b.dataset.id);if(!m||!(m.nos||[]).length)return;m.nos=m.nos.slice(0,-1);save();render();toast('마지막 기록을 지웠어요')},
+  nosMsg(b){const m=mem(b.dataset.id);if(!m)return;MSG=[['일정 조율',nosMsg(m)]];openM('💬 일정 조율 · '+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">일정 조율</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><button class="btn w" data-act="nosSent" data-id="${m.id}">보냈어요</button><div class="note">탓하기보다 시간을 다시 맞추자는 문구예요. 취소 규정은 설정 → ‘취소 규정 문구’에 넣으면 함께 들어가요.</div>`)},
+  nosSent(b){const m=mem(b.dataset.id);if(!m)return;m.nosAsk=today();addCall(m,'일정 조율','취소·노쇼 후');closeM();render();toast('기록했어요')}});
+function nosAlert(m,o){const L=nosOf(m,30).filter(x=>x.t!=='일정 변경');if(L.length>=2&&!(m.nosAsk&&daysSince(m.nosAsk)<30)&&!isLost(m))o.push(['y',`❌ ${m.name} · 최근 30일 취소·노쇼 ${L.length}번 → 일정 조율 연락`,m.id])}
+function nosKv(k){let c=0,n=0;D.members.forEach(m=>(m.nos||[]).forEach(x=>{if(x.date.slice(0,7)===k){if(x.t==='노쇼')n++;else if(x.t==='당일 취소')c++}}));return (c||n)?kv('❌ 당일 취소 · 노쇼',`${c}건 · ${n}건`):''}
+
+// 🎂 생일: 회원 요약에 MM-DD 입력 → 당일·3일 전 알림 + 축하 문구
+const bdOk=v=>/^\d{1,2}-\d{1,2}$/.test(String(v||'').trim());
+function bdNext(m){if(!bdOk(m.bd))return null;const [mm,dd]=m.bd.split('-').map(Number),t=today(),y=+t.slice(0,4);let d=`${y}-${String(mm).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;if(d<t)d=`${y+1}-${d.slice(5)}`;return d}
+function bdAlert(m,o){const d=bdNext(m);if(!d||isLost(m))return;const left=-Math.round(daysSince(d));if(left<=3&&!(m.bdSent===d))o.push([left===0?'r':'y',`🎂 ${m.name} · ${left===0?'오늘 생일이에요!':left+'일 뒤 생일 ('+md(d)+')'} → 축하 문구`,m.id,'bd:'+m.id])}
+function bdMsg(m){const nm=m.name.split(/[,·]/)[0];return `${nm} 회원님, 생일 축하드려요! 🎂🎉\n늘 꾸준히 운동하러 와 주셔서 감사해요.\n올해도 몸 편하고 건강하게 지내실 수 있게 옆에서 잘 챙길게요.\n행복한 하루 보내세요! — 뉴트럴바디핏`}
+function bdOpen(id){const m=mem(id);if(!m)return;MSG=[['생일 축하',bdMsg(m)]];openM('🎂 생일 축하 · '+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">생일 축하</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><button class="btn w" data-act="bdDone" data-id="${m.id}">보냈어요 (알림 끄기)</button>`)}
+PRO_ACT.bdDone=function(b){const m=mem(b.dataset.id);if(!m)return;m.bdSent=bdNext(m);addCall(m,'안부','생일 축하');closeM();render();toast('알림을 껐어요')};
+(()=>{const f=PRO_ACT.alGrp;PRO_ACT.alGrp=function(e){const k=e&&e.dataset&&e.dataset.k||'';if(k.startsWith('bd:'))return bdOpen(k.slice(3));return f.apply(this,arguments)}})();
+function bdList(k){return D.members.filter(m=>bdOk(m.bd)&&!isLost(m)&&+m.bd.split('-')[0]===+k.slice(5)).sort((a,b)=>+a.bd.split('-')[1]-+b.bd.split('-')[1])}
+
+// 🎯 주 목표 횟수: 회원별 주 1·2·3회 → 최근 4주 평균과 비교
+function wkGoalHtml(m){return `<div class="fld" style="margin-top:8px"><label>🎯 주 목표 횟수</label>${pick(m,'wk',['1','2','3','4'])}</div>`}
+function wkGoalTxt(m,r){const g=num(m.wk);if(!g)return '';const a=r/4;return a>=g?` · 목표 주 ${g}회 ✔`:` · 목표 주 ${g}회 <b style="color:var(--r)">(${fmt(g-a)}회 부족)</b>`}
+
+// 🥕 당근 비즈프로필 소식 초안
+function carrotDraft(x){const t=x.t.replace(/^\[[^\]]+\]\s*/,'');return `[예천동] ${t}\n\n안녕하세요, 예천동 이웃 여러분 😊 ${CENTER}입니다.\n요즘 상담에서 이런 이야기를 자주 들어요.\n\n• 자세·움직임부터 먼저 확인하고\n• 무리하지 않는 강도에서 하나씩 쌓아 가요.\n\n사람마다 원인이 달라서, 불편함이 계속되면 의료진 상담을 먼저 권해 드려요.\n궁금한 점은 채팅으로 편하게 물어봐 주세요!\n\n📍 예천동 ${CENTER} PT&헬스 서산점`}
+PRO_ACT.carrotOpen=function(b){const x=ideaList()[+b.dataset.i];if(!x)return;MSG=[['당근 소식',carrotDraft(x)]];openM('🥕 당근 소식 초안',()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">당근 비즈프로필 소식</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg" style="white-space:pre-wrap">${h(MSG[0][1])}</pre></div><div class="note">당근 → 비즈프로필 → 소식 쓰기에 붙여 넣고 센터·운동 사진을 함께 올리세요. 동네 이웃에게 말하듯 짧게 쓰는 게 반응이 좋아요.</div>`)};
+// 수업 시작·브리핑·회원 목록에 생일·취소 표시
+const bdLeft=m=>{const d=bdNext(m);return d==null?null:-Math.round(daysSince(d))};
+(()=>{const f=startSess;startSess=function(mid){const r=f.apply(this,arguments),m=mem(mid);if(m&&bdLeft(m)===0)setTimeout(()=>toast(`🎂 오늘 ${m.name} 회원 생일이에요! 축하 인사 잊지 마세요`),1400);return r}})();
+function memMini(m){const o=[],b=bdLeft(m),n=nosOf(m,30).filter(x=>x.t!=='일정 변경').length;if(b!=null&&b<=7)o.push(`<span class="tag y">🎂 ${b===0?'오늘':b+'일 뒤'}</span>`);if(n>=2)o.push(`<span class="tag y">❌ ${n}</span>`);return o.length?' '+o.join(' '):''}
