@@ -31,7 +31,8 @@ function alerts(){const o=[];D.members.forEach(m=>{const n=sessAsc(m.id).length,
     if(cf(m).cons==='아니오')o.push(['y',`⚠ ${m.name} · 개인정보·사진촬영 동의 미확인`,m.id]);
     if(n&&n%10===0&&!((m.reval&&m.reval.cols||[])[n/10-1]||{}).date)o.push(['y',`🔔 ${m.name} · ${n}회 완료 → 재평가 할 차례`,m.id]);
     if(r!=null&&r<=4)o.push([r<=0?'r':'y',`${m.name} · ${reregText(m)}`,m.id]);
-    const last=sessOf(m.id)[0];if(last&&(new Date(today())-new Date(last.date))/864e5>=14)o.push(['y',`${m.name} · 마지막 수업 후 2주 이상 (${md(last.date)})`,m.id]);moreAlerts(m,o)});
+    moreAlerts(m,o)});
+  {const rv=o.filter(x=>/재평가 할 (차례|시점)/.test(x[1]));if(rv.length>2){const ids=uniq(rv.map(x=>x[2])),nm=ids.map(i=>(mem(i)||{}).name);rv.forEach(x=>o.splice(o.indexOf(x),1));o.push(['y',`🔄 재평가 할 때가 된 회원 ${ids.length}명 · ${nm.slice(0,5).join(', ')}${ids.length>5?' 외 '+(ids.length-5)+'명':''} (재등록 상담 근거)`,ids[0]])}}
   if(o.cardEmpty){const L=o.cardEmpty;o.push(['y',`📋 상담카드가 빈 회원 ${L.length}명 · ${L.slice(0,4).map(m=>m.name).join(', ')}${L.length>4?' 외 '+(L.length-4)+'명':''}`,L[0].id])}
   bkAlert(o);const q=queue();if(q.length)o.push(['y',`➕ 신규 운동 대기 ${q.length}개 → 운동 탭에서 운동DB에 추가`,'']);return o.map((a,i)=>[a,i]).sort((x,y)=>((x[0][0]==='r')?0:1)-((y[0][0]==='r')?0:1)||x[1]-y[1]).map(x=>x[0])}
 function vCls(){const s=D.sessions.find(x=>x.id===D.ui.sid);if(s)return vEdit(s);
