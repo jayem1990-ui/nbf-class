@@ -279,7 +279,7 @@ function alerts(){const o=[];D.members.forEach(m=>{const n=sessAsc(m.id).length,
 function vCls(){const s=D.sessions.find(x=>x.id===D.ui.sid);if(s)return vEdit(s);
   if(!DB().ex.length){$('#main').innerHTML=`<div class="card"><div class="nm">운동DB가 아직 없어요</div><div class="note" style="font-size:14px">운동DB·루틴은 앱 파일에 들어 있지 않아요. 아래 둘 중 하나로 한 번만 불러오면 돼요.<br><br>• 이미 다른 기기에서 쓰고 있다면 → 설정에서 <b>연결 코드</b>로 연동<br>• 처음이라면 → 설정에서 <b>운동DB 파일 불러오기</b></div><button class="btn w" data-act="tab" data-t="set">설정으로 가기</button></div>`;return}
   const u=D.ui,al=alerts(),rec=D.sessions.slice().sort((a,b)=>-chrono(a,b)).slice(0,15),m=mem(u.mid),lastS=m?sessOf(m.id)[0]:null,alShow=u.alAll?al:al.slice(0,6);
-  $('#main').innerHTML=`${reregCard()}${absentCard()}<div class="card"><div class="nm">수업 시작</div><div class="grid g2" style="margin-top:8px"><div><label>회원</label>${memSel(u.mid)}</div><div><label>운동일</label><input type="date" id="sdate" value="${today()}"></div></div>
+  $('#main').innerHTML=`${goalBar()}${reregCard()}${absentCard()}<div class="card"><div class="nm">수업 시작</div><div class="grid g2" style="margin-top:8px"><div><label>회원</label>${memSel(u.mid)}</div><div><label>운동일</label><input type="date" id="sdate" value="${today()}"></div></div>
    <div class="fld" style="margin-top:8px"><label>루틴 (선택 안 하면 빈 수업)</label><select id="srt"><option value="">루틴 없이 시작</option>${(m?rtRank(m):DB().routines.map(r=>({name:r.name}))).map((r,i)=>`<option value="${h(r.name)}">${m&&i<3&&(tg(m).b.length||tg(m).c.length)?'🎯 ':''}${h(r.name)}${m&&r.hit&&!r.rehab?' ⚠'+r.hit:''}</option>`).join('')}</select></div>
    ${m&&(tg(m).c.length||tg(m).b.length)?`<div class="note">${tg(m).c.map(x=>`<span class="tag r">🚫 ${h(x)}</span>`).join('')}${tg(m).b.map(x=>`<span class="tag">${h(x)}</span>`).join('')}</div>`:''}
    ${todayLessons()}${m&&sessOf(m.id)[0]?`<button class="btn o w" style="margin-bottom:8px" data-act="brief" data-id="${m.id}">⚡ 30초 브리핑 (지난 수업·주의·증량)</button>`:''}<button class="btn w" data-act="start">수업 기록 시작</button>${lastS?`<button class="btn o w" style="margin-top:8px" data-act="startCopy">지난 수업 그대로 시작 <span class="sub">(${md(lastS.date)} · ${h(lastS.routine||'루틴 없음')})</span></button>`:''}${D.members.length?'':'<div class="note">먼저 회원 탭에서 회원을 등록해 주세요.</div>'}</div>
@@ -649,6 +649,13 @@ const PRO_ACT={
     VR=r;b.textContent='⏹ 듣는 중… (눌러서 끝)';try{r.start()}catch(e){VR=null}}
 };
 let VR=null;
+
+// 이번 달 목표 한 줄 (수업 탭 맨 위)
+function goalBar(){const k=today().slice(0,7),first={};D.members.forEach(m=>{const a=sessAsc(m.id);if(a.length)first[m.id]=a[0].date});
+  const nw=D.members.filter(m=>{const c=cm(m);if(c&&c.passes.length)return c.passes.map(p=>p.date).sort()[0].slice(0,7)===k;return (m.created||first[m.id]||'').slice(0,7)===k}).length;
+  const ren=[].concat(...D.members.map(m=>{const c=cm(m);if(c){const ps=c.passes.slice().sort((a,b)=>a.date.localeCompare(b.date));return ps.slice(1).filter(p=>p.date.slice(0,7)===k)}return (m.renew||[]).filter(x=>(x.date||'').slice(0,7)===k)})).length;
+  const n=D.sessions.filter(s=>s.date===today()).length,w=Math.min(100,Math.round(nw/5*100));
+  return `<div class="card"><div class="row"><div class="nm grow">📈 이번 달 · 신규 ${nw}/5명 <span class="sub">${nw>=5?'✅ 달성':'목표까지 '+(5-nw)+'명'}</span></div><span class="sub">재등록 ${ren}건 · 오늘 수업 ${n}회</span></div><div style="height:8px;background:#e6e3dc;border-radius:6px;margin-top:8px"><div style="height:8px;width:${w}%;background:#53707f;border-radius:6px"></div></div></div>`}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
