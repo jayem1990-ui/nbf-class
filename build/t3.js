@@ -9,6 +9,7 @@ await pg.click('nav [data-t=set]');await pg.setInputFiles('#impf','/tmp/claude-0
 await pg.click('nav [data-t=mem]');await pg.click('[data-act=memNew]');await pg.fill('#mb input[data-f=name]','테스트회원');await pg.fill('#mb input[data-f=total]','24');await pg.fill('#mb input[data-f=age]','40');await pg.click('[data-act=memSave]');
 ck('회원 등록→상담카드',await E(()=>__app.D.members.length===1&&__app.D.ui.msub==='card'));
 // 상담카드 입력 → 자동 태그
+await E(()=>{const D=__app.D;(D.ui.cs=D.ui.cs||{})[D.members[0].id]='all';__app.render()}); // 칸 버튼으로 나뉜 상담카드를 한 번에 펼침
 const setSel=async(k,v)=>pg.selectOption(`#main select[data-f="${k}"]`,v);
 await setSel('b0_1','거북목 중등도');await setSel('b2_2',{index:2});await pg.click('#main .nrs [data-f=q3][data-v="6"]');
 await pg.fill('#main input[data-f=q1]','허리 디스크, 무릎 연골');await setSel('p0','예');await setSel('cons','아니오');await setSel('m3_l','단축');await setSel('b6_1','전방경사');
