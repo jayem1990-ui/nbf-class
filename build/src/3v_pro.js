@@ -260,7 +260,7 @@ Object.assign(PRO_ACT,{
   totDone(){save();closeM();render();toast('등록 횟수를 저장했어요.')}});
 /* 묶은 알림 → 회원 목록 */
 Object.assign(PRO_ACT,{
-  alGrp(e){if(e.dataset.k==='date:')return dateFix();if(e.dataset.k==='tot:')return PRO_ACT.totOpen();const [k,ids]=e.dataset.k.split(':'),L=ids.split(',').map(mem).filter(Boolean),rv=k==='rev';
+  alGrp(e){if(/^(w1|cel):/.test(e.dataset.k))return celOpen(e.dataset.k);if(e.dataset.k==='date:')return dateFix();if(e.dataset.k==='tot:')return PRO_ACT.totOpen();const [k,ids]=e.dataset.k.split(':'),L=ids.split(',').map(mem).filter(Boolean),rv=k==='rev';
     const info=m=>{const a=sessAsc(m.id),r=remain(m),l=a[a.length-1];return `${a.length}회 진행${r!=null?' · 남은 '+r+'회':''}${l?' · 마지막 '+md(l.date):''}`};
     const S=rv?L.slice().sort((a,b)=>(remain(a)??999)-(remain(b)??999)):L;
     openM(rv?'🔄 재평가 할 회원':'📋 상담카드가 빈 회원',()=>`<div class="note">${rv?'남은 횟수가 적은 회원부터 보여요. 재등록 상담 전에 재평가를 해 두면 변화를 숫자로 보여줄 수 있어요.':'다음 수업 때 5분만 물어보고 채워 주세요. 주의 부위가 들어가야 루틴 추천에서 위험한 운동이 빠져요.'}</div>
@@ -482,3 +482,13 @@ function ideaList(){const act=D.members.filter(m=>!isLost(m)&&(lastD(m)??999)<=6
   const cs=D.members.filter(m=>sessAsc(m.id).length>=12&&!consentNo(m)&&!isLost(m)).length;if(cs)I.push({t:'회원 사례 글 (익명)',w:`12회 이상 진행한 회원 ${cs}명. 회원 화면 → 📈 성과 리포트 → 📝 사례 글 초안 (동의 먼저)`,k:['서산PT후기']});
   return I}
 function ideaCard(){const I=ideaList();if(!I.length)return '';return `<details class="card" style="margin-top:12px"><summary class="nm">📣 이번 달 블로그·인스타 주제 추천 <span class="sub">${I.length}개</span></summary>${I.map((x,i)=>`<div class="li" style="cursor:default;display:block"><div class="nm">${i+1}. ${h(x.t)}</div><div class="sub">${h(x.w)}</div><div class="sub" style="color:var(--bd)">${x.k.map(k=>'#'+h(k)).join(' ')}</div></div>`).join('')}<div class="note">우리 회원 기록에서 많이 나온 주제예요. ‘치료·완치·통증 없어짐’ 같은 표현은 쓰지 말고 ‘개인차가 있어요’를 함께 적어 주세요.</div></details>`}
+
+// 첫 주 안부 · 10회 단위 달성 축하 메시지
+function celMsg(m,k){const nm=m.name.split(/[,·]/)[0],n=sessAsc(m.id).length;
+  if(k==='w1')return `${nm} 회원님, 첫 수업 후 몸은 괜찮으세요? 😊\n처음엔 근육이 조금 뻐근할 수 있어요. 불편한 곳이 있으면 편하게 말씀해 주세요.\n다음 수업 때 오늘 움직임을 기준으로 하나씩 맞춰 갈게요!`;
+  const F=caseFacts(m).slice(0,2).map(([a,b])=>`· ${a} ${b}`).join('\n');
+  return `${nm} 회원님, 지난 수업으로 ${n}회 운동을 채우셨어요 🎉\n${F?'그동안 기록으로 보면\n'+F+'\n':''}꾸준히 나와 주셔서 가능한 변화예요. 다음 ${n+10}회까지 같이 가 봐요! 💪`}
+function celOpen(key){const [k,id]=key.split(':'),m=mem(id);if(!m)return;MSG=[[k==='w1'?'첫 주 안부':'달성 축하',celMsg(m,k)]];
+  openM((k==='w1'?'👋 첫 수업 안부 · ':'🎉 달성 축하 · ')+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">${h(MSG[0][0])}</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div>
+   <button class="btn w" data-act="celDone" data-k="${key}">보냈어요 (알림 끄기)</button>${k==='cel'?`<button class="btn o w" style="margin-top:8px" data-act="caseImg" data-id="${m.id}">📷 함께 보낼 기록 카드 이미지</button>`:''}<div class="note">보내기 전에 한 번 읽어 보세요. 회원 이름은 첫 번째 이름만 들어가요.</div>`)}
+PRO_ACT.celDone=function(b){const [k,id]=b.dataset.k.split(':'),m=mem(id);if(!m)return;if(k==='w1')m.w1=today();else m.ms=(m.ms||[]).concat(sessAsc(m.id).length);save();closeM();render();toast('알림을 껐어요')};

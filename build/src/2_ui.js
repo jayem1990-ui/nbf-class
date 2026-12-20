@@ -37,6 +37,9 @@ function alerts(){const o=[];D.members.forEach(m=>{const n=sessAsc(m.id).length,
   if(o.cardEmpty){const L=o.cardEmpty;o.push(['y',`📋 상담카드가 빈 회원 ${L.length}명 · ${L.slice(0,4).map(m=>m.name).join(', ')}${L.length>4?' 외 '+(L.length-4)+'명':''} (눌러서 목록 보기)`,L[0].id,'card:'+L.map(m=>m.id).join(',')])}
   {const L=D.members.filter(m=>!cm(m)&&!(num(m.total)>0)&&sessAsc(m.id).length);if(L.length)o.push(['y',`🧮 등록 횟수가 빈 회원 ${L.length}명 · 넣어야 재등록 알림이 떠요 (눌러서 한꺼번에 넣기)`,'','tot:'])}
   D.members.forEach(m=>{const l=(m.lost||[]).slice(-1)[0];if(l&&l.re&&!l.reDone&&l.re<=today()&&isLost(m))o.push(['y',`📞 ${m.name} · 다시 연락할 날이에요 (재등록 안 함 ${md(l.date)} · ${(l.why||[]).join(', ')})`,m.id])});
+  D.members.forEach(m=>{const a=sessAsc(m.id),n=a.length;if(!n)return;const l=a[n-1];
+    if(n<=2&&!m.w1&&daysSince(a[0].date)>=1&&daysSince(a[0].date)<=7)o.push(['y',`👋 ${m.name} · 첫 수업 후 안부 보낼 때예요 (눌러서 문구)`,m.id,'w1:'+m.id]);
+    if(n>=10&&n%10===0&&daysSince(l.date)<=7&&!(m.ms||[]).includes(n))o.push(['y',`🎉 ${m.name} · ${n}회 달성! 축하 메시지 보낼 때예요 (눌러서 문구)`,m.id,'cel:'+m.id])});
   {const od=oddDates();if(od.length)o.push(['y',`📅 날짜 확인이 필요한 수업 ${od.length}건 · 시트에서 가져온 기록 (눌러서 고치기)`,'','date:'])}
   bkAlert(o);const q=queue();if(q.length)o.push(['y',`➕ 신규 운동 대기 ${q.length}개 → 운동 탭에서 운동DB에 추가`,'']);return o.map((a,i)=>[a,i]).sort((x,y)=>((x[0][0]==='r')?0:1)-((y[0][0]==='r')?0:1)||x[1]-y[1]).map(x=>x[0])}
 function vCls(){const s=D.sessions.find(x=>x.id===D.ui.sid);if(s)return vEdit(s);
