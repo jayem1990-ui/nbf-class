@@ -252,6 +252,7 @@ function importSheet(j){const nz=s=>String(s||'').replace(/[\s·,.\/()]/g,''),AL
 function totCard(){const n=D.members.filter(m=>!(num(m.total)>0)).length;if(!n)return '';
   return `<div class="card" style="border:1.5px solid #f0c36d"><div class="nm">🧮 등록 횟수가 빈 회원 ${n}명</div><div class="note">등록 횟수를 넣어야 남은 횟수 · 재등록 알림 · 소진 표시(🔴🟠)가 켜져요.</div><button class="btn w" style="margin-top:8px" data-act="totOpen">한 화면에서 한꺼번에 넣기</button></div>`}
 Object.assign(PRO_ACT,{
+  hwCopy(){const s=curS();if(!s)return;const a=sessAsc(s.mid),i=a.findIndex(x=>x.id===s.id),p=i>0?a[i-1]:null;if(!p||!(p.hw||[]).length)return;s.hw=JSON.parse(JSON.stringify(p.hw));if(!s.hwf)s.hwf=p.hwf||'';save();render();toast('지난 과제 '+s.hw.length+'개를 그대로 넣었어요')},
   allS(e){D.ui.allS=e.dataset.id;render()},
   totOpen(){const L=D.members.slice().sort((a,b)=>(num(a.total)>0)-(num(b.total)>0)||a.name.localeCompare(b.name,'ko'));
     openM('🧮 등록 횟수 넣기',()=>`<div class="note">이번 등록권의 총 횟수를 넣어 주세요 (예: 24). 재등록했다면 이전 횟수까지 합친 누적 횟수로 넣어요. 진행 횟수는 앱 기록 기준이에요.</div>

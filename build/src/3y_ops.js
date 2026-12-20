@@ -21,7 +21,7 @@ function monthCard(){const k=curMon(),cur=k===today().slice(0,7),S=D.sessions.fi
   const ren=[].concat(...D.members.map(m=>{const c=cm(m);if(c){const ps=c.passes.slice().sort((a,b)=>a.date.localeCompare(b.date));return ps.slice(1).filter(p=>p.date.slice(0,7)===k)}return (m.renew||[]).filter(x=>(x.date||'').slice(0,7)===k)})).length;
   const pend=D.members.filter(m=>remain(m)!=null&&remain(m)<=0).length,wait=D.members.filter(m=>{const r=remain(m);return r!=null&&r>0&&r<=8}).length;
   const pre=avg(S.map(s=>num(s.pre)).filter(x=>x!=null)),post=avg(S.map(s=>num(s.post)).filter(x=>x!=null)),vols=S.reduce((t,s)=>t+sessVol(s),0);
-  const hws=S.map(s=>s.hwd).filter(Boolean),hw=hws.length?hws.reduce((t,x)=>t+(x[0]==='✔'?1:x[0]==='△'?.5:0),0)/hws.length:null;
+  const hws=S.map(s=>s.hwd).filter(Boolean),hw=hws.length>=3?hws.reduce((t,x)=>t+(x[0]==='✔'?1:x[0]==='△'?.5:0),0)/hws.length:null;
   const gone=cur?D.members.filter(m=>{const l=sessOf(m.id)[0];return l&&daysSince(l.date)>=14}).length:null;
   return `<div class="row" style="margin:18px 2px 8px"><h3 class="grow" style="margin:0">📊 월간 숫자</h3><button class="mini" data-act="monGo" data-d="-1">‹</button><b>${k.replace('-','.')}</b><button class="mini" data-act="monGo" data-d="1">›</button></div>
   <div class="card">${kv('수업 횟수',S.length+'회')}${kv('수업한 회원',act+'명')}${kv('신규 회원 (목표 5명)',`${nw}명 <span class="${nw>=5?'up':'sub'}">${nw>=5?'✅ 달성':'목표까지 '+(5-nw)+'명'}</span>`)}${kv('재등록 완료',ren+'건')}
