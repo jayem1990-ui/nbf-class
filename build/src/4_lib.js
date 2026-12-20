@@ -133,7 +133,7 @@ const A={
   wipe(){if(!confirm('이 기기의 회원·수업 기록·사진을 모두 지울까요? 백업이 없으면 되돌릴 수 없어요.'))return;if(!confirm('정말 지울까요?'))return;const db=D.db,st=(D.cfg||{}).syncToken||'';D=blank();D.db=db;D.cfg.syncToken=st;D.ui.tab='set';IDB.clear().catch(()=>{});render();toast('모두 지웠어요.')},
   pinSave(){const el=$('#pinset');const p=String(el?el.value:'').replace(/\D/g,'');D.cfg=D.cfg||{};D.cfg.pin=p;save();render();toast(p?'앱 잠금 PIN을 저장했어요.':'앱 잠금을 껐어요.')}
 };
-Object.assign(A,SYNC_ACT,OPS_ACT,CENTER_ACT,MORE_ACT,PRO_ACT,PLUS_ACT);
+Object.assign(A,SYNC_ACT,OPS_ACT,CENTER_ACT,MORE_ACT,PRO_ACT,PLUS_ACT,PLAN_ACT);
 const C={
   selMem(t){D.ui.mid=t.value;render()},selRt(t){D.ui.rt=t.value;render()},lexSel(t){D.ui.lex=t.value;render()},
   chRt(t){const s=curS();if(s.items.length&&!confirm('루틴을 바꾸면 지금 적은 운동 목록이 새 루틴으로 바뀌어요. 바꿀까요?')){render();return}applyRt(s,t.value);render()},

@@ -50,7 +50,7 @@ function pairHTML(){if(!cHas())return '<div class="note">먼저 “지금 가져
   return `<div class="note">이름이 같으면 미리 골라 놨어요. 맞는지 확인하고 <b>저장</b>을 눌러 주세요. 연결해도 수업노트 기록은 바뀌지 않아요.</div><div class="card">${rows||'<div class="note">수업노트에 회원이 없어요.</div>'}</div><button class="btn w" data-act="cPairSave">저장</button>
    ${only.length?`<div class="card"><div class="nm">센터 앱에만 있는 진행 중 회원 <span class="sub">${only.length}명</span></div>${only.map(x=>`<div class="li" style="cursor:default"><div class="grow"><div class="nm">${h(x.name)}</div><div class="sub">남은 ${x.rem}회</div></div><button class="mini" data-act="cAdd" data-cid="${h(x.cid)}">수업노트에 추가</button></div>`).join('')}</div>`:''}`}
 // 오늘 수업 예정 (수업 시작 카드에서 빠르게 고르기)
-function todayLessons(){if(!cHas()||!CC.bk)return '';const t=today(),L=CC.bk.filter(l=>l.date===t).sort((a,b)=>a.start.localeCompare(b.start));if(!L.length)return '';
+function todayLessons(){return '';if(!cHas()||!CC.bk)return '';const t=today(),L=CC.bk.filter(l=>l.date===t).sort((a,b)=>a.start.localeCompare(b.start));if(!L.length)return '';
   const items=[];L.forEach(l=>l.cids.forEach(c=>{const m=D.members.find(x=>x.cid===c),x=CC.mem.find(y=>y.cid===c);if(x)items.push(m?`<button class="mini" data-act="cPick" data-id="${m.id}">${h(l.start)} ${h(m.name)}</button><button class="mini" data-act="brief" data-id="${m.id}">⚡</button>`:`<span class="tag">${h(l.start)} ${h(x.name)} (짝 안 맞음)</span>`)}));
   return items.length?`<div class="note" style="margin-top:8px">📅 오늘 센터 앱 수업 예정 (이름=선택, ⚡=브리핑)<br>${items.join(' ')}</div>`:''}
 const CENTER_ACT={

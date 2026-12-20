@@ -21,7 +21,7 @@ function bkAlert(o){if(!D.sessions.length)return;let t=+localStorage.getItem(BK)
 // 3) 재등록 상담용 성과 이미지 (카톡으로 보내는 한 장)
 function wrapTxt(c,t,x,y,w,lh){let line='',yy=y;for(const ch of String(t)){const s=line+ch;if(c.measureText(s).width>w&&line){c.fillText(line,x,yy);line=ch;yy+=lh}else line=s}if(line){c.fillText(line,x,yy);yy+=lh}return yy}
 function drawCover(c,im,x,y,w,h){const r=Math.max(w/im.width,h/im.height),sw=w/r,sh=h/r;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,x,y,w,h);c.restore()}
-function drawPair(c,y,pair){c.fillStyle='#222';c.font='bold 40px sans-serif';c.fillText('자세 사진 변화',70,y);y+=30;[[pair.a,pair.la,60],[pair.b,pair.lb,550]].forEach(p=>{c.fillStyle='#53707f';c.fillRect(p[2],y,470,52);c.fillStyle='#fff';c.font='bold 28px sans-serif';c.textAlign='center';c.fillText(p[1],p[2]+235,y+36);c.textAlign='left';drawCover(c,p[0],p[2],y+52,470,560)});return y+632}
+function drawPair(c,y,pair){c.fillStyle='#222';c.font='bold 40px sans-serif';c.fillText('자세 사진 변화',70,y);y+=30;[[pair.a,pair.la,60],[pair.b,pair.lb,550]].forEach(p=>{c.fillStyle='#53707f';c.fillRect(p[2],y,470,52);c.fillStyle='#fff';c.font='bold 28px sans-serif';c.textAlign='center';c.fillText(p[1],p[2]+235,y+36);c.textAlign='left';drawCover(c,p[0],p[2],y+52,470,560);if(G&&G.guide)drawGuide(c,p[2],y+52,470,560,G.guide)});return y+632}
 // 사진 목록(상담카드·재평가·수업 사진) — 올린 시각 순
 const phT=id=>{const n=parseInt(String(id).slice(2,-4),36);return isFinite(n)&&n>1e12?n:0};
 function mPhotos(m){const L=[],ph=m.ph||{card:[],rv:[]};
@@ -104,7 +104,7 @@ async function showImg(){const m=mem(G.mid);if(!m)return;const L=mPhotos(m),can=
    ${G.nx?`<div class="fld" style="margin-top:8px"><label>예고할 루틴</label><select class="gnx">${rts.map(n=>`<option value="${h(n)}"${n===G.nx?' selected':''}>${h(n)}</option>`).join('')}</select></div>`:''}
    ${(G.wk||G.nx)?`<div class="note" style="margin-top:8px">운동표에 넣을 구간</div><div class="row" style="flex-wrap:wrap">${IMGSECS.map(sb).join('')}</div>`:''}
    <div class="note" style="margin-top:8px">보기 방식</div><div class="row" style="flex-wrap:wrap">${tb('split','나눠서 보내기')}${tb('big','글자 크게 (설명 줄임)')}</div>
-   ${can&&G.ph?`<button class="btn o w" style="margin-top:8px" data-act="baOpen" data-id="${m.id}">전후 사진 다시 고르기</button>`:''}${!can&&L.length>=2&&consentNo(m)?'<div class="note">상담카드의 사진 촬영 동의가 “아니오”라 사진은 넣지 않았어요.</div>':''}
+   ${can&&G.ph?`<button class="btn o w" style="margin-top:8px" data-act="gGuide">📐 ${GUIDE_LAB[G.guide||'']} (누르면 바뀌어요)</button><button class="btn o w" style="margin-top:8px" data-act="baOpen" data-id="${m.id}">전후 사진 다시 고르기</button>`:''}${!can&&L.length>=2&&consentNo(m)?'<div class="note">상담카드의 사진 촬영 동의가 “아니오”라 사진은 넣지 않았어요.</div>':''}
    <div class="row" style="margin-top:10px"><button class="btn grow" data-act="repShare">카톡 등으로 보내기</button><button class="btn o grow" data-act="repSave">이미지 저장</button></div>
    ${G.wk?`<button class="btn s o w" style="margin-top:8px" data-act="sentMark">📨 다른 방법으로 보냈어요 (보냄 표시)</button>`:''}<div class="note">보내기 전에 내용을 한 번 확인해 주세요. 기록된 내용만 담았어요.</div>`)}
 const newG=(m,o)=>Object.assign({mid:m.id,sum:false,ph:false,wk:'',nx:'',secs:{},split:false,big:false,a:null,b:null},o);
@@ -139,13 +139,13 @@ const MORE_ACT={
     A.repSave();toast('이 기기에서는 바로 보내기가 안 돼서 이미지로 저장했어요.')},
   lessImg(b){const m=mem(b.dataset.id),s=D.sessions.find(x=>x.id===b.dataset.sid);if(!m||!s)return;G=newG(m,{wk:s.id,sp:!!(s.ph||[]).length&&!consentNo(m)});showImg()},
   baOpen(b){const m=mem(b.dataset.id);if(!m)return;if(consentNo(m)){toast('상담카드의 사진 촬영 동의가 “아니오”예요. 동의를 받은 뒤에 만들어 주세요.');return}
-    const L0=mPhotos(m);REPST={id:m.id,L:L0,b:0,a:Math.max(0,L0.length-1),pick:'b'};
+    const L0=mPhotos(m),pv=REPST&&REPST.id===m.id?REPST:null;REPST={id:m.id,L:L0,b:pv?pv.b:0,a:pv?pv.a:Math.max(0,L0.length-1),pick:'b'};
     openM('📸 전후 사진 고르기 · '+m.name,()=>{const L=REPST.L=mPhotos(m),R=REPST;if(R.b>=L.length)R.b=0;if(R.a>=L.length)R.a=Math.max(0,L.length-1);
       const slot=(k,t)=>`<div data-act="baSlot" data-k="${k}" style="border:3px solid ${R.pick===k?'#e24840':'transparent'};border-radius:12px;padding:3px;cursor:pointer"><label>${t}</label><div class="ph" style="aspect-ratio:3/4">${L[R[k]]?`<img data-ph="${h(L[R[k]].id)}" alt="">`:''}</div><div class="sub" style="text-align:center">${L[R[k]]?h(L[R[k]].lab):'사진 없음'}</div></div>`;
       return `<div class="grid g2">${slot('b','BEFORE')}${slot('a','AFTER')}</div><div class="note" style="margin-top:8px">아래 사진첩에서 <b>${R.pick==='b'?'BEFORE':'AFTER'}</b>로 쓸 사진을 눌러요. (위 칸을 누르면 바꿀 칸이 바뀌어요)</div>
        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:46vh;overflow:auto">${L.map((p,i)=>`<div class="ph" data-act="baPick" data-i="${i}" style="aspect-ratio:3/4;outline:${i===R.b?'3px solid #53707f':i===R.a?'3px solid #e24840':'none'};outline-offset:-3px"><img data-ph="${h(p.id)}" alt=""><span style="position:absolute;left:0;right:0;bottom:0;background:#0007;color:#fff;font-size:11px;text-align:center;padding:2px">${h(p.lab.replace(/^\d{4}\./,''))}${i===R.b?' · B':i===R.a?' · A':''}</span></div>`).join('')||'<div class="note">아직 사진이 없어요.</div>'}</div>
        <button class="btn o w" style="margin-top:8px" data-act="phAdd" data-t="r:${m.id}">📁 사진첩·카메라에서 사진 추가</button><div class="note">추가한 사진은 이 회원의 ‘재평가 사진’으로 저장되고, 같이 동기화돼요.</div>
-       ${(cf(m).cons||'')===''?'<div class="note">⚠ 상담카드에 사진 촬영·사용 동의가 기록돼 있지 않아요. 보내기 전에 회원 동의를 꼭 확인해 주세요.</div>':''}<button class="btn w" style="margin-top:8px" data-act="baMake">이미지로 만들기</button>`})},
+       ${(cf(m).cons||'')===''?'<div class="note">⚠ 상담카드에 사진 촬영·사용 동의가 기록돼 있지 않아요. 보내기 전에 회원 동의를 꼭 확인해 주세요.</div>':''}<button class="btn o w" style="margin-top:8px" data-act="baSlide">↔ 슬라이더로 겹쳐 보기 (상담용)</button><button class="btn w" style="margin-top:8px" data-act="baMake">이미지로 만들기</button>`})},
   baSlot(b){REPST.pick=b.dataset.k;render()},
   baPick(b){const R=REPST;R[R.pick]=+b.dataset.i;R.pick=R.pick==='b'?'a':'b';render()},
   async baMake(){const m=mem((REPST||{}).id);if(!m)return;const L=REPST.L,a=L[REPST.b],b=L[REPST.a];if(!a||!b){toast('BEFORE와 AFTER 사진을 골라 주세요.');return}if(a===b){toast('서로 다른 사진을 골라 주세요.');return}

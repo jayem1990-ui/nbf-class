@@ -48,8 +48,8 @@ ck('수업노트에 추가',await E(()=>{const m=__app.D.members.find(x=>x.cid==
 await pg.click('[data-act=mclose]');
 // 홈: 오늘 수업 예정, 재등록 카드
 await pg.click('nav [data-t=cls]');T=await pg.innerText('#main');
-ck('오늘 수업 예정 버튼(연결된 회원)',/14:00 김철수/.test(T)&&/15:00 센터전용/.test(T),T.match(/오늘 센터 앱[\s\S]{0,80}/)&&T.match(/오늘 센터 앱[\s\S]{0,80}/)[0]);
-await pg.click('[data-act=cPick][data-id=m1]');ck('예정 버튼 → 회원 선택',await E(()=>__app.D.ui.mid==='m1'));
+ck('오늘 수업 일정표(연결된 회원)',/14:00\s*김철수/.test(T.replace(/\n/g,' '))&&/15:00\s*센터전용/.test(T.replace(/\n/g,' ')));
+await pg.click('[data-act=startFor][data-id=m1]');ck('일정표 ▶ 시작 → 회원 선택',await E(()=>__app.D.ui.mid==='m1'));
 // 월간: 신규/재등록 (김철수 첫 결제는 2025... hist 제외 → 이번달 첫 결제 = 신규, 이영희 이번달 두번째 = 재등록)
 const mo=await pg.innerText('#main');ck('월간 재등록 1건(이영희)',/재등록 완료\s*\n?\s*1건/.test(mo),mo.match(/재등록 완료[\s\S]{0,20}/)&&mo.match(/재등록 완료[\s\S]{0,20}/)[0]);
 // 재등록 완료 버튼: 연결 회원은 안 건드림
