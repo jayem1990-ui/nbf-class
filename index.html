@@ -314,7 +314,7 @@ function vEdit(s){const m=mem(s.mid)||{id:'',name:'(삭제된 회원)'},no=noOf(
   SECS.forEach(sec=>{const idx=s.items.map((it,ix)=>[it,ix]).filter(p=>p[0].sec===sec);
     o+=`<div class="sec"><span>${SECI[sec]} ${sec} <span class="sub">${idx.length}종목</span></span>${sec==='본운동'?'<button class="btn s o" data-act="fillAll">지난 값 모두 채우기</button>':sec==='홈과제'?'':'<button class="btn s o" data-act="doneAll" data-sec="'+sec+'">모두 ✔</button>'}<button class="btn s o" data-act="add" data-sec="${sec}">+ 추가</button></div>`+(idx.length?idx.map(p=>itCard(s,m,p[0],p[1])).join(''):'<div class="note">운동을 추가해 주세요.</div>');
     if(sec==='본운동'){const v=sessVol(s),r=sessRir(s);o+=`<div class="card" id="tot"><div class="row"><div class="grow"><div class="sub">Total Volume</div><div class="big">${fmt(v,0)}</div></div><div class="grow"><div class="sub">평균 RIR</div><div class="big">${r==null?'-':fmt(r)}</div></div></div></div>`}});
-  o+=`<div class="sec" id="es_hw"><span>🏠 이번 홈 과제</span>${prevHw.length&&!s.hw.length?`<button class="btn s o" data-act="hwCopy">지난 과제 그대로</button>`:''}<button class="btn s o" data-act="add" data-sec="홈과제">+ 추가</button></div><div class="card">${fld('과제 빈도',pick(s,'hwf',HWF))}
+  o+=`<div class="sec" id="es_hw"><span>🏠 이번 홈 과제</span>${prevHw.length&&!s.hw.length?`<button class="btn s o" data-act="hwCopy">지난 과제 그대로</button>`:''}<button class="btn s o" data-act="add" data-sec="홈과제">+ 추가</button></div><div class="card">${hwFavHtml(s)}${fld('과제 빈도',pick(s,'hwf',HWF))}
    ${(s.hw||[]).map((x,i)=>`<div style="border-top:1px solid var(--ln);padding-top:8px;margin-top:8px"><div class="row"><div class="grow"><span class="nm">${h(x.n)}</span> <span class="sub">${h(x.p)}</span></div><button class="mini d" data-act="hwDel" data-i="${i}">삭제</button></div>
      ${qkOn()?`<div style="margin-top:6px">${qkSub(x,0)}</div>`:`<div class="grid g3" style="margin-top:6px">${fld('SET',sel(x,'set',[1,2,3,4,5,6],'-',{nore:1}))}${fld('시간',sel(x,'t',['30s','60s','90s','120s','150s','180s'],'-',{nore:1}))}${fld('횟수',sel(x,'reps',[5,8,10,12,15,20],'-',{nore:1}))}</div>`}${fld('방법·큐잉 (고쳐 써도 돼요)',txa(x,'cue'))}</div>`).join('')||'<div class="note">과제 운동을 추가하면 회원 메시지에 함께 들어가요.</div>'}</div>
   <div class="sec" id="es_ph"><span>📷 사진 <span class="sub">${(s.ph||[]).length}/12</span></span><button class="btn s o" data-act="phAdd" data-t="s:${s.id}">+ 사진</button></div><div class="card">${(s.ph||[]).length?`<div class="phs">${s.ph.map(id=>phImg(id,'s:'+s.id)).join('')}</div>`:'<div class="note">자세·동작 사진을 12장까지 남길 수 있어요.</div>'}</div>
@@ -359,7 +359,7 @@ const rv=m=>{m.reval=m.reval&&m.reval.cols?m.reval:{cols:[],m0:{},gi:'',gt:'',me
 const mph=m=>m.ph||(m.ph={card:[],rv:[]});
 function vMem(){const m=mem(D.ui.mview);if(m)return vMemD(m);
   $('#main').innerHTML=`<div class="row" style="margin-bottom:10px"><h2 class="grow" style="margin:0">회원 ${D.members.length}명</h2><button class="btn s o" data-act="consultOpen">🆕 상담 노트</button><button class="btn s" data-act="memNew">+ 회원 등록</button></div>
-  ${totCard()}${D.members.length>5?memBar():''}<div class="card">${D.members.length?memSorted().map(m=>{const n=sessAsc(m.id).length,r=remain(m),t=tg(m);return `<div class="li" data-act="memOpen" data-id="${m.id}"><div class="grow"><div class="nm">${stDot(m)}${h(m.name)} <span class="sub">${h(m.goal||'')}</span></div><div class="sub">${n}회 진행${r!=null?' · 남은 '+r+'회':''}</div><div>${t.c.map(x=>`<span class="tag r">🚫 ${h(x)}</span>`).join('')}${t.b.map(x=>`<span class="tag">${h(x)}</span>`).join('')}</div></div><span class="sub">›</span></div>`}).join('')+'<div class="note">🔴 횟수 소진 · 🟠 남은 4회 이하 · 🔶 2주 이상 미방문</div>':'<div class="empty">회원을 등록하면 상담카드·수업 기록·리포트를 회원별로 관리할 수 있어요.</div>'}</div>`}
+  ${totCard()}${D.members.length>5?memBar():''}<div class="card">${D.members.length?memSorted().filter(m=>!D.ui.mact||!isLost(m)).map(m=>{const n=sessAsc(m.id).length,r=remain(m),t=tg(m);return `<div class="li" data-act="memOpen" data-id="${m.id}"><div class="grow"><div class="nm">${stDot(m)}${h(m.name)} <span class="sub">${h(m.goal||'')}</span>${isLost(m)?' <span class="tag">재등록 안 함</span>':''}</div><div class="sub">${n}회 진행${r!=null?' · 남은 '+r+'회':''}</div><div>${t.c.map(x=>`<span class="tag r">🚫 ${h(x)}</span>`).join('')}${t.b.map(x=>`<span class="tag">${h(x)}</span>`).join('')}</div></div><span class="sub">›</span></div>`}).join('')+'<div class="note">🔴 횟수 소진 · 🟠 남은 4회 이하 · 🔶 2주 이상 미방문</div>':'<div class="empty">회원을 등록하면 상담카드·수업 기록·리포트를 회원별로 관리할 수 있어요.</div>'}</div>`}
 function tagBox(m){const t=tg(m),L=DB().lists;return `<label>체형 태그 <span class="sub">(상담카드에서 자동 감지 + 직접 추가)</span></label>${tgl(m,'body',bodyTags(),'',t.ab)}<label style="margin-top:10px">주의 대상</label>${tgl(m,'caut',L.caut,'red',t.ac)}`}
 function top3Html(m){const t=tg(m);if(!t.b.length&&!t.c.length)return '<div class="note">상담카드를 채우거나 태그를 직접 고르면 회원에게 맞는 루틴을 추천해 드려요.</div>';
   const rk=rtRank(m);return rk.slice(0,3).map((r,i)=>`<div class="li" data-act="rtOpen" data-n="${h(r.name)}"><div class="grow"><div class="nm">${i+1}. ${h(r.name)} <span class="sub">${r.score}점</span></div><div class="sub">체형 맞춤 ${r.fit} · 주의 ${r.hit} · 본운동 ${r.n}종</div><div class="sub">${h(r.memo)}</div></div><span class="sub">›</span></div>`).join('')+
@@ -849,7 +849,7 @@ function memSorted(){const q=(D.ui.mq||'').trim().toLowerCase(),k=D.ui.msort||''
   if(k==='remain')L=L.slice().sort((a,b)=>rv(a)-rv(b));else if(k==='recent')L=L.slice().sort((a,b)=>last(b).localeCompare(last(a)));else if(k==='old')L=L.slice().sort((a,b)=>(last(a)||'9').localeCompare(last(b)||'9'));else if(k==='name')L=L.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko'));
   return L}
 function memBar(){const k=D.ui.msort||'',b=(v,t)=>`<button class="chip ${k===v?'on':''}" data-act="mSort" data-v="${v}">${t}</button>`;
-  return `<div class="card"><input placeholder="🔎 회원 이름 검색" value="${h(D.ui.mq||'')}" data-inp="memq"><div class="chips" style="margin-top:8px">${b('','등록순')}${b('name','이름순')}${b('remain','남은 횟수 적은 순')}${b('recent','최근 수업 순')}${b('old','오래 안 온 순')}</div></div>`}
+  return `<div class="card"><input placeholder="🔎 회원 이름 검색" value="${h(D.ui.mq||'')}" data-inp="memq"><div class="chips" style="margin-top:8px">${b('','등록순')}${b('name','이름순')}${b('remain','남은 횟수 적은 순')}${b('recent','최근 수업 순')}${b('old','오래 안 온 순')}<button class="chip ${D.ui.mact?'on':''}" data-act="mAct">재등록 안 함 숨기기</button></div></div>`}
 PRO_ACT.mSort=function(b){D.ui.msort=b.dataset.v;render()};
 // 재등록 상담: 다음 12주 계획 (통증 관리 → 가동성 → 안정화 → 강화 → 목표 운동)
 const STG=[['통증 관리·움직임 회복','불편한 동작을 줄이고 통증 없는 범위에서 움직이기 · 호흡·릴리즈·가벼운 활성화'],
@@ -1156,6 +1156,15 @@ function drawCase(m){const P=report(m),T=tg(m).b.slice(0,3),cv=document.createEl
   c.fillStyle='#888';c.font='24px sans-serif';wrapTxt(c,'※ 회원 동의 후 공개한 개인 기록이에요. 같은 결과를 보장하지 않으며 의학적 진단·치료를 대신하지 않아요.',70,1268,940,34);return cv}
 PRO_ACT.caseImg=function(b){const m=mem(b.dataset.id);if(!m)return;const cv=drawCase(m);REPIMG={name:'사례',fn:'사례카드',cvs:[cv],sid:''};
   openM('📷 인스타 사례 카드',()=>`<img src="${cv.toDataURL('image/png')}" style="width:100%;border-radius:10px"><div class="row" style="margin-top:6px"><button class="btn grow" data-act="repShare">이미지 보내기</button><button class="btn o grow" data-act="repSave">이미지 저장</button></div><div class="note">이름은 들어가지 않아요. 올리기 전에 회원님 동의를 꼭 받아 주세요.</div>`)};
+
+PRO_ACT.mAct=function(){D.ui.mact=!D.ui.mact;render()};
+
+// 자주 낸 홈 과제 칩: 이 회원 → 센터 전체 순으로 많이 낸 과제 8개 (최근 값 그대로)
+function hwFav(mid){const c={},last={};sessAsc(mid).concat(D.sessions).forEach((s,ix)=>(s.hw||[]).forEach(x=>{if(!x.n)return;c[x.n]=(c[x.n]||0)+(s.mid===mid?100:1);last[x.n]=x}));
+  return Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,8).map(n=>last[n])}
+function hwFavHtml(s){const have=new Set((s.hw||[]).map(x=>x.n)),L=hwFav(s.mid).filter(x=>!have.has(x.n));if(!L.length)return '';
+  return `<div style="margin-bottom:8px"><label>자주 낸 과제 <span class="sub">(누르면 바로 추가)</span></label><div class="chips">${L.map(x=>`<button class="chip" data-act="hwFavAdd" data-n="${h(x.n)}">+ ${h(x.n)}</button>`).join('')}</div></div>`}
+PRO_ACT.hwFavAdd=function(b){const s=curS();if(!s)return;const x=hwFav(s.mid).find(y=>y.n===b.dataset.n);if(!x)return;(s.hw=s.hw||[]).push(Object.assign({},x));save();render()};
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
