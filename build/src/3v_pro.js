@@ -513,7 +513,11 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-20q',NEWS=[
+const NEWS_V='2026-12-20r',NEWS=[
+ ['🧾 오늘 수업 마무리','수업 탭에 오늘 수업 중 빠진 기록(통증·KG·좋았던 점·과제)을 모아 보여줘요'],
+ ['🧮 남은 횟수 고치기','마이너스 회원은 회원 화면 맨 위에서 ‘실제로 남은 횟수’만 넣고 저장'],
+ ['📅 미래 날짜','알림 누르면 오늘·어제로 한 번에 고치기'],
+ ['🎓 졸업','목표 바에 졸업 D-day · 앱 기록 연속일 🔥 · 월간 숫자에 앱 직접 입력 비율 · 동기화 2일 끊기면 알림'],
  ['🎓 시트 졸업','수업 탭 목표 바에 졸업 진행(n/12) · 앱에 직접 입력한 수업만 셈 · 마이너스·등록 횟수·날짜 정리 항목 · 시트 사진 저장 체크'],
  ['💾 백업 점검','설정 → 시트 졸업 점검 → 백업 파일을 복원하지 않고 열어서 개수 확인'],
  ['📅 미래 날짜','내일 이후 날짜로 저장된 수업 알림'],
@@ -838,7 +842,7 @@ const lastCall=m=>{const a=m.calls||[];return a.length?a.map(c=>c.date).sort().p
 function noCallList(){return D.members.filter(m=>!isLost(m)&&!isHold(m)&&(lastD(m)??99)<=21&&sessAsc(m.id).length>=4).filter(m=>{const c=lastCall(m);return !c||daysSince(c)>30}).map(m=>({m}))}
 
 // 🎓 시트 졸업 점검 보강: 앱에 직접 입력한 수업만 세기 + 데이터 정리 항목(마이너스·날짜·미래 날짜·등록 횟수)
-const futSess=()=>D.sessions.filter(s=>s.date>today()&&mem(s.mid));
+const futSess=()=>D.sessions.filter(s=>s.date>today()&&mem(s.mid)&&!s.fok);
 const appSess=d=>D.sessions.filter(s=>s.src!=='sheet'&&daysSince(s.date)>=0&&daysSince(s.date)<=d);
 {const _g=gradAuto;gradAuto=function(){const A=_g.apply(this,arguments),R=appSess(14),days=new Set(R.map(s=>s.date)).size;
   A[1]=[days>=6,`최근 14일 앱에 직접 입력한 수업 ${R.length}회 · ${days}일 (6일 이상이면 통과 · 시트에서 가져온 기록은 빼고 셈)`,'이제 수업은 앱에만 입력하세요'];
@@ -848,9 +852,9 @@ const appSess=d=>D.sessions.filter(s=>s.src!=='sheet'&&daysSince(s.date)>=0&&day
   A.push([od===0&&fu===0,(od||fu)?`날짜 확인 필요 ${od}건${fu?` · 미래 날짜 수업 ${fu}건`:''}`:'수업 날짜 이상 없음','🔔 알림 ‘날짜 확인’에서 고치기']);
   return A}}
 function gradLeft(){const g=gradData(),A=gradAuto(),st=g.start,dd=st?Math.floor((Date.now()-new Date(st+'T00:00:00'))/864e5):null;return A.filter(x=>!x[0]).length+(dd!=null&&dd>=14?0:1)+GRAD_MAN.filter(x=>!g.chk[x[0]]).length}
-function gradLine(){const n=gradLeft(),tot=gradAuto().length+1+GRAD_MAN.length;return `<div class="sub" style="margin-top:4px;cursor:pointer" data-act="gradGo">🎓 시트 졸업 ${tot-n}/${tot}${n?' · 남은 '+n+'개 (눌러서 보기)':' ✅ 졸업 가능'}</div>`}
+function gradLine(){const n=gradLeft(),tot=gradAuto().length+1+GRAD_MAN.length;const sk=appStreak();return `<div class="sub" style="margin-top:4px;cursor:pointer" data-act="gradGo">🎓 시트 졸업 ${tot-n}/${tot}${gradDday()}${n?' · 남은 '+n+'개 (눌러서 보기)':' ✅ 졸업 가능'}${sk>=2?` · 앱 기록 ${sk}일 연속 🔥`:''}</div>`}
 PRO_ACT.gradGo=function(){D.ui.tab='set';render();setTimeout(()=>{const e=[...document.querySelectorAll('.nm')].find(x=>x.textContent.includes('구글 시트 졸업 점검'));if(e)e.scrollIntoView({block:'start'})},50)};
-function futAlert(o){const L=futSess();if(L.length)o.push(['y',`📅 미래 날짜로 저장된 수업 ${L.length}건 · ${L.slice(0,3).map(s=>(mem(s.mid)||{}).name+' '+md(s.date)).join(', ')} → 날짜 확인`,L[0].mid])}
+function futAlert(o){const L=futSess();if(L.length)o.push(['y',`📅 미래 날짜로 저장된 수업 ${L.length}건 · ${L.slice(0,3).map(s=>(mem(s.mid)||{}).name+' '+md(s.date)).join(', ')} → 날짜 확인 (눌러서 고치기)`,'','fut:'])}
 // 💾 백업 파일 점검: 복원하지 않고 파일만 열어서 회원·수업·사진 수가 지금과 같은지 확인
 document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='bkchk'||!t.files||!t.files[0])return;const r=new FileReader();r.onload=()=>{let j=null;try{j=JSON.parse(r.result)}catch(x){}
   if(!j||!Array.isArray(j.members)||!Array.isArray(j.sessions)){openM('💾 백업 파일 점검',()=>'<div class="bx r">수업노트 백업 파일이 아니거나 망가진 파일이에요. 설정 → [백업 파일 받기]로 새로 받아 주세요.</div>');return}
@@ -858,3 +862,25 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='bkchk'||!
   openM('💾 백업 파일 점검',()=>`<div class="bx ${ok?'g':'y'}">${ok?'✅ 이 백업 파일로 지금 기록을 그대로 되살릴 수 있어요.':'⚠ 지금 기록과 개수가 달라요. 최근 기록이 빠진 예전 파일일 수 있어요. 새로 받아 두세요.'}</div>${kv('받은 날',h((j.at||'').slice(0,10)||'-'))}${kv('회원',j.members.length+'명 (지금 '+cur[0]+'명)')}${kv('수업 기록',j.sessions.length+'회 (지금 '+cur[1]+'회)')}${kv('사진',ph+'장')}${kv('운동DB',((j.db||{}).ex||[]).length+'개')}<div class="note">복원은 하지 않았어요. 파일을 열어 보기만 했어요.</div>${ok?'<button class="btn w" style="margin-top:8px" data-act="bkOk">확인했어요 (졸업 점검에 체크)</button>':''}`)};r.readAsText(t.files[0])});
 PRO_ACT.bkChk=function(){const i=$('#bkchk');if(i){i.value='';i.click()}};
 PRO_ACT.bkOk=function(){const g=gradData();g.chk.rst=true;save();closeM();render();toast('졸업 점검에 체크했어요')};
+
+// 📅 미래 날짜 수업 고치기: 오늘·어제로 한 번에 · 맞으면 [예정 수업이에요]
+function futFix(){openM('📅 미래 날짜로 저장된 수업',()=>{const L=futSess().filter(s=>!s.fok);if(!L.length)return '<div class="empty">미래 날짜 수업이 없어요 👍</div>';return `<div class="note">수업 기록은 보통 수업한 날짜로 저장해요. 날짜를 잘못 고르셨다면 고쳐 주세요.</div>`+L.map(s=>{const m=mem(s.mid)||{name:'?'};return `<div class="card" style="margin-top:8px"><div class="nm">${h(m.name)} <span class="sub">${md(s.date)} · ${h(exSum(s))}</span></div><div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap"><button class="mini" data-act="futTo" data-id="${s.id}" data-d="0">오늘(${md(today())})로</button><button class="mini" data-act="futTo" data-id="${s.id}" data-d="-1">어제(${md(addDays(today(),-1))})로</button><button class="mini o" data-act="futOk" data-id="${s.id}">맞아요 (미리 만든 수업)</button></div></div>`}).join('')})}
+Object.assign(PRO_ACT,{
+  futTo(b){const s=D.sessions.find(x=>x.id===b.dataset.id);if(!s)return;s.date=addDays(today(),+b.dataset.d);save();futFix();render();toast(md(s.date)+'로 바꿨어요')},
+  futOk(b){const s=D.sessions.find(x=>x.id===b.dataset.id);if(!s)return;s.fok=1;save();futFix();render()}});
+(()=>{const f=PRO_ACT.alGrp;PRO_ACT.alGrp=function(e){const k=e&&e.dataset&&e.dataset.k||'';if(k==='fut:')return futFix();return f.apply(this,arguments)}})();
+
+// 🧾 오늘 수업 마무리: 오늘 수업 중 빠진 기록(통증·KG·좋았던 점·과제) 모아 보기
+function todayDone(){const L=D.sessions.filter(s=>s.date===today()&&mem(s.mid)&&s.items.length).map(s=>({s,miss:missingOf(s)}));if(!L.length)return '';const bad=L.filter(x=>x.miss.length);
+  return `<div class="card"><div class="nm">🧾 오늘 수업 마무리 <span class="sub">${L.length}건 · ${bad.length?'빠진 기록 '+bad.length+'건':'✅ 모두 채움'}</span></div>${bad.map(x=>`<div class="li" data-act="open" data-id="${x.s.id}"><div class="grow"><div class="nm" style="font-size:14px">${h(mem(x.s.mid).name)}</div><div class="sub">${h(x.miss.slice(0,3).join(' · '))}${x.miss.length>3?' 외 '+(x.miss.length-3):''}</div></div><span class="sub">›</span></div>`).join('')}${bad.length?'<div class="note">퇴근 전에 한 번만 채우면 리포트·재등록 상담 숫자가 정확해져요.</div>':''}</div>`}
+
+// 🎓 앱 입력 연속일 + 졸업 D-day
+function appStreak(){const ds=new Set(D.sessions.filter(s=>s.src!=='sheet').map(s=>s.date));let n=0,d=today();if(!ds.has(d))d=addDays(d,-1);for(let i=0;i<60;i++){if(ds.has(d)){n++;d=addDays(d,-1)}else{const p=addDays(d,-1);if(ds.has(p)&&new Date(d).getDay()===0){d=p;continue}break}}return n}
+function gradDday(){const st=gradData().start;if(!st)return '';const left=14-Math.floor(daysSince(st));return left>0?` · 졸업까지 D-${left}`:''}
+// ☁ 동기화 성공 시각 기록 → 2일 넘게 실패하면 알림 (폰 분실 대비)
+{const _s=setSync;setSync=function(m){try{if(String(m).startsWith('☁ 동기화됨'))localStorage.setItem('nbfc_lastsync',String(Date.now()))}catch(e){}return _s.apply(this,arguments)}}
+function syncAlert(o){try{if(!syncOn())return;const t=+localStorage.getItem('nbfc_lastsync')||0;if(!t){localStorage.setItem('nbfc_lastsync',String(Date.now()));return}const d=Math.floor((Date.now()-t)/864e5);if(d>=2)o.push(['r',`☁ 드라이브 동기화가 ${d}일째 안 됐어요 → 인터넷 연결 확인 후 설정 → PC·핸드폰 연동에서 [지금 동기화]`,''])}catch(e){}}
+// 🧮 회원 요약: 남은 횟수 마이너스면 바로 고치는 칸
+function negBox(m){const r=remain(m);if(cm(m)||r==null||r>=0)return '';return `<div class="bx r" style="margin-bottom:8px">🧮 등록 ${h(m.total)}회인데 벌써 ${sessAsc(m.id).length}회 진행해서 남은 횟수가 ${r}회로 나와요. 등록권 크기(10·20·30회권)를 넣으신 것 같아요.<div class="row" style="margin-top:6px;gap:6px;align-items:center"><span class="sub" style="white-space:nowrap">실제로 남은 횟수</span><input type="number" inputmode="numeric" placeholder="예: 3" data-neg="${m.id}" style="max-width:90px"><button class="mini" data-act="negSave" data-id="${m.id}">저장</button></div></div>`}
+PRO_ACT.negSave=function(b){const m=mem(b.dataset.id),i=document.querySelector(`[data-neg="${b.dataset.id}"]`);if(!m||!i)return;const v=num(i.value);if(v==null||v<0){toast('남은 횟수를 숫자로 넣어 주세요');return}m.total=String(sessAsc(m.id).length+v);save();render();toast(`남은 ${v}회로 고쳤어요 (등록 ${m.total}회)`)};
+function appKv(k){const S=D.sessions.filter(s=>s.date.slice(0,7)===k&&mem(s.mid)),a=S.filter(s=>s.src!=='sheet').length;return S.length?kv('📱 앱에 직접 입력',`${a}/${S.length}회`):''}
