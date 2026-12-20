@@ -262,3 +262,23 @@ Object.assign(PRO_ACT,{
     ${S.map(m=>`<div class="li" style="cursor:default"><div class="grow"><div class="nm">${h(m.name)}</div><div class="sub">${info(m)}</div></div><button class="btn s o" data-act="alGo" data-id="${m.id}" data-s="${rv?'rev':'card'}">${rv?'재평가 입력':'카드 채우기'}</button></div>`).join('')}`)},
   alGo(e){closeM();D.ui.tab='mem';D.ui.mview=e.dataset.id;D.ui.msub=e.dataset.s;D.ui.sid='';render();scrollTo(0,0)}});
 function totRem(m){const r=remain(m);if(r==null)return '';return r<0?`<span style="color:#c0392b">남은 ${r}회 — 누적 횟수로 넣어 주세요</span>`:`<span class="sub">→ 남은 ${r}회</span>`}
+/* 상담카드: 칸 버튼으로 나눠 보기 + 요약 */
+const CSL=[['sum','요약'],['q','문진'],['h','과거력'],['b','체형'],['m','동작'],['r','추천']];
+function cardRows(m){const f=cf(m),v=k=>String(f[k]==null?'':f[k]).trim(),o={q:[],h:[],b:[],m:[]},P=(g,l,k,red)=>{const x=v(k);if(x)o[g].push([l,x,red&&x==='예']);};
+  [['q0','운동 목적'],['q1','불편한 곳'],['q2','통증 양상'],['q2x','양상 메모'],['q3','통증 강도 (NRS)'],['q4','직업 · 업무'],['q5','발생 시기 · 원인'],['q6','악화 / 완화 동작'],['q7','스트레스'],['q8','식습관 · 음주 · 흡연'],['q9','수면']].forEach(([k,l])=>P('q',l,k));
+  [['p0','PAR-Q 심장질환·고혈압'],['p1','PAR-Q 흉통·어지럼'],['p2','PAR-Q 관절·뼈'],['p3','PAR-Q 임신·최근 수술']].forEach(([k,l])=>P('q',l,k,1));
+  P('q','희망 빈도 · 시간','q11');P('q','사진 동의','cons');[1,2,3,4].forEach(i=>P('q','메모 '+i,'n'+i));
+  ['병원 진단명','사고 · 낙상','시술 · 수술','치료 · 복용 약','가족력','재발 · 지속 기간','의사 소견 · 주의'].forEach((l,i)=>P('h',l,'h'+i));P('h','영상검사','h7');P('h','영상검사 내용','h7x');[1,2,3,4].forEach(i=>P('h','메모 '+i,'hn'+i));
+  BODYP.forEach((b,i)=>{const n=b.split(' (')[0],x=['정면','측면','후면'].map((d,j)=>v('b'+i+'_'+j)?d+' '+v('b'+i+'_'+j):'').filter(Boolean),mm=v('b'+i+'_m');if(x.length||mm)o.b.push([n,x.join(' · ')+(mm?(x.length?' / ':'')+mm:'')])});
+  {const x=[['흉추','b10_0'],['요추','b10_1'],['형태','b10_2']].map(([d,k])=>v(k)?d+' '+v(k):'').filter(Boolean),mm=v('b10_m');if(x.length||mm)o.b.push(['척추 측만',x.join(' · ')+(mm?' / '+mm:'')])}
+  [['후면 상지 컴플렉스','좌','우'],['한발 서기','좌','우'],['눈 감고 보행','결과','이탈'],['토마스 테스트','좌','우']].forEach((r,i)=>{const x=[[r[1],'m'+i+'_l'],[r[2],'m'+i+'_r']].map(([d,k])=>v(k)?d+' '+v(k):'').filter(Boolean),nn=v('m'+i+'_n');if(x.length||nn)o.m.push([r[0],x.join(' · ')+(nn?' / '+nn:'')])});
+  [1,2,3,4].forEach(i=>{if(v('o'+i+'_n')||v('o'+i+'_v'))o.m.push([v('o'+i+'_n')||'기타',v('o'+i+'_v')])});P('m','특이사항','note');P('m','키워드','kw');return o}
+const cSecOf=m=>(D.ui.cs||{})[m.id]||(Object.values(cf(m)).some(x=>x)?'sum':'q');
+function cardTabs(m){const o=cardRows(m),k=cSecOf(m);return `<div id="ctabs" style="position:sticky;top:0;z-index:5;background:var(--bg,#f4f5f5);padding:6px 0;margin:4px 0 2px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px">${CSL.map(([c,l])=>`<button class="chip ${k===c?'on':''}" style="padding:5px 0;font-size:13.5px;margin:0;width:100%;text-align:center;white-space:nowrap;line-height:1.25" data-act="cSec" data-k="${c}" data-id="${m.id}">${l}${o[c]&&o[c].length?`<br><span style="font-size:11px;opacity:.75">${o[c].length}칸</span>`:''}</button>`).join('')}</div>`}
+function cardSum(m){const o=cardRows(m),t=tg(m),G=[['q','문진'],['h','과거력'],['b','체형분석'],['m','동작 · 기타']],any=G.some(([k])=>o[k].length);
+  return (t.ac.length||t.ab.length?`<div class="card">${t.ac.map(x=>`<span class="tag r">🚫 ${h(x)}</span>`).join('')}${t.ab.map(x=>`<span class="tag">${h(x)}</span>`).join('')}</div>`:'')+
+   (any?G.filter(([k])=>o[k].length).map(([k,l])=>`<div class="card"><div class="row"><div class="nm grow">${l}</div><button class="btn s o" data-act="cSec" data-k="${k}" data-id="${m.id}">고치기 ›</button></div>${o[k].map(([a,b,red])=>`<div style="display:flex;gap:10px;padding:6px 0;border-top:1px solid #eee"><div class="sub" style="flex:0 0 34%">${h(a)}</div><div style="flex:1;white-space:pre-wrap;${red?'color:#c0392b;font-weight:700':''}">${h(b)}</div></div>`).join('')}</div>`).join(''):
+   `<div class="card"><div class="empty">아직 적힌 내용이 없어요. 위에서 <b>문진</b>을 눌러 채워 주세요.</div></div>`)}
+Object.assign(PRO_ACT,{cSec(e){const m=mem(e.dataset.id),k=e.dataset.k;if(!m)return;(D.ui.cs=D.ui.cs||{})[m.id]=k;
+  if(k==='sum'){render();}else{document.querySelectorAll('.csec').forEach(x=>x.style.display=x.dataset.cs===k?'':'none');document.querySelectorAll('#ctabs .chip').forEach(x=>x.classList.toggle('on',x.dataset.k===k))}
+  const sec=document.querySelector(`.csec[data-cs="${k}"]`),tb=$('#ctabs');if(sec&&tb){const y=sec.getBoundingClientRect().top-tb.offsetHeight-4;if(y<0)scrollBy(0,y)}save()}});
