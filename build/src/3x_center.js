@@ -15,7 +15,8 @@ function cSnap(D0){const P=D0.passes||[],L=D0.lessons||[],M=D0.members||[];
   const mem=M.map(m=>{const ps=P.filter(p=>(p.mids||[]).includes(m.id));
     const b=ps.filter(p=>m.baseRemain==null||!p.hist).reduce((a,p)=>a+(+p.count||0),0);
     const done=L.filter(l=>l.state==='done'&&(l.mids||[]).includes(m.id)&&l.date>=(m.baseDate||'0000')).length;
-    return{cid:m.id,name:String(m.name||''),st:m.status||'',rem:(+m.baseRemain||0)+b+(+m.adj||0)-done,
+    const lim=shiftDay(today(),-28),d28=L.filter(l=>l.state==='done'&&(l.mids||[]).includes(m.id)&&l.date>=lim).length;
+    return{cid:m.id,d28,name:String(m.name||''),st:m.status||'',rem:(+m.baseRemain||0)+b+(+m.adj||0)-done,
       passes:ps.filter(p=>!p.hist).map(p=>({date:String(p.date||''),count:+p.count||0}))}});
   const t=today(),bk=L.filter(l=>l.state==='booked'&&l.date>=t&&l.date<=shiftDay(t,7)).map(l=>({date:l.date,start:l.start||'',cids:l.mids||[]}));
   return{mem,bk}}

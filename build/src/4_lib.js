@@ -119,7 +119,7 @@ const A={
   phDel(b){if(!confirm('이 사진을 지울까요?'))return;const a=phArr(b.dataset.t),i=a.indexOf(b.dataset.id);if(i>=0)a.splice(i,1);dropPh([b.dataset.id]);render()},
   phView(b){if(!b.src||MODAL)return;openM('사진',`<img src="${b.src}" style="width:100%;border-radius:10px">`)},
   async exp(){const ph={};try{for(const id of allPh()){const v=await IDB.get(id);if(v)ph[id]=v}}catch(e){}
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'nbf-class',v:2,at:new Date().toISOString(),members:D.members,sessions:D.sessions,fav:D.fav,db:D.db,ph})],{type:'application/json'}));a.download='수업노트_백업_'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)},
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'nbf-class',v:2,at:new Date().toISOString(),members:D.members,sessions:D.sessions,fav:D.fav,db:D.db,ph})],{type:'application/json'}));a.download='수업노트_백업_'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);try{localStorage.setItem('nbfc_lastbk',String(Date.now()))}catch(e){};render()},
   imp(){$('#impf').value='';$('#impf').click()},
   pasteDb(){const a=$('#pdb').value,b=$('#prt').value;if(!a.trim()&&!b.trim()){toast('붙여넣은 내용이 없어요.');return}
     const base=JSON.parse(JSON.stringify(DB()));let msg=[];
@@ -131,7 +131,7 @@ const A={
   wipe(){if(!confirm('이 기기의 회원·수업 기록·사진을 모두 지울까요? 백업이 없으면 되돌릴 수 없어요.'))return;if(!confirm('정말 지울까요?'))return;const db=D.db,st=(D.cfg||{}).syncToken||'';D=blank();D.db=db;D.cfg.syncToken=st;D.ui.tab='set';IDB.clear().catch(()=>{});render();toast('모두 지웠어요.')},
   pinSave(){const el=$('#pinset');const p=String(el?el.value:'').replace(/\D/g,'');D.cfg=D.cfg||{};D.cfg.pin=p;save();render();toast(p?'앱 잠금 PIN을 저장했어요.':'앱 잠금을 껐어요.')}
 };
-Object.assign(A,SYNC_ACT,OPS_ACT,CENTER_ACT);
+Object.assign(A,SYNC_ACT,OPS_ACT,CENTER_ACT,MORE_ACT);
 const C={
   selMem(t){D.ui.mid=t.value;render()},selRt(t){D.ui.rt=t.value;render()},lexSel(t){D.ui.lex=t.value;render()},
   chRt(t){const s=curS();if(s.items.length&&!confirm('루틴을 바꾸면 지금 적은 운동 목록이 새 루틴으로 바뀌어요. 바꿀까요?')){render();return}applyRt(s,t.value);render()},
