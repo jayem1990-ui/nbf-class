@@ -46,10 +46,11 @@ const monLab=k=>k.replace('-','년 ')+'월';
 function drawMon(c,y,m,k){const S=sessAsc(m.id).filter(s=>s.date.slice(0,7)===k),Pv=sessAsc(m.id).filter(s=>s.date.slice(0,7)===shiftMon(k,-1));
   c.fillStyle='#222';c.font='bold 40px sans-serif';c.fillText('이번 달 기록',70,y);y+=40;
   if(!S.length){c.fillStyle='#666';c.font='32px sans-serif';return wrapTxt(c,'이 달에는 수업 기록이 없어요.',70,y+50,940,48)+20}
-  const pre=avg(S.map(s=>num(s.pre)).filter(x=>x!=null)),post=avg(S.map(s=>num(s.post)).filter(x=>x!=null)),v=S.reduce((t,s)=>t+sessVol(s),0),pv=Pv.reduce((t,s)=>t+sessVol(s),0),hws=S.map(s=>s.hwd).filter(Boolean),hw=hws.length?hws.reduce((t,x)=>t+(x[0]==='✔'?1:x[0]==='△'?.5:0),0)/hws.length:null;
+  const pre=avg(S.map(s=>num(s.pre)).filter(x=>x!=null)),post=avg(S.map(s=>num(s.post)).filter(x=>x!=null)),v=S.reduce((t,s)=>t+sessVol(s),0),pv=Pv.reduce((t,s)=>t+sessVol(s),0),hws=S.map(s=>s.hwd).filter(Boolean),hw=hws.length>=3?hws.reduce((t,x)=>t+(x[0]==='✔'?1:x[0]==='△'?.5:0),0)/hws.length:null;
   const rows=[['수업 출석',`${S.length}회`+(Pv.length?`  (지난달 ${Pv.length}회)`:''),S.length>=Pv.length&&Pv.length>0]];
   if(pre!=null&&post!=null)rows.push(['수업 전 → 후 통증 평균',`${fmt(pre)} → ${fmt(post)}`,post<pre]);
-  if(v)rows.push(['총 운동량(볼륨)',fmt(v,0)+(pv?`  (${v>=pv?'+':''}${Math.round((v/pv-1)*100)}%)`:''),pv>0&&v>pv]);
+  if(v){const sv=S.filter(s=>sessVol(s)>0),pvs=Pv.filter(s=>sessVol(s)>0),a1=sv.length?v/sv.length:0,a0=pvs.length?pv/pvs.length:0; // 달 중간엔 총량 비교가 불리 → 회당 평균으로 비교
+    rows.push(['총 운동량(볼륨)',fmt(v,0),false]);if(a1&&a0&&sv.length>=2&&pvs.length>=2){const p=Math.round((a1/a0-1)*100);rows.push(['회당 운동량 (지난달 대비)',`${fmt(a1,0)}  (${p>=0?'+':''}${p}%)`,p>0])}}
   if(hw!=null)rows.push(['홈 과제 수행률',pct(hw),hw>=.7]);
   try{measTrend(m).forEach(t=>rows.push([t.l,`${fmt(t.a)} → ${fmt(t.b)} ${t.u}`,t.good]))}catch(e){}
   rows.forEach(r=>{c.fillStyle='#fff';c.fillRect(60,y+10,960,100);c.fillStyle='#555';c.font='30px sans-serif';c.fillText(r[0],90,y+72);c.textAlign='right';c.fillStyle=r[2]?'#e24840':'#222';c.font='bold 38px sans-serif';c.fillText(r[1],990,y+74);c.textAlign='left';y+=116});

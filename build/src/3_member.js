@@ -122,7 +122,7 @@ function rvForm(m,ci){const r=rv(m);if(ci<0)return `<div class="note">초기 체
 const wkIdx=(ss,i)=>ss.every(s=>+s.wk>0)?+ss[i].wk-1:Math.floor(i/6);
 function weekly(m){const ss=sessAsc(m.id),W=[];ss.forEach((s,i)=>{const w=wkIdx(ss,i);(W[w]=W[w]||[]).push(s)});
   return W.map((a,w)=>a&&{a,w}).filter(Boolean).map(({a,w})=>{const A=f=>avg(a.map(f).filter(x=>x!=null)),v=a.reduce((t,s)=>t+sessVol(s),0),hw=a.map(s=>s.hwd).filter(Boolean);
-    return {w:w+1,n:a.length,vol:v,avgv:v/a.length,rpe:A(s=>RPEMID[s.rpe]||null),rir:A(sessRir),pre:A(s=>num(s.pre)),post:A(s=>num(s.post)),bad:a.filter(s=>s.cond==='불편함'||s.cond==='힘듬').length,hw:hw.length?hw.reduce((t,x)=>t+(x[0]==='✔'?1:x[0]==='△'?.5:0),0)/hw.length:null}})}
+    return {w:w+1,n:a.length,vol:v,avgv:v/a.length,rpe:A(s=>RPEMID[s.rpe]||null),rir:A(sessRir),pre:A(s=>num(s.pre)),post:A(s=>num(s.post)),bad:a.filter(s=>s.cond==='불편함'||s.cond==='힘듬').length,hw:hw.length>=2?hw.reduce((t,x)=>t+(x[0]==='✔'?1:x[0]==='△'?.5:0),0)/hw.length:null}})}
 function vLog(m){const ss=sessAsc(m.id),n=ss.length;if(!n)return '<div class="empty">수업 기록이 쌓이면 주간요약과 운동별 기록이 나와요.</div>';
   const W=weekly(m),g=exStats(m,false),names=Object.keys(g).sort((a,b)=>g[b].length-g[a].length),pa=avg(ss.map(s=>num(s.pre)).filter(x=>x!=null)),po=avg(ss.map(s=>num(s.post)).filter(x=>x!=null));
   const cur=g[D.ui.lex]?D.ui.lex:names[0],recs=cur?g[cur]:[];

@@ -21,7 +21,8 @@ function spark(vals,color,max){const v=vals.map((x,i)=>[i,x]).filter(p=>p[1]!=nu
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" points="${v.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>${v.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3" fill="${color}"/>`).join('')}<text x="8" y="12" font-size="11" fill="#6b767b">${fmt(v[0][1])}</text><text x="${W-8}" y="12" font-size="11" fill="#6b767b" text-anchor="end">${fmt(v[v.length-1][1])}</text></svg>`}
 
 /* ---------- 수업 ---------- */
-const hwRate=mid=>{const a=sessAsc(mid).map(s=>s.hwd).filter(Boolean);if(!a.length)return null;return a.reduce((t,x)=>t+(x[0]==='✔'?1:x[0]==='△'?.5:0),0)/a.length};
+const hwRate=mid=>{const a=sessAsc(mid).map(s=>s.hwd).filter(Boolean);if(a.length<3)return null; // 기록 3회 미만이면 수행률을 내지 않음(1회 '안함'이 0%로 보이는 오해 방지)
+ return a.reduce((t,x)=>t+(x[0]==='✔'?1:x[0]==='△'?.5:0),0)/a.length};
 const remain=m=>{const c=cm(m);if(c)return c.rem;return num(m.total)==null||m.total===''?null:num(m.total)-sessAsc(m.id).length};
 function reregText(m){const r=remain(m);if(r==null)return '';return r<=0?'🔴 등록 횟수 소진 → 오늘 재등록 상담 · 성과 리포트로 변화 공유':r<=4?`🟠 남은 ${r}회 → 이번 주 재등록 상담 (재평가 비교·성과 리포트 보여주기)`:r<=8?`🟡 남은 ${r}회 (약 4주 전) → 재평가 진행하고 변화 공유 준비`:`🟢 남은 ${r}회 → 진행 중`}
 function queue(){const c={};D.sessions.forEach(s=>s.items.forEach(i=>{if(i.p==='기타(직접입력)'&&i.n&&!EXN[i.n])c[i.n]=(c[i.n]||0)+1}));return Object.keys(c).map(n=>({n,c:c[n]}))}
