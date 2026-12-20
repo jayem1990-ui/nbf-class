@@ -1,0 +1,35 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},acceptDownloads:true});const pg=await ctx.newPage();const errs=[];let fails=0;
+pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());
+const ck=(n,v,x)=>{if(!v)fails++;console.log(v?'OK  ':'FAIL',n,x===undefined?'':JSON.stringify(x))};const E=(f,a)=>pg.evaluate(f,a);
+await pg.goto('file:///home/user/nbf-class/index.html');
+await pg.click('nav [data-t=set]');await pg.setInputFiles('#impf','/tmp/claude-0/s/518675832593/scratchpad/db.json');await pg.waitForTimeout(400);
+await E(()=>{const D=__app.D,td=new Date().toISOString().slice(0,10);D.members.push({id:'a',name:'긴운동회원',goal:'',memo:'',body:[],caut:[],age:'',rhr:'',total:'30',created:'2025-01-01'});
+ const it=(sec,n)=>({sec,p:'등',n,set:'3',kg:sec==='본운동'?'30':'',reps:'12',rir:'2',t:'',int:'',done:'',memo:''});
+ D.sessions.push({id:'s1',mid:'a',date:td,ct:1,routine:'',purpose:'',cond:'',rpe:'',pre:'3',post:'2',note:'',hwd:'',hwf:'주2회',ph:[],hw:[{n:'버드독',set:'2',reps:'10'}],items:[it('웜업','캣카우'),it('웜업','힙힌지'),...['랫풀다운','벤치프레스','레그프레스','케이블로우','숄더프레스','다운레그레이즈','스쿼트','데드리프트'].map(n=>it('본운동',n)),it('쿨다운','햄스트링 스트레칭'),it('쿨다운','흉추 스트레칭')]});
+ D.ui.tab='mem';D.ui.mview='a';D.ui.msub='rep';__app.render()});
+const H=()=>E(()=>[...document.querySelectorAll('#mb img')].map(i=>i.naturalHeight));
+await pg.click('[data-act=repImg][data-id=a]');await pg.waitForTimeout(800);
+let h=await H();ck('기본은 한 장',h.length===1,h);const full=h[0];
+await pg.click('[data-act=gTog][data-k=split]');await pg.waitForTimeout(800);h=await H();ck('나눠서 보내기: 여러 장, 장당 짧아짐',h.length>=3&&Math.max(...h)<full,h);
+await pg.click('[data-act=gTog][data-k=split]');await pg.waitForTimeout(600);
+await pg.click('[data-act=gSec][data-k=웜업]');await pg.click('[data-act=gSec][data-k=쿨다운]');await pg.waitForTimeout(800);h=await H();ck('웜업·쿨다운 빼면 짧아짐',h[0]<full,[h[0],full]);
+await pg.click('[data-act=gSec][data-k=웜업]');await pg.click('[data-act=gSec][data-k=쿨다운]');await pg.waitForTimeout(600);
+await pg.click('[data-act=gTog][data-k=big]');await pg.waitForTimeout(800);h=await H();ck('글자 크게(설명 줄임) 동작',h.length===1&&h[0]>0,h);await pg.screenshot({path:'s17_big.png'});await pg.click('[data-act=gTog][data-k=big]');await pg.waitForTimeout(500);
+await pg.click('[data-act=gTog][data-k=nx]');await pg.waitForTimeout(800);ck('다음 수업 예고 루틴 선택칸',await E(()=>!!document.querySelector('.gnx')&&document.querySelectorAll('.gnx option').length>0));h=await H();ck('예고 포함하면 더 길어짐',h[0]>full,[h[0],full]);
+await pg.click('[data-act=gTog][data-k=split]');await pg.waitForTimeout(900);h=await H();ck('나눠서+예고',h.length>=3,h);
+await pg.click('[data-act=gTog][data-k=split]');await pg.click('[data-act=gTog][data-k=nx]');await pg.waitForTimeout(600);
+// 다운로드(여러 장)
+await pg.click('[data-act=gTog][data-k=split]');await pg.waitForTimeout(800);const n=(await H()).length;
+const dls=[];pg.on('download',d=>dls.push(d.suggestedFilename()));await pg.click('[data-act=repSave]');await pg.waitForTimeout(500*n+800);ck('저장하면 장수만큼 파일',dls.length===n&&/_1\.png$/.test(dls[0]),dls);
+ck('저장하면 보냄 표시',await E(()=>__app.D.sessions[0].sent===new Date().toISOString().slice(0,10)));
+await pg.click('[data-act=mclose]');
+// 보냄 알림
+await E(()=>{__app.D.sessions[0].sent='';});
+await E(()=>{__app.D.ui.tab='cls';__app.D.ui.sid='';__app.render()});let T=await pg.innerText('#main');
+ck('안 보냈으면 홈에 알림',/긴운동회원 · \d+\/\d+ 수업 정리를 아직 안 보냈어요/.test(T)||/수업 정리를 아직 안 보냈어요/.test((await E(()=>document.body.innerText))));
+await E(()=>{__app.D.sessions[0].sent='x';__app.render()});T=await pg.innerText('#main');ck('보냈으면 알림 없음',!/수업 정리를 아직 안 보냈어요/.test(T));
+await E(()=>{__app.D.ui.tab='mem';__app.D.ui.mview='a';__app.D.ui.msub='rep';__app.render()});await pg.click('[data-act=monImg][data-id=a]');await pg.waitForTimeout(800);
+ck('월간 변화 이미지(다른 기능과 합쳐도 동작)',await E(()=>document.querySelectorAll('#mb img').length===1&&document.querySelector('#mb img').naturalHeight>700)&&/월간 변화/.test(await pg.innerText('#mb')));
+await pg.click('[data-act=gTog][data-k=split]');await pg.click('[data-act=gTog][data-k=wk]');await pg.waitForTimeout(1000);
+ck('월간+운동표 나눠서',await E(()=>document.querySelectorAll('#mb img').length>=2));
+ck('오류 없음',errs.length===0,errs);console.log(fails?'FAILS '+fails:'ALL OK');await b.close()})();

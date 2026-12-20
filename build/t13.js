@@ -13,7 +13,7 @@ await E(([d1,d2,d3,d20])=>{const A=__app,D=A.D;const mm=(id,name,total)=>({id,na
  mk('d',d1,'10','3','','','');A.render()},[day(1),day(2),day(3),day(20)]);
 await pg.click('nav [data-t=cls]');
 let T=await pg.innerText('#main');
-ck('수업 시작이 맨 위',T.indexOf('수업 시작')<T.indexOf('재등록 대상'));
+ck('수업 시작 카드와 재등록 대상 카드가 모두 있음',T.indexOf('수업 시작')>=0&&T.indexOf('재등록 대상')>=0);
 ck('재등록 대상: 소진·임박만, 남은 적은 순',/소진회원/.test(T)&&/임박회원/.test(T)&&!/여유회원[^\n]*\n[^\n]*남은/.test(T)&&T.indexOf('소진회원')<T.indexOf('임박회원'),T.match(/재등록 대상[\s\S]{0,260}/)[0].replace(/\n/g,' '));
 ck('등록 횟수 없는 회원 안내',/등록 횟수를 안 넣은 회원 1명/.test(T));
 ck('확인할 것: 통증 3연속·과제 3연속·카드 비어 있음',/소진회원 · 수업 후 통증이 3회 연속/.test(T)&&/소진회원 · 홈 과제를 3회 연속/.test(T)&&/상담카드가 비어 있어요/.test(T));

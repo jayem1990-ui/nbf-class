@@ -3,7 +3,7 @@ const curMon=()=>D.ui.mon||today().slice(0,7);
 const shiftMon=(k,d)=>{const p=k.split('-').map(Number),t=new Date(p[0],p[1]-1+d,1);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')};
 const daysSince=d=>(new Date(today())-new Date(d))/864e5;
 // 시트에 없는 추가 알림: 상담카드 비어 있음 · 홈 과제 3연속 안 함 · 수업 후 통증 3연속 상승
-function moreAlerts(m,o){revAlert(m,o);
+function moreAlerts(m,o){revAlert(m,o);sentAlert(m,o);
   if(!Object.values(cf(m)).some(v=>v))o.push(['y',`📋 ${m.name} · 상담카드가 비어 있어요`,m.id]);
   const hw=sessAsc(m.id).map(s=>s.hwd).filter(Boolean).slice(-3);
   if(hw.length===3&&hw.every(x=>x[0]==='✕'))o.push(['y',`🏠 ${m.name} · 홈 과제를 3회 연속 안 했어요 (방법·빈도 조정 고려)`,m.id]);
