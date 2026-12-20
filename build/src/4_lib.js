@@ -141,6 +141,7 @@ const C={
 };
 const U={
   calc(t){const s=curS(),ix=+t.dataset.i,el=$('#calc'+ix);LC={};if(el)el.innerHTML=calcText(s,s.items[ix]);const tt=$('#tot');if(tt){const b=tt.querySelectorAll('.big');b[0].textContent=fmt(sessVol(s),0);const r=sessRir(s);b[1].textContent=r==null?'-':fmt(r)}},
+  remR(t){const m=mem(t.dataset.mid);if(!m)return;const v=num(t.value);m.total=v==null?m.total:String(sessAsc(m.id).length+v);save();const tt=$('#tt_'+m.id),el=$('#tr_'+m.id);if(tt)tt.value=m.total;if(el)el.innerHTML=totRem(m)},
   totR(t){const m=mem(t.dataset.mid),el=$('#tr_'+t.dataset.mid);if(m&&el)el.innerHTML=totRem(m)},
   ctags(){const m=mem(D.ui.mview);if(!m)return;TC={};const a=$('#ctags'),w=$('#cwarn');if(a)a.innerHTML=ctagsHtml(m);if(w)w.innerHTML=cardWarn(m)}
 };

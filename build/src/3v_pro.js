@@ -254,8 +254,8 @@ Object.assign(PRO_ACT,{
   hwCopy(){const s=curS();if(!s)return;const a=sessAsc(s.mid),i=a.findIndex(x=>x.id===s.id),p=i>0?a[i-1]:null;if(!p||!(p.hw||[]).length)return;s.hw=JSON.parse(JSON.stringify(p.hw));if(!s.hwf)s.hwf=p.hwf||'';save();render();toast('지난 과제 '+s.hw.length+'개를 그대로 넣었어요')},
   allS(e){D.ui.allS=e.dataset.id;render()},
   totOpen(){const L=D.members.slice().sort((a,b)=>(num(a.total)>0)-(num(b.total)>0)||a.name.localeCompare(b.name,'ko'));
-    openM('🧮 등록 횟수 넣기',()=>`<div class="note">이번 등록권의 총 횟수를 넣어 주세요 (예: 24). 재등록했다면 이전 횟수까지 합친 누적 횟수로 넣어요. 진행 횟수는 앱 기록 기준이에요.</div>
-    ${L.map(m=>{const n=sessAsc(m.id).length;return `<div class="row" style="margin-top:8px;align-items:center"><div class="grow"><b>${h(m.name)}</b> <span class="sub">진행 ${n}회</span></div><div style="width:96px">${inp(m,'total',{im:'numeric',ph:'예: 24',up:'totR',at:`data-mid="${m.id}"`})}</div></div><div id="tr_${m.id}" style="text-align:right;font-size:13px">${totRem(m)}</div>`}).join('')}
+    openM('🧮 등록 횟수 넣기',()=>`<div class="note"><b>둘 중 편한 칸 하나만</b> 넣으면 돼요. ① <b>누적</b>: 지금까지 등록한 총 횟수(재등록 포함) ② <b>남은</b>: 지금 남은 횟수 → 누적은 자동 계산(진행 횟수 + 남은 횟수). 진행 횟수는 앱 기록 기준이에요.</div>
+    ${L.map(m=>{const n=sessAsc(m.id).length;return `<div class="row" style="margin-top:8px;align-items:center"><div class="grow"><b>${h(m.name)}</b> <span class="sub">진행 ${n}회</span></div><div style="width:78px"><div class="sub" style="font-size:11px">누적</div>${inp(m,'total',{im:'numeric',ph:'24',up:'totR',at:`data-mid="${m.id}" id="tt_${m.id}"`})}</div><div style="width:78px;margin-left:6px"><div class="sub" style="font-size:11px">남은</div><input inputmode="numeric" placeholder="8" data-o="${ref({v:''})}" data-f="v" data-up="remR" data-mid="${m.id}" value="${remain(m)!=null&&remain(m)>=0?remain(m):''}"></div></div><div id="tr_${m.id}" style="text-align:right;font-size:13px">${totRem(m)}</div>`}).join('')}
     <button class="btn w" style="margin-top:14px" data-act="totDone">저장하고 닫기</button>`)},
   totDone(){save();closeM();render();toast('등록 횟수를 저장했어요.')}});
 /* 묶은 알림 → 회원 목록 */
