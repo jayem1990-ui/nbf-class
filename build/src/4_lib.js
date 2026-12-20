@@ -146,7 +146,7 @@ const U={
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=A[b.dataset.act];if(f)f(b)});
 document.addEventListener('input',e=>{const t=e.target;
-  if(t.dataset.inp==='memq'){D.ui.mq=t.value;render();const e=document.querySelector('[data-inp=memq]');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}return}
+  if(t.dataset.inp==='memq'){D.ui.mq=t.value;const l=$('#meml');if(l)l.innerHTML=memListHtml();return}
   if(t.dataset.inp==='pkq'){PK.q=t.value;$('#pkl').innerHTML=pkList();return}
   if(t.dataset.inp==='exq'){D.ui.ex.q=t.value;exList();save();return}
   if(t.dataset.o==null||t.tagName==='SELECT'||t.type==='checkbox'||t.type==='date')return;R[t.dataset.o][t.dataset.f]=t.value;dirty();if(t.dataset.up)U[t.dataset.up](t);save()});
