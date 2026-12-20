@@ -21,8 +21,9 @@ function slowList(){return D.members.map(m=>{const a=sessAsc(m.id).slice(-6);if(
     return {m,d,g:Math.round(g*10)/10}}).filter(x=>x&&x.d<14&&x.g>0&&x.d>=Math.max(5,x.g*1.8)).sort((a,b)=>b.d/b.g-a.d/a.g)}
 function slowCard(){const L=slowList();if(!L.length)return '';
   return `<div class="card"><div class="nm">🐢 평소보다 뜸한 회원 <span class="sub">${L.length}명</span></div>${L.slice(0,5).map(x=>`<div class="li" style="cursor:default"><div class="grow" data-act="memOpen" data-id="${x.m.id}" style="cursor:pointer"><div class="nm">${h(x.m.name)} <span class="tag y">${x.d}일째</span></div><div class="sub">평소 ${x.g}일에 한 번 오셨어요</div></div><button class="btn s" data-act="absMsg" data-id="${x.m.id}">안부 문구</button></div>`).join('')}</div>`}
-function absentCard(){return slowCard()+absentCard0()}
-function absentCard0(){const L=absentList();if(!L.length)return '';
+// '이번 주 챙길 회원'(riskCard)과 겹치지 않게: 거기 안 나오는 장기 미방문만 따로 보여준다
+function absentCard(){const ids=(typeof riskList==='function'?riskList():[]).map(x=>x.m.id);return absentCard0(ids)}
+function absentCard0(skip){const L=absentList().filter(x=>!(skip||[]).includes(x.m.id));if(!L.length)return '';
   return `<div class="card"><div class="nm">😴 2주 이상 못 온 회원 <span class="sub">${L.length}명</span></div>${L.slice(0,5).map(x=>`<div class="li" style="cursor:default"><div class="grow" data-act="memOpen" data-id="${x.m.id}" style="cursor:pointer"><div class="nm">${h(x.m.name)} <span class="tag y">${x.d}일째</span></div></div><button class="btn s" data-act="absMsg" data-id="${x.m.id}">안부 문구</button></div>`).join('')}${L.length>5?`<div class="note">나머지 ${L.length-5}명은 회원 탭에서 확인</div>`:''}</div>`}
 // (8) 후기 요청 타이밍
 function reviewList(){return D.members.map(m=>({m,n:sessAsc(m.id).length})).filter(x=>x.n>=10&&!x.m.rvAsk&&(lastD(x.m)||0)<=21&&!consentNoFeedback(x.m)).map(x=>{const P=report(x.m);return Object.assign(x,{up:P.pd!=null&&P.pd<0})}).sort((a,b)=>(b.up-a.up)||(b.n-a.n))}
@@ -118,3 +119,12 @@ function monSumHtml(){const k=MSM,S=D.sessions.filter(s=>s.date.slice(0,7)===k),
   <div class="note">대략적인 참고 정리예요. 숫자는 앱에 기록한 것만 기준이에요.</div>`}
 PRO_ACT.monSum=function(){MSM=today().slice(0,7);openM('📋 월말 정리',monSumHtml)};
 PRO_ACT.msMove=function(b){MSM=shiftMon(MSM,+b.dataset.d);$('#mb').innerHTML=monSumHtml()};
+
+// 회원 목록 검색·정렬
+function memSorted(){const q=(D.ui.mq||'').trim().toLowerCase(),k=D.ui.msort||'';let L=D.members.filter(m=>!q||String(m.name||'').toLowerCase().includes(q));
+  const last=m=>{const l=sessOf(m.id)[0];return l?l.date:''},rv=m=>{const r=remain(m);return r==null?999:r};
+  if(k==='remain')L=L.slice().sort((a,b)=>rv(a)-rv(b));else if(k==='recent')L=L.slice().sort((a,b)=>last(b).localeCompare(last(a)));else if(k==='old')L=L.slice().sort((a,b)=>(last(a)||'9').localeCompare(last(b)||'9'));else if(k==='name')L=L.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko'));
+  return L}
+function memBar(){const k=D.ui.msort||'',b=(v,t)=>`<button class="chip ${k===v?'on':''}" data-act="mSort" data-v="${v}">${t}</button>`;
+  return `<div class="card"><input placeholder="🔎 회원 이름 검색" value="${h(D.ui.mq||'')}" data-inp="memq"><div class="chips" style="margin-top:8px">${b('','등록순')}${b('name','이름순')}${b('remain','남은 횟수 적은 순')}${b('recent','최근 수업 순')}${b('old','오래 안 온 순')}</div></div>`}
+PRO_ACT.mSort=function(b){D.ui.msort=b.dataset.v;render()};
