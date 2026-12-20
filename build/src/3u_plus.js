@@ -48,13 +48,13 @@ function trialPlan(g){const base=['① 문진·목표 확인 (10분)','② 자�
   return base.concat(mid,['⑤ 질문 받고 등록 여부는 부담 없이 안내 (5분)'])}
 const REJ=[['가격이 부담돼요','회원님 상황에서 꼭 필요한 부분이 무엇인지 먼저 정리해 드릴게요. 횟수·주 방문 빈도를 조정한 안도 가능해서, 부담되는 금액대를 알려 주시면 맞는 방법을 같이 찾아볼게요.'],['시간이 안 맞아요','가능한 요일·시간대를 알려 주시면 그에 맞춰 일정을 잡아 볼게요. 처음엔 주 1~2회로 시작해도 충분해요.'],['조금 더 고민해 볼게요','네, 충분히 고민해 보세요. 궁금한 점이 생기면 편하게 연락 주세요. 오늘 체험에서 확인한 점은 정리해서 보내 드릴게요.'],['다른 곳도 알아보는 중이에요','좋아요, 비교해 보시는 게 맞아요. 저희는 자세·움직임 평가를 바탕으로 개인별 계획을 세우는 점이 다르니, 비교하실 때 이 부분을 한 번 확인해 보세요.'],['혼자 해 볼게요','좋은 선택이에요. 오늘 알려 드린 동작은 집에서 꾸준히 해 보시고, 막히는 부분이 있으면 언제든 물어보세요.'],['통증 때문에 걱정돼요','통증이 계속되거나 심해지면 병원 진료를 먼저 권해요. 운동은 의료진 소견 범위 안에서, 편한 강도로 천천히 시작해요.']];
 function consultHtml(){const c=C3,price=((D.cfg||{}).priceText||'').trim();
-  return `<div class="card"><div class="grid g2">${fld('이름',inp(c,'name'))}${fld('알게 된 경로',pick(c,'src',SRCQ))}${fld('목표',sel(c,'goal',GOALS,'선택',{}))}${fld('불편 부위',inp(c,'pain',{ph:'예: 어깨·허리'}))}</div>${fld('메모',txa(c,'memo'))}</div>
+  return `<button class="btn o w" style="margin-bottom:8px" data-act="firstRep">💬 첫 문의 답장 문구 복사 (네이버 톡톡·당근·카톡)</button><div class="card"><div class="grid g2">${fld('이름',inp(c,'name'))}${fld('알게 된 경로',pick(c,'src',SRCQ))}${fld('목표',sel(c,'goal',GOALS,'선택',{}))}${fld('불편 부위',inp(c,'pain',{ph:'예: 어깨·허리'}))}</div>${fld('메모',txa(c,'memo'))}</div>
   <div class="card"><div class="nm">상담 때 확인할 것</div>${CONSULT_Q.map(x=>`<div class="li" style="cursor:default"><div class="grow sub" style="font-size:14px">☐ ${h(x)}</div></div>`).join('')}</div>
   <div class="card"><div class="nm">체험수업 구성 <span class="sub">${h(c.goal||'목표 선택 시 맞춰져요')}</span></div>${trialPlan(c.goal).map(x=>`<div class="li" style="cursor:default"><div class="grow sub" style="font-size:14px">${h(x)}</div></div>`).join('')}</div>
   ${typeof trialCard==='function'?trialCard():''}
   <div class="card"><div class="nm">등록 안내 문구</div><pre class="msg">${h((c.name?c.name+' ':'')+'회원님, 오늘 체험수업 함께해 주셔서 감사해요 😊\n오늘 확인한 자세·움직임을 바탕으로 '+(c.goal?c.goal+' 중심으로 ':'')+'4~12주 단위 계획을 세워 드릴 수 있어요.'+(price?'\n\n'+price:'\n\n(설정 탭 “가격 안내 문구”에 가격표를 넣으면 여기에 들어가요)')+'\n\n궁금한 점은 편하게 물어봐 주세요.')}</pre><button class="btn o w" data-act="consCopy">문구 복사</button></div>
   <div class="card"><div class="nm">망설일 때 답변 예시</div>${REJ.map((x,i)=>`<details><summary>${h(x[0])}</summary><pre class="msg">${h(x[1])}</pre><button class="mini" data-act="rejCopy" data-i="${i}">복사</button></details>`).join('')}</div>
-  <button class="btn w" data-act="consReg">회원으로 등록 (이름·목표·메모 가져가기)</button><div class="note">이 화면은 상담 중 참고용이에요. 등록하기 전에는 저장되지 않아요. 문의 관리는 센터 앱의 상담·문의에서 해 주세요.</div>`}
+  <div class="row"><button class="btn o grow" data-act="leadSave" data-v="상담">상담만 저장</button><button class="btn o grow" data-act="leadSave" data-v="체험">체험까지 저장</button></div><button class="btn w" style="margin-top:8px" data-act="consReg">회원으로 등록 (이름·목표·메모 가져가기)</button><div class="note">이 화면은 상담 중 참고용이에요. 등록하기 전에는 저장되지 않아요. 등록 안 하셔도 [상담만 저장]·[체험까지 저장]을 누르면 회원 탭 ‘상담·체험 관리’에 남고, 후속 연락 알림이 와요.</div>`}
 // ===== 4) 측정값 추이 =====
 const MTR=[[9,'체중','kg',0],[10,'체지방률','%',-1],[11,'골격근량','kg',1],[12,'허리둘레','cm',-1]];
 function measTrend(m){const r=m.reval;if(!r)return [];const out=[];MTR.forEach(t=>{const vals=[r.m0&&r.m0[t[0]]].concat((r.cols||[]).map(c=>(c.meas||{})[t[0]])).map(num),pts=vals.filter(v=>v!=null);if(pts.length<2)return;
@@ -66,7 +66,7 @@ const PLUS_ACT={
   consCopy(){const t=document.querySelector('#mb pre.msg');if(t)copy(t.textContent,'문구를 복사했어요.')},
   rejCopy(b){copy(REJ[+b.dataset.i][1],'답변을 복사했어요.')},
   consReg(){const c=C3;if(!c.name.trim()){toast('이름을 먼저 적어 주세요.');return}
-    const m={id:uid(),name:c.name.trim(),goal:c.goal||'',src:SRCQ.includes(c.src)?c.src:'',memo:[c.src&&'경로: '+c.src,c.pain&&'불편 부위: '+c.pain,c.memo].filter(Boolean).join(' / '),body:[],caut:[],age:'',rhr:'',total:'',created:today()};D.members.push(m);D.ui.mview=m.id;D.ui.msub='card';D.ui.mid=m.id;D.ui.tab='mem';closeM();render();toast('회원으로 등록했어요. 상담카드를 채워 주세요.')},
+    const m={id:uid(),name:c.name.trim(),goal:c.goal||'',src:SRCQ.includes(c.src)?c.src:'',memo:[c.src&&'경로: '+c.src,c.pain&&'불편 부위: '+c.pain,c.memo].filter(Boolean).join(' / '),body:[],caut:[],age:'',rhr:'',total:'',created:today()};D.members.push(m);leadReg(c,m);D.ui.mview=m.id;D.ui.msub='card';D.ui.mid=m.id;D.ui.tab='mem';closeM();render();toast('회원으로 등록했어요. 상담카드를 채워 주세요.')},
   nutCopy(){const m=mem(D.ui.mview);if(!m)return;const c=nutCalc(m);if(c.err){toast(c.err);return}copy(nutMsg(m,c),'목표 문구를 복사했어요.')},
   fbTog(b){NFB[b.dataset.k][b.dataset.i]=!NFB[b.dataset.k][b.dataset.i];render()},
   fbCopy(){const t=[...document.querySelectorAll('#main pre.msg')].pop();if(t)copy(t.textContent,'피드백 문구를 복사했어요.')}

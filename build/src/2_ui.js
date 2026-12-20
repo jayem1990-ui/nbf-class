@@ -42,6 +42,7 @@ function alerts(){const o=[];D.members.forEach(m=>{const n=sessAsc(m.id).length,
     if(n<=2&&!m.w1&&daysSince(a[0].date)>=1&&daysSince(a[0].date)<=7)o.push(['y',`👋 ${m.name} · 첫 수업 후 안부 보낼 때예요 (눌러서 문구)`,m.id,'w1:'+m.id]);
     if(n>=10&&n%10===0&&daysSince(l.date)<=7&&!(m.ms||[]).includes(n))o.push(['y',`🎉 ${m.name} · ${n}회 달성! 축하 메시지 보낼 때예요 (눌러서 문구)`,m.id,'cel:'+m.id])});
   D.members.forEach(m=>{const r=m.refBy&&mem(m.refBy);if(!r)return;const since=m.created||((sessAsc(m.id)[0]||{}).date)||'';if(daysSince(since||today())>30)return;if((r.calls||[]).some(c=>c.t==='소개 감사'&&c.date>=since))return;o.push(['y',`🙏 ${r.name} 님께 소개 감사 인사 (${m.name} 님 소개) — 눌러서 문구`,r.id,'rth:'+m.id])});
+  LEADS().filter(l=>leadOpen(l)&&l.next&&l.next<=today()).forEach(l=>o.push(['y',`📞 ${l.name} 님 · ${l.st} 후속 연락할 차례예요 (회원 탭 → 상담·체험 관리)`,'','lead:']));
   {const od=oddDates();if(od.length)o.push(['y',`📅 날짜 확인이 필요한 수업 ${od.length}건 · 시트에서 가져온 기록 (눌러서 고치기)`,'','date:'])}
   bkAlert(o);const q=queue();if(q.length)o.push(['y',`➕ 신규 운동 대기 ${q.length}개 → 운동 탭에서 운동DB에 추가`,'']);return o.map((a,i)=>[a,i]).sort((x,y)=>((x[0][0]==='r')?0:1)-((y[0][0]==='r')?0:1)||x[1]-y[1]).map(x=>x[0])}
 function vCls(){const s=D.sessions.find(x=>x.id===D.ui.sid);if(s)return vEdit(s);
