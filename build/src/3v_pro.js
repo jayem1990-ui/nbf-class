@@ -513,7 +513,11 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-20u',NEWS=[
+const NEWS_V='2026-12-21a',NEWS=[
+ ['🗑 삭제 복구','설정 → 최근 삭제한 기록 (30일 · 이 기기)에서 수업·회원 되살리기'],
+ ['🔕 알림 종류 끄기','설정에서 홍보·만족도·재평가·생일 등 필요 없는 알림 묶음 끄기'],
+ ['🗓 기념일','함께한 지 100일·1년 알림·축하 문구 · 🎊 명절·새해 인사(운영 도구)'],
+ ['📋 회원 요약 정리','주 목표·취소·만족도·생일은 ‘관리 기록’ 안에 접혀 있어요 · 검색에 고정 메모·목표 포함'],
  ['🧰 운영 도구','설정 → 홍보 문구 점검(과장 표현 찾기) · 리뷰 답글 · 휴무·공지 문구(보낼 회원 목록) · 가격 문의 답장 · 이번 달 정리 복사'],
  ['⚠ 표현 점검','플레이스·당근·블로그 초안에 과장으로 보일 수 있는 표현이 있으면 바로 경고'],
  ['🧪 체험 당일 체크','체험 당일 알림 → 문진·동의·평가·체험 운동·단계 설명·등록 안내·다음 연락일 체크'],
@@ -964,12 +968,13 @@ const BADW=[['완치','좋아지는 데 도움'],['치료','관리'],['통증 �
 function badCheck(t){t=String(t||'');return BADW.filter(([w])=>t.includes(w))}
 function badWarn(t){const L=badCheck(t);return L.length?`<div class="bx r" style="margin-top:8px">⚠ 과장으로 보일 수 있는 표현: ${L.map(([w,s])=>`‘${h(w)}’${s?` → ‘${h(s)}’`:' → 빼기'}`).join(' · ')}</div>`:''}
 let TOOL={k:'',txt:'',rv:'',star:'5',off:'',offTo:'',why:'센터 휴무'};
-function toolsCard(){return `<div class="card"><div class="nm">🧰 운영 도구</div><div class="grid g2" style="margin-top:8px"><button class="btn o" data-act="toolO" data-k="bad">📝 홍보 문구 점검</button><button class="btn o" data-act="toolO" data-k="rv">⭐ 리뷰 답글</button><button class="btn o" data-act="toolO" data-k="off">📢 휴무·공지 문구</button><button class="btn o" data-act="toolO" data-k="price">💬 가격 문의 답장</button><button class="btn o" data-act="toolO" data-k="mon">📋 이번 달 정리 복사</button></div></div>`}
+function toolsCard(){return `<div class="card"><div class="nm">🧰 운영 도구</div><div class="grid g2" style="margin-top:8px"><button class="btn o" data-act="toolO" data-k="bad">📝 홍보 문구 점검</button><button class="btn o" data-act="toolO" data-k="rv">⭐ 리뷰 답글</button><button class="btn o" data-act="toolO" data-k="off">📢 휴무·공지 문구</button><button class="btn o" data-act="toolO" data-k="price">💬 가격 문의 답장</button><button class="btn o" data-act="toolO" data-k="mon">📋 이번 달 정리 복사</button><button class="btn o" data-act="toolO" data-k="holi">🎊 명절·새해 인사</button></div></div>`}
 function toolHtml(){const k=TOOL.k;
   if(k==='bad')return `<div class="note">블로그·인스타·플레이스·당근에 올릴 글을 붙여 넣으면 과장으로 보일 수 있는 표현을 찾아요.</div><textarea id="tTxt" rows="8" placeholder="여기에 글 붙여 넣기">${h(TOOL.txt)}</textarea><button class="btn w" style="margin-top:8px" data-act="toolBad">점검하기</button>${TOOL.txt?(badCheck(TOOL.txt).length?badWarn(TOOL.txt):'<div class="bx g" style="margin-top:8px">✅ 걸리는 표현이 없어요.</div>'):''}<div class="note">의료광고 관련 규정상 운동 센터는 ‘치료·완치’ 같은 의료 효과 표현을 피하는 게 안전해요. 최종 판단은 글 전체 맥락으로 해 주세요.</div>`;
   if(k==='rv'){const s=+TOOL.star;MSG=[['리뷰 답글',rvReply(TOOL.rv,s)]];return `<div class="note">받은 리뷰를 붙여 넣고 별점을 고르면 답글 초안이 나와요.</div><textarea id="tRv" rows="4" placeholder="리뷰 내용 (선택)">${h(TOOL.rv)}</textarea><div class="chips" style="margin-top:6px">${[5,4,3,2,1].map(v=>`<button class="chip ${s===v?'on':''}" data-act="toolStar" data-v="${v}">★${v}</button>`).join('')}</div><div class="card" style="margin-top:8px"><div class="row"><div class="nm grow" style="font-size:14px">답글 초안</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg" style="white-space:pre-wrap">${h(MSG[0][1])}</pre></div><div class="note">회원 이름·운동 내용 등 개인 정보는 답글에 쓰지 마세요.</div>`}
   if(k==='off'){MSG=[['공지',offMsg()]];const act=D.members.filter(m=>!isLost(m)&&!isHold(m)&&(lastD(m)??99)<=30);return `<div class="grid g2"><div><label>시작</label><input type="date" id="tOff" value="${TOOL.off||today()}"></div><div><label>끝 (하루면 비워 두기)</label><input type="date" id="tOffTo" value="${TOOL.offTo}"></div></div><div class="chips" style="margin-top:6px">${['센터 휴무','명절 휴무','설비 점검','시간 변경'].map(w=>`<button class="chip ${TOOL.why===w?'on':''}" data-act="toolWhy" data-v="${w}">${w}</button>`).join('')}</div><button class="btn o w" style="margin-top:6px" data-act="toolOff">문구 만들기</button><div class="card" style="margin-top:8px"><div class="row"><div class="nm grow" style="font-size:14px">공지 문구</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><div class="note">보낼 회원 (최근 30일 수업 · 홀딩 제외) ${act.length}명: ${act.map(m=>h(m.name)).join(', ')}</div>`}
   if(k==='price'){MSG=[['가격 문의 답장',priceReply()]];return `<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">가격 문의 답장</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><div class="note">가격을 숨기지 않고 바로 알려 주되, 체험·상담으로 이어지게 하는 문구예요. 설정의 ‘가격 안내 문구’가 들어가요.</div>`}
+  if(k==='holi'){MSG=[['새해 인사',holiMsg('new')],['설 인사',holiMsg('seol')],['추석 인사',holiMsg('chu')]];return MSG.map((x,i)=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">${x[0]}</div><button class="btn s" data-act="copyM" data-i="${i}">복사</button></div><pre class="msg">${h(x[1])}</pre></div>`).join('')+'<div class="note">보낼 회원은 📢 휴무·공지 문구 창 아래 목록을 참고하세요.</div>'}
   if(k==='mon'){MSG=[['이번 달 정리',monText()]];return `<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">이번 달 센터 정리</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><div class="note">메모 앱·카톡 나에게 보내기에 붙여 넣어 달마다 기록해 두세요.</div>`}
   return ''}
 function rvReply(t,s){const kw=/통증|허리|어깨|무릎|자세|교정/.test(t)?'몸 상태에 맞춰 차근차근':/다이어트|체중|살/.test(t)?'목표까지 꾸준히':'즐겁게 오래';return s>=4?`소중한 후기 정말 감사합니다 😊\n${kw} 운동하실 수 있도록 앞으로도 매 수업 꼼꼼히 챙기겠습니다.\n다음 수업에서 또 뵐게요! — ${CENTER} PT&헬스 서산점`:`솔직한 후기 남겨 주셔서 감사합니다.\n불편을 드린 점 죄송합니다. 말씀해 주신 부분은 바로 확인해서 개선하겠습니다.\n괜찮으시다면 센터로 편하게 연락 주세요. 직접 듣고 더 잘 맞춰 드리고 싶습니다. — ${CENTER} PT&헬스 서산점`}
@@ -977,7 +982,7 @@ function offMsg(){const a=TOOL.off||today(),b=TOOL.offTo,dw=d=>'일월화수목�
 function priceReply(){const p=((D.cfg||{}).priceText||'').trim();return `안녕하세요, ${CENTER} PT&헬스 서산점입니다 😊 가격 문의 감사해요!\n${p||'(설정 → 가격 안내 문구를 넣으면 여기에 들어가요)'}\n\n처음 오시면 자세·움직임 체크와 체험 수업으로 지금 몸 상태부터 확인해요. 그다음에 횟수·주기를 맞춰 추천해 드려서 불필요한 등록은 권하지 않아요.\n편하신 요일·시간 알려 주시면 체험 일정 잡아 드릴게요!`}
 function monText(){const k=today().slice(0,7),strip=x=>String(x).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();const tmp=document.createElement('div');tmp.innerHTML=monthCard();return `[${CENTER} ${+k.slice(5)}월 정리 · ${today()} 기준]\n`+[...tmp.querySelectorAll('.kv')].map(e=>{const k=e.querySelector('span'),v=e.querySelector('b');return '• '+strip(k?k.textContent:'')+': '+strip(v?v.textContent:e.textContent)}).filter((v,i,a)=>a.indexOf(v)===i).slice(0,40).join('\n')}
 Object.assign(PRO_ACT,{
-  toolO(b){TOOL.k=b.dataset.k;openM({bad:'📝 홍보 문구 점검',rv:'⭐ 리뷰 답글',off:'📢 휴무·공지 문구',price:'💬 가격 문의 답장',mon:'📋 이번 달 정리'}[TOOL.k],toolHtml)},
+  toolO(b){TOOL.k=b.dataset.k;openM({bad:'📝 홍보 문구 점검',rv:'⭐ 리뷰 답글',off:'📢 휴무·공지 문구',price:'💬 가격 문의 답장',mon:'📋 이번 달 정리',holi:'🎊 명절·새해 인사'}[TOOL.k],toolHtml)},
   toolBad(){TOOL.txt=($('#tTxt')||{}).value||'';$('#mb').innerHTML=toolHtml()},
   toolStar(b){TOOL.rv=($('#tRv')||{}).value||TOOL.rv;TOOL.star=b.dataset.v;$('#mb').innerHTML=toolHtml()},
   toolWhy(b){TOOL.off=($('#tOff')||{}).value||TOOL.off;TOOL.offTo=($('#tOffTo')||{}).value||'';TOOL.why=b.dataset.v;$('#mb').innerHTML=toolHtml()},
@@ -996,3 +1001,43 @@ const TRC=['건강 문진(PAR-Q)·통증·수술 이력','개인정보·사진 �
 function trialChk(id){const l=LEADS().find(x=>x.id===id);if(!l)return;l.tc=l.tc||{};openM('🧪 체험 당일 체크 · '+l.name,()=>`${TRC.map((t,i)=>`<label class="row" style="margin-top:8px;font-size:14px;align-items:flex-start"><input type="checkbox" data-act="trTick" data-id="${l.id}" data-i="${i}" ${l.tc[i]?'checked':''} style="width:22px;height:22px;margin-right:8px"><span class="grow">${h(t)}</span></label>`).join('')}<div class="note">수술 후·만성질환·임신 중이면 의료진 소견을 먼저 확인해 주세요.</div><button class="btn o w" style="margin-top:8px" data-act="leadEdit" data-id="${l.id}">상담 기록 열기</button>`)}
 PRO_ACT.trTick=function(b){const l=LEADS().find(x=>x.id===b.dataset.id);if(!l)return;l.tc=l.tc||{};l.tc[b.dataset.i]=!!b.checked;save()};
 (()=>{const f=PRO_ACT.alGrp;PRO_ACT.alGrp=function(e){const k=e&&e.dataset&&e.dataset.k||'';if(k.startsWith('ltr:'))return trialChk(k.slice(4));return f.apply(this,arguments)}})();
+
+// ⚡ 알림 계산을 화면 한 번 그리는 동안 재사용 (여러 카드가 alerts()를 부름)
+{const _a=alerts;let C=null;alerts=function(){if(C&&C.sac===SAC&&SAC)return C.r.slice();const r=_a.apply(this,arguments);sessAsc('');C={sac:SAC,r};return r.slice()}}
+
+// 🗑 삭제 복구: 수업·회원 삭제 직전 이 기기에 30일 보관 (사진은 복구 안 됨)
+const TRK='nbfc_trash';const TRASH=()=>{try{return JSON.parse(localStorage.getItem(TRK))||[]}catch(e){return []}};
+const trashSave=a=>{try{localStorage.setItem(TRK,JSON.stringify(a.filter(x=>Date.now()-x.at<30*864e5).slice(-30)))}catch(e){}};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="delSess"],[data-act="delMem"]');if(!b)return;const a=TRASH();
+  if(b.dataset.act==='delSess'){const s=D.sessions.find(x=>x.id===b.dataset.id);if(s)a.push({at:Date.now(),k:'s',s:JSON.parse(JSON.stringify(s)),nm:(mem(s.mid)||{}).name||''})}
+  else{const m=mem(b.dataset.id);if(m)a.push({at:Date.now(),k:'m',m:JSON.parse(JSON.stringify(m)),ss:JSON.parse(JSON.stringify(D.sessions.filter(x=>x.mid===m.id)))})}trashSave(a)},true);
+function trashList(){return TRASH().map((x,i)=>Object.assign({i},x)).filter(x=>x.k==='s'?!D.sessions.some(y=>y.id===x.s.id):!mem(x.m.id)).reverse()}
+function trashCard(){const L=trashList();if(!L.length)return '';return `<details class="card"><summary class="nm">🗑 최근 삭제한 기록 <span class="sub">${L.length}건 · 30일 보관</span></summary>${L.map(x=>`<div class="li" style="cursor:default"><div class="grow"><div class="nm" style="font-size:14px">${x.k==='s'?`${h(x.nm)} · ${md(x.s.date)} 수업`:`👤 ${h(x.m.name)} 회원 (수업 ${x.ss.length}회)`}</div><div class="sub">${new Date(x.at).toLocaleDateString()} 삭제</div></div><button class="mini" data-act="trashRe" data-i="${x.i}">되살리기</button></div>`).join('')}<div class="note">이 기기에서 지운 것만 보여요. 사진은 되살아나지 않아요.</div></details>`}
+PRO_ACT.trashRe=function(b){const a=TRASH(),x=a[+b.dataset.i];if(!x)return;if(x.k==='s'){if(!D.sessions.some(y=>y.id===x.s.id))D.sessions.push(Object.assign(x.s,{ph:[]}))}else{if(!mem(x.m.id))D.members.push(Object.assign(x.m,{ph:[]}));x.ss.forEach(s=>{if(!D.sessions.some(y=>y.id===s.id))D.sessions.push(Object.assign(s,{ph:[]}))})}a.splice(+b.dataset.i,1);trashSave(a);save();render();toast('되살렸어요')};
+
+// 🔕 알림 종류 끄기 (설정): 필요 없는 알림 묶음은 꺼 두기
+const ALT=[['📣','홍보 글'],['🙂','만족도 묻기'],['🔄','재평가'],['➕','신규 운동 대기'],['🎂','생일'],['🪜','단계 점검'],['📨','수업 정리 안 보냄'],['💾','백업']];
+const altOff=()=>((D.cfg||{}).altOff)||[];
+{const _a=alerts;alerts=function(){const off=altOff();const r=_a.apply(this,arguments);return off.length?r.filter(a=>!off.some(e=>String(a[1]).startsWith(e))):r}}
+function altCard(){const off=altOff();return `<div class="card"><div class="nm">🔕 알림 종류 끄기</div><div class="note">필요 없는 알림만 꺼 두세요. 마이너스 회원·재등록·결석 같은 중요한 알림은 끌 수 없어요.</div><div class="chips" style="margin-top:6px">${ALT.map(([e,t])=>`<button class="chip ${off.includes(e)?'':'on'}" data-act="altTog" data-v="${e}">${e} ${t} ${off.includes(e)?'꺼짐':'켜짐'}</button>`).join('')}</div></div>`}
+PRO_ACT.altTog=function(b){const v=b.dataset.v,o=altOff();D.cfg.altOff=o.includes(v)?o.filter(x=>x!==v):o.concat(v);save();render()};
+
+// 🆕 새 기능 카드: 최근 8개만, 나머지는 더 보기
+{const _n=newsCard;newsCard=function(){const t=_n.apply(this,arguments);if(!t||NEWS.length<=8)return t;const all=NEWS.slice();try{NEWS.splice(8);const r=_n.apply(this,arguments);return r.replace('</summary>',`</summary><div class="note">최근 8가지만 보여요 (전체 ${all.length}가지는 설정 → 사용 안내)</div>`)}finally{NEWS.splice(0,NEWS.length,...all)}}}
+
+// 🗓 등록 100일·1주년 알림 + 문구
+function annivOf(m){const f=(sessAsc(m.id)[0]||{}).date;if(!f||isLost(m))return null;for(const [d,t] of [[100,'함께한 지 100일'],[365,'함께한 지 1년'],[730,'함께한 지 2년']]){const day=addDays(f,d),left=-Math.round(daysSince(day));if(left<=2&&left>=-3)return {d,t,day}}return null}
+function annivAlert(m,o){const x=annivOf(m);if(x&&!(m.anv||[]).includes(x.d)&&(lastD(m)??99)<=45)o.push(['y',`🗓 ${m.name} · ${x.t} (${md(x.day)}) → 축하 문구`,m.id,'anv:'+m.id])}
+function annivOpen(id){const m=mem(id),x=m&&annivOf(m);if(!x)return;const nm=m.name.split(/[,·]/)[0],n=sessAsc(m.id).length;MSG=[['기념일',`${nm} 회원님, 오늘로 저희와 ${x.t.replace('함께한 지 ','')}째예요 🎉\n그동안 ${n}회 함께 운동했어요. 꾸준히 와 주셔서 정말 감사해요.\n앞으로도 몸 편하게, 목표까지 옆에서 잘 챙길게요!`]];openM('🗓 '+x.t+' · '+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">축하 문구</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><button class="btn w" data-act="anvDone" data-id="${m.id}" data-d="${x.d}">보냈어요 (알림 끄기)</button><button class="btn o w" style="margin-top:8px" data-act="caseImg" data-id="${m.id}">📷 기록 카드 이미지</button>`)}
+PRO_ACT.anvDone=function(b){const m=mem(b.dataset.id);if(!m)return;m.anv=(m.anv||[]).concat(+b.dataset.d);addCall(m,'안부','기념일 축하');closeM();render();toast('알림을 껐어요')};
+(()=>{const f=PRO_ACT.alGrp;PRO_ACT.alGrp=function(e){const k=e&&e.dataset&&e.dataset.k||'';if(k.startsWith('anv:'))return annivOpen(k.slice(4));return f.apply(this,arguments)}})();
+
+// 📋 회원 요약: 자주 안 쓰는 관리 칸(생일·취소·만족도·주 목표)은 접어 두기
+function mgWrap(m,html){const L=[];if(m.bd)L.push('🎂 '+m.bd);if(m.wk)L.push('주 '+m.wk+'회');const x=satOf(m);if(x)L.push('🙂 '+x.v+'점');const n=nosOf(m,30).length;if(n)L.push('❌ '+n);return `<details style="margin-top:8px" ${D.ui.mgOpen?'open':''} data-mg="1"><summary class="sub" style="cursor:pointer">📋 관리 기록 (주 목표·취소·만족도·생일)${L.length?' · '+L.join(' · '):''}</summary>${html}</details>`}
+document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.mg)D.ui.mgOpen=t.open},true);
+
+// 🔎 기록 검색: 회원 고정 메모·목표도 함께
+{const _s=allSearch;allSearch=function(q){const r=_s.apply(this,arguments);const qq=(q||'').trim().toLowerCase();if(qq.length<2)return r;const M=D.members.filter(m=>[m.memo,m.goalTxt,(m.nos||[]).map(x=>x.t).join(' ')].join(' ').toLowerCase().includes(qq));return (M.length?`<div class="bx" style="margin-top:8px">👤 메모·목표에 ‘${h(qq)}’: ${M.map(m=>`<a data-act="memOpen" data-id="${m.id}" style="text-decoration:underline;cursor:pointer">${h(m.name)}</a>`).join(' · ')}</div>`:'')+r}}
+
+// 🎊 명절·새해 인사 (운영 도구)
+function holiMsg(k){return {new:`새해 복 많이 받으세요! 🎍\n지난 한 해 ${CENTER}와 함께 운동해 주셔서 감사했어요.\n올해도 몸 편하고 건강하게, 목표까지 옆에서 잘 챙길게요.\n— ${CENTER} PT&헬스 서산점`,seol:`즐거운 설 명절 보내세요 🧧\n명절에 오래 앉아 계시거나 운전하실 때는 1시간마다 일어나 가볍게 걷고 허리·어깨를 풀어 주세요.\n연휴 뒤에 몸 상태에 맞춰 다시 차근차근 해요!\n— ${CENTER}`,chu:`풍성한 한가위 보내세요 🌕\n명절 음식은 천천히 드시고, 식사 뒤 10분 걷기만 해도 좋아요.\n연휴 뒤 수업에서 뵐게요!\n— ${CENTER}`}[k]}
