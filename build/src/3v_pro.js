@@ -105,7 +105,7 @@ function goalBar(){const k=today().slice(0,7),first={};D.members.forEach(m=>{con
   const nw=D.members.filter(m=>{const c=cm(m);if(c&&c.passes.length)return c.passes.map(p=>p.date).sort()[0].slice(0,7)===k;return ([m.created,first[m.id]].filter(Boolean).sort()[0]||'').slice(0,7)===k}).length;
   const ren=[].concat(...D.members.map(m=>{const c=cm(m);if(c){const ps=c.passes.slice().sort((a,b)=>a.date.localeCompare(b.date));return ps.slice(1).filter(p=>p.date.slice(0,7)===k)}return (m.renew||[]).filter(x=>(x.date||'').slice(0,7)===k)})).length;
   const n=D.sessions.filter(s=>s.date===today()).length,G5=goalN(),w=Math.min(100,Math.round(nw/G5*100));
-  return `<div class="card"><div class="row"><div class="nm grow">📈 이번 달 · 신규 ${nw}/${G5}명 <span class="sub">${nw>=G5?'✅ 달성':'목표까지 '+(G5-nw)+'명'}</span></div><span class="sub">재등록 ${ren}건 · 오늘 수업 ${n}회</span></div>${(()=>{const L=LEADS().filter(leadOpen);if(!L.length)return nw>=G5?'':'<div class="sub" style="margin-top:4px">진행 중인 상담이 없어요 · 이번 주 📍 플레이스 소식 1개 올려 보세요</div>';const t=L.filter(l=>l.tday&&l.tday>=today()).length;return `<div class="sub" style="margin-top:4px">🆕 진행 중 상담 ${L.length}건${t?` · 체험 예약 ${t}건`:''}${nw<G5?` → 목표까지 ${G5-nw}명`:''}</div>`})()}${rrGoalTxt()}${gradLine()}<div style="height:8px;background:#e6e3dc;border-radius:6px;margin-top:8px"><div style="height:8px;width:${w}%;background:#53707f;border-radius:6px"></div></div><button class="btn s o" style="margin-top:8px" data-act="monSum">📋 이번 달 정리 (한 일·놓친 일)</button></div>`}
+  return `<div class="card"><div class="row"><div class="nm grow">📈 이번 달 · 신규 ${nw}/${G5}명 <span class="sub">${nw>=G5?'✅ 달성':'목표까지 '+(G5-nw)+'명'}</span></div><span class="sub">재등록 ${ren}건 · 오늘 수업 ${n}회</span></div>${(()=>{const L=LEADS().filter(leadOpen);if(!L.length)return nw>=G5?'':'<div class="sub" style="margin-top:4px">진행 중인 상담이 없어요 · 이번 주 📍 플레이스 소식 1개 올려 보세요</div>';const t=L.filter(l=>l.tday&&l.tday>=today()).length;return `<div class="sub" style="margin-top:4px">🆕 진행 중 상담 ${L.length}건${t?` · 체험 예약 ${t}건`:''}${nw<G5?` → 목표까지 ${G5-nw}명`:''}</div>`})()}${rrGoalTxt()}${wkLine()}${gradLine()}<div style="height:8px;background:#e6e3dc;border-radius:6px;margin-top:8px"><div style="height:8px;width:${w}%;background:#53707f;border-radius:6px"></div></div><button class="btn s o" style="margin-top:8px" data-act="monSum">📋 이번 달 정리 (한 일·놓친 일)</button></div>`}
 
 // 회원 목록 상태 점
 function stDot(m){const r=remain(m),d=isHold(m)?null:lastD(m);return (r!=null&&r<=0?'🔴':r!=null&&r<=4?'🟠':'')+(d!=null&&d>=14?'🔶':'')+(((r!=null&&r<=4)||(d!=null&&d>=14))?' ':'')}
@@ -513,7 +513,11 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-20r',NEWS=[
+const NEWS_V='2026-12-20s',NEWS=[
+ ['📣 올린 글 기록','블로그·인스타·플레이스·당근 초안 아래 [올렸어요] · 7일 넘게 없으면 알림 · 월간 채널별 건수'],
+ ['📷 인스타 캡션','사례 카드 이미지 아래 캡션 문구(해시태그 포함)'],
+ ['✅ 이번 주 운영 체크','수업 탭 아래: 홍보 글·재등록 연락·만족도·후기·결석 연락·백업 자동 체크'],
+ ['🗓 주간 목표·매출','설정에 주간 수업 목표·1회 단가 → 목표 바·월간 숫자에 표시 (매출은 추정)'],
  ['🧾 오늘 수업 마무리','수업 탭에 오늘 수업 중 빠진 기록(통증·KG·좋았던 점·과제)을 모아 보여줘요'],
  ['🧮 남은 횟수 고치기','마이너스 회원은 회원 화면 맨 위에서 ‘실제로 남은 횟수’만 넣고 저장'],
  ['📅 미래 날짜','알림 누르면 오늘·어제로 한 번에 고치기'],
@@ -884,3 +888,31 @@ function syncAlert(o){try{if(!syncOn())return;const t=+localStorage.getItem('nbf
 function negBox(m){const r=remain(m);if(cm(m)||r==null||r>=0)return '';return `<div class="bx r" style="margin-bottom:8px">🧮 등록 ${h(m.total)}회인데 벌써 ${sessAsc(m.id).length}회 진행해서 남은 횟수가 ${r}회로 나와요. 등록권 크기(10·20·30회권)를 넣으신 것 같아요.<div class="row" style="margin-top:6px;gap:6px;align-items:center"><span class="sub" style="white-space:nowrap">실제로 남은 횟수</span><input type="number" inputmode="numeric" placeholder="예: 3" data-neg="${m.id}" style="max-width:90px"><button class="mini" data-act="negSave" data-id="${m.id}">저장</button></div></div>`}
 PRO_ACT.negSave=function(b){const m=mem(b.dataset.id),i=document.querySelector(`[data-neg="${b.dataset.id}"]`);if(!m||!i)return;const v=num(i.value);if(v==null||v<0){toast('남은 횟수를 숫자로 넣어 주세요');return}m.total=String(sessAsc(m.id).length+v);save();render();toast(`남은 ${v}회로 고쳤어요 (등록 ${m.total}회)`)};
 function appKv(k){const S=D.sessions.filter(s=>s.date.slice(0,7)===k&&mem(s.mid)),a=S.filter(s=>s.src!=='sheet').length;return S.length?kv('📱 앱에 직접 입력',`${a}/${S.length}회`):''}
+
+// 📣 올린 글 기록: 블로그·인스타·플레이스·당근 → 월간 채널별 건수 · 7일 넘게 없으면 알림 · 주간 체크
+const PCH=['블로그','인스타','플레이스','당근'];
+const POSTS=()=>{D.fav=D.fav||{};return D.fav.__posts=D.fav.__posts||[]};
+const postBtn=(ch,t)=>`<button class="btn o w" style="margin-top:8px" data-act="postLog" data-ch="${ch}" data-t="${h(String(t||'').slice(0,40))}">✅ ${ch}에 올렸어요 (기록)</button>`;
+PRO_ACT.postLog=function(b){POSTS().push({date:today(),ch:b.dataset.ch,t:b.dataset.t||''});save();closeM();render();toast(b.dataset.ch+' 올린 글을 기록했어요 👍')};
+const lastPost=()=>{const a=POSTS();return a.length?a.map(x=>x.date).sort().pop():null};
+function postAlert(o){const l=lastPost(),d=l?Math.floor(daysSince(l)):null;if(d==null||d>=7)o.push(['y',d==null?'📣 올린 글 기록이 아직 없어요 → 주제 추천에서 글 하나 올리고 [올렸어요] 누르기':`📣 마지막 홍보 글 ${d}일 전 → 이번 주 1개 올리기 (눌러서 주제)`,'','post:'])}
+function postKv(k){const a=POSTS().filter(x=>x.date.slice(0,7)===k);if(!a.length)return kv('📣 올린 글','0건 (주 1개 목표)');const c={};a.forEach(x=>c[x.ch]=(c[x.ch]||0)+1);return kv('📣 올린 글',`${a.length}건 · `+PCH.filter(x=>c[x]).map(x=>x+' '+c[x]).join(' · '))}
+function postOpen(){const I=ideaList();openM('📣 이번 주 홍보 글',()=>`<div class="note">하나만 골라 올리고 [올렸어요]를 눌러 주세요. 주 1개면 충분해요.</div>${I.slice(0,5).map((x,i)=>`<div class="card" style="margin-top:8px"><div class="nm" style="font-size:14px">${h(x.t)}</div><div class="sub">${h(x.w)}</div>${x.t.startsWith('회원 사례')?'':`<button class="mini" data-act="placeOpen" data-i="${i}">📍 플레이스</button> <button class="mini" data-act="carrotOpen" data-i="${i}">🥕 당근</button>`}</div>`).join('')}<div class="fld" style="margin-top:10px"><label>앱 밖에서 직접 올렸다면</label><div class="chips">${PCH.map(c=>`<button class="chip" data-act="postLog" data-ch="${c}">+ ${c}</button>`).join('')}</div></div>`)}
+(()=>{const f=PRO_ACT.alGrp;PRO_ACT.alGrp=function(e){const k=e&&e.dataset&&e.dataset.k||'';if(k==='post:')return postOpen();return f.apply(this,arguments)}})();
+
+// 📷 인스타 캡션 (사례 카드와 함께 · 과장 표현 없이)
+function instaCap(m){const P=report(m),g=m.goal||'퍼스널트레이닝',T=tg(m).b.slice(0,2),L=[`${anonOf(m)}의 ${P.weeks||''}주 기록 📒`,''];if(T.length)L.push(`처음엔 ${T.join('·')} 경향이 있었어요.`);L.push(`매 수업 전·후 불편감 점수와 운동량을 기록하면서 단계별로 진행했어요.`);
+  if(P.p0!=null&&P.p1!=null&&P.p1<P.p0)L.push(`불편감 점수 평균 ${fmt(P.p0)} → ${fmt(P.p1)} (회원님이 느끼는 정도)`);if(P.vp>0)L.push(`회당 운동량 +${Math.round(P.vp*100)}%`);
+  L.push('','사람마다 원인과 속도는 달라요. 불편함이 계속되면 의료진 상담을 먼저 권해 드려요.','',`📍 서산 예천동 ${CENTER} PT&헬스 서산점`,`#서산PT #예천동PT #서산헬스 #서산체형교정 #${String(g).replace(/\s/g,'')}`);return L.join('\n')}
+(()=>{const f=PRO_ACT.caseImg;PRO_ACT.caseImg=function(b){const r=f.apply(this,arguments),m=mem(b.dataset.id);if(m){const mb=$('#mb');if(mb){MSG=[['인스타 캡션',instaCap(m)]];mb.insertAdjacentHTML('beforeend',`<div class="card" style="margin-top:8px"><div class="row"><div class="nm grow" style="font-size:14px">인스타 캡션</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg" style="white-space:pre-wrap">${h(MSG[0][1])}</pre></div>${postBtn('인스타','사례 카드')}`)}}return r}})();
+(()=>{for(const [k,ch] of [['placeOpen','플레이스'],['carrotOpen','당근'],['blogOpen','블로그']]){const f=PRO_ACT[k];PRO_ACT[k]=function(b){const r=f.apply(this,arguments),mb=$('#mb');if(mb&&!mb.querySelector('[data-act="postLog"]'))mb.insertAdjacentHTML('beforeend',postBtn(ch,(MSG[0]||[])[1]?String(MSG[0][1]).split('\n')[0]:''));return r}}})();
+
+// 🎯 주간 수업 목표 · 💰 수업 매출(추정)
+const wkStart=()=>{const d=new Date(today()),w=(d.getDay()+6)%7;return addDays(today(),-w)};
+function wkLine(){const g=num((D.cfg||{}).goalWeek);const n=D.sessions.filter(s=>s.date>=wkStart()&&s.date<=today()&&mem(s.mid)).length;return g?`<div class="sub" style="margin-top:4px">🗓 이번 주 수업 ${n}/${g}회${n>=g?' ✅':''}</div>`:''}
+function revKv(k){const p=num((D.cfg||{}).unitPrice);if(!p)return '';const n=D.sessions.filter(s=>s.date.slice(0,7)===k&&mem(s.mid)).length;return kv('💰 수업 매출(추정)',`${n}회 × ${p.toLocaleString()}원 ≈ ${Math.round(n*p/10000).toLocaleString()}만원`)}
+
+// ✅ 이번 주 운영 체크 (월요일 기준 · 기록으로 자동 체크)
+function wkCheck(){const ws=wkStart(),inW=d=>d&&d>=ws&&d<=today(),calls=[].concat(...D.members.map(m=>(m.calls||[]).map(c=>c))),bk=+localStorage.getItem('nbfc_lastbk')||0;
+  const it=[['📣 홍보 글 1개',POSTS().some(x=>inW(x.date))],['🔁 재등록 대상 연락',calls.some(c=>inW(c.date)&&c.t==='재등록 안내')||!reregList().filter(x=>x.r<=4).length],['🙂 만족도 1명 이상 묻기',D.members.some(m=>(m.sat||[]).some(x=>inW(x.date))||inW(m.satAsk))],['⭐ 후기·소개 부탁 1명',D.members.some(m=>inW(m.rvAsk))||calls.some(c=>inW(c.date)&&c.t==='소개 부탁')],['😴 결석 회원 연락',calls.some(c=>inW(c.date)&&(c.t==='결석 확인'||c.t==='안부'))||!absentList().length],['💾 백업 1회',bk&&inW(iso(new Date(bk)))]];
+  const ok=it.filter(x=>x[1]).length;return `<details class="card"><summary class="nm">✅ 이번 주 운영 체크 <span class="sub">${ok}/${it.length} · ${md(ws)}~</span></summary>${it.map(([t,o])=>`<div style="margin-top:6px;${o?'opacity:.55;text-decoration:line-through':''}">${o?'✔':'☐'} ${t}</div>`).join('')}<div class="note">앱에 남긴 기록(연락·만족도·올린 글·백업)으로 자동 체크돼요. 매주 월요일에 새로 시작해요.</div></details>`}
