@@ -33,7 +33,7 @@ const consentNoFeedback=m=>false;
 function reviewMsg(m){const n=sessAsc(m.id).length,url=((D.cfg||{}).reviewUrl||'').trim(),nm=(m.name?m.name+' ':'')+'회원님, ';
   return ['⑥ 후기 요청 (10회 이상 · 만족 확인 후)',nm+`벌써 ${n}회를 함께했네요 😊 꾸준히 해 주셔서 감사해요. 혹시 수업이 도움이 되셨다면 네이버 플레이스에 솔직한 후기를 남겨 주실 수 있을까요? 느끼신 그대로 편하게 적어 주시면 되고, 부담되시면 안 쓰셔도 전혀 괜찮아요.\n${url||'[후기 링크를 설정 탭에 넣어 두면 여기에 자동으로 들어가요]'}`]}
 function reviewCard(){const L=reviewList();if(!L.length)return '';
-  return `<div class="card"><div class="nm">⭐ 후기 요청 타이밍 <span class="sub">${L.length}명</span></div>${L.slice(0,4).map(x=>`<div class="li" style="cursor:default"><div class="grow" data-act="memOpen" data-id="${x.m.id}" style="cursor:pointer"><div class="nm">${h(x.m.name)} <span class="tag ${x.up?'g':''}">${x.n}회${x.up?' · 통증 평균 감소':''}</span></div></div><button class="btn s" data-act="rvMsg" data-id="${x.m.id}">문구</button></div>`).join('')}<div class="note">수업에서 만족을 직접 확인한 뒤에 보내세요. 대가(할인·선물)를 약속하고 후기를 부탁하면 안 돼요.</div></div>`}
+  return `<div class="card"><div class="nm">⭐ 후기 요청 타이밍 <span class="sub">${L.length}명</span></div>${L.slice(0,4).map(x=>`<div class="li" style="cursor:default"><div class="grow" data-act="memOpen" data-id="${x.m.id}" style="cursor:pointer"><div class="nm">${h(x.m.name)} <span class="tag ${x.up?'g':''}">${x.n}회${x.up?' · 통증 평균 감소':''}</span></div></div><button class="btn s" data-act="rvMsg" data-id="${x.m.id}">후기</button><button class="btn s o" data-act="refAskOpen" data-id="${x.m.id}">소개</button></div>`).join('')}<div class="note">수업에서 만족을 직접 확인한 뒤에 보내세요. 대가(할인·선물)를 약속하고 후기를 부탁하면 안 돼요.</div></div>`}
 // (5) 세트 한 번 터치
 const stepRow=ix=>`<div class="row" style="margin-top:6px;flex-wrap:wrap;gap:6px"><span class="sub">KG</span><button class="mini" data-act="step" data-i="${ix}" data-f="kg" data-d="-2.5">−2.5</button><button class="mini" data-act="step" data-i="${ix}" data-f="kg" data-d="2.5">+2.5</button><button class="mini" data-act="step" data-i="${ix}" data-f="kg" data-d="5">+5</button><span class="sub">회</span><button class="mini" data-act="step" data-i="${ix}" data-f="reps" data-d="-1">−1</button><button class="mini" data-act="step" data-i="${ix}" data-f="reps" data-d="1">+1</button><span class="sub">세트</span><button class="mini" data-act="step" data-i="${ix}" data-f="set" data-d="1">+1 ✔</button></div>`;
 // (1)(6) 이미지: 오늘 좋았던 점 · 수업 사진 · 월간 변화
@@ -260,7 +260,7 @@ Object.assign(PRO_ACT,{
   totDone(){save();closeM();render();toast('등록 횟수를 저장했어요.')}});
 /* 묶은 알림 → 회원 목록 */
 Object.assign(PRO_ACT,{
-  alGrp(e){if(/^(w1|cel):/.test(e.dataset.k))return celOpen(e.dataset.k);if(e.dataset.k==='date:')return dateFix();if(e.dataset.k==='tot:')return PRO_ACT.totOpen();if(e.dataset.k==='neg:')return PRO_ACT.totOpen({neg:1});const [k,ids]=e.dataset.k.split(':'),L=ids.split(',').map(mem).filter(Boolean),rv=k==='rev';
+  alGrp(e){if(/^(w1|cel):/.test(e.dataset.k))return celOpen(e.dataset.k);if(e.dataset.k.startsWith('rth:'))return PRO_ACT.refThxOpen({dataset:{id:e.dataset.k.slice(4)}});if(e.dataset.k==='date:')return dateFix();if(e.dataset.k==='tot:')return PRO_ACT.totOpen();if(e.dataset.k==='neg:')return PRO_ACT.totOpen({neg:1});const [k,ids]=e.dataset.k.split(':'),L=ids.split(',').map(mem).filter(Boolean),rv=k==='rev';
     const info=m=>{const a=sessAsc(m.id),r=remain(m),l=a[a.length-1];return `${a.length}회 진행${r!=null?' · 남은 '+r+'회':''}${l?' · 마지막 '+md(l.date):''}`};
     const S=rv?L.slice().sort((a,b)=>(remain(a)??999)-(remain(b)??999)):L;
     openM(rv?'🔄 재평가 할 회원':'📋 상담카드가 빈 회원',()=>`<div class="note">${rv?'남은 횟수가 적은 회원부터 보여요. 재등록 상담 전에 재평가를 해 두면 변화를 숫자로 보여줄 수 있어요.':'다음 수업 때 5분만 물어보고 채워 주세요. 주의 부위가 들어가야 루틴 추천에서 위험한 운동이 빠져요.'}</div>
@@ -481,7 +481,7 @@ function ideaList(){const act=D.members.filter(m=>!isLost(m)&&(lastD(m)??999)<=6
   const [aa]=top(ac)[0]||[];if(aa)I.push({t:`${aa}가 불편할 때 운동, 이렇게 시작해요`,w:`최근 수업에서 가장 많이 기록된 불편 부위(${aa}). ‘무리하지 않는 범위’, ‘의료진 상담이 먼저인 경우’를 꼭 함께 적기`,k:['서산재활운동','서산PT']});
   const cs=D.members.filter(m=>sessAsc(m.id).length>=12&&!consentNo(m)&&!isLost(m)).length;if(cs)I.push({t:'회원 사례 글 (익명)',w:`12회 이상 진행한 회원 ${cs}명. 회원 화면 → 📈 성과 리포트 → 📝 사례 글 초안 (동의 먼저)`,k:['서산PT후기']});
   return I}
-function ideaCard(){const I=ideaList();if(!I.length)return '';return `<details class="card" style="margin-top:12px"><summary class="nm">📣 이번 달 블로그·인스타 주제 추천 <span class="sub">${I.length}개</span></summary>${I.map((x,i)=>`<div class="li" style="cursor:default;display:block"><div class="nm">${i+1}. ${h(x.t)}</div><div class="sub">${h(x.w)}</div><div class="sub" style="color:var(--bd)">${x.k.map(k=>'#'+h(k)).join(' ')}</div></div>`).join('')}<div class="note">우리 회원 기록에서 많이 나온 주제예요. ‘치료·완치·통증 없어짐’ 같은 표현은 쓰지 말고 ‘개인차가 있어요’를 함께 적어 주세요.</div></details>`}
+function ideaCard(){const I=ideaList();if(!I.length)return '';return `<details class="card" style="margin-top:12px"><summary class="nm">📣 이번 달 블로그·인스타 주제 추천 <span class="sub">${I.length}개</span></summary>${I.map((x,i)=>`<div class="li" style="cursor:default;display:block"><div class="nm">${i+1}. ${h(x.t)}</div><div class="sub">${h(x.w)}</div><div class="sub" style="color:var(--bd)">${x.k.map(k=>'#'+h(k)).join(' ')}</div>${x.t.startsWith('회원 사례')?'':`<button class="mini" style="margin-top:4px" data-act="placeOpen" data-i="${i}">📍 플레이스 소식 초안</button>`}</div>`).join('')}<div class="note">우리 회원 기록에서 많이 나온 주제예요. ‘치료·완치·통증 없어짐’ 같은 표현은 쓰지 말고 ‘개인차가 있어요’를 함께 적어 주세요.</div></details>`}
 
 // 첫 주 안부 · 10회 단위 달성 축하 메시지
 function celMsg(m,k){const nm=m.name.split(/[,·]/)[0],n=sessAsc(m.id).length;
@@ -490,7 +490,7 @@ function celMsg(m,k){const nm=m.name.split(/[,·]/)[0],n=sessAsc(m.id).length;
   return `${nm} 회원님, 지난 수업으로 ${n}회 운동을 채우셨어요 🎉\n${F?'그동안 기록으로 보면\n'+F+'\n':''}꾸준히 나와 주셔서 가능한 변화예요. 다음 ${n+10}회까지 같이 가 봐요! 💪`}
 function celOpen(key){const [k,id]=key.split(':'),m=mem(id);if(!m)return;MSG=[[k==='w1'?'첫 주 안부':'달성 축하',celMsg(m,k)]];
   openM((k==='w1'?'👋 첫 수업 안부 · ':'🎉 달성 축하 · ')+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">${h(MSG[0][0])}</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div>
-   <button class="btn w" data-act="celDone" data-k="${key}">보냈어요 (알림 끄기)</button>${k==='cel'?`<button class="btn o w" style="margin-top:8px" data-act="caseImg" data-id="${m.id}">📷 함께 보낼 기록 카드 이미지</button>`:''}<div class="note">보내기 전에 한 번 읽어 보세요. 회원 이름은 첫 번째 이름만 들어가요.</div>`)}
+   <button class="btn w" data-act="celDone" data-k="${key}">보냈어요 (알림 끄기)</button>${k==='cel'?`<button class="btn o w" style="margin-top:8px" data-act="caseImg" data-id="${m.id}">📷 함께 보낼 기록 카드 이미지</button>`:''}${k==='cel'?`<button class="btn o w" style="margin-top:8px" data-act="refAskOpen" data-id="${m.id}">🎁 소개 부탁 문구</button>`:''}<div class="note">보내기 전에 한 번 읽어 보세요. 회원 이름은 첫 번째 이름만 들어가요.</div>`)}
 PRO_ACT.celDone=function(b){const [k,id]=b.dataset.k.split(':'),m=mem(id);if(!m)return;if(k==='w1')m.w1=today();else m.ms=(m.ms||[]).concat(sessAsc(m.id).length);save();closeM();render();toast('알림을 껐어요')};
 
 // 회원 수업 기록 검색 · 다음 재평가 안내
@@ -512,7 +512,9 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-20e',NEWS=[
+const NEWS_V='2026-12-20f',NEWS=[
+ ['🎁 지인 소개','회원 요약에서 ‘지인 소개’면 소개한 회원 선택 → 감사 문구·알림 · 후기 타이밍/달성 축하에 [소개 부탁] 문구 · 설정에 소개 혜택 문구'],
+ ['📍 플레이스 소식','📣 주제 추천에서 [플레이스 소식 초안] → 복사해서 스마트플레이스 소식에 올리기'],
  ['🧮 남은 횟수','마이너스 회원 알림 → ‘남은’ 칸으로 고치기 · 수업 시작할 때 남은 3회 이하·초과 알림 · 수업 화면 위에 남은 횟수'],
  ['🔁 재등록','[재등록 완료] 후 감사 문구 · 재등록 대상에 마지막 안내일 · 상담 준비에 소진 예상일'],
  ['📊 월간 숫자','만기 예정(이번 달·다음 달) · 🧭 유입 경로별 회원·평균 수업·재등록 표'],
@@ -553,7 +555,7 @@ function rtUseCard(rts){const u=rtUse(),L=rts.map(r=>({n:r.name,u:u[r.name]})).s
 PRO_ACT.rtPick=function(b){D.ui.rt=b.dataset.n;render();scrollTo(0,0)};
 
 // 📞 연락 기록: 회원별로 누가·언제·왜 연락했는지 (관리 누락 방지)
-const CALLT=['안부','결석 확인','일정 조율','재등록 안내','식단 피드백','후기 요청','기타'];
+const CALLT=['안부','결석 확인','일정 조율','재등록 안내','식단 피드백','후기 요청','소개 부탁','소개 감사','기타'];
 const addCall=(m,t,memo)=>{m.calls=(m.calls||[]).concat({date:today(),t,memo:memo||''});save()};
 function callBox(m){const L=(m.calls||[]).slice(-3).reverse();return `<details style="margin-top:8px"><summary class="sub">📞 연락 기록 ${(m.calls||[]).length}건${L[0]?` · 마지막 ${md(L[0].date)} ${h(L[0].t)}`:''}</summary>
   <div class="chips" style="margin-top:6px">${CALLT.map(t=>`<button class="chip" data-act="callAdd" data-id="${m.id}" data-v="${t}">+ ${t}</button>`).join('')}</div>
@@ -577,3 +579,16 @@ function srcPerf(){const G={};D.members.forEach(m=>{const k=m.src||'미입력',g
   const L=Object.entries(G).sort((a,b)=>b[1].n-a[1].n);return `<details class="card" style="margin-top:12px"><summary class="nm">🧭 유입 경로별 회원 <span class="sub">전체 ${D.members.length}명</span></summary><div class="tw"><table><tr><th>경로</th><th>회원</th><th>평균 수업</th><th>재등록</th></tr>${L.map(([k,g])=>`<tr><td>${h(k)}</td><td>${g.n}</td><td>${fmt(g.s/g.n,0)}회</td><td>${g.ren}</td></tr>`).join('')}</table></div><div class="note">회원이 많고 평균 수업이 긴 경로가 우리 센터에 맞는 채널이에요. 마케팅 시간·비용을 그쪽에 먼저 쓰세요.</div></details>`}
 function dueKv(){const k=today().slice(0,7),nk=shiftMon(k,1),A=[],B=[];D.members.forEach(m=>{const r=remain(m);if(r==null||r<0||isLost(m))return;if(r===0){A.push(m);return}const e=eta(m,r);if(!e||e.none)return;const mk=e.date.slice(0,7);if(mk===k)A.push(m);else if(mk===nk)B.push(m)});
   if(!A.length&&!B.length)return '';return kv('만기 예정 (재등록 영업)',`이번 달 ${A.length}명 · 다음 달 ${B.length}명<div class="sub">${h(A.concat(B).slice(0,6).map(m=>m.name).join(', '))}${A.length+B.length>6?' 외':''}</div>`)}
+
+// 🎁 지인 소개: 소개 부탁 문구 · 소개해 준 회원 감사 · 소개 순위
+function refAsk(m){const nm=m.name.split(/[,·]/)[0],b=((D.cfg||{}).refBenefit||'').trim();
+  return `${nm} 회원님, 늘 열심히 해 주셔서 감사해요 😊\n혹시 주변에 자세나 허리·어깨가 불편하거나 운동을 시작해 보고 싶은 분이 계시면 편하게 소개해 주세요. 상담과 체험수업부터 부담 없이 도와드릴게요.${b?'\n🎁 '+b:''}\n(부담 갖지 않으셔도 괜찮아요!)`}
+function refThanks(m,nw){const nm=m.name.split(/[,·]/)[0],b=((D.cfg||{}).refBenefit||'').trim();return `${nm} 회원님, ${nw?nw.name.split(/[,·]/)[0]+' 님을 ':''}소개해 주셔서 정말 감사해요 🙏\n믿고 소개해 주신 만큼 더 꼼꼼하게 챙길게요.${b?'\n🎁 '+b:''}`}
+function refBoard(){const c={};D.members.forEach(m=>{if(m.refBy&&mem(m.refBy))(c[m.refBy]=c[m.refBy]||[]).push(m)});return Object.entries(c).sort((a,b)=>b[1].length-a[1].length)}
+function refKv(){const L=refBoard();if(!L.length)return '';return kv('소개해 준 회원',L.slice(0,4).map(([id,a])=>`${h(mem(id).name)} ${a.length}명`).join(' · '))}
+Object.assign(PRO_ACT,{refAskOpen(b){const m=mem(b.dataset.id);if(!m)return;MSG=[['소개 부탁',refAsk(m)]];openM('🎁 소개 부탁 · '+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">소개 부탁</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><button class="btn w" data-act="callAdd" data-id="${m.id}" data-v="소개 부탁">보냈어요 (연락 기록)</button><div class="note">만족을 직접 확인한 회원에게만 보내세요. 소개 혜택은 설정 탭 ‘지인 소개 혜택 문구’에서 바꿔요.</div>`)},
+  refThxOpen(b){const nw=mem(b.dataset.id),m=nw&&mem(nw.refBy);if(!m)return;MSG=[['소개 감사',refThanks(m,nw)]];openM('🙏 소개 감사 · '+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">소개 감사</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><button class="btn w" data-act="callAdd" data-id="${m.id}" data-v="소개 감사">보냈어요 (연락 기록)</button>`)}});
+
+// 네이버 플레이스 ‘소식’ 짧은 글 초안 (꾸준히 올리면 플레이스 활동 점수에 도움)
+function placeDraft(x){const t=x.t.replace(/^\[[^\]]+\]\s*/,'');return `${t}\n\n안녕하세요, 서산 예천동 ${CENTER}입니다 😊\n요즘 상담에서 이 고민을 자주 들어요.\n\n✔ 먼저 자세·움직임을 체크하고\n✔ 불편감 관리 → 가동성 → 안정화 → 근력 순서로\n✔ 무리하지 않는 범위에서 하나씩 진행해요.\n\n같은 고민이라도 사람마다 원인이 달라요. 불편함이 계속되면 의료진 상담을 먼저 권해 드려요.\n\n📍 ${CENTER} PT&헬스 서산점 · 체험 상담은 네이버 예약·톡톡으로 편하게 문의 주세요.\n${x.k.map(k=>'#'+k.replace(/\s/g,'')).join(' ')}`}
+PRO_ACT.placeOpen=function(b){const x=ideaList()[+b.dataset.i];if(!x)return;MSG=[['플레이스 소식',placeDraft(x)]];openM('📍 플레이스 소식 초안',()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">플레이스 소식</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg" style="white-space:pre-wrap">${h(MSG[0][1])}</pre></div><div class="note">네이버 스마트플레이스 → 소식 → 새 소식에 붙여 넣고, 운동 사진 1~3장을 함께 올리세요. 주 1회 정도 꾸준히 올리면 좋아요.</div>`)};
