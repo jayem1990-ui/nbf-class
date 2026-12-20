@@ -220,3 +220,17 @@ function partSetsHtml(m){const W=partSets(m);if(!W.length)return '';const tot={}
   const row=(t,o)=>`<tr><td>${t}</td>${PSP.map(p=>`<td style="${col(p,o[p])}">${o[p]||''}</td>`).join('')}<td><b>${ratio(o)}</b></td></tr>`;
   return `<h3>부위별 세트 수 <span class="sub">본운동 · 세트 운동은 종목별로 나눠서 셈</span></h3><div class="card"><div class="tw"><table><tr><th>주차</th>${PSP.map(p=>`<th>${p}</th>`).join('')}<th>등:밀기</th></tr>${W.map((o,i)=>row((i+1)+'주차',o||{})).join('')}${row('합계',tot)}</table></div>
    <div class="note">세트 색 (하체·가슴·등·어깨, 시니어·재활 기준): 🟨 1~3세트 부족 · 🟩 4~15세트 적정 · 🟧 16세트 이상 많음. 등:밀기 1.0 이상이면 당기기 충분 (라운드숄더 1.0~1.5 권장) · 후면:전면 1 미만이면 둔근·햄스트링 보강</div></div>`}
+/* 시트 기록 가져오기 (기존 기록은 그대로, 없는 수업만 더함) */
+function importSheet(j){const nz=s=>String(s||'').replace(/[\s·,.\/()]/g,''),AL={'세민':'윤세민','정민':'조정민'};
+  const find=nm=>{const k=nz(nm),a=nz(AL[nm]);let m=D.members.find(x=>nz(x.name)===k)||(a&&D.members.find(x=>nz(x.name)===a));if(m)return m;
+    const c=D.members.filter(x=>{const q=nz(x.name);return q.length>=2&&k.length>=2&&(q.includes(k)||k.includes(q))});return c.length===1?c[0]:null};
+  const names=Object.keys(j.members||{}),tot=names.reduce((a,n)=>a+j.members[n].length,0);
+  if(!confirm(`시트 기록 ${names.length}명 · 수업 ${tot}회를 앱에 더할까요?\n(지금 앱 기록은 지우지 않고, 없는 수업만 더해요)`))return;
+  let add=0,skip=0;const nw=[];
+  names.forEach(nm=>{let m=find(nm);if(!m){m={id:uid(),name:nm,goal:'',memo:'',body:[],caut:[],age:'',rhr:'',total:'',created:today()};D.members.push(m);nw.push(nm)}
+    j.members[nm].forEach(x=>{const id='sh_'+m.id+'_'+x.no;
+      if(D.sessions.some(s=>s.id===id||(s.src!=='sheet'&&s.mid===m.id&&s.date===x.date&&s.items.length))){skip++;return}
+      D.sessions.push({id,mid:m.id,date:x.date,ct:Date.parse(x.date)||0,routine:x.routine||'',purpose:x.purpose||'',cond:x.cond||'',rpe:x.rpe||'',pre:x.pre||'',post:x.post||'',note:x.note||'',good:x.good||'',
+        items:(x.items||[]).map(i=>Object.assign({sec:'본운동',p:'',n:'',set:'',kg:'',reps:'',rir:'',t:'',int:'',done:'',memo:''},i)),hw:(x.hw||[]).map(h=>Object.assign({p:'',n:'',set:'',t:'',reps:'',cue:''},h)),hwf:x.hwf||'',hwd:x.hwd||'',ph:[],src:'sheet'});add++})});
+  migrate();reindex();render();if(typeof save==='function')save();
+  alert(`시트 기록을 가져왔어요.\n· 더한 수업 ${add}회\n· 이미 있어서 건너뜀 ${skip}회`+(nw.length?`\n· 앱에 없어서 새로 만든 회원: ${nw.join(', ')}`:''))}
