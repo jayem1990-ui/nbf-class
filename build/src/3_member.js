@@ -24,6 +24,7 @@ function vMemD(m){const sub=D.ui.msub||'sum';$('#hsub').textContent=m.name;const
     <div class="card">${tagBox(m)}</div><h3>🎯 루틴 추천 TOP 3</h3><div class="card">${top3Html(m)}</div>${tg(m).b.length?`<h3>추천 운동</h3><div class="card">${recoHtml(m)}</div>`:''}
     <h3>수업 기록 ${ss.length}회</h3><div class="card">${ss.length?ss.slice(0,D.ui.allS===m.id?ss.length:15).map(sessLi).join('')+(ss.length>15&&D.ui.allS!==m.id?`<button class="btn o w" style="margin-top:8px" data-act="allS" data-id="${m.id}">이전 수업 ${ss.length-15}회 더 보기</button>`:''):'<div class="empty">아직 수업 기록이 없어요.</div>'}</div><button class="btn d w" data-act="delMem" data-id="${m.id}">회원 삭제</button>`}
   else if(sub==='card')o+=vCard(m);else if(sub==='rep')o+=vReport(m);else if(sub==='rev')o+=vReval(m);else if(sub==='nut')o+=vNut(m);else o+=vLog(m);
+  if(['rev','nut','log'].includes(sub))o+=`<button class="btn w noprint" style="margin:14px 0 6px" data-act="scrImg" data-id="${m.id}" data-s="${sub}">📷 이 화면을 카톡용 이미지로 만들기</button><div class="note noprint">버튼·입력칸은 빼고 표와 글만 담아요. 보내기 전에 미리보기로 확인해 주세요.</div>`;
   $('#main').innerHTML=o}
 
 /* ---------- 상담카드 ---------- */

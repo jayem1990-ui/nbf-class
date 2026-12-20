@@ -295,3 +295,59 @@ Object.assign(PRO_ACT,{eJ(e){const k=e.dataset.k;if(k==='top'){scrollTo(0,0);ret
 const qkL=(it,f,arr,lab,show)=>{const cur=String(it[f]==null?'':it[f]),L=arr.map(String),all=cur&&!L.includes(cur)?L.concat(cur):L;show=show||(x=>x);
   return `<div class="row qk"><span class="sub">${lab}</span><div class="chips">${all.map(x=>`<button class="chip ${cur===x?'on':''}" data-act="pick" data-o="${ref(it)}" data-f="${f}" data-v="${h(x)}">${h(show(x))}</button>`).join('')}</div></div>`};
 const qkSub=(it,int)=>qkL(it,'set',[1,2,3,4,5],'SET')+qkL(it,'t',['30s','45s','60s','90s','120s'],'시간',x=>/^\d+s$/.test(x)?x.replace('s','초'):x)+qkL(it,'reps',[5,8,10,12,15,20],'횟수')+(int?qkL(it,'int',['약','중','강'],'강도'):'');
+/* 화면 → 카톡용 이미지 (재평가 비교·영양·운동별 기록) */
+const SCRT={rev:'재평가 비교',nut:'영양 · 식단 가이드',log:'운동별 기록 · 주간요약'};
+function scrBlocks(root){const B=[],SKIP='button,.noprint,.subt,#ctabs,#ejump,script,style,.chips,details:not([open])>*:not(summary),summary,[data-act="scrImg"]';
+  const hidden=el=>{const cs=getComputedStyle(el);return cs.display==='none'||cs.visibility==='hidden'};
+  const txt=el=>{let o='';const go=n=>{if(n.nodeType===3){o+=n.nodeValue;return}if(n.nodeType!==1)return;if(n.matches(SKIP)||hidden(n))return;
+      if(n.tagName==='INPUT'){if(n.type==='checkbox'){o+=n.checked?'✔ ':'';return}if(n.value)o+=' '+n.value+' ';return}
+      if(n.tagName==='TEXTAREA'){if(n.value)o+=' '+n.value+' ';return}
+      if(n.tagName==='SELECT'){const x=n.options[n.selectedIndex];if(x&&x.value)o+=' '+x.text+' ';return}
+      if(n.tagName==='BR'){o+='\n';return}
+      if(n.classList.contains('fld')){const lb=n.querySelector('label'),c2=n.cloneNode(true);const l=lb?lb.textContent.trim():'';const sv=o;o='';[...n.childNodes].filter(x=>x!==lb).forEach(go);const v=o.replace(/\s+/g,' ').trim();o=sv;if(v)o+=(o&&!o.endsWith('\n')?'\n':'')+(l?l+': ':'')+v+'\n';return}
+      if(o&&!/[\s\n]$/.test(o))o+=' ';const blk=/^(DIV|P|LI|H\d|TR|LABEL)$/.test(n.tagName);if(blk&&o&&!o.endsWith('\n'))o+='\n';n.childNodes.forEach(go);if(blk&&!o.endsWith('\n'))o+='\n'};
+    go(el);return o.split('\n').map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean).join('\n')};
+  const table=t=>{const rows=[...t.querySelectorAll('tr')].filter(r=>!hidden(r)).map(r=>[...r.children].map(c=>txt(c).replace(/\n/g,' ')));if(!rows.length)return;
+    const hd=t.querySelector('tr')&&t.querySelector('tr').querySelector('th')?rows.shift():null,nc=Math.max(...rows.concat(hd?[hd]:[]).map(r=>r.length));
+    const keep=[...Array(nc).keys()].filter(i=>i===0||rows.some(r=>r[i]&&r[i]!=='-'));if(keep.length<2)return;
+    const R=rows.filter(r=>keep.slice(1).some(i=>r[i]&&r[i]!=='-'));if(!R.length)return;rows.length=0;R.forEach(r=>rows.push(r));
+    B.push({t:'tb',hd:hd?keep.map(i=>hd[i]||''):null,rows:rows.map(r=>keep.map(i=>r[i]||''))})};
+  const walk=el=>{for(const ch of el.children){if(ch.matches(SKIP)||hidden(ch))continue;
+    if(ch.tagName==='TABLE'){table(ch);continue}
+    if(/^H[1-4]$/.test(ch.tagName)||ch.classList.contains('sec')){const cl=ch.cloneNode(true);cl.querySelectorAll('.sub,button').forEach(x=>x.remove());const x=cl.textContent.replace(/\s+/g,' ').trim();if(x)B.push({t:'h',x});continue}
+    if(ch.querySelector('table,h2,h3,h4,.sec,.card')){walk(ch);continue}
+    if(ch.classList.contains('note')||ch.classList.contains('empty'))continue;
+    const x=txt(ch);if(x&&!/입력하|입력해|넣으면|넣어 주|넣고|채우|고르세요|골라요|눌러|버튼|판정 규칙|자동 계산|자동으로 정리|볼 수 있어요|피드백 문구/.test(x))B.push({t:'p',x,hi:ch.classList.contains('bx')})}};
+  walk(root);return B.filter((b,i)=>b.t!=='h'||(B[i+1]&&B[i+1].t!=='h'))}
+function drawScr(m,title,B){const W=1080,PH=2600,pages=[];let c,cv,y;
+  const page=()=>{cv=document.createElement('canvas');cv.width=W;cv.height=PH+400;c=cv.getContext('2d');c.fillStyle='#f4f3f0';c.fillRect(0,0,W,cv.height);
+    const first=!pages.length,hh=first?250:150;c.fillStyle='#53707f';c.fillRect(0,0,W,hh);c.fillStyle='#ffd84d';c.fillRect(0,hh,W,10);c.fillStyle='#fff';
+    if(first){c.font='bold 38px sans-serif';c.fillText(CENTER+' '+title,70,95);c.font='bold 66px sans-serif';c.fillText(m.name+' 회원님',70,180);c.font='30px sans-serif';c.fillText(today().replace(/-/g,'.')+' 기준',70,228)}
+    else{c.font='bold 40px sans-serif';c.fillText(m.name+' 회원님 · '+title+' (이어서)',70,92)}
+    y=hh+70;pages.push({cv,c,get y(){return y}})};
+  const lines=(t,w,font)=>{c.font=font;const out=[];String(t).split('\n').forEach(par=>{let l='';for(const ch of par){if(c.measureText(l+ch).width>w&&l){out.push(l);l=ch}else l+=ch}out.push(l)});return out};
+  const need=hgt=>{if(y+hgt>PH&&y>400)page()};
+  page();
+  B.forEach(b=>{
+    if(b.t==='h'){need(140);y+=20;c.fillStyle='#222';c.font='bold 40px sans-serif';c.fillText(b.x.split('\n')[0],70,y+20);y+=56;return}
+    if(b.t==='p'){const f=b.note?'24px sans-serif':'29px sans-serif',lh=b.note?34:42,L=lines(b.x,900,f),hgt=L.length*lh+(b.note?16:40);need(hgt);
+      if(!b.note){c.fillStyle=b.hi?'#fff8dc':'#fff';c.fillRect(60,y,960,hgt);if(b.hi){c.fillStyle='#ffd84d';c.fillRect(60,y,8,hgt)}}
+      c.fillStyle=b.note?'#888':'#333';c.font=f;L.forEach((l,i)=>c.fillText(l,b.note?70:90,y+(b.note?26:48)+i*lh-(b.note?0:6)));y+=hgt+14;return}
+    if(b.t==='tb'){const n=(b.hd||b.rows[0]).length,fsz=n>=9?21:n>=7?23:n>=5?25:28,font=fsz+'px sans-serif',bf='bold '+fsz+'px sans-serif',lh=fsz+10;
+      c.font=font;const all=(b.hd?[b.hd]:[]).concat(b.rows),mn=[...Array(n).keys()].map(i=>{c.font=bf;const x=b.hd?c.measureText(b.hd[i]||'').width+22:60;c.font=font;return Math.max(60,x)}),wm=mn.map((x,i)=>Math.max(x,Math.min(i===0&&n>=7?280:360,Math.max(60,...b.rows.map(r=>c.measureText(r[i]||'').width+24)))));
+      const S1=wm.reduce((a,x)=>a+x,0),S0=mn.reduce((a,x)=>a+x,0),w=S1<=960?wm.map(x=>x*960/S1):S0>=960?mn.map(x=>x*960/S0):wm.map((x,i)=>mn[i]+(x-mn[i])*(960-S0)/(S1-S0)),X=w.reduce((a,x,i)=>(a.push(i?a[i-1]+w[i-1]:60),a),[]);
+      const rowH=(r,f)=>Math.max(...r.map((t,i)=>lines(t||'',w[i]-16,f).length))*lh+22;
+      const drawRow=(r,hd,k)=>{const f=hd?bf:font,hgt=rowH(r,f);need(hgt);c.fillStyle=hd?'#53707f':(k%2?'#faf9f6':'#fff');c.fillRect(60,y,960,hgt);
+        r.forEach((t,i)=>{c.fillStyle=hd?'#fff':i===0?'#222':'#444';const L=lines(t||'',w[i]-16,i===0&&!hd?bf:f);c.font=i===0&&!hd?bf:f;L.forEach((l,j)=>c.fillText(l,X[i]+8,y+lh+2+j*lh))});y+=hgt};
+      need(200);if(b.hd)drawRow(b.hd,true,0);b.rows.forEach((r,k)=>drawRow(r,false,k));y+=30}});
+  const out=pages.map((p,i)=>{let H=(i===pages.length-1?y:PH)+40;const last=i===pages.length-1;
+    if(last){const cc=p.c;cc.fillStyle='#888';cc.font='24px sans-serif';const L=lines('※ 수업 기록을 바탕으로 한 개인별 요약이에요. 의학적 진단이나 치료 효과를 의미하지 않아요. 통증이 계속되면 의료진 상담을 권해요.',940,'24px sans-serif');cc.font='24px sans-serif';L.forEach((l,j)=>cc.fillText(l,70,y+30+j*34));H=y+30+L.length*34+30}
+    const cv2=document.createElement('canvas');cv2.width=W;cv2.height=H;const c2=cv2.getContext('2d');c2.drawImage(p.cv,0,0,W,H,0,0,W,H);
+    if(pages.length>1){c2.fillStyle='#fff';c2.font='bold 36px sans-serif';c2.textAlign='right';c2.fillText(`${i+1} / ${pages.length}`,1010,i?92:95);c2.textAlign='left'}return cv2});
+  return out}
+PRO_ACT.scrImg=function(b){const m=mem(b.dataset.id),k=b.dataset.s;if(!m)return;const B=scrBlocks($('#main'));const i0=B.findIndex(x=>x.t!=='p'||!/회원 목록|수업 시작/.test(x.x));
+  const cvs=drawScr(m,SCRT[k]||'',B.slice(Math.max(0,i0)));if(!cvs.length){toast('담을 내용이 없어요.');return}
+  REPIMG={name:m.name,fn:SCRT[k].split(' ')[0],cvs,sid:''};
+  openM('📷 '+SCRT[k]+' 이미지',()=>`${cvs.map(cv=>`<img src="${cv.toDataURL('image/png')}" style="width:100%;border-radius:10px;margin-bottom:8px">`).join('')}
+   <div class="row" style="margin-top:6px"><button class="btn grow" data-act="repShare">이미지 보내기</button><button class="btn o grow" data-act="repSave">이미지 저장</button></div>
+   <div class="note">${cvs.length>1?`길어서 ${cvs.length}장으로 나눴어요. `:''}회원에게 보내기 전에 내용을 한 번 확인해 주세요. 메모 칸에 적은 내부 메모도 그대로 들어가요.</div>`)};

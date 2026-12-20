@@ -87,13 +87,13 @@ async function composeImgs(){G.secs=G.secs||{};const m=mem(G.mid),P=report(m),W=
     let y=390;const notes=[];
     for(const p of pg){if(y>390)y+=30;
       if(p.k==='sum'){y=drawSum(c,y,m);notes.push(NOTE.sum)}
-      else if(p.k==='mon'){y=drawMon(c,y,m,G.mon);notes.push('수업 기록을 바탕으로 한 월간 요약이에요. 의학적 진단이나 치료 효과를 의미하지 않아요.')}
+      else if(p.k==='mon'){y=drawMon(c,y,m,G.mon);notes.push(NOTE.sum)}
       else if(p.k==='wsum'){y=drawWeeks(c,y,m);notes.push(NOTE.sum,'수업 6회를 1주차로 묶어 회당 운동량으로 비교했어요.')}
       else if(p.k==='ph'){y=drawPair(c,y,pair);notes.push(NOTE.ph)}
       else if(p.k==='wk'){if(!p.cont&&G.sp&&!consentNo(m))y=await drawSess(c,y,s);y=drawTable(c,y,'오늘 진행한 운동'+(p.cont?' (이어서)':''),p.rows,{big:G.big});if(!p.cont||true){if(p.last)y=drawGood(c,y,s)}notes.push(NOTE.wk)}
       else if(p.k==='nx'){y=drawTable(c,y,'다음 수업 예고'+(p.cont?' (이어서)':''),p.rows,{big:G.big});notes.push(NOTE.nx)}}
     if(y<=390){c.fillStyle='#666';c.font='32px sans-serif';y=wrapTxt(c,'아래 버튼에서 넣을 내용을 골라 주세요.',70,y+50,940,48)}
-    c.fillStyle='#888';c.font='25px sans-serif';const fy=wrapTxt(c,'※ '+[...new Set(notes)].join(' '),70,y+50,940,36);
+    c.fillStyle='#888';c.font='25px sans-serif';const fy=wrapTxt(c,'※ '+[...new Set(notes.join(' ').split(/(?<=\.)\s+/).map(x=>x.trim()).filter(Boolean))].join(' '),70,y+50,940,36);
     if(fy+40>7000&&!G.split){G.split=true;G.autoSplit=true;return composeImgs()}
     const H=Math.min(7000,Math.max(700,fy+40)),cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(cv0,0,0,W,H,0,0,W,H);out.push(cv)}
   if(G.autoSplit){G.autoSplit=false;setTimeout(()=>toast('내용이 길어서 잘리지 않게 여러 장으로 나눴어요.'),300)}
