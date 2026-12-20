@@ -9,7 +9,7 @@ function briefHtml(m){const ss=sessAsc(m.id),n=ss.length,l=ss[n-1],r=remain(m),t
   <div class="card"><div class="nm">${h(m.name)} <span class="sub">다음 ${nxt}회차${nxt%10===0?' · 🔔 재평가 차례':''}${r!=null?' · 남은 '+r+'회':''}</span></div>
    ${t.b.length?`<div class="sub">체형 태그: ${t.b.map(h).join(' · ')}</div>`:''}
    <div class="sub" style="margin-top:6px">지난 수업 ${md(l.date)} (${Math.floor(daysSince(l.date))}일 전) · ${h(l.routine||exSum(l))}${l.cond?' · 컨디션 '+h(l.cond):''}</div>
-   ${pd!=null?`<div class="bx ${pd>0?'r':''}">지난 통증 ${l.pre}→${l.post} · ${painText(l)}</div>`:''}
+   ${pd!=null?`<div class="bx ${pd>0?'r':''}">지난 통증 ${l.pre}→${l.post} · ${painText(l)}</div>`:''}${l.pa?`<div class="sub">📍 지난 불편 부위: ${h(l.pa.replace(/ \/ /g,' · '))}</div>`:''}${freqTxt(m)}${nextRevTxt(m)}
    ${n>=2?`<div class="sub" style="margin-top:6px">통증 변화 (최근 8회, 수업 후)</div>${spark(ss.slice(-8).map(s=>num(s.post)),'#e24840',10)}`:''}
    ${m.goalTxt?`<div class="bx g">🎯 목표: ${h(m.goalTxt)}</div>`:''}
    ${l.note?`<div class="note">📝 ${h(l.note)}</div>`:''}${l.good?`<div class="note">😊 ${h(l.good)}</div>`:''}</div>
@@ -498,3 +498,7 @@ function sessSearch(mid,q){q=(q||'').trim().toLowerCase();if(!q)return '';const 
   return `<div class="bx">‘${h(q)}’ 들어간 수업 ${L.length}회</div>${L.slice(0,20).map(s=>{const it=(s.items||[]).filter(i=>(i.n+' '+(i.memo||'')).toLowerCase().includes(q)).map(i=>`${i.n}${i.kg?' '+i.kg+'kg':''}${i.reps?'×'+i.reps:''}${i.set?' '+i.set+'세트':''}`);return sessLi(s)+(it.length?`<div class="sub" style="margin:-4px 0 8px 12px">↳ ${h(it.join(' · '))}</div>`:'')}).join('')}<div style="border-bottom:2px solid #eee;margin:6px 0 10px"></div>`}
 function nextRevTxt(m){const n=sessAsc(m.id).length;if(n<3)return '';const done=rv(m).cols.filter(c=>c.date).length,nx=(done+1)*10,left=nx-n;if(!done&&n>=10)return `<div class="note" style="margin-top:6px">🔄 재평가 기록이 아직 없어요 (지금 ${n}회차) — 재평가 비교 탭에서 한 번 해 두면 변화를 숫자로 보여줄 수 있어요</div>`;
   return `<div class="note" style="margin-top:6px">🔄 재평가: ${done?`${done}번 했어요 · `:''}${left>0?`다음은 ${nx}회차 (${left}회 남음)`:`${nx}회차가 지났어요 — 재평가 비교 탭에서 해 주세요`}</div>`}
+
+// 출석 빈도: 최근 4주 vs 이전 4주
+function freqTxt(m){const a=sessAsc(m.id);if(a.length<4)return '';const c=(f,t)=>a.filter(s=>{const d=daysSince(s.date);return d>=f&&d<t}).length,r=c(0,28),p=c(28,56);if(!r&&!p)return '';
+  const tx=`📆 최근 4주 주 ${fmt(r/4)}회${p?` (이전 4주 주 ${fmt(p/4)}회)`:''}`;return `<div class="${p&&r<p*0.6?'bx y':'note'}" style="margin-top:6px">${tx}${p&&r<p*0.6?' — 빈도가 줄었어요. 일정이 괜찮은지 물어봐 주세요':''}</div>`}
