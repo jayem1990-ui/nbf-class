@@ -462,3 +462,23 @@ const PAREA=['목','어깨','등·날개뼈','허리','골반·엉덩이','무�
 function areaSum(m){const ss=sessAsc(m.id).filter(s=>s.pa);if(ss.length<2)return [];const c={};ss.forEach((s,i)=>txParts(s.pa).forEach(a=>{(c[a]=c[a]||[]).push({i,pre:num(s.pre)})}));
   return Object.entries(c).map(([a,L])=>{const f=L.filter(x=>x.i<4).length,l=L.filter(x=>x.i>=ss.length-4).length,p=avg(L.map(x=>x.pre).filter(x=>x!=null));return {a,n:L.length,f,l,p}}).sort((x,y)=>y.n-x.n)}
 function areaCard(m){const A=areaSum(m);if(!A.length)return '';return `<h3>📍 불편한 부위 기록</h3><div class="card">${A.map(x=>kv(x.a,`${x.n}회 기록${x.p!=null?' · 수업 전 평균 '+fmt(x.p):''} ${sessAsc(m.id).filter(s=>s.pa).length>=8?`<span class="sub">(처음 4회 중 ${x.f}회 → 최근 4회 중 ${x.l}회)</span>`:''}`)).join('')}<div class="note">수업 기록의 ‘불편한 부위’를 모은 거예요. 최근에 덜 나오면 좋아지는 신호로 볼 수 있지만, 진단은 아니에요.</div></div>`}
+
+// 유입 경로 · 요일별 수업 (월간 숫자)
+const SRCQ=['네이버 검색','네이버 플레이스','블로그','인스타그램','당근','지인 소개','간판·지나가다','기존 회원 재방문','기타'];
+function newIn(m,k){const f=sessAsc(m.id)[0];return ([m.created,f&&f.date].filter(Boolean).sort()[0]||'').slice(0,7)===k}
+function srcKv(k){const L=D.members.filter(m=>newIn(m,k));if(!L.length)return '';const c={};L.forEach(m=>{const s=m.src||'미입력';c[s]=(c[s]||0)+1});
+  return kv('신규 유입 경로',Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([s,n])=>`${h(s)} ${n}`).join(' · '))}
+function dowKv(S){if(S.length<5)return '';const c=[0,0,0,0,0,0,0];S.forEach(s=>c[new Date(s.date).getDay()]++);const mx=Math.max(...c),W='일월화수목금토';
+  return kv('요일별 수업',`<span style="font-size:13px">${[1,2,3,4,5,6,0].map(i=>`<span style="${c[i]===mx?'font-weight:800;color:var(--r)':''}">${W[i]} ${c[i]}</span>`).join(' ')}</span>`)}
+
+// 📣 콘텐츠 아이디어: 우리 회원에게 많은 체형 태그·목표·불편 부위로 블로그/인스타 주제 추천 (과장 표현 없이)
+const IDEA_T={'거북목':'목이 앞으로 나온 자세','라운드숄더':'둥근 어깨','골반전방경사':'골반 앞 기울기','골반후방경사':'골반 뒤 기울기','흉추후만':'굽은 등','골반비대칭':'골반 좌우 차이','무릎':'무릎 불편'};
+function ideaList(){const act=D.members.filter(m=>!isLost(m)&&(lastD(m)??999)<=60),tc={},gc={},ac={};
+  act.forEach(m=>{tg(m).b.forEach(t=>tc[t]=(tc[t]||0)+1);if(m.goal)gc[m.goal]=(gc[m.goal]||0)+1;sessAsc(m.id).slice(-6).forEach(s=>txParts(s.pa).forEach(a=>ac[a]=(ac[a]||0)+1))});
+  const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]),I=[];
+  const TT=top(tc).filter(x=>x[1]>=2).slice(0,2);if(!TT.length)I.push({t:'[서산 체형교정] 거북목·둥근 어깨, 집에서 해 볼 운동 3가지',w:'사무직·스마트폰 사용이 많은 분께 흔한 주제예요. 상담카드가 더 채워지면 우리 회원에게 많은 체형으로 바뀌어요',k:['서산체형교정','서산PT','거북목']});TT.forEach(([t,n])=>I.push({t:`[서산 체형교정] ${t}${IDEA_T[t]?'('+IDEA_T[t]+')':''}, 집에서 해 볼 운동 3가지`,w:`우리 센터 회원 ${n}명에게 보이는 체형 경향이에요. 원인 설명 짧게 → 체크 방법 → 운동 3가지(사진) → "개인차가 있어요, 불편하면 상담" 순서`,k:['서산체형교정','서산PT',t.replace(/\s/g,'')]}));
+  const [ga]=top(gc)[0]||[];if(ga)I.push({t:`[서산 PT] ${ga} 회원님들이 처음 4주에 하는 운동`,w:`가장 많은 목표(${ga}). 단계별 진행(불편감 관리 → 가동성 → 안정화 → 강화)을 보여주면 전문성이 드러나요`,k:['서산PT','예천동헬스',ga]});
+  const [aa]=top(ac)[0]||[];if(aa)I.push({t:`${aa}가 불편할 때 운동, 이렇게 시작해요`,w:`최근 수업에서 가장 많이 기록된 불편 부위(${aa}). ‘무리하지 않는 범위’, ‘의료진 상담이 먼저인 경우’를 꼭 함께 적기`,k:['서산재활운동','서산PT']});
+  const cs=D.members.filter(m=>sessAsc(m.id).length>=12&&!consentNo(m)&&!isLost(m)).length;if(cs)I.push({t:'회원 사례 글 (익명)',w:`12회 이상 진행한 회원 ${cs}명. 회원 화면 → 📈 성과 리포트 → 📝 사례 글 초안 (동의 먼저)`,k:['서산PT후기']});
+  return I}
+function ideaCard(){const I=ideaList();if(!I.length)return '';return `<details class="card" style="margin-top:12px"><summary class="nm">📣 이번 달 블로그·인스타 주제 추천 <span class="sub">${I.length}개</span></summary>${I.map((x,i)=>`<div class="li" style="cursor:default;display:block"><div class="nm">${i+1}. ${h(x.t)}</div><div class="sub">${h(x.w)}</div><div class="sub" style="color:var(--bd)">${x.k.map(k=>'#'+h(k)).join(' ')}</div></div>`).join('')}<div class="note">우리 회원 기록에서 많이 나온 주제예요. ‘치료·완치·통증 없어짐’ 같은 표현은 쓰지 말고 ‘개인차가 있어요’를 함께 적어 주세요.</div></details>`}
