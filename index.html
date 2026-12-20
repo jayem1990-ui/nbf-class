@@ -279,11 +279,11 @@ function alerts(){const o=[];D.members.forEach(m=>{const n=sessAsc(m.id).length,
 function vCls(){const s=D.sessions.find(x=>x.id===D.ui.sid);if(s)return vEdit(s);
   if(!DB().ex.length){$('#main').innerHTML=`<div class="card"><div class="nm">운동DB가 아직 없어요</div><div class="note" style="font-size:14px">운동DB·루틴은 앱 파일에 들어 있지 않아요. 아래 둘 중 하나로 한 번만 불러오면 돼요.<br><br>• 이미 다른 기기에서 쓰고 있다면 → 설정에서 <b>연결 코드</b>로 연동<br>• 처음이라면 → 설정에서 <b>운동DB 파일 불러오기</b></div><button class="btn w" data-act="tab" data-t="set">설정으로 가기</button></div>`;return}
   const u=D.ui,al=alerts(),rec=D.sessions.slice().sort((a,b)=>-chrono(a,b)).slice(0,15),m=mem(u.mid),lastS=m?sessOf(m.id)[0]:null,alShow=u.alAll?al:al.slice(0,6);
-  $('#main').innerHTML=`<div class="card"><div class="nm">수업 시작</div><div class="grid g2" style="margin-top:8px"><div><label>회원</label>${memSel(u.mid)}</div><div><label>운동일</label><input type="date" id="sdate" value="${today()}"></div></div>
+  $('#main').innerHTML=`${reregCard()}${absentCard()}<div class="card"><div class="nm">수업 시작</div><div class="grid g2" style="margin-top:8px"><div><label>회원</label>${memSel(u.mid)}</div><div><label>운동일</label><input type="date" id="sdate" value="${today()}"></div></div>
    <div class="fld" style="margin-top:8px"><label>루틴 (선택 안 하면 빈 수업)</label><select id="srt"><option value="">루틴 없이 시작</option>${(m?rtRank(m):DB().routines.map(r=>({name:r.name}))).map((r,i)=>`<option value="${h(r.name)}">${m&&i<3&&(tg(m).b.length||tg(m).c.length)?'🎯 ':''}${h(r.name)}${m&&r.hit&&!r.rehab?' ⚠'+r.hit:''}</option>`).join('')}</select></div>
    ${m&&(tg(m).c.length||tg(m).b.length)?`<div class="note">${tg(m).c.map(x=>`<span class="tag r">🚫 ${h(x)}</span>`).join('')}${tg(m).b.map(x=>`<span class="tag">${h(x)}</span>`).join('')}</div>`:''}
-   ${todayLessons()}<button class="btn w" data-act="start">수업 기록 시작</button>${lastS?`<button class="btn o w" style="margin-top:8px" data-act="startCopy">지난 수업 그대로 시작 <span class="sub">(${md(lastS.date)} · ${h(lastS.routine||'루틴 없음')})</span></button>`:''}${D.members.length?'':'<div class="note">먼저 회원 탭에서 회원을 등록해 주세요.</div>'}</div>
-  ${leadCard()}${reregCard()}${al.length?`<div class="card"><div class="nm">🔔 확인할 것 <span class="sub">${al.length}건</span></div>${alShow.map(a=>`<div class="bx ${a[0]}" ${a[2]?`data-act="memOpen" data-id="${a[2]}" style="cursor:pointer"`:''}>${h(a[1])}</div>`).join('')}${al.length>6?`<button class="mini" style="margin-top:8px" data-act="alMore">${u.alAll?'접기':'나머지 '+(al.length-6)+'건 더 보기'}</button>`:''}</div>`:''}
+   ${todayLessons()}${m&&sessOf(m.id)[0]?`<button class="btn o w" style="margin-bottom:8px" data-act="brief" data-id="${m.id}">⚡ 30초 브리핑 (지난 수업·주의·증량)</button>`:''}<button class="btn w" data-act="start">수업 기록 시작</button>${lastS?`<button class="btn o w" style="margin-top:8px" data-act="startCopy">지난 수업 그대로 시작 <span class="sub">(${md(lastS.date)} · ${h(lastS.routine||'루틴 없음')})</span></button>`:''}${D.members.length?'':'<div class="note">먼저 회원 탭에서 회원을 등록해 주세요.</div>'}</div>
+  ${leadCard()}${reviewCard()}${al.length?`<div class="card"><div class="nm">🔔 확인할 것 <span class="sub">${al.length}건</span></div>${alShow.map(a=>`<div class="bx ${a[0]}" ${a[2]?`data-act="memOpen" data-id="${a[2]}" style="cursor:pointer"`:''}>${h(a[1])}</div>`).join('')}${al.length>6?`<button class="mini" style="margin-top:8px" data-act="alMore">${u.alAll?'접기':'나머지 '+(al.length-6)+'건 더 보기'}</button>`:''}</div>`:''}
   <h3>최근 수업</h3><div class="card">${rec.length?rec.map(sessLi).join(''):'<div class="empty">아직 수업 기록이 없어요.</div>'}</div>${monthCard()}`}
 function sessLi(s){const m=mem(s.mid),v=sessVol(s),p=(s.pre!==''&&s.post!==''&&s.pre!=null&&s.post!=null)?` · 통증 ${s.pre}→${s.post}`:'';
   return `<div class="li" data-act="open" data-id="${s.id}"><div class="grow"><div class="nm">${h(m?m.name:'(삭제된 회원)')} <span class="sub">${noOf(s)}회차</span></div><div class="sub">${s.date} ${dow(s.date).slice(0,1)} · ${h(s.routine||'루틴 없음')}${v?' · 볼륨 '+fmt(v,0):''}${p}</div></div><span class="sub">›</span></div>`}
@@ -292,12 +292,13 @@ function zones(m){const a=num(m.age),r=num(m.rhr);if(!a)return '';const mx=220-a
   return `<div class="note">최대심박수 ${mx} (220−나이) · 카보넨 공식</div><div class="zn">${[40,50,60,70,80,90].map(p=>`<div>${p}%<b>${Math.round((mx-r)*p/100+r)}</b></div>`).join('')}</div>`}
 function vEdit(s){const m=mem(s.mid)||{id:'',name:'(삭제된 회원)'},no=noOf(s),hr=hwRate(s.mid);$('#hsub').textContent=m.name+' · '+no+'회차';
   const prevHw=(()=>{const a=sessAsc(s.mid),i=a.findIndex(x=>x.id===s.id);return i>0?a[i-1].hw||[]:[]})();
-  let o=`<div class="row" style="margin-bottom:8px"><button class="btn s o" data-act="back">‹ 목록</button><span class="grow"></span><button class="btn s o" data-act="msg" data-id="${s.id}">💬 메시지</button><button class="btn s o" data-act="hoS" data-id="${s.id}">🧾 전달용</button></div>
+  let o=`<div class="row" style="margin-bottom:8px"><button class="btn s o" data-act="back">‹ 목록</button><span class="grow"></span><button class="btn s o" data-act="brief" data-id="${m.id}">⚡ 브리핑</button><button class="btn s o" data-act="msg" data-id="${s.id}">💬 메시지</button><button class="btn s o" data-act="hoS" data-id="${s.id}">🧾 전달용</button></div>
   <div class="card"><div><span class="bdg">${no}회차</span>${no%10===0?'<span class="bdg y">🔔 재평가</span>':''}${parqN(m)?'<span class="bdg r">⚠ PAR-Q 주의</span>':''}${hr!=null?`<span class="bdg g">🏠 과제 ${pct(hr)}</span>`:''}${tg(m).c.map(x=>`<span class="bdg r">🚫 ${h(x)}</span>`).join('')}</div>
    <div class="grid g2" style="margin-top:6px">${fld('운동일 · '+dow(s.date),inp(s,'date',{type:'date',re:1}))}${fld('운동목적',sel(s,'purpose',PURPOSE,'선택'))}${fld('컨디션',sel(s,'cond',CONDS,'선택'))}${fld('운동 강도 (RPE)',sel(s,'rpe',RPES,'선택'))}
    ${fld('나이',inp(m,'age',{im:'numeric',re:1}))}${fld('안정시심박수',inp(m,'rhr',{im:'numeric',re:1}))}</div>${zones(m)}
    <div class="fld" style="margin-top:10px"><label>루틴</label><select data-chg="chRt">${`<option value="">루틴 없음</option>`+DB().routines.map(r=>`<option ${s.routine===r.name?'selected':''}>${h(r.name)}</option>`).join('')}</select></div>
-   ${fld('일상 기록 · 코멘트',txa(s,'note',{ph:'수면·식사·컨디션·특이사항'}))}</div>
+   ${fld('일상 기록 · 코멘트',txa(s,'note',{ph:'수면·식사·컨디션·특이사항'}))}
+   <div class="fld" style="margin-top:10px"><label>😊 오늘 좋았던 점 <span class="sub">(수업 정리 메시지·이미지에 들어가요)</span></label>${txa(s,'good',{ph:'예: 스쿼트 때 무릎 모임이 줄었어요 / 계단이 편해졌다고 하셨어요'})}<button class="mini" style="margin-top:6px" data-act="voice" data-o="${ref(s)}" data-f="good">🎤 말로 입력</button></div></div>
   <div class="card"><label>통증 (수업 전) NRS</label>${nrs(s,'pre')}<label style="margin-top:10px">통증 (수업 후) NRS</label>${nrs(s,'post')}${painText(s)?`<div class="bx ${painD(s)>0?'r':''}">통증 변화: ${painText(s)}</div>`:''}</div>`;
   if(prevHw.length||no>1)o+=`<div class="card"><div class="nm">🏠 지난 과제 수행</div>${prevHw.length?`<div class="sub">${prevHw.map(x=>h(x.n)).join(' · ')}</div>`:''}<div style="margin-top:8px">${pick(s,'hwd',HWD)}</div></div>`;
   SECS.forEach(sec=>{const idx=s.items.map((it,ix)=>[it,ix]).filter(p=>p[0].sec===sec);
@@ -318,7 +319,7 @@ function itCard(s,m,it,ix){const e=exOf(it.p,it.n),hit=hits(e,m),main=it.sec==='
   return `<div class="card it ${hit.length?'hit':''}"><div class="row"><div class="grow"><span class="nm">${h(it.n.replace(/\+/g,' + '))}</span> <span class="sub">${h(it.p)}</span></div><button class="mini" data-act="swap" data-i="${ix}">교체</button><button class="mini" data-act="mv" data-i="${ix}" data-d="-1">▲</button><button class="mini" data-act="mv" data-i="${ix}" data-d="1">▼</button><button class="mini d" data-act="del" data-i="${ix}">✕</button></div>
    ${flags?`<div style="margin-top:6px">${flags}</div>`:''}${e&&e.c?`<div class="cue">💡 ${h(e.c)}</div>`:''}${e&&e.w?`<div class="warn">⚠ ${h(e.w)}</div>`:''}${e&&e.v?`<div class="sub"><a href="${h(e.v)}" target="_blank" rel="noopener">▶ 영상</a></div>`:''}
    ${hit.length?`<div class="note">대체 후보: ${al.length?al.map(a=>`<button class="mini" data-act="swapTo" data-i="${ix}" data-k="${h(a.p+'|'+a.n)}">${h(a.n)}</button>`).join(' '):'(같은 부위에 대체 없음 → 강도·가동범위 조절)'}</div>`:''}
-   ${main?`<div class="inp"><div><label>SET</label>${sel(it,'set',[1,2,3,4,5,6],'-')}</div><div><label>KG</label>${inp(it,'kg',{up:'calc',at:`data-i="${ix}"`,ph:hn.last&&String(hn.last.i.kg)!==''?String(hn.last.i.kg):'20/25'})}</div><div><label>REPS</label>${inp(it,'reps',{im:'numeric',up:'calc',ph:hn.last&&hn.last.i.reps!==''?String(hn.last.i.reps):'',at:`data-i="${ix}" list="dlr"`})}</div><div><label>RIR</label>${sel(it,'rir',[0,1,2,3,4,5,6],'-')}</div></div><div class="calc" id="calc${ix}">${calcText(s,it)}</div>${hn.last?`<div style="margin-top:6px"><button class="mini" data-act="fillLast" data-i="${ix}">지난 값 채우기 (${h(hn.last.i.kg)}kg × ${h(hn.last.i.reps)}회)</button></div>`:''}`
+   ${main?`<div class="inp"><div><label>SET</label>${sel(it,'set',[1,2,3,4,5,6],'-')}</div><div><label>KG</label>${inp(it,'kg',{up:'calc',at:`data-i="${ix}"`,ph:hn.last&&String(hn.last.i.kg)!==''?String(hn.last.i.kg):'20/25'})}</div><div><label>REPS</label>${inp(it,'reps',{im:'numeric',up:'calc',ph:hn.last&&hn.last.i.reps!==''?String(hn.last.i.reps):'',at:`data-i="${ix}" list="dlr"`})}</div><div><label>RIR</label>${sel(it,'rir',[0,1,2,3,4,5,6],'-')}</div></div><div class="calc" id="calc${ix}">${calcText(s,it)}</div>${hn.last?`<div style="margin-top:6px"><button class="mini" data-act="fillLast" data-i="${ix}">지난 값 채우기 (${h(hn.last.i.kg)}kg × ${h(hn.last.i.reps)}회)</button></div>`:''}${stepRow(ix)}`
      :`<div class="inp"><div><label>SET</label>${sel(it,'set',[1,2,3,4,5,6],'-',{nore:1})}</div><div><label>시간</label>${sel(it,'t',['30s','60s','90s','120s','150s','180s'],'-',{nore:1})}</div><div><label>횟수</label>${sel(it,'reps',[5,8,10,12,15,20],'-',{nore:1})}</div><div><label>강도</label>${sel(it,'int',['약','중','강'],'-',{nore:1})}</div></div><div class="row" style="margin-top:8px"><span class="sub">완료</span>${pick(it,'done',['✔','△','✕'])}</div>`}
    <div style="margin-top:8px">${inp(it,'memo',{ph:'메모'})}</div></div>`}
 const secT=v=>v?String(v).replace(/s$/,'')+'s':'';
@@ -411,7 +412,7 @@ function vReport(m){const P=report(m);if(!P.n)return '<div class="empty">수업 
   <h3>주요 운동 중량 변화</h3><div class="card">${P.top.length?`<div class="tw"><table><tr><th>운동</th><th>횟수</th><th>처음 KG</th><th>최근 KG</th><th>변화</th><th>처음 1RM</th><th>최근 1RM</th><th>근력 변화</th></tr>${P.top.map(t=>`<tr><td>${h(t.n)}</td><td>${t.c}</td><td>${fmt(t.k0)}</td><td>${fmt(t.k1)}</td><td>${t.k1>t.k0?`<span class="up">▲ ${fmt(t.k1-t.k0)}</span>`:t.k1<t.k0?`<span class="dn">▼ ${fmt(t.k0-t.k1)}</span>`:'-'}</td><td>${fmt(t.r0)}</td><td>${fmt(t.r1)}</td><td>${t.p==null?'-':(t.p>0?'+':'')+Math.round(t.p*100)+'%'}</td></tr>`).join('')}</table></div><div class="note">※ 추정 1RM = 무게 × (1 + 반복수 ÷ 30) (Epley 공식). 반복수가 달라져도 근력이 얼마나 늘었는지 비교할 수 있어요. 맨몸 운동은 빠져요.</div>`:'<div class="note">무게를 기록한 운동이 아직 없어요.</div>'}</div>
   <h3>😊 재평가에서 좋아진 항목</h3><div class="card">${P.imp.length?P.imp.map(r=>`<div class="kv"><span>${h(r.l)}</span><b>${h(r.i)} → ${h(r.v)}</b></div>`).join(''):'<div class="note">재평가를 입력하면 좋아진 항목이 여기에 모여요.</div>'}</div>
   <h3>🎯 다음 목표</h3><div class="card">${P.pri.length?P.pri.map(r=>`<div class="kv"><span>${h(r.l)}</span><b>${h(r.v)}</b></div>`).join(''):'<div class="note">재평가 비교에서 남은 과제가 여기에 나와요.</div>'}${fld('다음 목표 메모',txa(rv(m),'next'))}</div>
-  <button class="btn w noprint" data-act="repImg" data-id="${m.id}">📷 카톡용 성과 이미지 만들기</button><button class="btn o w noprint" style="margin-top:8px" data-act="baOpen" data-id="${m.id}">📸 전후 사진 비교 이미지</button><button class="btn o w noprint" style="margin-top:8px" data-act="print">인쇄 · PDF 저장</button>`}
+  <button class="btn w noprint" data-act="repImg" data-id="${m.id}">📷 카톡용 성과 이미지 만들기</button><button class="btn o w noprint" style="margin-top:8px" data-act="monImg" data-id="${m.id}">📅 월간 변화 리포트 이미지</button><button class="btn o w noprint" style="margin-top:8px" data-act="baOpen" data-id="${m.id}">📸 전후 사진 비교 이미지</button><button class="btn o w noprint" style="margin-top:8px" data-act="print">인쇄 · PDF 저장</button>`}
 
 /* ---------- 재평가 비교 ---------- */
 const MDIR=[1,1,1,1,1,1,1,1,-1,0,-1,1,-1];
@@ -473,14 +474,89 @@ let COPY='';
 function msgs(m,s){const nm=(m.name?m.name+' ':'')+'회원님, ',o=[],n=sessAsc(m.id).length,tot=num(m.total);
   if(s){const d=new Date(s.date+'T00:00:00'),ex=s.items.filter(i=>i.sec==='본운동'&&i.n).map(i=>'• '+i.n.replace(/\+/g,' → ')+(String(i.kg||'').trim()!==''?' '+i.kg+'kg':'')+(i.reps!==''&&i.reps!=null?' × '+i.reps+'회':'')+(i.set?' × '+i.set+'세트':'')),
     hw=(s.hw||[]).filter(x=>x.n).map(x=>'• '+x.n+(x.set?' '+x.set+'세트':'')+(x.reps?' × '+x.reps+'회':x.t?' × '+String(x.t).replace(/s$/,'')+'초':''));
-    o.push(['수업 후 메시지',`[${CENTER}] ${d.getMonth()+1}월 ${d.getDate()}일 수업 정리 💪\n\n■ 오늘 한 운동\n${ex.join('\n')||'• (기록 없음)'}${hw.length?`\n\n■ 홈 과제${s.hwf?' ('+s.hwf+')':''}\n${hw.join('\n')}`:''}\n\n오늘도 수고 많으셨어요. 운동 후 통증이나 불편한 느낌이 있으면 편하게 말씀해 주세요. 다음 수업 때 뵙겠습니다 :)`])}
+    o.push(['수업 후 메시지',`[${CENTER}] ${d.getMonth()+1}월 ${d.getDate()}일 수업 정리 💪\n\n■ 오늘 한 운동\n${ex.join('\n')||'• (기록 없음)'}${hw.length?`\n\n■ 홈 과제${s.hwf?' ('+s.hwf+')':''}\n${hw.join('\n')}`:''}${s.good?`\n\n■ 😊 오늘 좋았던 점\n${s.good}`:''}\n\n오늘도 수고 많으셨어요. 운동 후 통증이나 불편한 느낌이 있으면 편하게 말씀해 주세요. 다음 수업 때 뵙겠습니다 :)`])}
   o.push(['① 수업 전날 리마인드',nm+'내일 수업 안내드려요 😊 편한 운동복과 물만 챙겨 오시면 됩니다. 몸 상태가 평소와 다르거나 통증이 있으면 미리 알려 주세요. 내일 뵙겠습니다!']);
   o.push(['② 결석한 날',nm+'오늘 수업에 못 오셔서 연락드려요. 혹시 몸이 안 좋으시거나 일이 생기신 건 아닌지요? 편하실 때 다음 수업 가능한 날짜 알려 주시면 일정 맞춰 드리겠습니다.']);
   o.push(['③ 재등록 안내 (남은 횟수 자동)',cm(m)?nm+`현재 ${Math.max(cm(m).rem,0)}회 남았습니다. 남은 기간에 재평가를 한 번 진행해서 처음과 달라진 점을 같이 확인하고, 다음 단계 계획도 상의드리고 싶어요. 편하신 수업 날에 10분 정도 시간 괜찮으실까요?`:tot?nm+`현재 등록하신 ${tot}회 중 ${n}회를 진행했고 ${Math.max(tot-n,0)}회 남았습니다. 남은 기간에 재평가를 한 번 진행해서 처음과 달라진 점을 같이 확인하고, 다음 단계 계획도 상의드리고 싶어요. 편하신 수업 날에 10분 정도 시간 괜찮으실까요?`:'(회원 요약 탭에 등록 횟수를 넣으면 남은 횟수가 들어간 문구가 나와요)']);
   o.push(['④ 식단 사진 요청',nm+'오늘 드신 식사 사진 편하게 보내 주세요. 잘 드신 날도, 아쉬운 날도 그대로 보내 주시면 됩니다. 평가하려는 게 아니라 다음 주 계획을 잡기 위한 거예요 :)']);
-  o.push(['⑤ 2주 이상 못 오신 회원',nm+'요즘 어떻게 지내세요? 한동안 못 뵈어서 안부 겸 연락드려요. 다시 시작하실 때는 강도를 낮춰서 천천히 맞춰 드릴 테니 부담 없이 편하신 날짜 알려 주세요.']);return o}
+  o.push(['⑤ 2주 이상 못 오신 회원',nm+'요즘 어떻게 지내세요? 한동안 못 뵈어서 안부 겸 연락드려요. 다시 시작하실 때는 강도를 낮춰서 천천히 맞춰 드릴 테니 부담 없이 편하신 날짜 알려 주세요.']);o.push(reviewMsg(m));return o}
 let MSG=[];
 function msgModal(m,s){openM('💬 회원 메시지 · '+m.name,()=>{MSG=msgs(m,s);return (s?`<button class="btn w" data-act="lessImg" data-id="${m.id}" data-sid="${s.id}" style="margin-bottom:8px">📷 수업 정리를 이미지 한 장으로 보내기</button>`:'')+MSG.map((x,i)=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">${h(x[0])}</div><button class="btn s" data-act="copyM" data-i="${i}">복사</button></div><pre class="msg">${h(x[1])}</pre></div>`).join('')+'<div class="note">카톡에 붙여넣기 전에 내용을 한 번 읽어 보고 보내 주세요.</div>'})}
+
+/* ---------- 현장 도구: 30초 브리핑 · 좋았던 점/음성 · 세트 한 번 터치 · 미방문·후기 카드 · 월간 변화 이미지 ---------- */
+const lastD=m=>{const l=sessOf(m.id)[0];return l?Math.floor(daysSince(l.date)):null};
+// (2) 수업 전 30초 브리핑
+function briefHtml(m){const ss=sessAsc(m.id),n=ss.length,l=ss[n-1],r=remain(m),t=tg(m);
+  if(!l)return `<div class="empty">아직 수업 기록이 없어요. 첫 수업이에요 👋</div>${cardWarn(m)}`;
+  const L=logOf(m.id).filter(x=>x.si===n-1),pd=painD(l),rk=rtRank(m)[0],nxt=n+1,hw=(l.hw||[]).filter(x=>x.n);
+  const rec=x=>x.rec==='통증'?'<span class="tag r">🟥 통증↑ → 강도 유지·낮춤</span>':x.rec==='증량'?'<span class="tag g">🟩 증량 추천</span>':'';
+  return `${cardWarn(m)}${t.c.length?`<div class="bx r">🚫 주의 대상: ${t.c.map(h).join(' · ')}</div>`:''}
+  <div class="card"><div class="nm">${h(m.name)} <span class="sub">다음 ${nxt}회차${nxt%10===0?' · 🔔 재평가 차례':''}${r!=null?' · 남은 '+r+'회':''}</span></div>
+   ${t.b.length?`<div class="sub">체형 태그: ${t.b.map(h).join(' · ')}</div>`:''}
+   <div class="sub" style="margin-top:6px">지난 수업 ${md(l.date)} (${Math.floor(daysSince(l.date))}일 전) · ${h(l.routine||'루틴 없음')}${l.cond?' · 컨디션 '+h(l.cond):''}</div>
+   ${pd!=null?`<div class="bx ${pd>0?'r':''}">지난 통증 ${l.pre}→${l.post} · ${painText(l)}</div>`:''}
+   ${l.note?`<div class="note">📝 ${h(l.note)}</div>`:''}${l.good?`<div class="note">😊 ${h(l.good)}</div>`:''}</div>
+  <div class="card"><div class="nm">지난 본운동 · 오늘 참고</div>${L.length?L.map(x=>`<div class="li" style="cursor:default"><div class="grow"><div class="nm">${h(x.i.n.replace(/\+/g,' + '))}</div><div class="sub">${h(x.i.kg||'-')}kg × ${h(x.i.reps||'-')}회 × ${h(x.i.set||'-')}세트${x.i.rir!==''&&x.i.rir!=null?' · RIR '+h(x.i.rir):''}</div>${rec(x)}${x.i.memo?`<div class="sub">📝 ${h(x.i.memo)}</div>`:''}</div></div>`).join(''):'<div class="note">지난 수업에 본운동 기록이 없어요.</div>'}</div>
+  ${hw.length?`<div class="card"><div class="nm">🏠 지난 홈 과제</div><div class="sub">${hw.map(x=>h(x.n)).join(' · ')}</div><div class="note">수행: ${h(((sessAsc(m.id)[n-1]||{}).hwd)||'아직 확인 전 (오늘 물어보세요)')}</div></div>`:''}
+  ${rk?`<div class="note">추천 루틴: <b>${h(rk.name)}</b></div>`:''}`}
+function absentList(){return D.members.map(m=>({m,d:lastD(m)})).filter(x=>x.d!=null&&x.d>=14).sort((a,b)=>b.d-a.d)}
+function absentCard(){const L=absentList();if(!L.length)return '';
+  return `<div class="card"><div class="nm">😴 2주 이상 못 온 회원 <span class="sub">${L.length}명</span></div>${L.slice(0,5).map(x=>`<div class="li" style="cursor:default"><div class="grow" data-act="memOpen" data-id="${x.m.id}" style="cursor:pointer"><div class="nm">${h(x.m.name)} <span class="tag y">${x.d}일째</span></div></div><button class="btn s" data-act="absMsg" data-id="${x.m.id}">안부 문구</button></div>`).join('')}${L.length>5?`<div class="note">나머지 ${L.length-5}명은 회원 탭에서 확인</div>`:''}</div>`}
+// (8) 후기 요청 타이밍
+function reviewList(){return D.members.map(m=>({m,n:sessAsc(m.id).length})).filter(x=>x.n>=10&&!x.m.rvAsk&&(lastD(x.m)||0)<=21&&!consentNoFeedback(x.m)).map(x=>{const P=report(x.m);return Object.assign(x,{up:P.pd!=null&&P.pd<0})}).sort((a,b)=>(b.up-a.up)||(b.n-a.n))}
+const consentNoFeedback=m=>false;
+function reviewMsg(m){const n=sessAsc(m.id).length,url=((D.cfg||{}).reviewUrl||'').trim(),nm=(m.name?m.name+' ':'')+'회원님, ';
+  return ['⑥ 후기 요청 (10회 이상 · 만족 확인 후)',nm+`벌써 ${n}회를 함께했네요 😊 꾸준히 해 주셔서 감사해요. 혹시 수업이 도움이 되셨다면 네이버 플레이스에 솔직한 후기를 남겨 주실 수 있을까요? 느끼신 그대로 편하게 적어 주시면 되고, 부담되시면 안 쓰셔도 전혀 괜찮아요.\n${url||'[후기 링크를 설정 탭에 넣어 두면 여기에 자동으로 들어가요]'}`]}
+function reviewCard(){const L=reviewList();if(!L.length)return '';
+  return `<div class="card"><div class="nm">⭐ 후기 요청 타이밍 <span class="sub">${L.length}명</span></div>${L.slice(0,4).map(x=>`<div class="li" style="cursor:default"><div class="grow" data-act="memOpen" data-id="${x.m.id}" style="cursor:pointer"><div class="nm">${h(x.m.name)} <span class="tag ${x.up?'g':''}">${x.n}회${x.up?' · 통증 평균 감소':''}</span></div></div><button class="btn s" data-act="rvMsg" data-id="${x.m.id}">문구</button></div>`).join('')}<div class="note">수업에서 만족을 직접 확인한 뒤에 보내세요. 대가(할인·선물)를 약속하고 후기를 부탁하면 안 돼요.</div></div>`}
+// (5) 세트 한 번 터치
+const stepRow=ix=>`<div class="row" style="margin-top:6px;flex-wrap:wrap;gap:6px"><span class="sub">KG</span><button class="mini" data-act="step" data-i="${ix}" data-f="kg" data-d="-2.5">−2.5</button><button class="mini" data-act="step" data-i="${ix}" data-f="kg" data-d="2.5">+2.5</button><button class="mini" data-act="step" data-i="${ix}" data-f="kg" data-d="5">+5</button><span class="sub">회</span><button class="mini" data-act="step" data-i="${ix}" data-f="reps" data-d="-1">−1</button><button class="mini" data-act="step" data-i="${ix}" data-f="reps" data-d="1">+1</button><span class="sub">세트</span><button class="mini" data-act="step" data-i="${ix}" data-f="set" data-d="1">+1 ✔</button></div>`;
+// (1)(6) 이미지: 오늘 좋았던 점 · 수업 사진 · 월간 변화
+const lineN=(c,t,w)=>{let n=1,l='';for(const ch of String(t)){if(c.measureText(l+ch).width>w&&l){n++;l=ch}else l+=ch}return n};
+function drawGood(c,y,s){if(!s.good)return y;c.font='30px sans-serif';const n=lineN(c,s.good,880),hh=n*44+90;
+  c.fillStyle='#fff';c.fillRect(60,y,960,hh);c.fillStyle='#ffd84d';c.fillRect(60,y,8,hh);c.fillStyle='#222';c.font='bold 34px sans-serif';c.fillText('😊 오늘 좋았던 점',90,y+52);
+  c.fillStyle='#444';c.font='30px sans-serif';wrapTxt(c,s.good,90,y+100,880,44);return y+hh+20}
+async function drawSess(c,y,s){const L=(s.ph||[]).slice(0,2),ims=[];for(const id of L){try{const v=await IDB.get(id);if(v)ims.push(await loadImg(v))}catch(e){}}
+  if(!ims.length)return y;c.fillStyle='#222';c.font='bold 40px sans-serif';c.fillText('오늘의 수업 사진',70,y);y+=24;
+  if(ims.length===1){drawCover(c,ims[0],60,y,960,620);y+=640}else{drawCover(c,ims[0],60,y,470,560);drawCover(c,ims[1],550,y,470,560);y+=580}return y+10}
+const monLab=k=>k.replace('-','년 ')+'월';
+function drawMon(c,y,m,k){const S=sessAsc(m.id).filter(s=>s.date.slice(0,7)===k),Pv=sessAsc(m.id).filter(s=>s.date.slice(0,7)===shiftMon(k,-1));
+  c.fillStyle='#222';c.font='bold 40px sans-serif';c.fillText('이번 달 기록',70,y);y+=40;
+  if(!S.length){c.fillStyle='#666';c.font='32px sans-serif';return wrapTxt(c,'이 달에는 수업 기록이 없어요.',70,y+50,940,48)+20}
+  const pre=avg(S.map(s=>num(s.pre)).filter(x=>x!=null)),post=avg(S.map(s=>num(s.post)).filter(x=>x!=null)),v=S.reduce((t,s)=>t+sessVol(s),0),pv=Pv.reduce((t,s)=>t+sessVol(s),0),hws=S.map(s=>s.hwd).filter(Boolean),hw=hws.length?hws.reduce((t,x)=>t+(x[0]==='✔'?1:x[0]==='△'?.5:0),0)/hws.length:null;
+  const rows=[['수업 출석',`${S.length}회`+(Pv.length?`  (지난달 ${Pv.length}회)`:''),S.length>=Pv.length&&Pv.length>0]];
+  if(pre!=null&&post!=null)rows.push(['수업 전 → 후 통증 평균',`${fmt(pre)} → ${fmt(post)}`,post<pre]);
+  if(v)rows.push(['총 운동량(볼륨)',fmt(v,0)+(pv?`  (${v>=pv?'+':''}${Math.round((v/pv-1)*100)}%)`:''),pv>0&&v>pv]);
+  if(hw!=null)rows.push(['홈 과제 수행률',pct(hw),hw>=.7]);
+  rows.forEach(r=>{c.fillStyle='#fff';c.fillRect(60,y+10,960,100);c.fillStyle='#555';c.font='30px sans-serif';c.fillText(r[0],90,y+72);c.textAlign='right';c.fillStyle=r[2]?'#e24840':'#222';c.font='bold 38px sans-serif';c.fillText(r[1],990,y+74);c.textAlign='left';y+=116});
+  const cnt={};S.forEach(s=>s.items.forEach(i=>{if(i.sec==='본운동'&&i.n)cnt[i.n]=(cnt[i.n]||0)+1}));const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,5);
+  if(top.length){y+=30;c.fillStyle='#222';c.font='bold 38px sans-serif';c.fillText('이번 달 자주 한 운동',70,y);y+=16;top.forEach(n=>{c.fillStyle='#fff';c.fillRect(60,y+10,960,64);c.fillStyle='#222';c.font='28px sans-serif';c.fillText(n.replace(/\+/g,' → ').slice(0,22),90,y+53);c.textAlign='right';c.fillStyle='#53707f';c.font='bold 28px sans-serif';c.fillText(cnt[n]+'회',990,y+53);c.textAlign='left';y+=72})}
+  const gd=S.filter(s=>s.good).slice(-3);if(gd.length){y+=30;c.fillStyle='#222';c.font='bold 38px sans-serif';c.fillText('😊 이번 달 좋았던 점',70,y);y+=16;
+    gd.forEach(s=>{c.font='28px sans-serif';const nn=lineN(c,s.good,880),hh=nn*40+60;c.fillStyle='#fff';c.fillRect(60,y+10,960,hh);c.fillStyle='#888';c.font='24px sans-serif';c.fillText(md(s.date),90,y+46);c.fillStyle='#333';c.font='28px sans-serif';wrapTxt(c,s.good,90,y+84,880,40);y+=hh+10})}
+  return y+20}
+const PRO_ACT={
+  brief(b){const m=mem(b.dataset.id)||mem(D.ui.mid);if(!m){toast('회원을 선택해 주세요.');return}
+    openM('⚡ 30초 브리핑 · '+m.name,()=>briefHtml(m)+(sessOf(m.id)[0]?`<button class="btn w" style="margin-top:8px" data-act="briefGo" data-id="${m.id}">지난 수업 그대로 시작</button>`:'')+`<button class="btn o w" style="margin-top:8px" data-act="briefNew" data-id="${m.id}">빈 수업으로 시작 (루틴은 수업 화면에서)</button>`)},
+  briefGo(b){D.ui.mid=b.dataset.id;closeM();D.ui.tab='cls';D.ui.sid='';A.startCopy()},
+  briefNew(b){closeM();startSess(b.dataset.id,'')},
+  absMsg(b){const m=mem(b.dataset.id);if(!m)return;openM('😴 안부 문구 · '+m.name,()=>{MSG=msgs(m,null).filter(x=>x[0][0]==='⑤');return `<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">${h(MSG[0][0])}</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><div class="note">보내기 전에 한 번 읽어 보세요.</div>`})},
+  rvMsg(b){const m=mem(b.dataset.id);if(!m)return;openM('⭐ 후기 요청 · '+m.name,()=>{MSG=[reviewMsg(m)];return `<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">${h(MSG[0][0])}</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><div class="note">후기 링크는 설정 탭 ‘후기 링크’에 넣어 두세요. 사진은 본인이 원할 때만 올리도록 안내해 주세요.</div><button class="btn w" data-act="rvDone" data-id="${m.id}">보냈어요 (이 회원 후기 알림 끄기)</button>`})},
+  rvDone(b){const m=mem(b.dataset.id);if(!m)return;m.rvAsk=today();closeM();render();toast('후기 요청 완료로 표시했어요.')},
+  step(b){const s=curS();if(!s)return;const ix=+b.dataset.i,it=s.items[ix],f=b.dataset.f,d=+b.dataset.d;if(!it)return;const hn=hint(s,it),ls=hn.last?hn.last.i:null;let v=String(it[f]==null?'':it[f]).trim(),nv;
+    if(v!==''&&!/^\d+(\.\d+)?$/.test(v)){toast('숫자가 아닌 값이 들어 있어 직접 고쳐 주세요.');return}
+    if(f==='kg'){const base=v!==''?+v:(ls&&num(ls.kg)>0?num(ls.kg):(d>0?0:0));nv=Math.max(0,Math.round((base+d)*2)/2)}
+    else if(f==='reps'){const base=v!==''?+v:(ls&&num(ls.reps)>0?num(ls.reps):10);nv=Math.max(1,base+d)}
+    else{const base=v!==''?+v:0;nv=Math.min(6,Math.max(1,base+d))}
+    it[f]=String(nv);dirty();const el=document.querySelector(`#main [data-o="${ref(it)}"][data-f="${f}"]`);if(el)el.value=String(nv);const cc=$('#calc'+ix);if(cc)cc.innerHTML=calcText(s,it);save()},
+  monImg(b){const m=mem(b.dataset.id);if(!m)return;if(!sessAsc(m.id).length){toast('수업 기록이 있어야 만들 수 있어요.');return}G={mid:m.id,sum:false,ph:false,wk:'',mon:today().slice(0,7),a:null,b:null};showImg()},
+  gMon(b){if(!G||!G.mon)return;G.mon=shiftMon(G.mon,+b.dataset.d);showImg()},
+  voice(b){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('이 브라우저는 음성 입력이 안 돼요. 키보드의 🎤 마이크 버튼을 써 주세요.');return}
+    if(VR){try{VR.stop()}catch(e){}return}const o=R[b.dataset.o],f=b.dataset.f,r=new SR();r.lang='ko-KR';r.continuous=true;r.interimResults=false;
+    r.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)t+=e.results[i][0].transcript;t=t.trim();if(!t)return;o[f]=(o[f]?o[f]+' ':'')+t;dirty();save();const el=document.querySelector(`#main [data-o="${b.dataset.o}"][data-f="${f}"]`);if(el)el.value=o[f]};
+    r.onend=()=>{VR=null;b.textContent='🎤 말로 입력'};r.onerror=e=>{toast(e&&e.error==='not-allowed'?'마이크 권한을 허용해 주세요.':'음성 입력이 잘 안 됐어요.')};
+    VR=r;b.textContent='⏹ 듣는 중… (눌러서 끝)';try{r.start()}catch(e){VR=null}}
+};
+let VR=null;
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
@@ -552,27 +628,28 @@ function drawSum(c,y,m){const P=report(m),rows=[];
   return y+20}
 const NOTE={sum:'수업 기록을 바탕으로 한 개인별 변화 요약이에요. 의학적 진단이나 치료 효과를 의미하지 않아요. 통증이 계속되면 의료진 상담을 권해요.',ph:'같은 자세·각도로 찍은 기록 사진이에요. 보이는 변화는 사진 조건에 따라 달라질 수 있어요.',wk:'오늘도 수고 많으셨어요. 운동 후 통증이나 불편한 느낌이 있으면 편하게 말씀해 주세요.',nx:'예정된 운동이에요. 몸 상태에 따라 강도와 구성은 달라질 수 있어요.'};
 // 한 장(또는 나눠서 여러 장) 이미지 만들기
-async function composeImgs(){const m=mem(G.mid),P=report(m),W=1080,s=G.wk?D.sessions.find(x=>x.id===G.wk):null;let pair=null;
+async function composeImgs(){G.secs=G.secs||{};const m=mem(G.mid),P=report(m),W=1080,s=G.wk?D.sessions.find(x=>x.id===G.wk):null;let pair=null;
   if(G.ph&&G.a&&G.b){try{pair=await pairOf(G.a,G.b)}catch(e){}}
   const wr=s?sessRows(s,G.secs):[],nr=G.nx?nextRows(G.nx,G.secs):[],per=G.big?6:9;
   const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o.length?o:[[]]};
-  const parts=[];if(G.sum)parts.push({k:'sum'});if(pair)parts.push({k:'ph'});
-  if(s){const cs=G.split?chunk(wr,per):[wr];cs.forEach((r,i)=>parts.push({k:'wk',rows:r,cont:i>0}))}
+  const parts=[];if(G.sum)parts.push({k:'sum'});if(G.mon)parts.push({k:'mon'});if(pair)parts.push({k:'ph'});
+  if(s){const cs=G.split?chunk(wr,per):[wr];cs.forEach((r,i)=>parts.push({k:'wk',rows:r,cont:i>0,last:i===cs.length-1}))}
   if(G.nx){const cs=G.split?chunk(nr,per):[nr];cs.forEach((r,i)=>parts.push({k:'nx',rows:r,cont:i>0}))}
-  let pages;if(G.split&&parts.length>1){pages=[];let cur=[];parts.forEach(p=>{if((p.k==='sum'||p.k==='ph')){cur.push(p)}else{if(cur.length){pages.push(cur);cur=[]}pages.push([p])}});if(cur.length)pages.push(cur)}else pages=[parts];
+  let pages;if(G.split&&parts.length>1){pages=[];let cur=[];parts.forEach(p=>{if((p.k==='sum'||p.k==='ph'||p.k==='mon')){cur.push(p)}else{if(cur.length){pages.push(cur);cur=[]}pages.push([p])}});if(cur.length)pages.push(cur)}else pages=[parts];
   const out=[];
   for(let pi=0;pi<pages.length;pi++){const pg=pages[pi],cv0=document.createElement('canvas');cv0.width=W;cv0.height=7000;const c=cv0.getContext('2d');
     c.fillStyle='#f4f3f0';c.fillRect(0,0,W,7000);c.fillStyle='#53707f';c.fillRect(0,0,W,300);c.fillStyle='#ffd84d';c.fillRect(0,300,W,10);c.textBaseline='alphabetic';c.fillStyle='#fff';
-    const ks=pg.map(p=>p.k),ttl=ks.includes('sum')?'운동 기록 요약':(ks.includes('ph')&&!ks.includes('wk'))?'자세 사진 비교':ks.every(k=>k==='nx')?'다음 수업 예고':'수업 정리';
+    const ks=pg.map(p=>p.k),ttl=ks.includes('mon')?'월간 변화 리포트':ks.includes('sum')?'운동 기록 요약':(ks.includes('ph')&&!ks.includes('wk'))?'자세 사진 비교':ks.every(k=>k==='nx')?'다음 수업 예고':'수업 정리';
     c.font='bold 40px sans-serif';c.fillText(CENTER+' '+ttl,70,110);if(pages.length>1){c.textAlign='right';c.fillText(`${pi+1} / ${pages.length}`,1010,110);c.textAlign='left'}
     c.font='bold 76px sans-serif';c.fillText(m.name+' 회원님',70,215);c.font='34px sans-serif';
-    const sub=ks.includes('sum')&&P.n?`${P.from.replace(/-/g,'.')} ~ ${P.to.replace(/-/g,'.')} · ${P.weeks}주 · ${P.n}회 운동`:ks.includes('wk')&&s?s.date.replace(/-/g,'.')+' 수업':ks.every(k=>k==='nx')?G.nx:today().replace(/-/g,'.');c.fillText(sub,70,268);
+    const sub=ks.includes('mon')?monLab(G.mon):ks.includes('sum')&&P.n?`${P.from.replace(/-/g,'.')} ~ ${P.to.replace(/-/g,'.')} · ${P.weeks}주 · ${P.n}회 운동`:ks.includes('wk')&&s?s.date.replace(/-/g,'.')+' 수업':ks.every(k=>k==='nx')?G.nx:today().replace(/-/g,'.');c.fillText(sub,70,268);
     let y=390;const notes=[];
-    pg.forEach(p=>{if(y>390)y+=30;
+    for(const p of pg){if(y>390)y+=30;
       if(p.k==='sum'){y=drawSum(c,y,m);notes.push(NOTE.sum)}
+      else if(p.k==='mon'){y=drawMon(c,y,m,G.mon);notes.push('수업 기록을 바탕으로 한 월간 요약이에요. 의학적 진단이나 치료 효과를 의미하지 않아요.')}
       else if(p.k==='ph'){y=drawPair(c,y,pair);notes.push(NOTE.ph)}
-      else if(p.k==='wk'){y=drawTable(c,y,'오늘 진행한 운동'+(p.cont?' (이어서)':''),p.rows,{big:G.big});if(s&&s.hwf&&!G.split||s&&s.hwf&&pi===pages.length-1){}notes.push(NOTE.wk)}
-      else if(p.k==='nx'){y=drawTable(c,y,'다음 수업 예고'+(p.cont?' (이어서)':''),p.rows,{big:G.big});notes.push(NOTE.nx)}});
+      else if(p.k==='wk'){if(!p.cont&&G.sp&&!consentNo(m))y=await drawSess(c,y,s);y=drawTable(c,y,'오늘 진행한 운동'+(p.cont?' (이어서)':''),p.rows,{big:G.big});if(!p.cont||true){if(p.last)y=drawGood(c,y,s)}notes.push(NOTE.wk)}
+      else if(p.k==='nx'){y=drawTable(c,y,'다음 수업 예고'+(p.cont?' (이어서)':''),p.rows,{big:G.big});notes.push(NOTE.nx)}}
     if(y<=390){c.fillStyle='#666';c.font='32px sans-serif';y=wrapTxt(c,'아래 버튼에서 넣을 내용을 골라 주세요.',70,y+50,940,48)}
     c.fillStyle='#888';c.font='25px sans-serif';const fy=wrapTxt(c,'※ '+[...new Set(notes)].join(' '),70,y+50,940,36);
     const H=Math.max(700,fy+40),cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(cv0,0,0,W,H,0,0,W,H);out.push(cv)}
@@ -580,8 +657,8 @@ async function composeImgs(){const m=mem(G.mid),P=report(m),W=1080,s=G.wk?D.sess
 async function showImg(){const m=mem(G.mid);if(!m)return;const L=mPhotos(m),can=L.length>=2&&!consentNo(m);if(!can)G.ph=false;
   if(can&&!G.a){G.a=L[0];G.b=L[L.length-1]}
   const cvs=await composeImgs(),ses=sessOf(m.id).slice(0,12),rts=DB().routines.map(r=>r.name),tb=(k,t)=>`<button class="btn s${G[k]?'':' o'}" data-act="gTog" data-k="${k}">${G[k]?'✔ ':''}${t}</button>`,sb=k=>`<button class="btn s${G.secs[k]===false?' o':''}" data-act="gSec" data-k="${k}">${G.secs[k]===false?'':'✔ '}${k}</button>`;
-  REPIMG={name:m.name,fn:G.sum?'성과요약':(G.ph&&!G.wk&&!G.nx)?'전후사진':(G.nx&&!G.wk)?'다음수업예고':'수업정리',cvs,sid:G.wk||''};
-  openM('📷 보낼 이미지 · '+m.name,()=>`${cvs.map(cv=>`<img src="${cv.toDataURL('image/png')}" style="width:100%;border-radius:10px;margin-bottom:8px">`).join('')}${cvs.length>1?`<div class="note">${cvs.length}장으로 나눴어요. “보내기”를 누르면 한 번에 보내져요.</div>`:''}<div class="note" style="margin-top:4px">넣을 내용 (누르면 바로 바뀌어요)</div><div class="row" style="flex-wrap:wrap">${tb('sum','성과 요약')}${can?tb('ph','전후 사진'):''}${tb('wk','오늘 운동표')}<button class="btn s${G.nx?'':' o'}" data-act="gTog" data-k="nx">${G.nx?'✔ ':''}다음 수업 예고</button></div>
+  REPIMG={name:m.name,fn:G.mon?'월간리포트':G.sum?'성과요약':(G.ph&&!G.wk&&!G.nx)?'전후사진':(G.nx&&!G.wk)?'다음수업예고':'수업정리',cvs,sid:G.wk||''};
+  openM('📷 보낼 이미지 · '+m.name,()=>`${cvs.map(cv=>`<img src="${cv.toDataURL('image/png')}" style="width:100%;border-radius:10px;margin-bottom:8px">`).join('')}${cvs.length>1?`<div class="note">${cvs.length}장으로 나눴어요. “보내기”를 누르면 한 번에 보내져요.</div>`:''}<div class="note" style="margin-top:4px">넣을 내용 (누르면 바로 바뀌어요)</div><div class="row" style="flex-wrap:wrap">${tb('sum','성과 요약')}${can?tb('ph','전후 사진'):''}${tb('wk','오늘 운동표')}${G.wk&&(((D.sessions.find(x=>x.id===G.wk)||{}).ph||[]).length)&&!consentNo(m)?tb('sp','수업 사진'):''}${tb('mon','월간 변화')}<button class="btn s${G.nx?'':' o'}" data-act="gTog" data-k="nx">${G.nx?'✔ ':''}다음 수업 예고</button></div>${G.mon?`<div class="row" style="margin-top:8px"><button class="mini" data-act="gMon" data-d="-1">‹</button><b>${monLab(G.mon)}</b><button class="mini" data-act="gMon" data-d="1">›</button></div>`:''}
    ${G.wk?`<div class="fld" style="margin-top:8px"><label>어느 수업의 운동표?</label><select class="gws">${ses.map(x=>`<option value="${x.id}"${x.id===G.wk?' selected':''}>${md(x.date)} ${h(x.routine||'')}</option>`).join('')}</select></div>`:''}
    ${G.nx?`<div class="fld" style="margin-top:8px"><label>예고할 루틴</label><select class="gnx">${rts.map(n=>`<option value="${h(n)}"${n===G.nx?' selected':''}>${h(n)}</option>`).join('')}</select></div>`:''}
    ${(G.wk||G.nx)?`<div class="note" style="margin-top:8px">운동표에 넣을 구간</div><div class="row" style="flex-wrap:wrap">${IMGSECS.map(sb).join('')}</div>`:''}
@@ -612,14 +689,14 @@ function leadCard(){if(!cHas()||!CC.leads||!CC.leads.length)return '';const t=to
   return `<div class="card"><div class="nm">📞 신규 문의 팔로업 <span class="sub">${R.length}건 · 센터 앱 기준</span></div>${R.slice(0,8).map(x=>`<div class="li" style="cursor:default"><div class="grow"><div class="nm">${h(x.l.name)} <span class="tag ${x.u<=2?'y':''}">${h(x.l.st)}</span></div><div class="sub">${h(x.why)}${x.l.prob==='높음'?' · 가능성 높음':''}</div></div></div>`).join('')}<div class="note">연락한 뒤에는 센터 앱 → 상담·문의에서 상태와 다음 연락일을 바꿔 주세요. 수업노트는 읽기만 해요.</div></div>`}
 const MORE_ACT={
   repImg(b){const m=mem(b.dataset.id);if(!m)return;if(!sessAsc(m.id).length){toast('수업 기록이 없어요.');return}const l=sessOf(m.id)[0];G=newG(m,{sum:true,ph:true,wk:l&&l.date===today()?l.id:''});showImg()},
-  gTog(b){const k=b.dataset.k;if(k==='wk'){const l=sessOf(G.mid)[0];G.wk=G.wk?'':(l?l.id:'')}else if(k==='nx'){const m=mem(G.mid),r=m&&rtRank(m)[0],l=sessOf(G.mid)[0];G.nx=G.nx?'':((r&&r.name)||(l&&l.routine)||(DB().routines[0]||{}).name||'')}else G[k]=!G[k];showImg()},
+  gTog(b){const k=b.dataset.k;if(k==='mon'){G.mon=G.mon?'':today().slice(0,7)}else if(k==='wk'){const l=sessOf(G.mid)[0];G.wk=G.wk?'':(l?l.id:'')}else if(k==='nx'){const m=mem(G.mid),r=m&&rtRank(m)[0],l=sessOf(G.mid)[0];G.nx=G.nx?'':((r&&r.name)||(l&&l.routine)||(DB().routines[0]||{}).name||'')}else G[k]=!G[k];showImg()},
   gSec(b){const k=b.dataset.k;G.secs[k]=G.secs[k]===false?true:false;showImg()},
   sentMark(){markSent();toast('보냄으로 표시했어요.')},
   repSave(){if(!REPIMG)return;REPIMG.cvs.forEach((cv,i)=>cv.toBlob(bl=>{setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`${REPIMG.fn}_${REPIMG.name}_${today()}${REPIMG.cvs.length>1?'_'+(i+1):''}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)},i*400)}));markSent()},
   async repShare(){if(!REPIMG)return;const fs=await Promise.all(REPIMG.cvs.map((cv,i)=>new Promise(ok=>cv.toBlob(bl=>ok(new File([bl],`${REPIMG.fn}_${REPIMG.name}${REPIMG.cvs.length>1?'_'+(i+1):''}.png`,{type:'image/png'})),'image/png'))));
     try{if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs});markSent();return}}catch(e){if(e&&e.name==='AbortError')return}
     A.repSave();toast('이 기기에서는 바로 보내기가 안 돼서 이미지로 저장했어요.')},
-  lessImg(b){const m=mem(b.dataset.id),s=D.sessions.find(x=>x.id===b.dataset.sid);if(!m||!s)return;G=newG(m,{wk:s.id});showImg()},
+  lessImg(b){const m=mem(b.dataset.id),s=D.sessions.find(x=>x.id===b.dataset.sid);if(!m||!s)return;G=newG(m,{wk:s.id,sp:!!(s.ph||[]).length&&!consentNo(m)});showImg()},
   baOpen(b){const m=mem(b.dataset.id);if(!m)return;if(consentNo(m)){toast('상담카드의 사진 촬영 동의가 “아니오”예요. 동의를 받은 뒤에 만들어 주세요.');return}
     const L=mPhotos(m);if(L.length<2){toast('비교하려면 사진이 2장 이상 필요해요. (상담카드·재평가·수업 사진)');return}
     REPST={id:m.id,L};const opt=sel=>L.map((p,i)=>`<option value="${i}"${i===sel?' selected':''}>${h(p.lab)}</option>`).join('');
@@ -954,6 +1031,7 @@ function exForm(){const e=XE.e,L=DB().lists;return `<div class="card">${fld('부
 function vSet(){const d=DB(),bytes=(localStorage.getItem(LS)||'').length;
   $('#main').innerHTML=`<div class="card"><div class="nm">백업 · 복원</div><div class="note">기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 주 1회 백업 파일을 받아 두세요. 이 기기에 있는 사진도 함께 담겨요.</div><div class="row"><button class="btn grow" data-act="exp">백업 파일 받기</button><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">백업에서 복원</label></div><div class="note">회원 ${D.members.length}명 · 수업 ${D.sessions.length}회 · ${Math.round(bytes/1024)}KB 사용 · 사진 <span id="phn">-</span>장</div></div>
   <div class="card"><div class="nm">🔒 앱 잠금 PIN</div><div class="note">숫자 PIN을 넣으면 앱을 열 때마다 PIN을 입력해야 회원·수업 기록이 보여요. 비우고 저장하면 잠금이 꺼져요. PIN은 이 기기에만 저장돼요.</div><input id="pinset" type="password" inputmode="numeric" autocomplete="off" value="${h((D.cfg||{}).pin||'')}" placeholder="숫자 PIN (비우면 잠금 없음)"><button class="btn w" style="margin-top:8px" data-act="pinSave">잠금 설정 저장</button></div>
+   <div class="card"><div class="nm">⭐ 후기 링크</div><div class="note">네이버 플레이스 후기 링크를 넣어 두면 후기 요청 문구에 자동으로 들어가요.</div>${inp((D.cfg=D.cfg||{}),'reviewUrl',{ph:'후기 링크 붙여넣기'})}</div>
   ${syncHTML()}
   ${centerHTML()}
   <div class="card"><div class="nm">운동DB · 루틴</div><div class="note">현재 운동 ${d.ex.length}개 · 루틴 ${d.routines.length}개${d.asof?' ('+h(d.asof)+' 기준)':''}<br>운동DB·루틴은 앱 파일에 들어 있지 않고 이 기기와 내 구글 드라이브(연동 시)에만 보관돼요. 운동 탭·루틴 탭에서 바로 추가·편집할 수 있어요.</div>${d.ex.length?'':'<div class="bx y">받아 둔 <b>운동DB_루틴.json</b> 파일을 아래 버튼으로 고르거나, 이 화면 위로 끌어다 놓으세요.</div>'}
@@ -1049,7 +1127,7 @@ const A={
   wipe(){if(!confirm('이 기기의 회원·수업 기록·사진을 모두 지울까요? 백업이 없으면 되돌릴 수 없어요.'))return;if(!confirm('정말 지울까요?'))return;const db=D.db,st=(D.cfg||{}).syncToken||'';D=blank();D.db=db;D.cfg.syncToken=st;D.ui.tab='set';IDB.clear().catch(()=>{});render();toast('모두 지웠어요.')},
   pinSave(){const el=$('#pinset');const p=String(el?el.value:'').replace(/\D/g,'');D.cfg=D.cfg||{};D.cfg.pin=p;save();render();toast(p?'앱 잠금 PIN을 저장했어요.':'앱 잠금을 껐어요.')}
 };
-Object.assign(A,SYNC_ACT,OPS_ACT,CENTER_ACT,MORE_ACT);
+Object.assign(A,SYNC_ACT,OPS_ACT,CENTER_ACT,MORE_ACT,PRO_ACT);
 const C={
   selMem(t){D.ui.mid=t.value;render()},selRt(t){D.ui.rt=t.value;render()},lexSel(t){D.ui.lex=t.value;render()},
   chRt(t){const s=curS();if(s.items.length&&!confirm('루틴을 바꾸면 지금 적은 운동 목록이 새 루틴으로 바뀌어요. 바꿀까요?')){render();return}applyRt(s,t.value);render()},
