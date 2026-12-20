@@ -279,11 +279,11 @@ function alerts(){const o=[];D.members.forEach(m=>{const n=sessAsc(m.id).length,
 function vCls(){const s=D.sessions.find(x=>x.id===D.ui.sid);if(s)return vEdit(s);
   if(!DB().ex.length){$('#main').innerHTML=`<div class="card"><div class="nm">운동DB가 아직 없어요</div><div class="note" style="font-size:14px">운동DB·루틴은 앱 파일에 들어 있지 않아요. 아래 둘 중 하나로 한 번만 불러오면 돼요.<br><br>• 이미 다른 기기에서 쓰고 있다면 → 설정에서 <b>연결 코드</b>로 연동<br>• 처음이라면 → 설정에서 <b>운동DB 파일 불러오기</b></div><button class="btn w" data-act="tab" data-t="set">설정으로 가기</button></div>`;return}
   const u=D.ui,al=alerts(),rec=D.sessions.slice().sort((a,b)=>-chrono(a,b)).slice(0,15),m=mem(u.mid),lastS=m?sessOf(m.id)[0]:null,alShow=u.alAll?al:al.slice(0,6);
-  $('#main').innerHTML=`${goalBar()}${scheduleCard()}${reregCard()}${absentCard()}<div class="card"><div class="nm">수업 시작</div><div class="grid g2" style="margin-top:8px"><div><label>회원</label>${memSel(u.mid)}</div><div><label>운동일</label><input type="date" id="sdate" value="${today()}"></div></div>
+  $('#main').innerHTML=`${goalBar()}${scheduleCard()}<div class="card"><div class="nm">수업 시작</div><div class="grid g2" style="margin-top:8px"><div><label>회원</label>${memSel(u.mid)}</div><div><label>운동일</label><input type="date" id="sdate" value="${today()}"></div></div>
    <div class="fld" style="margin-top:8px"><label>루틴 (선택 안 하면 빈 수업)</label><select id="srt"><option value="">루틴 없이 시작</option>${(m?rtRank(m):DB().routines.map(r=>({name:r.name}))).map((r,i)=>`<option value="${h(r.name)}">${m&&i<3&&(tg(m).b.length||tg(m).c.length)?'🎯 ':''}${h(r.name)}${m&&r.hit&&!r.rehab?' ⚠'+r.hit:''}</option>`).join('')}</select></div>
    ${m&&(tg(m).c.length||tg(m).b.length)?`<div class="note">${tg(m).c.map(x=>`<span class="tag r">🚫 ${h(x)}</span>`).join('')}${tg(m).b.map(x=>`<span class="tag">${h(x)}</span>`).join('')}</div>`:''}
    ${todayLessons()}${m&&sessOf(m.id)[0]?`<button class="btn o w" style="margin-bottom:8px" data-act="brief" data-id="${m.id}">⚡ 30초 브리핑 (지난 수업·주의·증량)</button>`:''}<button class="btn w" data-act="start">수업 기록 시작</button>${lastS?`<button class="btn o w" style="margin-top:8px" data-act="startCopy">지난 수업 그대로 시작 <span class="sub">(${md(lastS.date)} · ${h(lastS.routine||'루틴 없음')})</span></button>`:''}${D.members.length?'':'<div class="note">먼저 회원 탭에서 회원을 등록해 주세요.</div>'}</div>
-  ${riskCard()}${leadCard()}${reviewCard()}${al.length?`<div class="card"><div class="nm">🔔 확인할 것 <span class="sub">${al.length}건</span></div>${alShow.map(a=>`<div class="bx ${a[0]}" ${a[2]?`data-act="memOpen" data-id="${a[2]}" style="cursor:pointer"`:''}>${h(a[1])}</div>`).join('')}${al.length>6?`<button class="mini" style="margin-top:8px" data-act="alMore">${u.alAll?'접기':'나머지 '+(al.length-6)+'건 더 보기'}</button>`:''}</div>`:''}
+  ${todoBox([['🔁',reregCard()],['😴',absentCard()],['🧭',riskCard()],['📞',leadCard()],['⭐',reviewCard()],['🔔',al.length?`<div class="card"><div class="nm">🔔 확인할 것 <span class="sub">${al.length}건</span></div>${alShow.map(a=>`<div class="bx ${a[0]}" ${a[2]?`data-act="memOpen" data-id="${a[2]}" style="cursor:pointer"`:''}>${h(a[1])}</div>`).join('')}${al.length>6?`<button class="mini" style="margin-top:8px" data-act="alMore">${u.alAll?'접기':'나머지 '+(al.length-6)+'건 더 보기'}</button>`:''}</div>`:'']])}
   <h3>최근 수업</h3><div class="card">${rec.length?rec.map(sessLi).join(''):'<div class="empty">아직 수업 기록이 없어요.</div>'}</div>${monthCard()}`}
 function sessLi(s){const m=mem(s.mid),v=sessVol(s),p=(s.pre!==''&&s.post!==''&&s.pre!=null&&s.post!=null)?` · 통증 ${s.pre}→${s.post}`:'';
   return `<div class="li" data-act="open" data-id="${s.id}"><div class="grow"><div class="nm">${h(m?m.name:'(삭제된 회원)')} <span class="sub">${noOf(s)}회차</span></div><div class="sub">${s.date} ${dow(s.date).slice(0,1)} · ${h(s.routine||'루틴 없음')}${v?' · 볼륨 '+fmt(v,0):''}${p}</div></div><span class="sub">›</span></div>`}
@@ -727,7 +727,7 @@ function goalBar(){const k=today().slice(0,7),first={};D.members.forEach(m=>{con
   const nw=D.members.filter(m=>{const c=cm(m);if(c&&c.passes.length)return c.passes.map(p=>p.date).sort()[0].slice(0,7)===k;return (m.created||first[m.id]||'').slice(0,7)===k}).length;
   const ren=[].concat(...D.members.map(m=>{const c=cm(m);if(c){const ps=c.passes.slice().sort((a,b)=>a.date.localeCompare(b.date));return ps.slice(1).filter(p=>p.date.slice(0,7)===k)}return (m.renew||[]).filter(x=>(x.date||'').slice(0,7)===k)})).length;
   const n=D.sessions.filter(s=>s.date===today()).length,w=Math.min(100,Math.round(nw/5*100));
-  return `<div class="card"><div class="row"><div class="nm grow">📈 이번 달 · 신규 ${nw}/5명 <span class="sub">${nw>=5?'✅ 달성':'목표까지 '+(5-nw)+'명'}</span></div><span class="sub">재등록 ${ren}건 · 오늘 수업 ${n}회</span></div><button class="btn s o" style="margin-top:8px" data-act="monSum">📋 이번 달 정리 (한 일·놓친 일)</button><div style="height:8px;background:#e6e3dc;border-radius:6px;margin-top:8px"><div style="height:8px;width:${w}%;background:#53707f;border-radius:6px"></div></div></div>`}
+  return `<div class="card"><div class="row"><div class="nm grow">📈 이번 달 · 신규 ${nw}/5명 <span class="sub">${nw>=5?'✅ 달성':'목표까지 '+(5-nw)+'명'}</span></div><span class="sub">재등록 ${ren}건 · 오늘 수업 ${n}회</span></div><div style="height:8px;background:#e6e3dc;border-radius:6px;margin-top:8px"><div style="height:8px;width:${w}%;background:#53707f;border-radius:6px"></div></div><button class="btn s o" style="margin-top:8px" data-act="monSum">📋 이번 달 정리 (한 일·놓친 일)</button></div>`}
 
 // 회원 목록 상태 점
 function stDot(m){const r=remain(m),d=lastD(m);return (r!=null&&r<=0?'🔴':r!=null&&r<=4?'🟠':'')+(d!=null&&d>=14?'🔶':'')+(((r!=null&&r<=4)||(d!=null&&d>=14))?' ':'')}
@@ -821,6 +821,12 @@ function hist3(s,it){if(!it.n)return '';const L=logOf(s.mid),si=sessAsc(s.mid).f
   for(let j=L.length-1;j>=0&&r.length<3;j--){const x=L[j];if((si<0||x.si<si)&&x.i.n===it.n&&(String(x.i.kg||'').trim()!==''||x.i.reps))r.push(x)}
   if(!r.length)return '';const rec=r[0].rec;
   return `<div class="sub" style="margin-top:4px">📜 지난 기록 ${r.map(x=>`<span style="white-space:nowrap">${md(x.s.date)} <b>${h(x.i.kg||'-')}kg×${h(x.i.reps||'-')}${x.i.set?'×'+h(x.i.set):''}</b>${x.i.rir!==''&&x.i.rir!=null?' R'+h(x.i.rir):''}</span>`).join(' · ')}${rec==='증량'?' <span class="tag g">→ 증량 고려</span>':rec==='통증'?' <span class="tag r">→ 무게 유지·낮춤</span>':''}</div>`}
+
+// 수업 탭: 알림 카드들을 '오늘 챙길 것' 한 칸으로 접기
+function todoBox(L){L=L.filter(x=>x[1]);if(!L.length)return '';const cnt=x=>{const n=(x[1].match(/class="(li|bx [ry]?)"/g)||[]).length;return n||1};
+  const tot=L.reduce((t,x)=>t+cnt(x),0),open=!!D.ui.tdOpen;
+  return `<div class="card" data-act="tdTog" style="cursor:pointer"><div class="row"><div class="nm grow">📌 오늘 챙길 것 <span class="sub">${tot}건</span></div><span class="sub">${open?'접기 ▲':'펼치기 ▼'}</span></div><div class="chips" style="margin-top:6px">${L.map(x=>`<span class="chip">${x[0]} ${cnt(x)}</span>`).join('')}</div></div>${open?L.map(x=>x[1]).join(''):''}`}
+PRO_ACT.tdTog=function(){D.ui.tdOpen=!D.ui.tdOpen;render()};
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
