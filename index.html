@@ -296,7 +296,7 @@ function vCls(){const s=D.sessions.find(x=>x.id===D.ui.sid);if(s)return vEdit(s)
   ${todoBox([['🔁',reregCard()],['😴',absentCard()],['🧭',riskCard()],['📞',leadCard()],['⭐',reviewCard()],['🔔',al.length?`<div class="card"><div class="nm">🔔 확인할 것 <span class="sub">${al.length}건</span></div>${alShow.map(a=>`<div class="bx ${a[0]}" ${a[3]?`data-act="alGrp" data-k="${a[3]}" style="cursor:pointer"`:a[2]?`data-act="memOpen" data-id="${a[2]}" style="cursor:pointer"`:''}>${h(a[1])}</div>`).join('')}${al.length>6?`<button class="mini" style="margin-top:8px" data-act="alMore">${u.alAll?'접기':'나머지 '+(al.length-6)+'건 더 보기'}</button>`:''}</div>`:'']])}
   <h3>최근 수업</h3><div class="card">${rec.length?rec.map(sessLi).join(''):'<div class="empty">아직 수업 기록이 없어요.</div>'}</div>${monthCard()}${ideaCard()}`}
 function sessLi(s){const m=mem(s.mid),v=sessVol(s),p=(s.pre!==''&&s.post!==''&&s.pre!=null&&s.post!=null)?` · 통증 ${s.pre}→${s.post}${s.pa?' ('+s.pa.replace(/ \/ /g,'·')+')':''}`:(s.pa?` · 불편: ${s.pa.replace(/ \/ /g,'·')}`:'');
-  return `<div class="li" data-act="open" data-id="${s.id}"><div class="grow"><div class="nm">${h(m?m.name:'(삭제된 회원)')} <span class="sub">${noOf(s)}회차</span></div><div class="sub">${s.date} ${dow(s.date).slice(0,1)} · ${h(s.routine||exSum(s))}${v?' · 볼륨 '+fmt(v,0):''}${p}</div>${hwNeed(s)?`<div class="hwq" style="margin-top:6px;display:flex;gap:4px;align-items:center;flex-wrap:wrap"><span class="bdg r" style="margin:0">🏠 지난 과제 체크 전</span>${HWD.map(x=>`<button class="mini" data-act="hwQ" data-id="${s.id}" data-v="${x}">${x}</button>`).join('')}</div>`:''}</div><span class="sub">›</span></div>`}
+  return `<div class="li" data-act="open" data-id="${s.id}"><div class="grow"><div class="nm">${h(m?m.name:'(삭제된 회원)')} <span class="sub">${noOf(s)}회차</span>${(()=>{const p=prOf(s);return p.length?` <span class="bdg y" title="${h(p.join(', '))}">🏅 최고 무게 ${p.length}</span>`:''})()}</div><div class="sub">${s.date} ${dow(s.date).slice(0,1)} · ${h(s.routine||exSum(s))}${v?' · 볼륨 '+fmt(v,0):''}${p}</div>${hwNeed(s)?`<div class="hwq" style="margin-top:6px;display:flex;gap:4px;align-items:center;flex-wrap:wrap"><span class="bdg r" style="margin:0">🏠 지난 과제 체크 전</span>${HWD.map(x=>`<button class="mini" data-act="hwQ" data-id="${s.id}" data-v="${x}">${x}</button>`).join('')}</div>`:''}</div><span class="sub">›</span></div>`}
 // 지난 수업에 과제를 냈는데 이번 수업에서 수행 체크를 안 한 경우 (최근 14일 · 시트에서 가져온 기록 제외)
 function hwNeed(s){if(s.hwd||s.src==='sheet'||(new Date(today())-new Date(s.date))/864e5>14)return false;const a=sessAsc(s.mid),i=a.findIndex(x=>x.id===s.id);return i>0&&(a[i-1].hw||[]).length>0}
 function exSum(s){const n=[...new Set((s.items||[]).filter(i=>i.sec==='본운동'&&i.n).map(i=>i.n))];return n.length?n.slice(0,2).join('·')+(n.length>2?' 외 '+(n.length-2):''):'루틴 없음'}
@@ -311,7 +311,7 @@ function vEdit(s){const m=mem(s.mid)||{id:'',name:'(삭제된 회원)'},no=noOf(
    ${fld('나이',inp(m,'age',{im:'numeric',re:1}))}${fld('안정시심박수',inp(m,'rhr',{im:'numeric',re:1}))}</div>${zones(m)}
    <div class="fld" style="margin-top:10px"><label>루틴</label><select data-chg="chRt">${`<option value="">루틴 없음</option>`+DB().routines.map(r=>`<option ${s.routine===r.name?'selected':''}>${h(r.name)}</option>`).join('')}</select></div>
    ${fld('📌 다음 수업에 할 것 (트레이너 메모 · 회원에게 안 보여요)',txa(s,'tnx',{ph:'예: 데드리프트 2.5kg 올리기 / 왼쪽 고관절 가동성 먼저'}))}${fld('일상 기록 · 코멘트',txa(s,'note',{ph:'수면·식사·컨디션·특이사항'})+txChips(s,'note',NOTEQ))}
-   <div class="fld" style="margin-top:10px"><label>😊 오늘 좋았던 점 <span class="sub">(수업 정리 메시지·이미지에 들어가요)</span></label>${txa(s,'good',{ph:'예: 스쿼트 때 무릎 모임이 줄었어요 / 계단이 편해졌다고 하셨어요'})+txChips(s,'good',GOODQ)}<button class="mini" style="margin-top:6px" data-act="voice" data-o="${ref(s)}" data-f="good">🎤 말로 입력</button></div></div>
+   <div class="fld" style="margin-top:10px"><label>😊 오늘 좋았던 점 <span class="sub">(수업 정리 메시지·이미지에 들어가요)</span></label>${txa(s,'good',{ph:'예: 스쿼트 때 무릎 모임이 줄었어요 / 계단이 편해졌다고 하셨어요'})+txChips(s,'good',prOf(s).map(p=>p+' 최고 기록!').concat(GOODQ))}<button class="mini" style="margin-top:6px" data-act="voice" data-o="${ref(s)}" data-f="good">🎤 말로 입력</button></div></div>
   <div class="card"><label>통증 (수업 전) NRS</label>${nrs(s,'pre')}<label style="margin-top:10px">통증 (수업 후) NRS</label>${nrs(s,'post')}<label style="margin-top:10px">불편한 부위 <span class="sub">(여러 개 가능)</span></label>${txChips(s,'pa',PAREA)}${painText(s)?`<div class="bx ${painD(s)>0?'r':''}">통증 변화: ${painText(s)}</div>`:''}</div>`;
   {const a=sessAsc(s.mid),i=a.findIndex(x=>x.id===s.id),pv=i>0?a[i-1]:null;if(pv&&pv.tnx)o+=`<div class="bx g" style="margin-bottom:10px">📌 지난 수업 메모 (${md(pv.date)}): ${h(pv.tnx)}</div>`}
   if(prevHw.length||no>1)o+=`<div class="card"><div class="nm">🏠 지난 과제 수행</div>${prevHw.length?`<div class="sub">${prevHw.map(x=>h(x.n)).join(' · ')}</div>`:'<div class="sub">지난 수업에 적은 과제는 없어요. 말로 준 과제가 있었다면 골라 주세요.</div>'}<div style="margin-top:8px">${pick(s,'hwd',HWD)}</div></div>`;
@@ -1228,6 +1228,11 @@ function freqTxt(m){const a=sessAsc(m.id);if(a.length<4)return '';const c=(f,t)=
 
 function topKv(S){const c={};S.forEach(s=>c[s.mid]=(c[s.mid]||0)+1);const L=Object.entries(c).filter(([id])=>mem(id)).sort((a,b)=>b[1]-a[1]).slice(0,3);if(L.length<2)return '';
   return kv('출석 많은 회원',L.map(([id,n],i)=>`${['🥇','🥈','🥉'][i]} ${h(mem(id).name)} ${n}회`).join(' ')+'<div class="sub">칭찬 한마디 보내 주면 꾸준함이 이어져요</div>')}
+
+// 최고 무게(PR): 같은 운동의 이전 최고 kg보다 무거우면 표시 (이전 기록이 있을 때만)
+function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)return [];const best={};
+  a.slice(0,ix).forEach(p=>(p.items||[]).forEach(i=>{const k=kgNum(i);if(i.sec==='본운동'&&i.n&&k!=null&&!(best[i.n]>=k))best[i.n]=k}));
+  return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
