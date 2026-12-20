@@ -162,3 +162,27 @@ function planHtml(){const m=mem(PL.mid);if(!m)return '';const cv=drawPlan(m);REP
 PRO_ACT.planOpen=function(b){const m=mem(b.dataset.id);if(!m)return;PL={mid:m.id,st:stageGuess(m),fr:2};openM('🗺 다음 12주 계획 · '+m.name,planHtml)};
 PRO_ACT.plSt=function(b){PL.st=+b.dataset.v;$('#mb').innerHTML=planHtml()};
 PRO_ACT.plFr=function(b){PL.fr=+b.dataset.v;$('#mb').innerHTML=planHtml()};
+// 체험수업 결과 한 장 (상담 노트 화면 안)
+function trialCard(){const c=C3;if(c.st==null)c.st=/통증|재활|교정/.test(c.goal||'')?0:2;if(!c.fr)c.fr=2;
+  const sb=i=>`<button class="chip ${c.st===i?'on':''}" data-act="trSt" data-v="${i}">${i+1}. ${STG[i][0]}</button>`,fb=f=>`<button class="chip ${c.fr===f?'on':''}" data-act="trFr" data-v="${f}">주 ${f}회</button>`;
+  return `<div class="card"><div class="nm">📄 체험 결과 한 장 <span class="sub">회원에게 보내는 이미지</span></div>
+   ${fld('오늘 확인한 좋은 점 (한 줄에 하나)',txa(c,'ok',{ph:'예: 한 발 서기 균형이 좋아요\n스쿼트 기본 자세를 금방 익혀요'}))}
+   ${fld('함께 개선할 점 (한 줄에 하나)',txa(c,'fix',{ph:'예: 오른쪽 어깨가 앞으로 말려 있어요\n고관절 움직임이 뻣뻣해요'}))}
+   <label>추천 시작 단계</label><div class="chips">${STG.map((s,i)=>sb(i)).join('')}</div><div class="chips" style="margin-top:6px">${fb(2)}${fb(3)}</div>
+   <button class="btn w" style="margin-top:8px" data-act="trImg">이미지 만들기</button><div class="note">“통증이 없어져요” 같은 약속 표현은 쓰지 말고, 오늘 본 그대로 적어 주세요.</div></div>`}
+function drawTrial(){const c=C3,W=1080,cv0=document.createElement('canvas');cv0.width=W;cv0.height=4000;const g=cv0.getContext('2d'),pl=planOf(null,c.st);
+  g.fillStyle='#f4f3f0';g.fillRect(0,0,W,4000);g.fillStyle='#53707f';g.fillRect(0,0,W,300);g.fillStyle='#ffd84d';g.fillRect(0,300,W,10);g.fillStyle='#fff';
+  g.font='bold 40px sans-serif';g.fillText(CENTER+' 체험 수업 결과',70,110);g.font='bold 76px sans-serif';g.fillText((c.name||'')+' 회원님',70,215);g.font='34px sans-serif';g.fillText(today().replace(/-/g,'.')+(c.goal?' · 목표: '+c.goal:''),70,268);
+  let y=390;const sec=(t,txt,col)=>{const L=String(txt||'').split('\n').map(x=>x.trim()).filter(Boolean);if(!L.length)return;g.fillStyle='#222';g.font='bold 40px sans-serif';g.fillText(t,70,y);y+=20;
+    L.forEach(x=>{g.font='30px sans-serif';const n=lineN(g,x,880),hh=n*44+40;g.fillStyle='#fff';g.fillRect(60,y+10,960,hh);g.fillStyle=col;g.fillRect(60,y+10,8,hh);g.fillStyle='#333';g.font='30px sans-serif';wrapTxt(g,x,95,y+58,880,44);y+=hh+12});y+=40};
+  sec('오늘 확인한 좋은 점',c.ok,'#6aa17a');sec('함께 개선할 점',c.fix,'#e8a33d');
+  g.fillStyle='#222';g.font='bold 40px sans-serif';g.fillText(`추천 계획 · 주 ${c.fr}회 12주`,70,y);y+=20;
+  pl.forEach((x,i)=>{g.font='28px sans-serif';const n=lineN(g,STG[x.s][1],820),hh=n*40+110;g.fillStyle='#fff';g.fillRect(60,y+10,960,hh);g.fillStyle=['#e8a33d','#53707f','#6aa17a'][i];g.fillRect(60,y+10,10,hh);
+    g.fillStyle='#888';g.font='bold 26px sans-serif';g.fillText(x.w,100,y+56);g.fillStyle='#222';g.font='bold 36px sans-serif';g.fillText(STG[x.s][0],260,y+58);g.fillStyle='#555';g.font='28px sans-serif';wrapTxt(g,STG[x.s][1],100,y+108,820,40);y+=hh+16});
+  g.fillStyle='#888';g.font='25px sans-serif';const fy=wrapTxt(g,'※ 오늘 체험에서 확인한 내용을 바탕으로 한 안내예요. 몸 상태에 따라 단계와 기간은 조절해요. 의학적 진단이나 치료를 의미하지 않으며, 통증이 계속되면 의료진 상담을 먼저 권해요.',70,y+50,940,36);
+  const H=fy+40,cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(cv0,0,0,W,H,0,0,W,H);return cv}
+PRO_ACT.trSt=function(b){C3.st=+b.dataset.v;$('#mb').innerHTML=consultHtml()};
+PRO_ACT.trFr=function(b){C3.fr=+b.dataset.v;$('#mb').innerHTML=consultHtml()};
+PRO_ACT.trImg=function(){if(!(C3.ok||C3.fix)){toast('좋은 점이나 개선할 점을 한 줄 이상 적어 주세요.');return}const cv=drawTrial();REPIMG={name:C3.name||'체험',fn:'체험결과',cvs:[cv],sid:''};
+  openM('📄 체험 결과 · '+(C3.name||''),()=>`<img src="${cv.toDataURL('image/png')}" style="width:100%;border-radius:10px"><div class="row" style="margin-top:10px"><button class="btn grow" data-act="repShare">카톡 등으로 보내기</button><button class="btn o grow" data-act="repSave">이미지 저장</button></div><button class="btn o w" style="margin-top:8px" data-act="consBack">‹ 상담 노트로 돌아가기 (입력 유지)</button>`)};
+PRO_ACT.consBack=function(){openM('🆕 신규 상담 · 체험수업 노트',consultHtml)};
