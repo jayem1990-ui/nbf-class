@@ -275,7 +275,7 @@ function alerts(){const o=[];D.members.forEach(m=>{const n=sessAsc(m.id).length,
     if(n&&n%10===0&&!((m.reval&&m.reval.cols||[])[n/10-1]||{}).date)o.push(['y',`🔔 ${m.name} · ${n}회 완료 → 재평가 할 차례`,m.id]);
     if(r!=null&&r<=4)o.push([r<=0?'r':'y',`${m.name} · ${reregText(m)}`,m.id]);
     const last=sessOf(m.id)[0];if(last&&(new Date(today())-new Date(last.date))/864e5>=14)o.push(['y',`${m.name} · 마지막 수업 후 2주 이상 (${md(last.date)})`,m.id]);moreAlerts(m,o)});
-  const q=queue();if(q.length)o.push(['y',`➕ 신규 운동 대기 ${q.length}개 → 운동 탭에서 운동DB에 추가`,'']);return o.map((a,i)=>[a,i]).sort((x,y)=>((x[0][0]==='r')?0:1)-((y[0][0]==='r')?0:1)||x[1]-y[1]).map(x=>x[0])}
+  bkAlert(o);const q=queue();if(q.length)o.push(['y',`➕ 신규 운동 대기 ${q.length}개 → 운동 탭에서 운동DB에 추가`,'']);return o.map((a,i)=>[a,i]).sort((x,y)=>((x[0][0]==='r')?0:1)-((y[0][0]==='r')?0:1)||x[1]-y[1]).map(x=>x[0])}
 function vCls(){const s=D.sessions.find(x=>x.id===D.ui.sid);if(s)return vEdit(s);
   if(!DB().ex.length){$('#main').innerHTML=`<div class="card"><div class="nm">운동DB가 아직 없어요</div><div class="note" style="font-size:14px">운동DB·루틴은 앱 파일에 들어 있지 않아요. 아래 둘 중 하나로 한 번만 불러오면 돼요.<br><br>• 이미 다른 기기에서 쓰고 있다면 → 설정에서 <b>연결 코드</b>로 연동<br>• 처음이라면 → 설정에서 <b>운동DB 파일 불러오기</b></div><button class="btn w" data-act="tab" data-t="set">설정으로 가기</button></div>`;return}
   const u=D.ui,al=alerts(),rec=D.sessions.slice().sort((a,b)=>-chrono(a,b)).slice(0,15),m=mem(u.mid),lastS=m?sessOf(m.id)[0]:null,alShow=u.alAll?al:al.slice(0,6);
@@ -411,7 +411,7 @@ function vReport(m){const P=report(m);if(!P.n)return '<div class="empty">수업 
   <h3>주요 운동 중량 변화</h3><div class="card">${P.top.length?`<div class="tw"><table><tr><th>운동</th><th>횟수</th><th>처음 KG</th><th>최근 KG</th><th>변화</th><th>처음 1RM</th><th>최근 1RM</th><th>근력 변화</th></tr>${P.top.map(t=>`<tr><td>${h(t.n)}</td><td>${t.c}</td><td>${fmt(t.k0)}</td><td>${fmt(t.k1)}</td><td>${t.k1>t.k0?`<span class="up">▲ ${fmt(t.k1-t.k0)}</span>`:t.k1<t.k0?`<span class="dn">▼ ${fmt(t.k0-t.k1)}</span>`:'-'}</td><td>${fmt(t.r0)}</td><td>${fmt(t.r1)}</td><td>${t.p==null?'-':(t.p>0?'+':'')+Math.round(t.p*100)+'%'}</td></tr>`).join('')}</table></div><div class="note">※ 추정 1RM = 무게 × (1 + 반복수 ÷ 30) (Epley 공식). 반복수가 달라져도 근력이 얼마나 늘었는지 비교할 수 있어요. 맨몸 운동은 빠져요.</div>`:'<div class="note">무게를 기록한 운동이 아직 없어요.</div>'}</div>
   <h3>😊 재평가에서 좋아진 항목</h3><div class="card">${P.imp.length?P.imp.map(r=>`<div class="kv"><span>${h(r.l)}</span><b>${h(r.i)} → ${h(r.v)}</b></div>`).join(''):'<div class="note">재평가를 입력하면 좋아진 항목이 여기에 모여요.</div>'}</div>
   <h3>🎯 다음 목표</h3><div class="card">${P.pri.length?P.pri.map(r=>`<div class="kv"><span>${h(r.l)}</span><b>${h(r.v)}</b></div>`).join(''):'<div class="note">재평가 비교에서 남은 과제가 여기에 나와요.</div>'}${fld('다음 목표 메모',txa(rv(m),'next'))}</div>
-  <button class="btn o w noprint" data-act="print">인쇄 · PDF 저장</button>`}
+  <button class="btn w noprint" data-act="repImg" data-id="${m.id}">📷 카톡용 성과 이미지 만들기</button><button class="btn o w noprint" style="margin-top:8px" data-act="print">인쇄 · PDF 저장</button>`}
 
 /* ---------- 재평가 비교 ---------- */
 const MDIR=[1,1,1,1,1,1,1,1,-1,0,-1,1,-1];
@@ -482,6 +482,56 @@ function msgs(m,s){const nm=(m.name?m.name+' ':'')+'회원님, ',o=[],n=sessAsc(
 let MSG=[];
 function msgModal(m,s){openM('💬 회원 메시지 · '+m.name,()=>{MSG=msgs(m,s);return MSG.map((x,i)=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">${h(x[0])}</div><button class="btn s" data-act="copyM" data-i="${i}">복사</button></div><pre class="msg">${h(x[1])}</pre></div>`).join('')+'<div class="note">카톡에 붙여넣기 전에 내용을 한 번 읽어 보고 보내 주세요.</div>'})}
 
+/* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
+// 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
+function eta(m,r){if(r==null||r<=0)return null;const c=cm(m);let cnt;
+  if(c&&c.d28!=null)cnt=c.d28;else cnt=sessAsc(m.id).filter(s=>daysSince(s.date)<=28).length;
+  if(!cnt)return {none:1};const pace=cnt/4,days=Math.round(r/pace*7);return {pace,days,date:shiftDay(today(),days),cnt}}
+function etaTxt(m,r){const e=eta(m,r);if(!e)return '';if(e.none)return ' · 최근 4주 수업이 없어 예정일 계산 불가';
+  return ` · 최근 4주 주 ${fmt(e.pace)}회 기준 약 ${e.days<=10?e.days+'일':Math.round(e.days/7)+'주'} 뒤(${md(e.date)}) 소진 예상`}
+// 2) 재평가 시점: 마지막 재평가(없으면 첫 수업) 후 4주 이상, 최근 한 달 안에 수업한 회원
+function revAlert(m,o){const ss=sessAsc(m.id);if(ss.length<4)return;
+  if(daysSince(ss[ss.length-1].date)>30)return;
+  if(o.some(a=>a[2]===m.id&&/재평가 할 차례/.test(a[1])))return;
+  const ds=((m.reval&&m.reval.cols)||[]).map(c=>c.date).filter(Boolean).sort(),base=ds.length?ds[ds.length-1]:ss[0].date,w=Math.floor(daysSince(base)/7);
+  if(w>=4)o.push(['y',`🔄 ${m.name} · ${ds.length?'마지막 재평가':'첫 수업'} 후 ${w}주 지났어요 → 재평가 할 시점 (재등록 상담 근거)`,m.id])}
+// 4) 백업 알림: 이 기기에서 마지막 백업 파일 받은 날 기준
+const BK='nbfc_lastbk',BF='nbfc_firstseen';
+function bkAlert(o){if(!D.sessions.length)return;let t=+localStorage.getItem(BK)||0;
+  if(!t){t=+localStorage.getItem(BF)||0;if(!t){try{localStorage.setItem(BF,String(Date.now()))}catch(e){}return}}
+  const d=Math.floor((Date.now()-t)/864e5);if(d>=7)o.push(['y',`💾 ${+localStorage.getItem(BK)?'마지막 백업 후':'백업 파일을 받은 적 없이'} ${d}일 지났어요 → 설정 탭에서 “백업 파일 받기”`,''])}
+// 3) 재등록 상담용 성과 이미지 (카톡으로 보내는 한 장)
+let REPIMG=null;
+function wrapTxt(c,t,x,y,w,lh){let line='',yy=y;for(const ch of String(t)){const s=line+ch;if(c.measureText(s).width>w&&line){c.fillText(line,x,yy);line=ch;yy+=lh}else line=s}if(line){c.fillText(line,x,yy);yy+=lh}return yy}
+function repCanvas(m){const P=report(m),W=1080,rows=[];
+  if(P.p0!=null)rows.push(['통증 NRS (처음 3회 → 최근 3회)',`${fmt(P.p0)} → ${fmt(P.p1)}`,P.pd>0]);
+  if(P.v0!=null)rows.push(['회당 운동량',`${fmt(P.v0,0)} → ${fmt(P.v1,0)}${P.vp>0?'  (+'+Math.round(P.vp*100)+'%)':''}`,P.vp>0]);
+  if(P.sp!=null&&P.sp!==0)rows.push(['주요 운동 추정 근력 평균',`${P.sp>0?'+':''}${Math.round(P.sp*100)}%`,P.sp>0]);
+  if(P.hw!=null)rows.push(['홈 과제 수행률',pct(P.hw),P.hw>=.7]);
+  const imp=P.imp.slice(0,5),H=Math.max(1000,640+rows.length*130+(imp.length?120+imp.length*80:0)+220);
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  c.fillStyle='#f4f3f0';c.fillRect(0,0,W,H);c.fillStyle='#53707f';c.fillRect(0,0,W,300);
+  c.fillStyle='#ffd84d';c.fillRect(0,300,W,10);c.fillStyle='#fff';c.textBaseline='alphabetic';
+  c.font='bold 40px sans-serif';c.fillText(CENTER+' 운동 기록 요약',70,110);
+  c.font='bold 76px sans-serif';c.fillText(m.name+' 회원님',70,215);
+  c.font='34px sans-serif';c.fillText(`${P.from.replace(/-/g,'.')} ~ ${P.to.replace(/-/g,'.')} · ${P.weeks}주 · ${P.n}회 운동`,70,268);
+  let y=390;c.fillStyle='#222';c.font='bold 40px sans-serif';c.fillText('기록으로 본 변화',70,y);y+=40;
+  if(!rows.length&&!imp.length){c.font='34px sans-serif';c.fillStyle='#666';y=wrapTxt(c,'아직 비교할 기록이 충분하지 않아요. 수업 기록이 쌓이면 변화가 표시돼요.',70,y+50,940,50)}
+  rows.forEach(r=>{c.fillStyle='#fff';c.beginPath();c.roundRect?c.roundRect(60,y+10,960,110,22):c.rect(60,y+10,960,110);c.fill();
+    c.fillStyle='#555';c.font='32px sans-serif';c.fillText(r[0],90,y+75);c.textAlign='right';c.fillStyle=r[2]?'#e24840':'#222';c.font='bold 44px sans-serif';c.fillText(r[1],990,y+78);c.textAlign='left';y+=130});
+  if(imp.length){y+=40;c.fillStyle='#222';c.font='bold 40px sans-serif';c.fillText('재평가에서 달라진 항목',70,y);y+=20;
+    imp.forEach(r=>{c.fillStyle='#fff';c.fillRect(60,y+10,960,70);c.fillStyle='#222';c.font='30px sans-serif';c.fillText(String(r.l).slice(0,16),90,y+57);c.textAlign='right';c.fillStyle='#e24840';c.font='bold 30px sans-serif';c.fillText(`${r.i} → ${r.v}`.slice(0,26),990,y+57);c.textAlign='left';y+=80})}
+  c.fillStyle='#888';c.font='26px sans-serif';wrapTxt(c,'※ 수업 기록을 바탕으로 한 개인별 변화 요약이에요. 의학적 진단이나 치료 효과를 의미하지 않아요. 통증이 계속되면 의료진 상담을 권해요.',70,H-110,940,38);
+  return cv}
+const MORE_ACT={
+  repImg(b){const m=mem(b.dataset.id);if(!m)return;if(!sessAsc(m.id).length){toast('수업 기록이 있어야 만들 수 있어요.');return}
+    const cv=repCanvas(m);REPIMG={cv,name:m.name};openM('📷 성과 이미지 · '+m.name,()=>`<img src="${cv.toDataURL('image/png')}" style="width:100%;border-radius:10px"><div class="row" style="margin-top:10px"><button class="btn grow" data-act="repShare">카톡 등으로 보내기</button><button class="btn o grow" data-act="repSave">이미지 저장</button></div><div class="note">보내기 전에 숫자를 한 번 확인해 주세요. 과장 없이 기록된 변화만 담았어요.</div>`)},
+  repSave(){if(!REPIMG)return;REPIMG.cv.toBlob(bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`성과요약_${REPIMG.name}_${today()}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)})},
+  repShare(){if(!REPIMG)return;REPIMG.cv.toBlob(async bl=>{const f=new File([bl],`성과요약_${REPIMG.name}.png`,{type:'image/png'});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
+    A.repSave();toast('이 기기에서는 바로 보내기가 안 돼서 이미지로 저장했어요.')})}
+};
+
 /* ---------- 센터 앱 → 수업노트 (읽기 전용 가져오기) ----------
    센터 앱의 구글 스크립트에 'get'만 요청해요. 센터 앱 쪽 데이터는 절대 바꾸지 않아요.
    가져오는 것: 이름 · 남은 횟수 · 결제 날짜/횟수 · 예정 수업. (전화번호·금액·메모는 버려요)
@@ -499,7 +549,8 @@ function cSnap(D0){const P=D0.passes||[],L=D0.lessons||[],M=D0.members||[];
   const mem=M.map(m=>{const ps=P.filter(p=>(p.mids||[]).includes(m.id));
     const b=ps.filter(p=>m.baseRemain==null||!p.hist).reduce((a,p)=>a+(+p.count||0),0);
     const done=L.filter(l=>l.state==='done'&&(l.mids||[]).includes(m.id)&&l.date>=(m.baseDate||'0000')).length;
-    return{cid:m.id,name:String(m.name||''),st:m.status||'',rem:(+m.baseRemain||0)+b+(+m.adj||0)-done,
+    const lim=shiftDay(today(),-28),d28=L.filter(l=>l.state==='done'&&(l.mids||[]).includes(m.id)&&l.date>=lim).length;
+    return{cid:m.id,d28,name:String(m.name||''),st:m.status||'',rem:(+m.baseRemain||0)+b+(+m.adj||0)-done,
       passes:ps.filter(p=>!p.hist).map(p=>({date:String(p.date||''),count:+p.count||0}))}});
   const t=today(),bk=L.filter(l=>l.state==='booked'&&l.date>=t&&l.date<=shiftDay(t,7)).map(l=>({date:l.date,start:l.start||'',cids:l.mids||[]}));
   return{mem,bk}}
@@ -557,7 +608,7 @@ const curMon=()=>D.ui.mon||today().slice(0,7);
 const shiftMon=(k,d)=>{const p=k.split('-').map(Number),t=new Date(p[0],p[1]-1+d,1);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')};
 const daysSince=d=>(new Date(today())-new Date(d))/864e5;
 // 시트에 없는 추가 알림: 상담카드 비어 있음 · 홈 과제 3연속 안 함 · 수업 후 통증 3연속 상승
-function moreAlerts(m,o){
+function moreAlerts(m,o){revAlert(m,o);
   if(!Object.values(cf(m)).some(v=>v))o.push(['y',`📋 ${m.name} · 상담카드가 비어 있어요`,m.id]);
   const hw=sessAsc(m.id).map(s=>s.hwd).filter(Boolean).slice(-3);
   if(hw.length===3&&hw.every(x=>x[0]==='✕'))o.push(['y',`🏠 ${m.name} · 홈 과제를 3회 연속 안 했어요 (방법·빈도 조정 고려)`,m.id]);
@@ -567,7 +618,7 @@ function moreAlerts(m,o){
 function reregList(){return D.members.map(m=>({m,r:remain(m),n:sessAsc(m.id).length})).filter(x=>x.r!=null&&x.r<=8).sort((a,b)=>a.r-b.r)}
 function reregCard(){const L=reregList(),no=D.members.filter(m=>remain(m)==null&&sessAsc(m.id).length).length;if(!L.length&&!no)return '';
   return `<div class="card"><div class="nm">🔁 재등록 대상 <span class="sub">${L.length}명 · 남은 횟수 8회 이하</span></div>${L.map(x=>{const t=x.r<=0?['r','횟수 소진']:x.r<=4?['y','남은 '+x.r+'회']:['','남은 '+x.r+'회'];
-    return `<div class="li" style="cursor:default;flex-wrap:wrap"><div class="grow" data-act="memOpen" data-id="${x.m.id}" style="cursor:pointer"><div class="nm">${h(x.m.name)} <span class="tag ${t[0]==='r'?'r':t[0]==='y'?'y':''}">${t[1]}</span></div><div class="sub">${x.n}회 진행 · ${cm(x.m)?'센터 앱 기준':'등록 '+h(x.m.total)+'회'}${(x.m.renew||[]).length?' · 재등록 '+x.m.renew.length+'회':''}</div></div><button class="mini" data-act="rrMsg" data-id="${x.m.id}">안내 메시지</button><button class="mini" data-act="rrDone" data-id="${x.m.id}">재등록 완료</button></div>`}).join('')||'<div class="note">지금 재등록 시점인 회원이 없어요.</div>'}${no?`<div class="note">등록 횟수를 안 넣은 회원 ${no}명은 여기 안 나와요. 회원 요약에서 등록 횟수를 넣어 주세요.</div>`:''}</div>`}
+    return `<div class="li" style="cursor:default;flex-wrap:wrap"><div class="grow" data-act="memOpen" data-id="${x.m.id}" style="cursor:pointer"><div class="nm">${h(x.m.name)} <span class="tag ${t[0]==='r'?'r':t[0]==='y'?'y':''}">${t[1]}</span></div><div class="sub">${x.n}회 진행 · ${cm(x.m)?'센터 앱 기준':'등록 '+h(x.m.total)+'회'}${(x.m.renew||[]).length?' · 재등록 '+x.m.renew.length+'회':''}${etaTxt(x.m,x.r)}</div></div><button class="mini" data-act="rrMsg" data-id="${x.m.id}">안내 메시지</button><button class="mini" data-act="rrDone" data-id="${x.m.id}">재등록 완료</button></div>`}).join('')||'<div class="note">지금 재등록 시점인 회원이 없어요.</div>'}${no?`<div class="note">등록 횟수를 안 넣은 회원 ${no}명은 여기 안 나와요. 회원 요약에서 등록 횟수를 넣어 주세요.</div>`:''}</div>`}
 // 월간 숫자
 function monthCard(){const k=curMon(),cur=k===today().slice(0,7),S=D.sessions.filter(s=>s.date.slice(0,7)===k);
   const first={};D.members.forEach(m=>{const a=sessAsc(m.id);if(a.length)first[m.id]=a[0].date});
@@ -882,7 +933,7 @@ const A={
   phDel(b){if(!confirm('이 사진을 지울까요?'))return;const a=phArr(b.dataset.t),i=a.indexOf(b.dataset.id);if(i>=0)a.splice(i,1);dropPh([b.dataset.id]);render()},
   phView(b){if(!b.src||MODAL)return;openM('사진',`<img src="${b.src}" style="width:100%;border-radius:10px">`)},
   async exp(){const ph={};try{for(const id of allPh()){const v=await IDB.get(id);if(v)ph[id]=v}}catch(e){}
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'nbf-class',v:2,at:new Date().toISOString(),members:D.members,sessions:D.sessions,fav:D.fav,db:D.db,ph})],{type:'application/json'}));a.download='수업노트_백업_'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)},
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'nbf-class',v:2,at:new Date().toISOString(),members:D.members,sessions:D.sessions,fav:D.fav,db:D.db,ph})],{type:'application/json'}));a.download='수업노트_백업_'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);try{localStorage.setItem('nbfc_lastbk',String(Date.now()))}catch(e){};render()},
   imp(){$('#impf').value='';$('#impf').click()},
   pasteDb(){const a=$('#pdb').value,b=$('#prt').value;if(!a.trim()&&!b.trim()){toast('붙여넣은 내용이 없어요.');return}
     const base=JSON.parse(JSON.stringify(DB()));let msg=[];
@@ -894,7 +945,7 @@ const A={
   wipe(){if(!confirm('이 기기의 회원·수업 기록·사진을 모두 지울까요? 백업이 없으면 되돌릴 수 없어요.'))return;if(!confirm('정말 지울까요?'))return;const db=D.db,st=(D.cfg||{}).syncToken||'';D=blank();D.db=db;D.cfg.syncToken=st;D.ui.tab='set';IDB.clear().catch(()=>{});render();toast('모두 지웠어요.')},
   pinSave(){const el=$('#pinset');const p=String(el?el.value:'').replace(/\D/g,'');D.cfg=D.cfg||{};D.cfg.pin=p;save();render();toast(p?'앱 잠금 PIN을 저장했어요.':'앱 잠금을 껐어요.')}
 };
-Object.assign(A,SYNC_ACT,OPS_ACT,CENTER_ACT);
+Object.assign(A,SYNC_ACT,OPS_ACT,CENTER_ACT,MORE_ACT);
 const C={
   selMem(t){D.ui.mid=t.value;render()},selRt(t){D.ui.rt=t.value;render()},lexSel(t){D.ui.lex=t.value;render()},
   chRt(t){const s=curS();if(s.items.length&&!confirm('루틴을 바꾸면 지금 적은 운동 목록이 새 루틴으로 바뀌어요. 바꿀까요?')){render();return}applyRt(s,t.value);render()},
