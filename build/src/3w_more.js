@@ -97,7 +97,7 @@ async function composeImgs(){G.secs=G.secs||{};const m=mem(G.mid),P=report(m),W=
     const H=Math.min(7000,Math.max(700,fy+40)),cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(cv0,0,0,W,H,0,0,W,H);out.push(cv)}
   if(G.autoSplit){G.autoSplit=false;setTimeout(()=>toast('내용이 길어서 잘리지 않게 여러 장으로 나눴어요.'),300)}
   return out}
-async function showImg(){const m=mem(G.mid);if(!m)return;const L=mPhotos(m),can=L.length>=2&&!consentNo(m);if(!can)G.ph=false;
+async function showImg(){const m=mem(G.mid);if(!m)return;gDone('img');const L=mPhotos(m),can=L.length>=2&&!consentNo(m);if(!can)G.ph=false;
   if(can&&!G.a){G.a=L[0];G.b=L[L.length-1]}
   const cvs=await composeImgs(),ses=sessOf(m.id).slice(0,12),rts=DB().routines.map(r=>r.name),tb=(k,t)=>`<button class="btn s${G[k]?'':' o'}" data-act="gTog" data-k="${k}">${G[k]?'✔ ':''}${t}</button>`,sb=k=>`<button class="btn s${G.secs[k]===false?' o':''}" data-act="gSec" data-k="${k}">${G.secs[k]===false?'':'✔ '}${k}</button>`;
   REPIMG={name:m.name,fn:G.mon?'월간리포트':G.sum?'성과요약':(G.ph&&!G.wk&&!G.nx)?'전후사진':(G.nx&&!G.wk)?'다음수업예고':'수업정리',cvs,sid:G.wk||''};

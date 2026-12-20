@@ -280,7 +280,7 @@ function alerts(){const o=[];D.members.forEach(m=>{const n=sessAsc(m.id).length,
 function vCls(){const s=D.sessions.find(x=>x.id===D.ui.sid);if(s)return vEdit(s);
   if(!DB().ex.length){$('#main').innerHTML=`<div class="card"><div class="nm">운동DB가 아직 없어요</div><div class="note" style="font-size:14px">운동DB·루틴은 앱 파일에 들어 있지 않아요. 아래 둘 중 하나로 한 번만 불러오면 돼요.<br><br>• 이미 다른 기기에서 쓰고 있다면 → 설정에서 <b>연결 코드</b>로 연동<br>• 처음이라면 → 설정에서 <b>운동DB 파일 불러오기</b></div><button class="btn w" data-act="tab" data-t="set">설정으로 가기</button></div>`;return}
   const u=D.ui,al=alerts(),rec=D.sessions.slice().sort((a,b)=>-chrono(a,b)).slice(0,15),m=mem(u.mid),lastS=m?sessOf(m.id)[0]:null,alShow=u.alAll?al:al.slice(0,6);
-  $('#main').innerHTML=`${goalBar()}${scheduleCard()}<div class="card"><div class="nm">수업 시작</div><div class="grid g2" style="margin-top:8px"><div><label>회원</label>${memSel(u.mid)}</div><div><label>운동일</label><input type="date" id="sdate" value="${today()}"></div></div>
+  $('#main').innerHTML=`${startGuide()}${goalBar()}${scheduleCard()}<div class="card"><div class="nm">수업 시작</div><div class="grid g2" style="margin-top:8px"><div><label>회원</label>${memSel(u.mid)}</div><div><label>운동일</label><input type="date" id="sdate" value="${today()}"></div></div>
    <div class="fld" style="margin-top:8px"><label>루틴 (선택 안 하면 빈 수업)</label><select id="srt"><option value="">루틴 없이 시작</option>${(m?rtRank(m):DB().routines.map(r=>({name:r.name}))).map((r,i)=>`<option value="${h(r.name)}">${m&&i<3&&(tg(m).b.length||tg(m).c.length)?'🎯 ':''}${h(r.name)}${m&&r.hit&&!r.rehab?' ⚠'+r.hit:''}</option>`).join('')}</select></div>
    ${m&&(tg(m).c.length||tg(m).b.length)?`<div class="note">${tg(m).c.map(x=>`<span class="tag r">🚫 ${h(x)}</span>`).join('')}${tg(m).b.map(x=>`<span class="tag">${h(x)}</span>`).join('')}</div>`:''}
    ${todayLessons()}${m&&sessOf(m.id)[0]?`<button class="btn o w" style="margin-bottom:8px" data-act="brief" data-id="${m.id}">⚡ 30초 브리핑 (지난 수업·주의·증량)</button>`:''}<button class="btn w" data-act="start">수업 기록 시작</button>${lastS?`<button class="btn o w" style="margin-top:8px" data-act="startCopy">지난 수업 그대로 시작 <span class="sub">(${md(lastS.date)} · ${h(lastS.routine||'루틴 없음')})</span></button>`:''}${D.members.length?'':'<div class="note">먼저 회원 탭에서 회원을 등록해 주세요.</div>'}</div>
@@ -484,6 +484,30 @@ function msgs(m,s){const nm=(m.name?m.name+' ':'')+'회원님, ',o=[],n=sessAsc(
   o.push(['⑤ 2주 이상 못 오신 회원',nm+'요즘 어떻게 지내세요? 한동안 못 뵈어서 안부 겸 연락드려요. 다시 시작하실 때는 강도를 낮춰서 천천히 맞춰 드릴 테니 부담 없이 편하신 날짜 알려 주세요.']);o.push(reviewMsg(m));return o}
 let MSG=[];
 function msgModal(m,s){openM('💬 회원 메시지 · '+m.name,()=>{MSG=msgs(m,s);return (s?`<button class="btn w" data-act="lessImg" data-id="${m.id}" data-sid="${s.id}" style="margin-bottom:8px">📷 수업 정리를 이미지 한 장으로 보내기</button>`:'')+MSG.map((x,i)=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">${h(x[0])}</div><button class="btn s" data-act="copyM" data-i="${i}">복사</button></div><pre class="msg">${h(x[1])}</pre></div>`).join('')+'<div class="note">카톡에 붙여넣기 전에 내용을 한 번 읽어 보고 보내 주세요.</div>'})}
+
+// 첫 사용 안내: 시작 체크리스트(수업 탭 맨 위) + 기능 지도(설정)
+const gData=()=>{D.cfg=D.cfg||{};const g=D.cfg.guide=D.cfg.guide||{hide:false,img:false};if(!g.init){g.init=true;if(D.sessions.length>=3)g.hide=true}return g};
+const gDone=k=>{const g=gData();if(!g[k]){g[k]=true;save()}};
+function guideSteps(){const g=gData(),bk=+localStorage.getItem('nbfc_lastbk')||0;
+  return [
+   {ok:DB().ex.length>0,t:'운동DB 불러오기',d:'받아 둔 운동DB_루틴.json 파일을 한 번만 불러와요.',b:'설정으로 가기',go:'set'},
+   {ok:D.members.length>0,t:'회원 등록하기',d:'이름과 목표만 적어도 시작할 수 있어요. 나머지는 나중에 채워도 돼요.',b:'회원 등록',go:'mem',then:'memNew'},
+   {ok:D.sessions.length>0,t:'첫 수업 기록해 보기',d:'아래 “수업 시작”에서 회원과 루틴을 고르고 시작하세요. SET·REPS·RIR은 버튼 한 번으로 입력돼요.',b:'',go:''},
+   {ok:!!g.img,t:'수업 정리 이미지 만들어 보내기',d:'회원 → 회원 이름 → 성과 리포트 → “📷 카톡용 성과 이미지 만들기”. 카톡으로 바로 보낼 수 있어요.',b:'회원 탭으로',go:'mem'},
+   {ok:bk>0,t:'백업 파일 받아 두기',d:'기록은 이 폰 안에만 저장돼요. 설정 → “백업 파일 받기”를 주 1회 눌러 두세요.',b:'설정으로 가기',go:'set'}]}
+function startGuide(){const g=gData();if(g.hide)return '';const S=guideSteps(),n=S.filter(x=>x.ok).length;if(n===S.length)return '';const cur=S.findIndex(x=>!x.ok);
+  return `<div class="card" style="border:2px solid #ffd84d"><div class="row"><div class="nm grow">🚀 시작 가이드 <span class="sub">${n}/${S.length}</span></div><button class="mini" data-act="gHide">숨기기</button></div>
+  <div style="height:8px;background:#eee;border-radius:99px;margin:8px 0;overflow:hidden"><div style="height:100%;width:${Math.round(n/S.length*100)}%;background:#53707f"></div></div>
+  ${S.map((x,i)=>`<div class="row" style="align-items:flex-start;margin-top:8px;${x.ok?'opacity:.55':''}"><div style="width:24px">${x.ok?'✅':(i===cur?'👉':'⬜')}</div><div class="grow"><b style="font-size:15px">${i+1}. ${h(x.t)}</b>${i===cur?`<div class="note" style="font-size:13.5px">${h(x.d)}</div>${x.b?`<button class="btn s" style="margin-top:6px" data-act="gGo" data-t="${x.go}" data-then="${x.then||''}">${h(x.b)}</button>`:''}`:''}</div></div>`).join('')}
+  <div class="note">모두 끝나면 이 카드는 자동으로 사라져요. 설정에서 언제든 다시 볼 수 있어요.</div></div>`}
+const MAP=[['📝 수업 탭','오늘 수업 일정(센터 앱 연결 시) · 수업 시작 · 지난 수업 · 오늘 챙길 것(재등록·오래 안 온 회원·문의 팔로업)'],['⏱ 수업 중','SET·REPS·RIR 버튼 · 지난 값 채우기 · KG ±버튼 · 우측 아래 “휴식” 타이머 · ⚡ 30초 브리핑'],['📷 수업 끝나고','수업 화면 아래 “수업 후 메시지”와 “이미지”로 카톡 전송 (운동표·좋았던 점)'],['👤 회원 탭','회원 이름을 누르면 요약·기록·성과 리포트·🍚 영양. 🆕 상담 노트는 신규 상담용'],['📊 성과 리포트','성과 요약 · 전후 사진(가이드선·슬라이더) · 월간 변화(출석 도장·목표) · 다음 수업 예고'],['📋 루틴 / 🔎 운동','루틴 편집 · 운동 추가·수정 (체형 태그·주의 대상 포함)'],['⚙️ 설정','백업 · 드라이브 연동 · 센터 앱 연결 · 가격 안내 문구 · 입력 방식 · 졸업 점검']];
+function guideSet(){return `<div class="card"><div class="nm">📖 사용 안내</div><div class="note">처음 쓰시는 분이나 기능이 헷갈릴 때 보세요.</div><div class="row" style="margin-top:6px"><button class="btn o grow" data-act="gMap">기능 지도 보기</button><button class="btn o grow" data-act="gShow">시작 가이드 다시 켜기</button></div></div>`}
+const GUIDE_ACT={
+  gHide(){gData().hide=true;save();render()},
+  gShow(){gData().hide=false;save();D.ui.tab='cls';render();scrollTo(0,0);toast('수업 탭 맨 위에 다시 나와요.')},
+  gGo(b){D.ui.tab=b.dataset.t;D.ui.sid='';if(b.dataset.t==='mem')D.ui.mview='';render();scrollTo(0,0);if(b.dataset.then&&A[b.dataset.then])A[b.dataset.then]({dataset:{}})},
+  gMap(){openM('📖 기능 지도',()=>MAP.map(x=>`<div class="card" style="margin-bottom:8px"><div class="nm" style="font-size:15px">${x[0]}</div><div class="note" style="font-size:14px">${h(x[1])}</div></div>`).join(''))}
+};
 
 // 월간 리포트 보강: 출석 도장 · 늘어난 중량 · 다음 달 목표
 function monStamps(c,y,S,k){const [Y,M]=k.split('-').map(Number),dim=new Date(Y,M,0).getDate(),first=new Date(Y,M-1,1).getDay(),att=new Set(S.map(s=>+s.date.slice(8,10)));
@@ -1000,7 +1024,7 @@ async function composeImgs(){G.secs=G.secs||{};const m=mem(G.mid),P=report(m),W=
     const H=Math.min(7000,Math.max(700,fy+40)),cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(cv0,0,0,W,H,0,0,W,H);out.push(cv)}
   if(G.autoSplit){G.autoSplit=false;setTimeout(()=>toast('내용이 길어서 잘리지 않게 여러 장으로 나눴어요.'),300)}
   return out}
-async function showImg(){const m=mem(G.mid);if(!m)return;const L=mPhotos(m),can=L.length>=2&&!consentNo(m);if(!can)G.ph=false;
+async function showImg(){const m=mem(G.mid);if(!m)return;gDone('img');const L=mPhotos(m),can=L.length>=2&&!consentNo(m);if(!can)G.ph=false;
   if(can&&!G.a){G.a=L[0];G.b=L[L.length-1]}
   const cvs=await composeImgs(),ses=sessOf(m.id).slice(0,12),rts=DB().routines.map(r=>r.name),tb=(k,t)=>`<button class="btn s${G[k]?'':' o'}" data-act="gTog" data-k="${k}">${G[k]?'✔ ':''}${t}</button>`,sb=k=>`<button class="btn s${G.secs[k]===false?' o':''}" data-act="gSec" data-k="${k}">${G.secs[k]===false?'':'✔ '}${k}</button>`;
   REPIMG={name:m.name,fn:G.mon?'월간리포트':G.sum?'성과요약':(G.ph&&!G.wk&&!G.nx)?'전후사진':(G.nx&&!G.wk)?'다음수업예고':'수업정리',cvs,sid:G.wk||''};
@@ -1380,7 +1404,7 @@ function exForm(){const e=XE.e,L=DB().lists;return `<div class="card">${fld('부
 
 /* ---------- 설정 ---------- */
 function vSet(){const d=DB(),bytes=(localStorage.getItem(LS)||'').length;
-  $('#main').innerHTML=`${gradCard()}<div class="card"><div class="nm">백업 · 복원</div><div class="note">기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 주 1회 백업 파일을 받아 두세요. 이 기기에 있는 사진도 함께 담겨요.</div><div class="row"><button class="btn grow" data-act="exp">백업 파일 받기</button><button class="btn o w" style="margin-top:8px" data-act="csvAll">📤 전체 회원 기록로그 엑셀(CSV)</button><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">백업에서 복원</label></div><div class="note">회원 ${D.members.length}명 · 수업 ${D.sessions.length}회 · ${Math.round(bytes/1024)}KB 사용 · 사진 <span id="phn">-</span>장</div></div>
+  $('#main').innerHTML=`${guideSet()}${gradCard()}<div class="card"><div class="nm">백업 · 복원</div><div class="note">기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 주 1회 백업 파일을 받아 두세요. 이 기기에 있는 사진도 함께 담겨요.</div><div class="row"><button class="btn grow" data-act="exp">백업 파일 받기</button><button class="btn o w" style="margin-top:8px" data-act="csvAll">📤 전체 회원 기록로그 엑셀(CSV)</button><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">백업에서 복원</label></div><div class="note">회원 ${D.members.length}명 · 수업 ${D.sessions.length}회 · ${Math.round(bytes/1024)}KB 사용 · 사진 <span id="phn">-</span>장</div></div>
   <div class="card"><div class="nm">🔒 앱 잠금 PIN</div><div class="note">숫자 PIN을 넣으면 앱을 열 때마다 PIN을 입력해야 회원·수업 기록이 보여요. 비우고 저장하면 잠금이 꺼져요. PIN은 이 기기에만 저장돼요.</div><input id="pinset" type="password" inputmode="numeric" autocomplete="off" value="${h((D.cfg||{}).pin||'')}" placeholder="숫자 PIN (비우면 잠금 없음)"><button class="btn w" style="margin-top:8px" data-act="pinSave">잠금 설정 저장</button></div>
    <div class="card"><div class="nm">⚡ 입력 방식</div><div class="note">수업 중 SET·REPS·RIR을 한 번 터치로 고르는 칩 방식이에요. 예전 드롭다운 방식이 편하면 켜세요. 이 기기에만 저장돼요.</div><label class="row" style="margin-top:6px"><input type="checkbox" data-o="${ref((D.cfg=D.cfg||{}))}" data-f="slowInput" data-re="1" ${D.cfg.slowInput?'checked':''} style="width:22px;height:22px;margin-right:8px"><span>예전 드롭다운 방식 쓰기</span></label></div><div class="card"><div class="nm">💰 가격 안내 문구</div><div class="note">상담 노트의 등록 안내 문구에 그대로 들어가요. 이 기기에만 저장돼요.</div>${txa((D.cfg=D.cfg||{}),'priceText',{ph:'예: 1:1 PT 12회 ○○만원 · 24회 ○○만원 ...'})}</div>
    <div class="card"><div class="nm">⭐ 후기 링크</div><div class="note">네이버 플레이스 후기 링크를 넣어 두면 후기 요청 문구에 자동으로 들어가요.</div>${inp((D.cfg=D.cfg||{}),'reviewUrl',{ph:'후기 링크 붙여넣기'})}</div>
@@ -1479,7 +1503,7 @@ const A={
   wipe(){if(!confirm('이 기기의 회원·수업 기록·사진을 모두 지울까요? 백업이 없으면 되돌릴 수 없어요.'))return;if(!confirm('정말 지울까요?'))return;const db=D.db,st=(D.cfg||{}).syncToken||'';D=blank();D.db=db;D.cfg.syncToken=st;D.ui.tab='set';IDB.clear().catch(()=>{});render();toast('모두 지웠어요.')},
   pinSave(){const el=$('#pinset');const p=String(el?el.value:'').replace(/\D/g,'');D.cfg=D.cfg||{};D.cfg.pin=p;save();render();toast(p?'앱 잠금 PIN을 저장했어요.':'앱 잠금을 껐어요.')}
 };
-Object.assign(A,SYNC_ACT,OPS_ACT,CENTER_ACT,MORE_ACT,PRO_ACT,PLUS_ACT,PLAN_ACT,GRAD_ACT,MON_ACT);
+Object.assign(A,SYNC_ACT,OPS_ACT,CENTER_ACT,MORE_ACT,PRO_ACT,PLUS_ACT,PLAN_ACT,GRAD_ACT,MON_ACT,GUIDE_ACT);
 const C={
   selMem(t){D.ui.mid=t.value;render()},selRt(t){D.ui.rt=t.value;render()},lexSel(t){D.ui.lex=t.value;render()},
   chRt(t){const s=curS();if(s.items.length&&!confirm('루틴을 바꾸면 지금 적은 운동 목록이 새 루틴으로 바뀌어요. 바꿀까요?')){render();return}applyRt(s,t.value);render()},
