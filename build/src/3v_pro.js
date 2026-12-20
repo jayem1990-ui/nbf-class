@@ -369,3 +369,18 @@ function dateFix(){openM('📅 날짜 확인이 필요한 수업',()=>{const L=o
   L.map(x=>{const m=mem(x.s.mid)||{name:'?'};return `<div class="card" style="margin-top:8px"><div class="nm">${h(m.name)} <span class="sub">시트 ${x.no}회차 · ${h(exSum(x.s))}</span></div><div class="sub">${x.why} · 앞 ${x.p?md(x.p):'-'} / 뒤 ${x.n?md(x.n):'-'}</div>
     <div style="display:flex;gap:6px;align-items:center;margin-top:6px">${inp(x.s,'date',{type:'date',re:1})}<button class="mini" style="white-space:nowrap" data-act="dOk" data-id="${x.s.id}">이대로 맞아요</button></div></div>`}).join('')})}
 Object.assign(PRO_ACT,{dOk(b){const s=D.sessions.find(x=>x.id===b.dataset.id);if(s){s.dok=1;save();render()}}});
+
+// 재등록 상담 준비: 한 화면에서 순서대로 (재평가 → 성과 이미지 → 12주 계획 → 안내 메시지 → 완료)
+function lastRev(m){let d='';rv(m).cols.forEach(c=>{if(c.date)d=c.date});return d}
+function rrPrepHtml(m){const P=report(m),r=remain(m),ld=lastRev(m),age=ld?Math.round((new Date(today())-new Date(ld))/864e5):null,revOk=age!=null&&age<=30;
+  const nums=[];if(P.n)nums.push(`${P.weeks}주 · ${P.n}회 운동`);if(P.p0!=null&&P.p1!=null)nums.push(`통증 평균 ${fmt(P.p0)} → ${fmt(P.p1)}`);if(P.vp>0)nums.push(`회당 운동량 +${Math.round(P.vp*100)}%`);if(P.hw!=null)nums.push(`홈 과제 ${pct(P.hw)}`);if(P.imp&&P.imp.length)nums.push(`재평가 개선 ${P.imp.length}개`);
+  const st=(ok,t)=>`<span class="bdg ${ok?'g':'y'}" style="margin:0 6px 0 0">${ok?'✔':'!'} ${t}</span>`;
+  const row=(no,t,stat,btn,tip)=>`<div class="card" style="margin-top:8px"><div class="nm">${no}. ${t}</div><div style="margin-top:4px">${stat}</div>${tip?`<div class="note">${tip}</div>`:''}<div style="margin-top:6px">${btn}</div></div>`;
+  return `<div class="bx">${h(m.name)} 회원 · ${r==null?'등록 횟수 미입력':r<=0?'횟수 소진':'남은 '+r+'회'}<br>${nums.length?h(nums.join(' · ')):'아직 숫자로 보여줄 기록이 적어요'}</div>`+
+   row(1,'재평가 하기',st(revOk,ld?`최근 재평가 ${md(ld)} (${age}일 전)`:'아직 재평가 기록 없음'),`<button class="btn s o" data-act="goSub" data-id="${m.id}" data-v="rev">재평가 입력하러 가기</button>`,revOk?'':'남은 2~3회 안에 해 두면 상담 때 변화를 숫자로 보여줄 수 있어요.')+
+   row(2,'성과 이미지 보여주기',st(P.n>=4,P.n>=4?'보여줄 기록 충분':'기록 4회 이상부터 보기 좋아요'),`<button class="btn s o" data-act="repImg" data-id="${m.id}">📷 성과 이미지 만들기</button>`,'상담 때 휴대폰으로 보여주거나 카톡으로 미리 보내요.')+
+   row(3,'다음 12주 계획 제안',st(true,'통증 단계에 맞춰 자동 제안'),`<button class="btn s o" data-act="planOpen" data-id="${m.id}">🗺 12주 계획 보기</button>`,'\"그다음엔 무엇을 하나요?\"에 대한 답이에요. 재등록 이유가 돼요.')+
+   row(4,'안내 메시지 보내기','',`<button class="btn s o" data-act="rrMsg" data-id="${m.id}">💬 재등록 안내 메시지</button>`,'')+
+   row(5,'상담 후 기록','',`<button class="btn s" data-act="rrDone" data-id="${m.id}">✅ 재등록 완료 기록</button>`,'등록 안 하셨으면 회원 요약 메모에 이유를 남겨 두세요. 다음 상담 때 도움이 돼요.')}
+Object.assign(PRO_ACT,{rrPrep(b){const m=mem(b.dataset.id);if(m)openM('🔁 재등록 상담 준비 · '+m.name,()=>rrPrepHtml(m))},
+  goSub(b){closeM();D.ui.tab='mem';D.ui.mview=b.dataset.id;D.ui.msub=b.dataset.v;render();scrollTo(0,0)}});
