@@ -8,7 +8,7 @@ function briefHtml(m){const ss=sessAsc(m.id),n=ss.length,l=ss[n-1],r=remain(m),t
   return `${cardWarn(m)}${t.c.length?`<div class="bx r">🚫 주의 대상: ${t.c.map(h).join(' · ')}</div>`:''}
   <div class="card"><div class="nm">${h(m.name)} <span class="sub">다음 ${nxt}회차${nxt%10===0?' · 🔔 재평가 차례':''}${r!=null?' · 남은 '+r+'회':''}</span></div>
    ${t.b.length?`<div class="sub">체형 태그: ${t.b.map(h).join(' · ')}</div>`:''}
-   <div class="sub" style="margin-top:6px">지난 수업 ${md(l.date)} (${Math.floor(daysSince(l.date))}일 전) · ${h(l.routine||'루틴 없음')}${l.cond?' · 컨디션 '+h(l.cond):''}</div>
+   <div class="sub" style="margin-top:6px">지난 수업 ${md(l.date)} (${Math.floor(daysSince(l.date))}일 전) · ${h(l.routine||exSum(l))}${l.cond?' · 컨디션 '+h(l.cond):''}</div>
    ${pd!=null?`<div class="bx ${pd>0?'r':''}">지난 통증 ${l.pre}→${l.post} · ${painText(l)}</div>`:''}
    ${n>=2?`<div class="sub" style="margin-top:6px">통증 변화 (최근 8회, 수업 후)</div>${spark(ss.slice(-8).map(s=>num(s.post)),'#e24840',10)}`:''}
    ${m.goalTxt?`<div class="bx g">🎯 목표: ${h(m.goalTxt)}</div>`:''}
@@ -237,3 +237,13 @@ function importSheet(j){const nz=s=>String(s||'').replace(/[\s·,.\/()]/g,''),AL
         items:(x.items||[]).map(i=>Object.assign({sec:'본운동',p:'',n:'',set:'',kg:'',reps:'',rir:'',t:'',int:'',done:'',memo:''},i)),hw:(x.hw||[]).map(h=>Object.assign({p:'',n:'',set:'',t:'',reps:'',cue:''},h)),hwf:x.hwf||'',hwd:x.hwd||'',ph:[],src:'sheet'});add++})});
   migrate();reindex();render();if(typeof save==='function')save();
   alert(`시트 기록을 가져왔어요.\n· 더한 수업 ${add}회\n· 이미 있어서 건너뜀 ${skip}회`+(nw.length?`\n· 앱에 없어서 새로 만든 회원: ${nw.join(', ')}`:''))}
+/* 등록 횟수 한꺼번에 넣기 */
+function totCard(){const n=D.members.filter(m=>!(num(m.total)>0)).length;if(!n)return '';
+  return `<div class="card" style="border:1.5px solid #f0c36d"><div class="nm">🧮 등록 횟수가 빈 회원 ${n}명</div><div class="note">등록 횟수를 넣어야 남은 횟수 · 재등록 알림 · 소진 표시(🔴🟠)가 켜져요.</div><button class="btn w" style="margin-top:8px" data-act="totOpen">한 화면에서 한꺼번에 넣기</button></div>`}
+Object.assign(PRO_ACT,{
+  allS(e){D.ui.allS=e.dataset.id;render()},
+  totOpen(){const L=D.members.slice().sort((a,b)=>(num(a.total)>0)-(num(b.total)>0)||a.name.localeCompare(b.name,'ko'));
+    openM('🧮 등록 횟수 넣기',()=>`<div class="note">이번 등록권의 총 횟수를 넣어 주세요 (예: 24). 재등록했다면 이전 횟수까지 합친 누적 횟수로 넣어요. 진행 횟수는 앱 기록 기준이에요.</div>
+    ${L.map(m=>{const n=sessAsc(m.id).length;return `<div class="row" style="margin-top:8px;align-items:center"><div class="grow"><b>${h(m.name)}</b> <span class="sub">진행 ${n}회</span></div><div style="width:96px">${inp(m,'total',{im:'numeric',ph:'예: 24'})}</div></div>`}).join('')}
+    <button class="btn w" style="margin-top:14px" data-act="totDone">저장하고 닫기</button>`)},
+  totDone(){save();closeM();render();toast('등록 횟수를 저장했어요.')}});
