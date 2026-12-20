@@ -207,3 +207,16 @@ function csvDown(name,ms){const hd=['회원','seq','주차','회차','부위','�
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'}));a.download=`기록로그_${name}_${today()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast(`${rows.length-1}줄을 내려받았어요.`)}
 PRO_ACT.csvOne=function(b){const m=mem(b.dataset.id);if(m)csvDown(m.name,[m])};
 PRO_ACT.csvAll=function(){csvDown('전체회원',D.members)};
+
+// 주간요약 '부위별 세트 수' (시트와 같은 규칙: 세트 운동은 종목별로 나눠 셈 · 등:밀기 = 등 ÷ (가슴+어깨))
+const PSP=['하체전면','하체후면','가슴','등','어깨','팔·전완','코어·전신','기능','스트레칭','기타'];
+function partSets(m){const ix={};DB().ex.forEach(e=>{if(!ix[e.n])ix[e.n]=e.p});const W=[];
+  sessAsc(m.id).forEach((s,i)=>{const w=Math.floor(i/6),o=W[w]=W[w]||{};s.items.forEach(it=>{if(it.sec!=='본운동'||!it.n)return;const k=num(it.set)||0;if(!k)return;
+    const cs=it.n.split('+').map(x=>x.trim()).filter(Boolean),ps=cs.length>1?cs.map(c=>ix[c]):[PSP.includes(it.p)?it.p:ix[it.n]];
+    ps.forEach(p=>{p=PSP.includes(p)?p:'기타';o[p]=(o[p]||0)+k})})});return W}
+function partSetsHtml(m){const W=partSets(m);if(!W.length)return '';const tot={};W.forEach(o=>PSP.forEach(p=>{if(o&&o[p])tot[p]=(tot[p]||0)+o[p]}));
+  const col=(p,v)=>!v||!['하체전면','하체후면','가슴','등','어깨'].includes(p)?'':v<=3?'background:#fff3bf':v<=15?'background:#d3f0d8':'background:#ffd8b0';
+  const ratio=o=>{const pu=(o['가슴']||0)+(o['어깨']||0);return pu&&o['등']?(o['등']/pu).toFixed(2):''};
+  const row=(t,o)=>`<tr><td>${t}</td>${PSP.map(p=>`<td style="${col(p,o[p])}">${o[p]||''}</td>`).join('')}<td><b>${ratio(o)}</b></td></tr>`;
+  return `<h3>부위별 세트 수 <span class="sub">본운동 · 세트 운동은 종목별로 나눠서 셈</span></h3><div class="card"><div class="tw"><table><tr><th>주차</th>${PSP.map(p=>`<th>${p}</th>`).join('')}<th>등:밀기</th></tr>${W.map((o,i)=>row((i+1)+'주차',o||{})).join('')}${row('합계',tot)}</table></div>
+   <div class="note">세트 색 (하체·가슴·등·어깨, 시니어·재활 기준): 🟨 1~3세트 부족 · 🟩 4~15세트 적정 · 🟧 16세트 이상 많음. 등:밀기 1.0 이상이면 당기기 충분 (라운드숄더 1.0~1.5 권장) · 후면:전면 1 미만이면 둔근·햄스트링 보강</div></div>`}
