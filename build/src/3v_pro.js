@@ -8,7 +8,7 @@ function briefHtml(m){const ss=sessAsc(m.id),n=ss.length,l=ss[n-1],r=remain(m),t
   return `${cardWarn(m)}${t.c.length?`<div class="bx r">🚫 주의 대상: ${t.c.map(h).join(' · ')}</div>`:''}
   <div class="card"><div class="nm">${h(m.name)} <span class="sub">다음 ${nxt}회차${nxt%10===0?' · 🔔 재평가 차례':''}${r!=null?' · 남은 '+r+'회':''}</span></div>
    ${t.b.length?`<div class="sub">체형 태그: ${t.b.map(h).join(' · ')}</div>`:''}
-   <div class="sub" style="margin-top:6px">지난 수업 ${md(l.date)} (${Math.floor(daysSince(l.date))}일 전) · ${h(l.routine||exSum(l))}${l.cond?' · 컨디션 '+h(l.cond):''}</div>
+   ${l.tnx?`<div class="bx g">📌 지난번 메모: ${h(l.tnx)}</div>`:''}<div class="sub" style="margin-top:6px">지난 수업 ${md(l.date)} (${Math.floor(daysSince(l.date))}일 전) · ${h(l.routine||exSum(l))}${l.cond?' · 컨디션 '+h(l.cond):''}</div>
    ${pd!=null?`<div class="bx ${pd>0?'r':''}">지난 통증 ${l.pre}→${l.post} · ${painText(l)}</div>`:''}${l.pa?`<div class="sub">📍 지난 불편 부위: ${h(l.pa.replace(/ \/ /g,' · '))}</div>`:''}${freqTxt(m)}${nextRevTxt(m)}
    ${n>=2?`<div class="sub" style="margin-top:6px">통증 변화 (최근 8회, 수업 후)</div>${spark(ss.slice(-8).map(s=>num(s.post)),'#e24840',10)}`:''}
    ${m.goalTxt?`<div class="bx g">🎯 목표: ${h(m.goalTxt)}</div>`:''}
@@ -502,3 +502,6 @@ function nextRevTxt(m){const n=sessAsc(m.id).length;if(n<3)return '';const done=
 // 출석 빈도: 최근 4주 vs 이전 4주
 function freqTxt(m){const a=sessAsc(m.id);if(a.length<4)return '';const c=(f,t)=>a.filter(s=>{const d=daysSince(s.date);return d>=f&&d<t}).length,r=c(0,28),p=c(28,56);if(!r&&!p)return '';
   const tx=`📆 최근 4주 주 ${fmt(r/4)}회${p?` (이전 4주 주 ${fmt(p/4)}회)`:''}`;return `<div class="${p&&r<p*0.6?'bx y':'note'}" style="margin-top:6px">${tx}${p&&r<p*0.6?' — 빈도가 줄었어요. 일정이 괜찮은지 물어봐 주세요':''}</div>`}
+
+function topKv(S){const c={};S.forEach(s=>c[s.mid]=(c[s.mid]||0)+1);const L=Object.entries(c).filter(([id])=>mem(id)).sort((a,b)=>b[1]-a[1]).slice(0,3);if(L.length<2)return '';
+  return kv('출석 많은 회원',L.map(([id,n],i)=>`${['🥇','🥈','🥉'][i]} ${h(mem(id).name)} ${n}회`).join(' ')+'<div class="sub">칭찬 한마디 보내 주면 꾸준함이 이어져요</div>')}

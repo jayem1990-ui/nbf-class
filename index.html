@@ -310,9 +310,10 @@ function vEdit(s){const m=mem(s.mid)||{id:'',name:'(삭제된 회원)'},no=noOf(
    <div class="grid g2" style="margin-top:6px">${fld('운동일 · '+dow(s.date),inp(s,'date',{type:'date',re:1}))}${fld('운동목적',sel(s,'purpose',PURPOSE,'선택'))}${fld('컨디션',pick(s,'cond',CONDS))}${fld('운동 강도 (RPE)',pick(s,'rpe',RPES))}
    ${fld('나이',inp(m,'age',{im:'numeric',re:1}))}${fld('안정시심박수',inp(m,'rhr',{im:'numeric',re:1}))}</div>${zones(m)}
    <div class="fld" style="margin-top:10px"><label>루틴</label><select data-chg="chRt">${`<option value="">루틴 없음</option>`+DB().routines.map(r=>`<option ${s.routine===r.name?'selected':''}>${h(r.name)}</option>`).join('')}</select></div>
-   ${fld('일상 기록 · 코멘트',txa(s,'note',{ph:'수면·식사·컨디션·특이사항'})+txChips(s,'note',NOTEQ))}
+   ${fld('📌 다음 수업에 할 것 (트레이너 메모 · 회원에게 안 보여요)',txa(s,'tnx',{ph:'예: 데드리프트 2.5kg 올리기 / 왼쪽 고관절 가동성 먼저'}))}${fld('일상 기록 · 코멘트',txa(s,'note',{ph:'수면·식사·컨디션·특이사항'})+txChips(s,'note',NOTEQ))}
    <div class="fld" style="margin-top:10px"><label>😊 오늘 좋았던 점 <span class="sub">(수업 정리 메시지·이미지에 들어가요)</span></label>${txa(s,'good',{ph:'예: 스쿼트 때 무릎 모임이 줄었어요 / 계단이 편해졌다고 하셨어요'})+txChips(s,'good',GOODQ)}<button class="mini" style="margin-top:6px" data-act="voice" data-o="${ref(s)}" data-f="good">🎤 말로 입력</button></div></div>
   <div class="card"><label>통증 (수업 전) NRS</label>${nrs(s,'pre')}<label style="margin-top:10px">통증 (수업 후) NRS</label>${nrs(s,'post')}<label style="margin-top:10px">불편한 부위 <span class="sub">(여러 개 가능)</span></label>${txChips(s,'pa',PAREA)}${painText(s)?`<div class="bx ${painD(s)>0?'r':''}">통증 변화: ${painText(s)}</div>`:''}</div>`;
+  {const a=sessAsc(s.mid),i=a.findIndex(x=>x.id===s.id),pv=i>0?a[i-1]:null;if(pv&&pv.tnx)o+=`<div class="bx g" style="margin-bottom:10px">📌 지난 수업 메모 (${md(pv.date)}): ${h(pv.tnx)}</div>`}
   if(prevHw.length||no>1)o+=`<div class="card"><div class="nm">🏠 지난 과제 수행</div>${prevHw.length?`<div class="sub">${prevHw.map(x=>h(x.n)).join(' · ')}</div>`:'<div class="sub">지난 수업에 적은 과제는 없어요. 말로 준 과제가 있었다면 골라 주세요.</div>'}<div style="margin-top:8px">${pick(s,'hwd',HWD)}</div></div>`;
   SECS.forEach(sec=>{const idx=s.items.map((it,ix)=>[it,ix]).filter(p=>p[0].sec===sec);
     o+=`<div class="sec"><span>${SECI[sec]} ${sec} <span class="sub">${idx.length}종목</span></span>${sec==='본운동'?'<button class="btn s o" data-act="fillAll">지난 값 모두 채우기</button>':sec==='홈과제'?'':'<button class="btn s o" data-act="doneAll" data-sec="'+sec+'">모두 ✔</button>'}<button class="btn s o" data-act="add" data-sec="${sec}">+ 추가</button></div>`+(idx.length?idx.map(p=>itCard(s,m,p[0],p[1])).join(''):'<div class="note">운동을 추가해 주세요.</div>');
@@ -730,7 +731,7 @@ function briefHtml(m){const ss=sessAsc(m.id),n=ss.length,l=ss[n-1],r=remain(m),t
   return `${cardWarn(m)}${t.c.length?`<div class="bx r">🚫 주의 대상: ${t.c.map(h).join(' · ')}</div>`:''}
   <div class="card"><div class="nm">${h(m.name)} <span class="sub">다음 ${nxt}회차${nxt%10===0?' · 🔔 재평가 차례':''}${r!=null?' · 남은 '+r+'회':''}</span></div>
    ${t.b.length?`<div class="sub">체형 태그: ${t.b.map(h).join(' · ')}</div>`:''}
-   <div class="sub" style="margin-top:6px">지난 수업 ${md(l.date)} (${Math.floor(daysSince(l.date))}일 전) · ${h(l.routine||exSum(l))}${l.cond?' · 컨디션 '+h(l.cond):''}</div>
+   ${l.tnx?`<div class="bx g">📌 지난번 메모: ${h(l.tnx)}</div>`:''}<div class="sub" style="margin-top:6px">지난 수업 ${md(l.date)} (${Math.floor(daysSince(l.date))}일 전) · ${h(l.routine||exSum(l))}${l.cond?' · 컨디션 '+h(l.cond):''}</div>
    ${pd!=null?`<div class="bx ${pd>0?'r':''}">지난 통증 ${l.pre}→${l.post} · ${painText(l)}</div>`:''}${l.pa?`<div class="sub">📍 지난 불편 부위: ${h(l.pa.replace(/ \/ /g,' · '))}</div>`:''}${freqTxt(m)}${nextRevTxt(m)}
    ${n>=2?`<div class="sub" style="margin-top:6px">통증 변화 (최근 8회, 수업 후)</div>${spark(ss.slice(-8).map(s=>num(s.post)),'#e24840',10)}`:''}
    ${m.goalTxt?`<div class="bx g">🎯 목표: ${h(m.goalTxt)}</div>`:''}
@@ -1225,6 +1226,9 @@ function nextRevTxt(m){const n=sessAsc(m.id).length;if(n<3)return '';const done=
 function freqTxt(m){const a=sessAsc(m.id);if(a.length<4)return '';const c=(f,t)=>a.filter(s=>{const d=daysSince(s.date);return d>=f&&d<t}).length,r=c(0,28),p=c(28,56);if(!r&&!p)return '';
   const tx=`📆 최근 4주 주 ${fmt(r/4)}회${p?` (이전 4주 주 ${fmt(p/4)}회)`:''}`;return `<div class="${p&&r<p*0.6?'bx y':'note'}" style="margin-top:6px">${tx}${p&&r<p*0.6?' — 빈도가 줄었어요. 일정이 괜찮은지 물어봐 주세요':''}</div>`}
 
+function topKv(S){const c={};S.forEach(s=>c[s.mid]=(c[s.mid]||0)+1);const L=Object.entries(c).filter(([id])=>mem(id)).sort((a,b)=>b[1]-a[1]).slice(0,3);if(L.length<2)return '';
+  return kv('출석 많은 회원',L.map(([id,n],i)=>`${['🥇','🥈','🥉'][i]} ${h(mem(id).name)} ${n}회`).join(' ')+'<div class="sub">칭찬 한마디 보내 주면 꾸준함이 이어져요</div>')}
+
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
 function eta(m,r){if(r==null||r<=0)return null;const c=cm(m);let cnt;
@@ -1490,7 +1494,7 @@ function monthCard(){const k=curMon(),cur=k===today().slice(0,7),S=D.sessions.fi
   return `<div class="row" style="margin:18px 2px 8px"><h3 class="grow" style="margin:0">📊 월간 숫자</h3><button class="mini" data-act="monGo" data-d="-1">‹</button><b>${k.replace('-','.')}</b><button class="mini" data-act="monGo" data-d="1">›</button></div>
   <div class="card">${kv('수업 횟수',S.length+'회')}${kv('수업한 회원',act+'명')}${kv('신규 회원 (목표 5명)',`${nw}명 <span class="${nw>=5?'up':'sub'}">${nw>=5?'✅ 달성':'목표까지 '+(5-nw)+'명'}</span>`)}${srcKv(k)}${kv('재등록 완료',ren+'건')}${kv('재등록 안 함',lostN?`${lostN}건 <span class="sub">${h(lostWhy(LO))}</span>`:'0건')}
    ${cur?kv('재등록률 (목표 70%, 참고값)',ren+pend+lostN>0?`${pct(ren/(ren+pend+lostN))} <span class="sub">(완료 ${ren} / 완료+안 함 ${lostN}+소진 후 대기 ${pend})</span>`:'-')+kv('재등록 시점 회원',wait+pend+'명')+kv('2주 이상 못 온 회원',gone+'명'):''}
-   ${dowKv(S)}${kv('평균 통증 (전 → 후)',pre==null?'-':fmt(pre)+' → '+(post==null?'-':fmt(post)))}${kv('총 볼륨',vols?fmt(vols,0):'-')}${kv('홈 과제 수행률',hw==null?'-':pct(hw))}
+   ${dowKv(S)}${topKv(S)}${kv('평균 통증 (전 → 후)',pre==null?'-':fmt(pre)+' → '+(post==null?'-':fmt(post)))}${kv('총 볼륨',vols?fmt(vols,0):'-')}${kv('홈 과제 수행률',hw==null?'-':pct(hw))}
    <div class="note">신규는 이번 달에 처음 등록했거나 첫 수업을 한 회원 수예요(앱에 기록한 날 기준). 재등록은 ‘재등록 완료’를 누른 건수이고, 재등록률은 이번 달 완료 ÷ (완료 + 재등록 안 함 + 횟수를 다 쓰고 대기 중인 회원)이라 대략적인 참고값이에요. 유입 경로는 회원 요약의 ‘어떻게 알고 오셨나요?’를 모은 거예요.</div></div>`}
 const OPS_ACT={
   monGo(b){D.ui.mon=shiftMon(curMon(),+b.dataset.d);if(D.ui.mon===today().slice(0,7))D.ui.mon='';render()},
