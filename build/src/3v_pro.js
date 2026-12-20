@@ -51,11 +51,14 @@ function drawMon(c,y,m,k){const S=sessAsc(m.id).filter(s=>s.date.slice(0,7)===k)
   if(pre!=null&&post!=null)rows.push(['수업 전 → 후 통증 평균',`${fmt(pre)} → ${fmt(post)}`,post<pre]);
   if(v)rows.push(['총 운동량(볼륨)',fmt(v,0)+(pv?`  (${v>=pv?'+':''}${Math.round((v/pv-1)*100)}%)`:''),pv>0&&v>pv]);
   if(hw!=null)rows.push(['홈 과제 수행률',pct(hw),hw>=.7]);
+  try{measTrend(m).forEach(t=>rows.push([t.l,`${fmt(t.a)} → ${fmt(t.b)} ${t.u}`,t.good]))}catch(e){}
   rows.forEach(r=>{c.fillStyle='#fff';c.fillRect(60,y+10,960,100);c.fillStyle='#555';c.font='30px sans-serif';c.fillText(r[0],90,y+72);c.textAlign='right';c.fillStyle=r[2]?'#e24840':'#222';c.font='bold 38px sans-serif';c.fillText(r[1],990,y+74);c.textAlign='left';y+=116});
+  y=monStamps(c,y,S,k);y=monGain(c,y,S);
   const cnt={};S.forEach(s=>s.items.forEach(i=>{if(i.sec==='본운동'&&i.n)cnt[i.n]=(cnt[i.n]||0)+1}));const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,5);
-  if(top.length){y+=30;c.fillStyle='#222';c.font='bold 38px sans-serif';c.fillText('이번 달 자주 한 운동',70,y);y+=16;top.forEach(n=>{c.fillStyle='#fff';c.fillRect(60,y+10,960,64);c.fillStyle='#222';c.font='28px sans-serif';c.fillText(n.replace(/\+/g,' → ').slice(0,22),90,y+53);c.textAlign='right';c.fillStyle='#53707f';c.font='bold 28px sans-serif';c.fillText(cnt[n]+'회',990,y+53);c.textAlign='left';y+=72})}
-  const gd=S.filter(s=>s.good).slice(-3);if(gd.length){y+=30;c.fillStyle='#222';c.font='bold 38px sans-serif';c.fillText('😊 이번 달 좋았던 점',70,y);y+=16;
+  if(top.length){y+=56;c.fillStyle='#222';c.font='bold 38px sans-serif';c.fillText('이번 달 자주 한 운동',70,y);y+=16;top.forEach(n=>{c.fillStyle='#fff';c.fillRect(60,y+10,960,64);c.fillStyle='#222';c.font='28px sans-serif';c.fillText(n.replace(/\+/g,' → ').slice(0,22),90,y+53);c.textAlign='right';c.fillStyle='#53707f';c.font='bold 28px sans-serif';c.fillText(cnt[n]+'회',990,y+53);c.textAlign='left';y+=72})}
+  const gd=S.filter(s=>s.good).slice(-3);if(gd.length){y+=56;c.fillStyle='#222';c.font='bold 38px sans-serif';c.fillText('😊 이번 달 좋았던 점',70,y);y+=16;
     gd.forEach(s=>{c.font='28px sans-serif';const nn=lineN(c,s.good,880),hh=nn*40+60;c.fillStyle='#fff';c.fillRect(60,y+10,960,hh);c.fillStyle='#888';c.font='24px sans-serif';c.fillText(md(s.date),90,y+46);c.fillStyle='#333';c.font='28px sans-serif';wrapTxt(c,s.good,90,y+84,880,40);y+=hh+10})}
+  y=monGoalBox(c,y,m,k);
   return y+20}
 let CKD='';
 function missingOf(s){const o=[];if(!s.items.length)return o;
