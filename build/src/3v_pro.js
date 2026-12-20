@@ -128,3 +128,37 @@ function memSorted(){const q=(D.ui.mq||'').trim().toLowerCase(),k=D.ui.msort||''
 function memBar(){const k=D.ui.msort||'',b=(v,t)=>`<button class="chip ${k===v?'on':''}" data-act="mSort" data-v="${v}">${t}</button>`;
   return `<div class="card"><input placeholder="🔎 회원 이름 검색" value="${h(D.ui.mq||'')}" data-inp="memq"><div class="chips" style="margin-top:8px">${b('','등록순')}${b('name','이름순')}${b('remain','남은 횟수 적은 순')}${b('recent','최근 수업 순')}${b('old','오래 안 온 순')}</div></div>`}
 PRO_ACT.mSort=function(b){D.ui.msort=b.dataset.v;render()};
+// 재등록 상담: 다음 12주 계획 (통증 관리 → 가동성 → 안정화 → 강화 → 목표 운동)
+const STG=[['통증 관리·움직임 회복','불편한 동작을 줄이고 통증 없는 범위에서 움직이기 · 호흡·릴리즈·가벼운 활성화'],
+  ['가동성','고관절·흉추·발목 등 관절 움직임 범위 넓히기 · 스트레칭 + 가동성 운동'],
+  ['안정화','코어·견갑·골반 안정 · 한 발 서기·자세 유지 힘 기르기'],
+  ['근력 강화','기구 → 다관절 운동 · 무게를 조금씩 올려 일상·운동 능력 높이기'],
+  ['목표 운동','다이어트: 순환·대사 운동 비중 ↑ / 근성장: 분할·중량 진행 / 유지: 지금 몸 지키기']];
+function stageGuess(m){const P=report(m);const p=P.p1!=null?P.p1:null;if(p==null)return 3;return p>=5?0:p>=3?1:p>=1.5?2:3}
+let PL=null;
+function planOf(m,st){const ph=[0,1,2].map(i=>Math.min(st+i,4));return ph.map((s,i)=>({w:`${i*4+1}~${i*4+4}주`,s}))}
+function planText(m){const P=report(m),pl=planOf(m,PL.st),nm=(m.name?m.name+' ':'')+'회원님, ',fr=PL.fr,price=((D.cfg||{}).priceText||'').trim();
+  const ch=[];if(P.n)ch.push(`${P.weeks}주 동안 ${P.n}회 운동`);if(P.p0!=null&&P.p1!=null)ch.push(`통증 점수 평균 ${fmt(P.p0)} → ${fmt(P.p1)}`);if(P.vp>0)ch.push(`회당 운동량 +${Math.round(P.vp*100)}%`);if(P.hw!=null)ch.push(`홈 과제 수행률 ${pct(P.hw)}`);
+  return `${nm}그동안 함께한 기록을 정리해 봤어요 😊\n\n■ 지금까지\n${ch.map(x=>'• '+x).join('\n')||'• 기록 정리 중'}\n\n■ 다음 12주 계획 (주 ${fr}회 · 총 ${fr*12}회)\n${pl.map(x=>`• ${x.w}: ${STG[x.s][0]} — ${STG[x.s][1]}`).join('\n')}${m.goalTxt?`\n\n■ 목표\n${m.goalTxt}`:''}${price?`\n\n■ 등록 안내\n${price}`:''}\n\n몸 상태에 따라 단계는 조절해요. 편하실 때 같이 이야기 나눠요!`}
+function drawPlan(m){const P=report(m),pl=planOf(m,PL.st),W=1080,cv0=document.createElement('canvas');cv0.width=W;cv0.height=4000;const c=cv0.getContext('2d');
+  c.fillStyle='#f4f3f0';c.fillRect(0,0,W,4000);c.fillStyle='#53707f';c.fillRect(0,0,W,300);c.fillStyle='#ffd84d';c.fillRect(0,300,W,10);c.fillStyle='#fff';
+  c.font='bold 40px sans-serif';c.fillText(CENTER+' 다음 12주 계획',70,110);c.font='bold 76px sans-serif';c.fillText(m.name+' 회원님',70,215);c.font='34px sans-serif';c.fillText(`주 ${PL.fr}회 · 총 ${PL.fr*12}회 · ${today().replace(/-/g,'.')}`,70,268);
+  let y=390;const rows=[];if(P.n)rows.push(['운동 기간',`${P.weeks}주 · ${P.n}회`]);if(P.p0!=null&&P.p1!=null)rows.push(['통증 점수 평균',`${fmt(P.p0)} → ${fmt(P.p1)}`]);if(P.vp>0)rows.push(['회당 운동량',`+${Math.round(P.vp*100)}%`]);if(P.hw!=null)rows.push(['홈 과제 수행률',pct(P.hw)]);
+  c.fillStyle='#222';c.font='bold 40px sans-serif';c.fillText('지금까지',70,y);y+=20;
+  rows.forEach(r=>{c.fillStyle='#fff';c.fillRect(60,y+10,960,90);c.fillStyle='#555';c.font='30px sans-serif';c.fillText(r[0],90,y+68);c.textAlign='right';c.fillStyle='#e24840';c.font='bold 38px sans-serif';c.fillText(r[1],990,y+70);c.textAlign='left';y+=104});
+  y+=50;c.fillStyle='#222';c.font='bold 40px sans-serif';c.fillText('다음 12주',70,y);y+=20;
+  pl.forEach((x,i)=>{c.font='28px sans-serif';const n=lineN(c,STG[x.s][1],820),hh=n*40+110;c.fillStyle='#fff';c.fillRect(60,y+10,960,hh);c.fillStyle=['#e8a33d','#53707f','#6aa17a'][i];c.fillRect(60,y+10,10,hh);
+    c.fillStyle='#888';c.font='bold 26px sans-serif';c.fillText(x.w,100,y+56);c.fillStyle='#222';c.font='bold 36px sans-serif';c.fillText(STG[x.s][0],260,y+58);c.fillStyle='#555';c.font='28px sans-serif';wrapTxt(c,STG[x.s][1],100,y+108,820,40);y+=hh+16});
+  if(m.goalTxt){y+=30;c.fillStyle='#fff';c.fillRect(60,y,960,10);c.fillStyle='#222';c.font='bold 34px sans-serif';c.fillText('🎯 목표',70,y+50);c.font='30px sans-serif';y=wrapTxt(c,m.goalTxt,70,y+100,940,44)}
+  c.fillStyle='#888';c.font='25px sans-serif';const fy=wrapTxt(c,'※ 수업 기록을 바탕으로 한 개인별 계획이에요. 몸 상태에 따라 단계와 기간은 조절해요. 의학적 진단이나 치료를 의미하지 않으며, 의료진 소견이 필요한 경우 그 범위 안에서 진행해요.',70,y+60,940,36);
+  const H=fy+40,cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(cv0,0,0,W,H,0,0,W,H);return cv}
+function planHtml(){const m=mem(PL.mid);if(!m)return '';const cv=drawPlan(m);REPIMG={name:m.name,fn:'12주계획',cvs:[cv],sid:''};MSG=[['다음 12주 계획',planText(m)]];
+  const sb=(i,t)=>`<button class="chip ${PL.st===i?'on':''}" data-act="plSt" data-v="${i}">${t}</button>`,fb=f=>`<button class="chip ${PL.fr===f?'on':''}" data-act="plFr" data-v="${f}">주 ${f}회</button>`;
+  return `<div class="note">지금 단계 (자동 추천: ${STG[stageGuess(m)][0]} · 최근 통증 기준)</div><div class="chips">${STG.map((s,i)=>sb(i,(i+1)+'. '+s[0])).join('')}</div><div class="chips" style="margin-top:6px">${fb(2)}${fb(3)}</div>
+   <img src="${cv.toDataURL('image/png')}" style="width:100%;border-radius:10px;margin-top:8px">
+   <div class="row" style="margin-top:10px"><button class="btn grow" data-act="repShare">이미지 보내기</button><button class="btn o grow" data-act="repSave">이미지 저장</button></div>
+   <div class="card" style="margin-top:8px"><div class="row"><div class="nm grow" style="font-size:14px">카톡 문구</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div>
+   <div class="note">가격 문구는 설정 탭 ‘가격 안내 문구’에 넣으면 들어가요. 목표는 ⚡브리핑의 🎯 버튼에서 적어요.</div>`}
+PRO_ACT.planOpen=function(b){const m=mem(b.dataset.id);if(!m)return;PL={mid:m.id,st:stageGuess(m),fr:2};openM('🗺 다음 12주 계획 · '+m.name,planHtml)};
+PRO_ACT.plSt=function(b){PL.st=+b.dataset.v;$('#mb').innerHTML=planHtml()};
+PRO_ACT.plFr=function(b){PL.fr=+b.dataset.v;$('#mb').innerHTML=planHtml()};
