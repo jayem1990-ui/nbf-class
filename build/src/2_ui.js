@@ -12,7 +12,7 @@ const kv=(k,v)=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`;
 const TABS=[['cls','📝','수업'],['mem','👤','회원'],['rt','📋','루틴'],['ex','🔎','운동'],['set','⚙️','설정']];
 function nav(){$('#nav').innerHTML=TABS.map(t=>`<button data-act="tab" data-t="${t[0]}" class="${D.ui.tab===t[0]?'on':''}"><i>${t[1]}</i>${t[2]}</button>`).join('')}
 let MODAL=null;
-function render(){R.length=0;dirty();nav();$('#hsub').textContent='';({cls:vCls,mem:vMem,rt:vRt,ex:vEx,set:vSet})[D.ui.tab]();if(MODAL){$('#mt').textContent=MODAL.t;$('#mb').innerHTML=MODAL.f()}hydrate();save()}
+function render(){SAC=null;R.length=0;dirty();nav();$('#hsub').textContent='';({cls:vCls,mem:vMem,rt:vRt,ex:vEx,set:vSet})[D.ui.tab]();if(MODAL){$('#mt').textContent=MODAL.t;$('#mb').innerHTML=MODAL.f()}hydrate();save()}
 function openM(t,f){MODAL={t,f:typeof f==='function'?f:()=>f};$('#mt').textContent=t;$('#mb').innerHTML=MODAL.f();$('#modal').classList.add('on');$('#mb').scrollTop=0;hydrate()}
 function closeM(){MODAL=null;PK=null;$('#modal').classList.remove('on');$('#mb').innerHTML=''}
 const memSel=(id,ph)=>`<select data-chg="selMem">${`<option value="">${ph||'회원 선택'}</option>`+D.members.map(m=>`<option value="${m.id}" ${id===m.id?'selected':''}>${h(m.name)}</option>`).join('')}</select>`;
@@ -31,7 +31,7 @@ function alerts(){const o=[];D.members.forEach(m=>{const n=sessAsc(m.id).length,
     if(parqN(m))o.push(['r',`⚠ ${m.name} · PAR-Q 주의 ${parqN(m)}건 (의료진 소견 확인)`,m.id]);
     if(cf(m).cons==='아니오')o.push(['y',`⚠ ${m.name} · 개인정보·사진촬영 동의 미확인`,m.id]);
     if(n&&n%10===0&&!((m.reval&&m.reval.cols||[])[n/10-1]||{}).date)o.push(['y',`🔔 ${m.name} · ${n}회 완료 → 재평가 할 차례`,m.id]);
-    if(r!=null&&r<=4)o.push([r<=0?'r':'y',`${m.name} · ${reregText(m)}`,m.id]);
+    if(r!=null&&r<=4&&!isLost(m)&&!(r<0&&!cm(m)))o.push([r<=0?'r':'y',`${m.name} · ${reregText(m)}`,m.id]);
     moreAlerts(m,o)});
   {const rv=o.filter(x=>/재평가 할 (차례|시점)/.test(x[1]));if(rv.length>2){const ids=uniq(rv.map(x=>x[2])),nm=ids.map(i=>(mem(i)||{}).name);rv.forEach(x=>o.splice(o.indexOf(x),1));o.push(['y',`🔄 재평가 할 때가 된 회원 ${ids.length}명 · ${nm.slice(0,5).join(', ')}${ids.length>5?' 외 '+(ids.length-5)+'명':''} (눌러서 목록 보기)`,ids[0],'rev:'+ids.join(',')])}}
   if(o.cardEmpty){const L=o.cardEmpty;o.push(['y',`📋 상담카드가 빈 회원 ${L.length}명 · ${L.slice(0,4).map(m=>m.name).join(', ')}${L.length>4?' 외 '+(L.length-4)+'명':''} (눌러서 목록 보기)`,L[0].id,'card:'+L.map(m=>m.id).join(',')])}

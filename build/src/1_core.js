@@ -76,7 +76,9 @@ const parqN=m=>['p0','p1','p2','p3'].filter(k=>cf(m)[k]==='예').length;
 
 /* ---------- 기록 계산 (시트 주차 시트·기록로그 수식과 같은 규칙) ---------- */
 const chrono=(a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ct||0)-(b.ct||0);
-const sessAsc=mid=>D.sessions.filter(s=>s.mid===mid).sort(chrono);
+// 회원별 수업 목록 캐시: 같은 화면을 그리는 동안만 재사용 (render 시작·수업 수 변화·다음 틱에 비움). 항상 복사본을 돌려줌
+let SAC=null;
+const sessAsc=mid=>{if(!SAC||SAC.arr!==D.sessions||SAC.n!==D.sessions.length){SAC={arr:D.sessions,n:D.sessions.length,m:new Map()};const me=SAC;setTimeout(()=>{if(SAC===me)SAC=null},0)}let r=SAC.m.get(mid);if(!r){r=D.sessions.filter(s=>s.mid===mid).sort(chrono);SAC.m.set(mid,r)}return r.slice()};
 const sessOf=mid=>sessAsc(mid).reverse();
 const noOf=s=>sessAsc(s.mid).findIndex(x=>x.id===s.id)+1;
 const kgNum=i=>num(i.kg);

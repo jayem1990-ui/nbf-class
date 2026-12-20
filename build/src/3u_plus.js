@@ -30,7 +30,7 @@ function vNut(m){m.nut=m.nut||{sex:'',ht:'',wt:'',act:'가벼운 활동 (주 1~3
   <div class="card"><div class="nm">🍽 배달·외식 고르는 법</div>${FOOD_OUT.map(x=>`<div class="li" style="cursor:default"><div class="grow sub" style="font-size:14px">• ${h(x)}</div></div>`).join('')}</div>
   <div class="card"><div class="nm">📸 식단 사진 피드백 문구</div><div class="note">좋았던 점과 바꿀 점(최대 2개 반영)을 골라요</div><div style="margin-bottom:6px">${FB_GOOD.map((x,i)=>`<button class="chip ${NFB.g[i]?'on':''}" data-act="fbTog" data-k="g" data-i="${i}">${h(x)}</button>`).join('')}</div><div>${FB_TWEAK.map((x,i)=>`<button class="chip ${NFB.t[i]?'on':''}" data-act="fbTog" data-k="t" data-i="${i}">${h(x.split('(')[0])}</button>`).join('')}</div><pre class="msg" style="margin-top:8px">${h(fb())}</pre><button class="btn o w" data-act="fbCopy">문구 복사</button></div>`}
 // ===== 2) 이번 주 챙길 회원 (이탈 신호 종합) =====
-function riskList(){const R=[];D.members.forEach(m=>{const ss=sessAsc(m.id);if(ss.length<3)return;const gap=daysSince(ss[ss.length-1].date);if(gap>75)return;const rs=[];let sc=0;
+function riskList(){const R=[];D.members.forEach(m=>{const ss=sessAsc(m.id);if(ss.length<3||isHold(m))return;const gap=daysSince(ss[ss.length-1].date);if(gap>75)return;const rs=[];let sc=0;
   const dd=ss.slice(-5).map(s=>s.date),iv=[];for(let i=1;i<dd.length;i++)iv.push((new Date(dd[i])-new Date(dd[i-1]))/864e5);const avg=iv.length?iv.reduce((a,b)=>a+b,0)/iv.length:7;
   if(gap>=14){sc+=3;rs.push(`${Math.floor(gap)}일째 못 왔어요`)}else if(gap>=7&&gap>=1.7*avg){sc+=2;rs.push('평소보다 뜸해요')}
   const l28=ss.filter(s=>daysSince(s.date)<=28).length,p28=ss.filter(s=>daysSince(s.date)>28&&daysSince(s.date)<=56).length;if(p28>=3&&l28<=p28/2){sc+=2;rs.push(`최근 4주 ${l28}회 (직전 ${p28}회)`)}
