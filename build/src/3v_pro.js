@@ -513,7 +513,11 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-20t',NEWS=[
+const NEWS_V='2026-12-20u',NEWS=[
+ ['🧰 운영 도구','설정 → 홍보 문구 점검(과장 표현 찾기) · 리뷰 답글 · 휴무·공지 문구(보낼 회원 목록) · 가격 문의 답장 · 이번 달 정리 복사'],
+ ['⚠ 표현 점검','플레이스·당근·블로그 초안에 과장으로 보일 수 있는 표현이 있으면 바로 경고'],
+ ['🧪 체험 당일 체크','체험 당일 알림 → 문진·동의·평가·체험 운동·단계 설명·등록 안내·다음 연락일 체크'],
+ ['⏰ 시간대·🎯 재등록 목표','월간 숫자에 오전·오후·저녁 수업 · 설정에서 재등록률 목표(%) 바꾸기'],
  ['🔢 회원 화면','맨 위에 진행·남은·주 평균·만족도·단계 한 줄 · 📌 고정 메모(수업 화면·브리핑 맨 위) · 🗓 최근 8주 출석 칸'],
  ['🔄 재평가 날짜 잡기','회원 요약에서 날짜 고르면 안내 문구 · 그 전까진 재평가 알림 숨김 · 당일 알림'],
  ['🎯 목표 달성','목표에 [달성했어요] → 축하 문구·기록 카드·소개 부탁'],
@@ -716,7 +720,7 @@ Object.assign(PRO_ACT,{
 function rr90(){let ok=0,no=0,wait=0;D.members.forEach(m=>{const c=cm(m);if(c){const ps=c.passes.slice().sort((a,b)=>a.date.localeCompare(b.date));ok+=ps.slice(1).filter(p=>daysSince(p.date)<=90).length;return}
   ok+=(m.renew||[]).filter(x=>x.date&&daysSince(x.date)<=90).length;if(isLost(m)){const l=m.lost[m.lost.length-1];if(daysSince(l.date)<=90)no++}else{const r=remain(m);if(r===0&&!isHold(m))wait++}});
   const t=ok+no+wait;return {ok,no,wait,t,p:t?Math.round(ok/t*100):null}}
-function rrGoalTxt(){const r=rr90();if(r.p==null)return '';const goal=70;return `<div class="sub" style="margin-top:4px">🔁 재등록률(최근 90일) <b style="color:${r.p>=goal?'var(--g,#2e7d32)':'var(--r)'}">${r.p}%</b> / 목표 ${goal}% · 재등록 ${r.ok} · 안 함 ${r.no} · 대기 ${r.wait}${r.wait?' → 대기 회원부터 상담':''}</div>`}
+function rrGoalTxt(){const r=rr90();if(r.p==null)return '';const goal=goalRR();return `<div class="sub" style="margin-top:4px">🔁 재등록률(최근 90일) <b style="color:${r.p>=goal?'var(--g,#2e7d32)':'var(--r)'}">${r.p}%</b> / 목표 ${goal}% · 재등록 ${r.ok} · 안 함 ${r.no} · 대기 ${r.wait}${r.wait?' → 대기 회원부터 상담':''}</div>`}
 
 // 🪜 단계 관리 (체형교정·통증 회원): 통증 관리 → 가동성 → 안정화 → 근력 강화 → 목표 운동, 몇 주째인지 표시 + 6주 넘으면 점검 알림
 const STG2=STG.map(x=>x[0]),STGW=[4,4,6,0,0];
@@ -954,3 +958,41 @@ function keyBar(m){const n=sessAsc(m.id).length,r=remain(m),x=satOf(m),s=stgOf(m
 PRO_ACT.revPlanO=function(b){revPlanOpen(b.dataset.id)};
 // 정렬: 만족도 낮은 순 · 연락 오래된 순
 (()=>{const f=memSorted;memSorted=function(){const L=f.apply(this,arguments),k=D.ui.msort||'';if(k==='sat')return L.slice().sort((a,b)=>((satOf(a)||{v:99}).v)-((satOf(b)||{v:99}).v));if(k==='call')return L.slice().sort((a,b)=>(lastCall(a)||'0').localeCompare(lastCall(b)||'0'));return L}})();
+
+// 🧰 운영 도구 (설정): 홍보 문구 점검 · 리뷰 답글 · 휴무 공지 · 가격 문의 답장 · 월간 정리 복사
+const BADW=[['완치','좋아지는 데 도움'],['치료','관리'],['통증 소멸','불편감 관리'],['통증이 사라','불편감이 줄어'],['통증 제로','불편감 관리'],['100%','꾸준히 하면'],['무조건','대부분'],['보장','함께 목표로'],['확실히 낫','좋아지도록 돕'],['즉시 효과','차근차근 변화'],['부작용 없','무리 없는 범위에서'],['1위',''],['최고의',''],['디스크 치료','허리 불편감 관리 운동'],['교정해 드립니다','바른 자세를 함께 만들어 가요'],['병원 안 가도','의료진 상담과 함께']];
+function badCheck(t){t=String(t||'');return BADW.filter(([w])=>t.includes(w))}
+function badWarn(t){const L=badCheck(t);return L.length?`<div class="bx r" style="margin-top:8px">⚠ 과장으로 보일 수 있는 표현: ${L.map(([w,s])=>`‘${h(w)}’${s?` → ‘${h(s)}’`:' → 빼기'}`).join(' · ')}</div>`:''}
+let TOOL={k:'',txt:'',rv:'',star:'5',off:'',offTo:'',why:'센터 휴무'};
+function toolsCard(){return `<div class="card"><div class="nm">🧰 운영 도구</div><div class="grid g2" style="margin-top:8px"><button class="btn o" data-act="toolO" data-k="bad">📝 홍보 문구 점검</button><button class="btn o" data-act="toolO" data-k="rv">⭐ 리뷰 답글</button><button class="btn o" data-act="toolO" data-k="off">📢 휴무·공지 문구</button><button class="btn o" data-act="toolO" data-k="price">💬 가격 문의 답장</button><button class="btn o" data-act="toolO" data-k="mon">📋 이번 달 정리 복사</button></div></div>`}
+function toolHtml(){const k=TOOL.k;
+  if(k==='bad')return `<div class="note">블로그·인스타·플레이스·당근에 올릴 글을 붙여 넣으면 과장으로 보일 수 있는 표현을 찾아요.</div><textarea id="tTxt" rows="8" placeholder="여기에 글 붙여 넣기">${h(TOOL.txt)}</textarea><button class="btn w" style="margin-top:8px" data-act="toolBad">점검하기</button>${TOOL.txt?(badCheck(TOOL.txt).length?badWarn(TOOL.txt):'<div class="bx g" style="margin-top:8px">✅ 걸리는 표현이 없어요.</div>'):''}<div class="note">의료광고 관련 규정상 운동 센터는 ‘치료·완치’ 같은 의료 효과 표현을 피하는 게 안전해요. 최종 판단은 글 전체 맥락으로 해 주세요.</div>`;
+  if(k==='rv'){const s=+TOOL.star;MSG=[['리뷰 답글',rvReply(TOOL.rv,s)]];return `<div class="note">받은 리뷰를 붙여 넣고 별점을 고르면 답글 초안이 나와요.</div><textarea id="tRv" rows="4" placeholder="리뷰 내용 (선택)">${h(TOOL.rv)}</textarea><div class="chips" style="margin-top:6px">${[5,4,3,2,1].map(v=>`<button class="chip ${s===v?'on':''}" data-act="toolStar" data-v="${v}">★${v}</button>`).join('')}</div><div class="card" style="margin-top:8px"><div class="row"><div class="nm grow" style="font-size:14px">답글 초안</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg" style="white-space:pre-wrap">${h(MSG[0][1])}</pre></div><div class="note">회원 이름·운동 내용 등 개인 정보는 답글에 쓰지 마세요.</div>`}
+  if(k==='off'){MSG=[['공지',offMsg()]];const act=D.members.filter(m=>!isLost(m)&&!isHold(m)&&(lastD(m)??99)<=30);return `<div class="grid g2"><div><label>시작</label><input type="date" id="tOff" value="${TOOL.off||today()}"></div><div><label>끝 (하루면 비워 두기)</label><input type="date" id="tOffTo" value="${TOOL.offTo}"></div></div><div class="chips" style="margin-top:6px">${['센터 휴무','명절 휴무','설비 점검','시간 변경'].map(w=>`<button class="chip ${TOOL.why===w?'on':''}" data-act="toolWhy" data-v="${w}">${w}</button>`).join('')}</div><button class="btn o w" style="margin-top:6px" data-act="toolOff">문구 만들기</button><div class="card" style="margin-top:8px"><div class="row"><div class="nm grow" style="font-size:14px">공지 문구</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><div class="note">보낼 회원 (최근 30일 수업 · 홀딩 제외) ${act.length}명: ${act.map(m=>h(m.name)).join(', ')}</div>`}
+  if(k==='price'){MSG=[['가격 문의 답장',priceReply()]];return `<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">가격 문의 답장</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><div class="note">가격을 숨기지 않고 바로 알려 주되, 체험·상담으로 이어지게 하는 문구예요. 설정의 ‘가격 안내 문구’가 들어가요.</div>`}
+  if(k==='mon'){MSG=[['이번 달 정리',monText()]];return `<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">이번 달 센터 정리</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><div class="note">메모 앱·카톡 나에게 보내기에 붙여 넣어 달마다 기록해 두세요.</div>`}
+  return ''}
+function rvReply(t,s){const kw=/통증|허리|어깨|무릎|자세|교정/.test(t)?'몸 상태에 맞춰 차근차근':/다이어트|체중|살/.test(t)?'목표까지 꾸준히':'즐겁게 오래';return s>=4?`소중한 후기 정말 감사합니다 😊\n${kw} 운동하실 수 있도록 앞으로도 매 수업 꼼꼼히 챙기겠습니다.\n다음 수업에서 또 뵐게요! — ${CENTER} PT&헬스 서산점`:`솔직한 후기 남겨 주셔서 감사합니다.\n불편을 드린 점 죄송합니다. 말씀해 주신 부분은 바로 확인해서 개선하겠습니다.\n괜찮으시다면 센터로 편하게 연락 주세요. 직접 듣고 더 잘 맞춰 드리고 싶습니다. — ${CENTER} PT&헬스 서산점`}
+function offMsg(){const a=TOOL.off||today(),b=TOOL.offTo,dw=d=>'일월화수목금토'[new Date(d).getDay()],r=b&&b!==a?`${md(a)}(${dw(a)}) ~ ${md(b)}(${dw(b)})`:`${md(a)}(${dw(a)})`;return TOOL.why==='시간 변경'?`[${CENTER} 안내]\n${r} 운영 시간이 변경돼요.\n(변경 시간: )\n예약하신 수업은 개별로 다시 연락드릴게요. 감사합니다 🙂`:`[${CENTER} 안내]\n📅 ${r} · ${TOOL.why}${TOOL.why==='설비 점검'?'로 센터를 쉬어요':'로 쉬어요'}.\n이 기간 예약하신 분들은 일정 다시 잡아 드릴게요. 쉬는 동안 홈 과제 가볍게 해 주세요 🙂\n늘 감사합니다!`}
+function priceReply(){const p=((D.cfg||{}).priceText||'').trim();return `안녕하세요, ${CENTER} PT&헬스 서산점입니다 😊 가격 문의 감사해요!\n${p||'(설정 → 가격 안내 문구를 넣으면 여기에 들어가요)'}\n\n처음 오시면 자세·움직임 체크와 체험 수업으로 지금 몸 상태부터 확인해요. 그다음에 횟수·주기를 맞춰 추천해 드려서 불필요한 등록은 권하지 않아요.\n편하신 요일·시간 알려 주시면 체험 일정 잡아 드릴게요!`}
+function monText(){const k=today().slice(0,7),strip=x=>String(x).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();const tmp=document.createElement('div');tmp.innerHTML=monthCard();return `[${CENTER} ${+k.slice(5)}월 정리 · ${today()} 기준]\n`+[...tmp.querySelectorAll('.kv')].map(e=>{const k=e.querySelector('span'),v=e.querySelector('b');return '• '+strip(k?k.textContent:'')+': '+strip(v?v.textContent:e.textContent)}).filter((v,i,a)=>a.indexOf(v)===i).slice(0,40).join('\n')}
+Object.assign(PRO_ACT,{
+  toolO(b){TOOL.k=b.dataset.k;openM({bad:'📝 홍보 문구 점검',rv:'⭐ 리뷰 답글',off:'📢 휴무·공지 문구',price:'💬 가격 문의 답장',mon:'📋 이번 달 정리'}[TOOL.k],toolHtml)},
+  toolBad(){TOOL.txt=($('#tTxt')||{}).value||'';$('#mb').innerHTML=toolHtml()},
+  toolStar(b){TOOL.rv=($('#tRv')||{}).value||TOOL.rv;TOOL.star=b.dataset.v;$('#mb').innerHTML=toolHtml()},
+  toolWhy(b){TOOL.off=($('#tOff')||{}).value||TOOL.off;TOOL.offTo=($('#tOffTo')||{}).value||'';TOOL.why=b.dataset.v;$('#mb').innerHTML=toolHtml()},
+  toolOff(){TOOL.off=($('#tOff')||{}).value||'';TOOL.offTo=($('#tOffTo')||{}).value||'';$('#mb').innerHTML=toolHtml()}});
+// 초안 창에 자동 표현 점검
+(()=>{for(const k of ['placeOpen','carrotOpen','blogOpen']){const f=PRO_ACT[k];PRO_ACT[k]=function(b){const r=f.apply(this,arguments),mb=$('#mb'),pre=mb&&mb.querySelector('pre.msg');if(pre)pre.insertAdjacentHTML('afterend',badWarn(pre.textContent));return r}}})();
+
+// ⏰ 시간대별 수업 (앱에서 시작한 수업 기준)
+function hourKv(k){const S=D.sessions.filter(s=>s.src!=='sheet'&&s.ct&&s.date.slice(0,7)===k);if(S.length<5)return '';const c={};S.forEach(s=>{const hh=new Date(s.ct).getHours(),b=hh<12?'오전':hh<17?'오후':'저녁';c[b]=(c[b]||0)+1});return kv('⏰ 시간대',['오전','오후','저녁'].filter(x=>c[x]).map(x=>x+' '+c[x]).join(' · '))}
+
+// 🎯 재등록률 목표 설정 (기본 70%)
+const goalRR=()=>Math.min(100,Math.max(1,num((D.cfg||{}).goalRR)||70));
+
+// 🧪 체험 당일 체크리스트
+const TRC=['건강 문진(PAR-Q)·통증·수술 이력','개인정보·사진 동의','자세·움직임 평가','체험 운동 3~4개 (통증 없는 범위)','결과 설명 + 12주 진행 단계','등록 안내·가격 (부담 주지 않기)','다음 연락일 정하기'];
+function trialChk(id){const l=LEADS().find(x=>x.id===id);if(!l)return;l.tc=l.tc||{};openM('🧪 체험 당일 체크 · '+l.name,()=>`${TRC.map((t,i)=>`<label class="row" style="margin-top:8px;font-size:14px;align-items:flex-start"><input type="checkbox" data-act="trTick" data-id="${l.id}" data-i="${i}" ${l.tc[i]?'checked':''} style="width:22px;height:22px;margin-right:8px"><span class="grow">${h(t)}</span></label>`).join('')}<div class="note">수술 후·만성질환·임신 중이면 의료진 소견을 먼저 확인해 주세요.</div><button class="btn o w" style="margin-top:8px" data-act="leadEdit" data-id="${l.id}">상담 기록 열기</button>`)}
+PRO_ACT.trTick=function(b){const l=LEADS().find(x=>x.id===b.dataset.id);if(!l)return;l.tc=l.tc||{};l.tc[b.dataset.i]=!!b.checked;save()};
+(()=>{const f=PRO_ACT.alGrp;PRO_ACT.alGrp=function(e){const k=e&&e.dataset&&e.dataset.k||'';if(k.startsWith('ltr:'))return trialChk(k.slice(4));return f.apply(this,arguments)}})();
