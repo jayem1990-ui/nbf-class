@@ -198,3 +198,12 @@ function todoBox(L){L=L.filter(x=>x[1]);if(!L.length)return '';const cnt=x=>{con
   const tot=L.reduce((t,x)=>t+cnt(x),0),open=!!D.ui.tdOpen;
   return `<div class="card" data-act="tdTog" style="cursor:pointer"><div class="row"><div class="nm grow">📌 오늘 챙길 것 <span class="sub">${tot}건</span></div><span class="sub">${open?'접기 ▲':'펼치기 ▼'}</span></div><div class="chips" style="margin-top:6px">${L.map(x=>`<span class="chip">${x[0]} ${cnt(x)}</span>`).join('')}</div></div>${open?L.map(x=>x[1]).join(''):''}`}
 PRO_ACT.tdTog=function(){D.ui.tdOpen=!D.ui.tdOpen;render()};
+// 기록로그 내려받기 (시트 '기록로그'와 같은 열 순서 · 엑셀에서 바로 열림)
+function logRows(m){const ss=sessAsc(m.id),out=[];let seq=0;const L=logOf(m.id);
+  L.forEach(r=>{seq++;const n=r.si+1,v=vol(r.i),pd=painD(r.s);out.push([m.name,seq,Math.ceil(n/6),(n-1)%6+1,r.i.p||'',r.i.n,r.i.kg,r.i.reps,r.i.set,v==null?'':Math.round(v*10)/10,r.s.date,r.i.rir,pd==null?'':pd,r.rec||'',r.i.memo||''])});return out}
+function csvDown(name,ms){const hd=['회원','seq','주차','회차','부위','운동종목','KG','REPS','SET','볼륨','운동일','RIR','통증 변화','다음 추천','메모'],rows=[hd].concat(...ms.map(logRows));
+  if(rows.length<2){toast('내려받을 본운동 기록이 없어요.');return}
+  const q=x=>{const s=String(x==null?'':x);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s},txt='\uFEFF'+rows.map(r=>r.map(q).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'}));a.download=`기록로그_${name}_${today()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast(`${rows.length-1}줄을 내려받았어요.`)}
+PRO_ACT.csvOne=function(b){const m=mem(b.dataset.id);if(m)csvDown(m.name,[m])};
+PRO_ACT.csvAll=function(){csvDown('전체회원',D.members)};
