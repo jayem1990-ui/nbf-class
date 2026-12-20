@@ -17,7 +17,7 @@ function reregCard(){const L=reregList(),no=D.members.filter(m=>remain(m)==null&
 // 월간 숫자
 function monthCard(){const k=curMon(),cur=k===today().slice(0,7),S=D.sessions.filter(s=>s.date.slice(0,7)===k);
   const first={};D.members.forEach(m=>{const a=sessAsc(m.id);if(a.length)first[m.id]=a[0].date});
-  const act=uniq(S.map(s=>s.mid)).filter(id=>mem(id)).length,nw=D.members.filter(m=>{const c=cm(m);if(c&&c.passes.length)return c.passes.map(p=>p.date).sort()[0].slice(0,7)===k;return (m.created||first[m.id]||'').slice(0,7)===k}).length;
+  const act=uniq(S.map(s=>s.mid)).filter(id=>mem(id)).length,nw=D.members.filter(m=>{const c=cm(m);if(c&&c.passes.length)return c.passes.map(p=>p.date).sort()[0].slice(0,7)===k;return ([m.created,first[m.id]].filter(Boolean).sort()[0]||'').slice(0,7)===k}).length;
   const ren=[].concat(...D.members.map(m=>{const c=cm(m);if(c){const ps=c.passes.slice().sort((a,b)=>a.date.localeCompare(b.date));return ps.slice(1).filter(p=>p.date.slice(0,7)===k)}return (m.renew||[]).filter(x=>(x.date||'').slice(0,7)===k)})).length;
   const pend=D.members.filter(m=>remain(m)!=null&&remain(m)<=0).length,wait=D.members.filter(m=>{const r=remain(m);return r!=null&&r>0&&r<=8}).length;
   const pre=avg(S.map(s=>num(s.pre)).filter(x=>x!=null)),post=avg(S.map(s=>num(s.post)).filter(x=>x!=null)),vols=S.reduce((t,s)=>t+sessVol(s),0);

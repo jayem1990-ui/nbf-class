@@ -12,7 +12,7 @@ function revAlert(m,o){const ss=sessAsc(m.id);if(ss.length<4)return;
   const ds=((m.reval&&m.reval.cols)||[]).map(c=>c.date).filter(Boolean).sort(),base=ds.length?ds[ds.length-1]:ss[0].date,w=Math.floor(daysSince(base)/7);
   if(w>=4)o.push(['y',`🔄 ${m.name} · ${ds.length?'마지막 재평가':'첫 수업'} 후 ${w}주 지났어요 → 재평가 할 시점 (재등록 상담 근거)`,m.id])}
 // 수업 정리 이미지 보냄 여부 (최근 3일 안의 마지막 수업)
-function sentAlert(m,o){const l=sessOf(m.id)[0];if(!l||l.sent||daysSince(l.date)>3||!l.items.some(i=>i.sec==='본운동'&&i.n))return;o.push(['y',`📨 ${m.name} · ${md(l.date)} 수업 정리를 아직 안 보냈어요 (회원 메시지 → 이미지로 보내기)`,m.id])}
+function sentAlert(m,o){const l=sessOf(m.id)[0];if(!l||l.sent||l.src==='sheet'||daysSince(l.date)>3||!l.items.some(i=>i.sec==='본운동'&&i.n))return;o.push(['y',`📨 ${m.name} · ${md(l.date)} 수업 정리를 아직 안 보냈어요 (회원 메시지 → 이미지로 보내기)`,m.id])}
 // 4) 백업 알림: 이 기기에서 마지막 백업 파일 받은 날 기준
 const BK='nbfc_lastbk',BF='nbfc_firstseen';
 function bkAlert(o){if(!D.sessions.length)return;let t=+localStorage.getItem(BK)||0;
