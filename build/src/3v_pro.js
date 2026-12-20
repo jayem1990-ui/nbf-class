@@ -97,7 +97,24 @@ function goalBar(){const k=today().slice(0,7),first={};D.members.forEach(m=>{con
   const nw=D.members.filter(m=>{const c=cm(m);if(c&&c.passes.length)return c.passes.map(p=>p.date).sort()[0].slice(0,7)===k;return (m.created||first[m.id]||'').slice(0,7)===k}).length;
   const ren=[].concat(...D.members.map(m=>{const c=cm(m);if(c){const ps=c.passes.slice().sort((a,b)=>a.date.localeCompare(b.date));return ps.slice(1).filter(p=>p.date.slice(0,7)===k)}return (m.renew||[]).filter(x=>(x.date||'').slice(0,7)===k)})).length;
   const n=D.sessions.filter(s=>s.date===today()).length,w=Math.min(100,Math.round(nw/5*100));
-  return `<div class="card"><div class="row"><div class="nm grow">📈 이번 달 · 신규 ${nw}/5명 <span class="sub">${nw>=5?'✅ 달성':'목표까지 '+(5-nw)+'명'}</span></div><span class="sub">재등록 ${ren}건 · 오늘 수업 ${n}회</span></div><div style="height:8px;background:#e6e3dc;border-radius:6px;margin-top:8px"><div style="height:8px;width:${w}%;background:#53707f;border-radius:6px"></div></div></div>`}
+  return `<div class="card"><div class="row"><div class="nm grow">📈 이번 달 · 신규 ${nw}/5명 <span class="sub">${nw>=5?'✅ 달성':'목표까지 '+(5-nw)+'명'}</span></div><span class="sub">재등록 ${ren}건 · 오늘 수업 ${n}회</span></div><button class="btn s o" style="margin-top:8px" data-act="monSum">📋 이번 달 정리 (한 일·놓친 일)</button><div style="height:8px;background:#e6e3dc;border-radius:6px;margin-top:8px"><div style="height:8px;width:${w}%;background:#53707f;border-radius:6px"></div></div></div>`}
 
 // 회원 목록 상태 점
 function stDot(m){const r=remain(m),d=lastD(m);return (r!=null&&r<=0?'🔴':r!=null&&r<=4?'🟠':'')+(d!=null&&d>=14?'🔶':'')+(((r!=null&&r<=4)||(d!=null&&d>=14))?' ':'')}
+
+// 월말 정리: 한 일 · 놓친 일
+let MSM='';
+function monSumHtml(){const k=MSM,S=D.sessions.filter(s=>s.date.slice(0,7)===k),mids=uniq(S.map(s=>s.mid)).filter(id=>mem(id)),
+  noPain=S.filter(s=>s.items.length&&(s.pre===''||s.pre==null||s.post===''||s.post==null)).length,noGood=S.filter(s=>s.items.length&&!s.good).length,noKg=S.filter(s=>s.items.some(i=>i.sec==='본운동'&&i.n&&String(i.kg||'').trim()==='')).length,
+  nohw=S.filter(s=>s.items.length&&!(s.hw||[]).some(x=>x.n)).length,ph=S.reduce((t,s)=>t+(s.ph||[]).length,0);
+  const per=mids.map(id=>[mem(id).name,S.filter(s=>s.mid===id).length]).sort((a,b)=>b[1]-a[1]);
+  const gone=absentList(),slow=slowList(),rv=reviewList(),rr=reregList().filter(x=>x.r<=4);
+  const li=(t,a)=>a.length?`<div class="bx y">${t} ${a.length}명: ${a.slice(0,8).map(x=>h(x.m?x.m.name:x)).join(', ')}${a.length>8?' 외':''}</div>`:'';
+  return `<div class="row" style="margin-bottom:8px"><button class="mini" data-act="msMove" data-d="-1">‹</button><b class="grow" style="text-align:center">${monLab(k)}</b><button class="mini" data-act="msMove" data-d="1">›</button></div>
+  <div class="card"><div class="nm">✅ 이번 달 한 일</div>${kv('수업 횟수',S.length+'회')}${kv('수업한 회원',mids.length+'명')}${kv('남긴 수업 사진',ph+'장')}
+   ${per.length?`<div class="note">${per.slice(0,10).map(x=>h(x[0])+' '+x[1]+'회').join(' · ')}</div>`:''}</div>
+  <div class="card"><div class="nm">⚠ 놓친 기록 (${k.replace('-','.')} 수업 기준)</div>${kv('통증 점수 빠진 수업',noPain+'건')}${kv('KG 안 적은 수업',noKg+'건')}${kv('좋았던 점 안 적은 수업',noGood+'건')}${kv('홈과제 안 낸 수업',nohw+'건')}</div>
+  <div class="card"><div class="nm">📌 챙길 회원 (지금 기준)</div>${li('🔁 남은 4회 이하·소진',rr)||''}${li('🐢 평소보다 뜸함',slow)}${li('😴 2주 이상 미방문',gone)}${li('⭐ 후기 요청 대상',rv)}${(rr.length+slow.length+gone.length+rv.length)?'':'<div class="note">챙길 회원이 없어요 👏</div>'}</div>
+  <div class="note">대략적인 참고 정리예요. 숫자는 앱에 기록한 것만 기준이에요.</div>`}
+PRO_ACT.monSum=function(){MSM=today().slice(0,7);openM('📋 월말 정리',monSumHtml)};
+PRO_ACT.msMove=function(b){MSM=shiftMon(MSM,+b.dataset.d);$('#mb').innerHTML=monSumHtml()};
