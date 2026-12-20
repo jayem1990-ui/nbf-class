@@ -377,6 +377,19 @@ function rrPrepHtml(m){const P=report(m),r=remain(m),ld=lastRev(m),age=ld?Math.r
    row(2,'성과 이미지 보여주기',st(P.n>=4,P.n>=4?'보여줄 기록 충분':'기록 4회 이상부터 보기 좋아요'),`<button class="btn s o" data-act="repImg" data-id="${m.id}">📷 성과 이미지 만들기</button>`,'상담 때 휴대폰으로 보여주거나 카톡으로 미리 보내요.')+
    row(3,'다음 12주 계획 제안',st(true,'통증 단계에 맞춰 자동 제안'),`<button class="btn s o" data-act="planOpen" data-id="${m.id}">🗺 12주 계획 보기</button>`,'\"그다음엔 무엇을 하나요?\"에 대한 답이에요. 재등록 이유가 돼요.')+
    row(4,'안내 메시지 보내기','',`<button class="btn s o" data-act="rrMsg" data-id="${m.id}">💬 재등록 안내 메시지</button>`,'')+
-   row(5,'상담 후 기록','',`<button class="btn s" data-act="rrDone" data-id="${m.id}">✅ 재등록 완료 기록</button>`,'등록 안 하셨으면 회원 요약 메모에 이유를 남겨 두세요. 다음 상담 때 도움이 돼요.')}
+   row(5,'상담 후 기록',isLost(m)?st(false,'재등록 안 함 기록됨 · '+lostWhy(m.lost.slice(-1))):'',`<button class="btn s" data-act="rrDone" data-id="${m.id}">✅ 재등록 완료</button> <button class="btn s o" data-act="lostOpen" data-id="${m.id}">재등록 안 함 · 이유 고르기</button>`,'안 하신 이유를 골라 두면 월간 숫자에 이유별로 쌓여요. 어떤 이유가 많은지 보고 가격·시간표·상담 방식을 고칠 수 있어요.')}
 Object.assign(PRO_ACT,{rrPrep(b){const m=mem(b.dataset.id);if(m)openM('🔁 재등록 상담 준비 · '+m.name,()=>rrPrepHtml(m))},
   goSub(b){closeM();D.ui.tab='mem';D.ui.mview=b.dataset.id;D.ui.msub=b.dataset.v;render();scrollTo(0,0)}});
+
+// 재등록 안 함 + 이유 기록 (가장 최근 재등록보다 나중이면 '안 함' 상태)
+const LOSTW=['가격 부담','시간·일정','효과 체감 부족','이사·이직','건강·의료 사유','다른 운동으로','목표 달성','연락 안 됨','기타'];
+function isLost(m){const l=(m.lost||[]).slice(-1)[0];if(!l)return false;const r=(m.renew||[]).slice(-1)[0];return !r||(l.date||'')>(r.date||'')||((l.date||'')===(r.date||'')&&(l.ct||0)>(r.ct||0))}
+function lostWhy(L){const c={};L.forEach(x=>(x.why||[]).forEach(w=>c[w]=(c[w]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([w,n])=>w+' '+n).join(' · ')}
+let LOT=null;
+Object.assign(PRO_ACT,{lostOpen(b){const m=mem(b.dataset.id);if(!m)return;LOT={id:m.id,why:[],memo:''};openM('재등록 안 함 · '+m.name,()=>`<div class="note">해당하는 이유를 모두 눌러 주세요. 회원에게는 보이지 않아요.</div>
+    <div class="chips" style="margin-top:8px">${LOSTW.map(w=>`<button class="chip ${LOT.why.includes(w)?'on':''}" data-act="lostW" data-v="${w}">${w}</button>`).join('')}</div>
+    <div class="fld" style="margin-top:10px"><label>메모 (선택)</label><textarea id="lostMemo" rows="2" placeholder="예: 3월에 다시 연락 · 주말 수업이면 가능">${h(LOT.memo)}</textarea></div>
+    <button class="btn w" style="margin-top:10px" data-act="lostSave">저장</button>`)},
+  lostW(b){const v=b.dataset.v,a=LOT.why;LOT.memo=($('#lostMemo')||{}).value||LOT.memo;LOT.why=a.includes(v)?a.filter(x=>x!==v):a.concat(v);render()},
+  lostSave(){const m=mem(LOT.id);if(!m)return;if(!LOT.why.length){toast('이유를 하나 이상 골라 주세요');return}const memo=($('#lostMemo')||{}).value||'';
+    m.lost=(m.lost||[]).concat({date:today(),why:LOT.why.slice(),memo,ct:Date.now()});save();closeM();render();toast(m.name+' 회원 재등록 안 함을 기록했어요')}});
