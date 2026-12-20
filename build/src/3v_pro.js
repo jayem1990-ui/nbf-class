@@ -510,3 +510,18 @@ function topKv(S){const c={};S.forEach(s=>c[s.mid]=(c[s.mid]||0)+1);const L=Obje
 function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)return [];const best={};
   a.slice(0,ix).forEach(p=>(p.items||[]).forEach(i=>{const k=kgNum(i);if(i.sec==='본운동'&&i.n&&k!=null&&!(best[i.n]>=k))best[i.n]=k}));
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
+
+// 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
+const NEWS_V='2026-12-20b',NEWS=[
+ ['📝 수업 기록','컨디션·RPE·일상 기록·좋았던 점·불편한 부위를 누르기만 하면 들어가요'],
+ ['📝 수업 기록','📌 다음 수업에 할 것 메모 → 다음 수업·30초 브리핑 맨 위에 떠요'],
+ ['🏠 홈 과제','자주 낸 과제 칩 · [지난 과제 그대로] · 최근 수업 목록에서 바로 ✔△✕'],
+ ['🏅 최고 무게','무게 기록을 넘으면 수업 목록에 🏅 표시 + 좋았던 점 칩'],
+ ['🔔 알림','첫 수업 안부 · 10회 단위 달성 축하 · 다시 연락할 회원 · 등록 횟수 빈 회원'],
+ ['🔁 재등록','[상담 준비] 한 화면 · 재등록 안 함 이유 기록 → 월간 숫자에 집계'],
+ ['👤 회원 요약','유입 경로 · 출석 빈도(최근 4주) · 다음 재평가 회차 · 수업 기록 검색'],
+ ['📊 월간 숫자','유입 경로 · 요일별 수업 · 출석 많은 회원 · 📣 블로그·인스타 주제 추천'],
+ ['📈 성과 리포트','📝 블로그 사례 글 초안(익명) · 📷 인스타 사례 카드 · 불편한 부위 요약'],
+ ['🧮 등록 횟수','‘남은’ 칸에 남은 횟수만 넣으면 누적은 자동 계산']];
+function newsCard(){if((D.ui||{}).news===NEWS_V)return '';return `<details class="card" style="border:2px solid #ffd84d"><summary class="nm">🆕 새로 생긴 기능 ${NEWS.length}가지 <span class="sub">눌러서 보기</span></summary>${NEWS.map(x=>`<div class="sub" style="margin-top:6px"><b>${x[0]}</b> · ${h(x[1])}</div>`).join('')}<button class="btn s o" style="margin-top:10px" data-act="newsOk">다 봤어요 (닫기)</button></details>`}
+PRO_ACT.newsOk=function(){D.ui.news=NEWS_V;save();render()};
