@@ -5,7 +5,7 @@ function briefHtml(m){const ss=sessAsc(m.id),n=ss.length,l=ss[n-1],r=remain(m),t
   if(!l)return `<div class="empty">아직 수업 기록이 없어요. 첫 수업이에요 👋</div>${cardWarn(m)}`;
   const L=logOf(m.id).filter(x=>x.si===n-1),pd=painD(l),rk=rtRank(m)[0],nxt=n+1,hw=(l.hw||[]).filter(x=>x.n);
   const rec=x=>x.rec==='통증'?'<span class="tag r">🟥 통증↑ → 강도 유지·낮춤</span>':x.rec==='증량'?'<span class="tag g">🟩 증량 추천</span>':'';
-  return `${cardWarn(m)}${t.c.length?`<div class="bx r">🚫 주의 대상: ${t.c.map(h).join(' · ')}</div>`:''}
+  return `${cardWarn(m)}${stgOf(m)?`<div class="sub" style="margin-bottom:6px">🪜 ${stgTxt(m)}</div>`:''}${t.c.length?`<div class="bx r">🚫 주의 대상: ${t.c.map(h).join(' · ')}</div>`:''}
   <div class="card"><div class="nm">${h(m.name)} <span class="sub">다음 ${nxt}회차${nxt%10===0?' · 🔔 재평가 차례':''}${r!=null?' · 남은 '+r+'회':''}</span></div>
    ${t.b.length?`<div class="sub">체형 태그: ${t.b.map(h).join(' · ')}</div>`:''}
    ${l.tnx?`<div class="bx g">📌 지난번 메모: ${h(l.tnx)}</div>`:''}<div class="sub" style="margin-top:6px">지난 수업 ${md(l.date)} (${Math.floor(daysSince(l.date))}일 전) · ${h(l.routine||exSum(l))}${l.cond?' · 컨디션 '+h(l.cond):''}</div>
@@ -104,7 +104,7 @@ function goalBar(){const k=today().slice(0,7),first={};D.members.forEach(m=>{con
   const nw=D.members.filter(m=>{const c=cm(m);if(c&&c.passes.length)return c.passes.map(p=>p.date).sort()[0].slice(0,7)===k;return ([m.created,first[m.id]].filter(Boolean).sort()[0]||'').slice(0,7)===k}).length;
   const ren=[].concat(...D.members.map(m=>{const c=cm(m);if(c){const ps=c.passes.slice().sort((a,b)=>a.date.localeCompare(b.date));return ps.slice(1).filter(p=>p.date.slice(0,7)===k)}return (m.renew||[]).filter(x=>(x.date||'').slice(0,7)===k)})).length;
   const n=D.sessions.filter(s=>s.date===today()).length,G5=goalN(),w=Math.min(100,Math.round(nw/G5*100));
-  return `<div class="card"><div class="row"><div class="nm grow">📈 이번 달 · 신규 ${nw}/${G5}명 <span class="sub">${nw>=G5?'✅ 달성':'목표까지 '+(G5-nw)+'명'}</span></div><span class="sub">재등록 ${ren}건 · 오늘 수업 ${n}회</span></div>${(()=>{const L=LEADS().filter(leadOpen);if(!L.length)return nw>=G5?'':'<div class="sub" style="margin-top:4px">진행 중인 상담이 없어요 · 이번 주 📍 플레이스 소식 1개 올려 보세요</div>';const t=L.filter(l=>l.tday&&l.tday>=today()).length;return `<div class="sub" style="margin-top:4px">🆕 진행 중 상담 ${L.length}건${t?` · 체험 예약 ${t}건`:''}${nw<G5?` → 목표까지 ${G5-nw}명`:''}</div>`})()}<div style="height:8px;background:#e6e3dc;border-radius:6px;margin-top:8px"><div style="height:8px;width:${w}%;background:#53707f;border-radius:6px"></div></div><button class="btn s o" style="margin-top:8px" data-act="monSum">📋 이번 달 정리 (한 일·놓친 일)</button></div>`}
+  return `<div class="card"><div class="row"><div class="nm grow">📈 이번 달 · 신규 ${nw}/${G5}명 <span class="sub">${nw>=G5?'✅ 달성':'목표까지 '+(G5-nw)+'명'}</span></div><span class="sub">재등록 ${ren}건 · 오늘 수업 ${n}회</span></div>${(()=>{const L=LEADS().filter(leadOpen);if(!L.length)return nw>=G5?'':'<div class="sub" style="margin-top:4px">진행 중인 상담이 없어요 · 이번 주 📍 플레이스 소식 1개 올려 보세요</div>';const t=L.filter(l=>l.tday&&l.tday>=today()).length;return `<div class="sub" style="margin-top:4px">🆕 진행 중 상담 ${L.length}건${t?` · 체험 예약 ${t}건`:''}${nw<G5?` → 목표까지 ${G5-nw}명`:''}</div>`})()}${rrGoalTxt()}<div style="height:8px;background:#e6e3dc;border-radius:6px;margin-top:8px"><div style="height:8px;width:${w}%;background:#53707f;border-radius:6px"></div></div><button class="btn s o" style="margin-top:8px" data-act="monSum">📋 이번 달 정리 (한 일·놓친 일)</button></div>`}
 
 // 회원 목록 상태 점
 function stDot(m){const r=remain(m),d=isHold(m)?null:lastD(m);return (r!=null&&r<=0?'🔴':r!=null&&r<=4?'🟠':'')+(d!=null&&d>=14?'🔶':'')+(((r!=null&&r<=4)||(d!=null&&d>=14))?' ':'')}
@@ -165,7 +165,7 @@ function planHtml(){const m=mem(PL.mid);if(!m)return '';const cv=drawPlan(m);REP
    <div class="row" style="margin-top:10px"><button class="btn grow" data-act="repShare">이미지 보내기</button><button class="btn o grow" data-act="repSave">이미지 저장</button></div>
    <div class="card" style="margin-top:8px"><div class="row"><div class="nm grow" style="font-size:14px">카톡 문구</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div>
    <div class="note">가격 문구는 설정 탭 ‘가격 안내 문구’에 넣으면 들어가요. 목표는 ⚡브리핑의 🎯 버튼에서 적어요.</div>`}
-PRO_ACT.planOpen=function(b){const m=mem(b.dataset.id);if(!m)return;PL={mid:m.id,st:stageGuess(m),fr:2};openM('🗺 다음 12주 계획 · '+m.name,planHtml)};
+PRO_ACT.planOpen=function(b){const m=mem(b.dataset.id);if(!m)return;PL={mid:m.id,st:stgOf(m)?Math.max(0,STG2.indexOf(stgOf(m).s)):stageGuess(m),fr:2};openM('🗺 다음 12주 계획 · '+m.name,planHtml)};
 PRO_ACT.plSt=function(b){PL.st=+b.dataset.v;$('#mb').innerHTML=planHtml()};
 PRO_ACT.plFr=function(b){PL.fr=+b.dataset.v;$('#mb').innerHTML=planHtml()};
 // 체험수업 결과 한 장 (상담 노트 화면 안)
@@ -512,7 +512,10 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-20j',NEWS=[
+const NEWS_V='2026-12-20k',NEWS=[
+ ['🪜 진행 단계','회원 요약에서 통증 관리→가동성→안정화→근력 강화→목표 운동 중 지금 단계 선택 → 몇 주째인지 표시·오래 머물면 점검 알림 · 12주 계획 시작 단계에 반영'],
+ ['📅 월말 리포트','25일~다음 달 5일 수업 탭에 ‘리포트 보내기’ 체크 카드 (회원별 이미지·보냄 표시)'],
+ ['🔁 재등록률','수업 탭 목표 바에 최근 90일 재등록률 / 목표 70%'],
  ['⏸ 홀딩','회원 요약 → [⏸ 홀딩] 여행·부상으로 쉬는 동안 결석·빈도 알림 끄기 · 끝날 날 복귀 연락 알림·문구'],
  ['🔔 알림 정리','마이너스 회원·재등록 안 함 회원은 ‘등록 횟수 소진’ 알림이 따로 뜨지 않아요'],
  ['🆕 신규 회원 체크','등록 후 2주 동안 회원 요약 위에 상담카드·등록 횟수·유입 경로·첫 수업·첫 주 안부 체크 · 설정에서 월 신규 목표 숫자 변경'],
@@ -666,3 +669,27 @@ Object.assign(PRO_ACT,{
   holdEnd(b){const m=mem(b.dataset.id),x=holdOf(m);if(!x)return;x.end=today();save();render();toast('홀딩을 끝냈어요')},
   holdMsg(b){const m=mem(b.dataset.id),x=holdOf(m);if(!x)return;MSG=[['복귀 연락',holdMsg(m,x)]];openM('💬 복귀 연락 · '+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">복귀 연락</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><button class="btn w" data-act="holdSent" data-id="${m.id}">보냈어요</button>`)},
   holdSent(b){const m=mem(b.dataset.id),x=holdOf(m);if(!x)return;x.sent=today();addCall(m,'안부','복귀 연락');save();closeM();render();toast('기록했어요')}});
+
+// 📅 월말 리포트 보내기: 25일~다음 달 5일, 그 달 2회 이상 수업한 회원에게 월간 변화 리포트 보냈는지 체크
+function monSendKey(){const t=today(),d=+t.slice(8,10);return d>=25?t.slice(0,7):d<=5?shiftMon(t.slice(0,7),-1):''}
+function monSendList(k){return D.members.filter(m=>!isLost(m)).map(m=>({m,n:sessAsc(m.id).filter(s=>s.date.slice(0,7)===k).length})).filter(x=>x.n>=2).sort((a,b)=>b.n-a.n)}
+function monSendCard(){const k=monSendKey();if(!k)return '';const L=monSendList(k);if(!L.length)return '';const sent=x=>(x.m.monSent||[]).includes(k),dn=L.filter(sent).length;
+  return `<details class="card"><summary class="nm">📅 ${+k.slice(5)}월 리포트 보내기 <span class="sub">${dn}/${L.length}명 보냄</span></summary><div class="note">한 달 기록을 이미지로 보내면 회원님이 변화를 직접 확인해요. 재등록 상담 때 가장 좋은 근거가 돼요.</div>${L.map(x=>`<div class="li" style="cursor:default"><div class="grow" data-act="memOpen" data-id="${x.m.id}" style="cursor:pointer"><div class="nm">${sent(x)?'✔ ':''}${h(x.m.name)}</div><div class="sub">${+k.slice(5)}월 ${x.n}회</div></div>${sent(x)?'<span class="sub">보냄</span>':`<button class="mini" data-act="monSendImg" data-id="${x.m.id}" data-k="${k}">📷 이미지</button> <button class="mini" data-act="monSent" data-id="${x.m.id}" data-k="${k}">보냈어요</button>`}</div>`).join('')}</details>`}
+Object.assign(PRO_ACT,{
+  monSendImg(b){const m=mem(b.dataset.id);if(!m)return;G={mid:m.id,sum:false,ph:false,wk:'',mon:b.dataset.k,a:null,b:null};showImg()},
+  monSent(b){const m=mem(b.dataset.id),k=b.dataset.k;if(!m)return;m.monSent=uniq((m.monSent||[]).concat(k));addCall(m,'기타',+k.slice(5)+'월 리포트');save();render();toast(m.name+' 회원 리포트 보냄 ✔')}});
+
+// 🔁 재등록률 (최근 90일): 재등록 ÷ (재등록 + 재등록 안 함 + 횟수 다 쓰고 대기) · 목표 70%
+function rr90(){let ok=0,no=0,wait=0;D.members.forEach(m=>{const c=cm(m);if(c){const ps=c.passes.slice().sort((a,b)=>a.date.localeCompare(b.date));ok+=ps.slice(1).filter(p=>daysSince(p.date)<=90).length;return}
+  ok+=(m.renew||[]).filter(x=>x.date&&daysSince(x.date)<=90).length;if(isLost(m)){const l=m.lost[m.lost.length-1];if(daysSince(l.date)<=90)no++}else{const r=remain(m);if(r===0&&!isHold(m))wait++}});
+  const t=ok+no+wait;return {ok,no,wait,t,p:t?Math.round(ok/t*100):null}}
+function rrGoalTxt(){const r=rr90();if(r.p==null)return '';const goal=70;return `<div class="sub" style="margin-top:4px">🔁 재등록률(최근 90일) <b style="color:${r.p>=goal?'var(--g,#2e7d32)':'var(--r)'}">${r.p}%</b> / 목표 ${goal}% · 재등록 ${r.ok} · 안 함 ${r.no} · 대기 ${r.wait}${r.wait?' → 대기 회원부터 상담':''}</div>`}
+
+// 🪜 단계 관리 (체형교정·통증 회원): 통증 관리 → 가동성 → 안정화 → 근력 강화 → 목표 운동, 몇 주째인지 표시 + 6주 넘으면 점검 알림
+const STG2=STG.map(x=>x[0]),STGW=[4,4,6,0,0];
+function stgOf(m){const a=m&&m.stg;return a&&a.length?a[a.length-1]:null}
+function stgWk(x){return Math.floor(daysSince(x.date)/7)+1}
+function stgTxt(m){const x=stgOf(m);return x?`${STG2.indexOf(x.s)+1}단계 ${x.s} · ${stgWk(x)}주째`:''}
+function stgBox(m){const x=stgOf(m),i=x?STG2.indexOf(x.s):-1;
+  return `<div class="fld" style="margin-top:8px"><label>🪜 진행 단계 ${x?`<span class="sub">${md(x.date)}부터 · ${stgWk(x)}주째</span>`:'<span class="sub">(지금 단계를 골라 두면 몇 주째인지·점검 시점이 떠요)</span>'}</label><div class="chips">${STG2.map((s,j)=>`<button class="chip ${j===i?'on':''}" data-act="stgSet" data-id="${m.id}" data-v="${s}">${j+1}. ${s}</button>`).join('')}</div>${x&&STGW[i]&&stgWk(x)>STGW[i]?`<div class="sub" style="margin-top:4px;color:var(--r)">${STGW[i]}주가 지났어요 → 재평가로 다음 단계로 넘어갈지 점검해 보세요</div>`:''}${(m.stg||[]).length>1?`<div class="sub" style="margin-top:4px">${m.stg.map(y=>md(y.date)+' '+y.s).join(' → ')}</div>`:''}</div>`}
+PRO_ACT.stgSet=function(b){const m=mem(b.dataset.id),v=b.dataset.v;if(!m)return;const x=stgOf(m);if(x&&x.s===v)return;m.stg=(m.stg||[]).concat({s:v,date:today()});save();render();toast(v+' 단계로 기록했어요')};
