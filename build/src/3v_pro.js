@@ -10,6 +10,8 @@ function briefHtml(m){const ss=sessAsc(m.id),n=ss.length,l=ss[n-1],r=remain(m),t
    ${t.b.length?`<div class="sub">체형 태그: ${t.b.map(h).join(' · ')}</div>`:''}
    <div class="sub" style="margin-top:6px">지난 수업 ${md(l.date)} (${Math.floor(daysSince(l.date))}일 전) · ${h(l.routine||'루틴 없음')}${l.cond?' · 컨디션 '+h(l.cond):''}</div>
    ${pd!=null?`<div class="bx ${pd>0?'r':''}">지난 통증 ${l.pre}→${l.post} · ${painText(l)}</div>`:''}
+   ${n>=2?`<div class="sub" style="margin-top:6px">통증 변화 (최근 8회, 수업 후)</div>${spark(ss.slice(-8).map(s=>num(s.post)),'#e24840',10)}`:''}
+   ${m.goalTxt?`<div class="bx g">🎯 목표: ${h(m.goalTxt)}</div>`:''}
    ${l.note?`<div class="note">📝 ${h(l.note)}</div>`:''}${l.good?`<div class="note">😊 ${h(l.good)}</div>`:''}</div>
   <div class="card"><div class="nm">지난 본운동 · 오늘 참고</div>${L.length?L.map(x=>`<div class="li" style="cursor:default"><div class="grow"><div class="nm">${h(x.i.n.replace(/\+/g,' + '))}</div><div class="sub">${h(x.i.kg||'-')}kg × ${h(x.i.reps||'-')}회 × ${h(x.i.set||'-')}세트${x.i.rir!==''&&x.i.rir!=null?' · RIR '+h(x.i.rir):''}</div>${rec(x)}${x.i.memo?`<div class="sub">📝 ${h(x.i.memo)}</div>`:''}</div></div>`).join(''):'<div class="note">지난 수업에 본운동 기록이 없어요.</div>'}</div>
   ${hw.length?`<div class="card"><div class="nm">🏠 지난 홈 과제</div><div class="sub">${hw.map(x=>h(x.n)).join(' · ')}</div><div class="note">수행: ${h(((sessAsc(m.id)[n-1]||{}).hwd)||'아직 확인 전 (오늘 물어보세요)')}</div></div>`:''}
@@ -67,7 +69,8 @@ const PRO_ACT={
   ckKeep(){closeM();CKD=''},
   backForce(){closeM();CKD='';D.ui.sid='';render();scrollTo(0,0)},
   brief(b){const m=mem(b.dataset.id)||mem(D.ui.mid);if(!m){toast('회원을 선택해 주세요.');return}
-    openM('⚡ 30초 브리핑 · '+m.name,()=>briefHtml(m)+(sessOf(m.id)[0]?`<button class="btn w" style="margin-top:8px" data-act="briefGo" data-id="${m.id}">지난 수업 그대로 시작</button>`:'')+`<button class="btn o w" style="margin-top:8px" data-act="briefNew" data-id="${m.id}">빈 수업으로 시작 (루틴은 수업 화면에서)</button>`)},
+    openM('⚡ 30초 브리핑 · '+m.name,()=>briefHtml(m)+(sessOf(m.id)[0]?`<button class="btn w" style="margin-top:8px" data-act="briefGo" data-id="${m.id}">지난 수업 그대로 시작</button>`:'')+`<button class="btn o w" style="margin-top:8px" data-act="goalSet" data-id="${m.id}">🎯 이 회원 목표 적기·수정</button>`+`<button class="btn o w" style="margin-top:8px" data-act="briefNew" data-id="${m.id}">빈 수업으로 시작 (루틴은 수업 화면에서)</button>`)},
+  goalSet(b){const m=mem(b.dataset.id);if(!m)return;const v=prompt('이 회원의 목표를 짧게 적어 주세요 (예: 3개월 안에 계단 오를 때 무릎 불편 줄이기, -4kg)',m.goalTxt||'');if(v===null)return;m.goalTxt=v.trim();save();closeM();A.brief({dataset:{id:m.id}})},
   briefGo(b){D.ui.mid=b.dataset.id;closeM();D.ui.tab='cls';D.ui.sid='';A.startCopy()},
   briefNew(b){closeM();startSess(b.dataset.id,'')},
   absMsg(b){const m=mem(b.dataset.id);if(!m)return;openM('😴 안부 문구 · '+m.name,()=>{MSG=msgs(m,null).filter(x=>x[0][0]==='⑤');return `<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">${h(MSG[0][0])}</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><div class="note">보내기 전에 한 번 읽어 보세요.</div>`})},
