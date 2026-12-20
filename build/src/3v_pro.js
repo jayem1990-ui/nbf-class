@@ -253,3 +253,11 @@ Object.assign(PRO_ACT,{
     ${L.map(m=>{const n=sessAsc(m.id).length;return `<div class="row" style="margin-top:8px;align-items:center"><div class="grow"><b>${h(m.name)}</b> <span class="sub">진행 ${n}회</span></div><div style="width:96px">${inp(m,'total',{im:'numeric',ph:'예: 24'})}</div></div>`}).join('')}
     <button class="btn w" style="margin-top:14px" data-act="totDone">저장하고 닫기</button>`)},
   totDone(){save();closeM();render();toast('등록 횟수를 저장했어요.')}});
+/* 묶은 알림 → 회원 목록 */
+Object.assign(PRO_ACT,{
+  alGrp(e){const [k,ids]=e.dataset.k.split(':'),L=ids.split(',').map(mem).filter(Boolean),rv=k==='rev';
+    const info=m=>{const a=sessAsc(m.id),r=remain(m),l=a[a.length-1];return `${a.length}회 진행${r!=null?' · 남은 '+r+'회':''}${l?' · 마지막 '+md(l.date):''}`};
+    const S=rv?L.slice().sort((a,b)=>(remain(a)??999)-(remain(b)??999)):L;
+    openM(rv?'🔄 재평가 할 회원':'📋 상담카드가 빈 회원',()=>`<div class="note">${rv?'남은 횟수가 적은 회원부터 보여요. 재등록 상담 전에 재평가를 해 두면 변화를 숫자로 보여줄 수 있어요.':'다음 수업 때 5분만 물어보고 채워 주세요. 주의 부위가 들어가야 루틴 추천에서 위험한 운동이 빠져요.'}</div>
+    ${S.map(m=>`<div class="li" style="cursor:default"><div class="grow"><div class="nm">${h(m.name)}</div><div class="sub">${info(m)}</div></div><button class="btn s o" data-act="alGo" data-id="${m.id}" data-s="${rv?'rev':'card'}">${rv?'재평가 입력':'카드 채우기'}</button></div>`).join('')}`)},
+  alGo(e){closeM();D.ui.tab='mem';D.ui.mview=e.dataset.id;D.ui.msub=e.dataset.s;D.ui.sid='';render();scrollTo(0,0)}});
