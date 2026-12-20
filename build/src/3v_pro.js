@@ -253,14 +253,14 @@ Object.assign(PRO_ACT,{
   hwQ(b){const s=D.sessions.find(x=>x.id===b.dataset.id);if(!s)return;s.hwd=b.dataset.v;save();render();toast('지난 과제 '+b.dataset.v.slice(2)+' 체크했어요')},
   hwCopy(){const s=curS();if(!s)return;const a=sessAsc(s.mid),i=a.findIndex(x=>x.id===s.id),p=i>0?a[i-1]:null;if(!p||!(p.hw||[]).length)return;s.hw=JSON.parse(JSON.stringify(p.hw));if(!s.hwf)s.hwf=p.hwf||'';save();render();toast('지난 과제 '+s.hw.length+'개를 그대로 넣었어요')},
   allS(e){D.ui.allS=e.dataset.id;render()},
-  totOpen(){const L=D.members.slice().sort((a,b)=>(num(a.total)>0)-(num(b.total)>0)||a.name.localeCompare(b.name,'ko'));
-    openM('🧮 등록 횟수 넣기',()=>`<div class="note"><b>둘 중 편한 칸 하나만</b> 넣으면 돼요. ① <b>누적</b>: 지금까지 등록한 총 횟수(재등록 포함) ② <b>남은</b>: 지금 남은 횟수 → 누적은 자동 계산(진행 횟수 + 남은 횟수). 진행 횟수는 앱 기록 기준이에요.</div>
+  totOpen(o){const neg=o&&o.neg,L=D.members.slice().filter(m=>!neg||(remain(m)!=null&&remain(m)<0)).sort((a,b)=>(remain(a)!=null&&remain(a)<0?0:1)-(remain(b)!=null&&remain(b)<0?0:1)||(num(a.total)>0)-(num(b.total)>0)||a.name.localeCompare(b.name,'ko'));
+    openM('🧮 등록 횟수 넣기',()=>`${neg?'<div class="bx r">앱은 ‘지금까지 등록한 횟수 전체(누적)’로 계산해요. 30회권을 넣으면 이전 등록권에서 한 수업까지 빼서 마이너스가 돼요. 아래 <b>‘남은’</b> 칸에 <b>지금 남은 횟수</b>만 넣어 주세요.</div>':''}<div class="note"><b>둘 중 편한 칸 하나만</b> 넣으면 돼요. ① <b>누적</b>: 지금까지 등록한 총 횟수(재등록 포함) ② <b>남은</b>: 지금 남은 횟수 → 누적은 자동 계산(진행 횟수 + 남은 횟수). 진행 횟수는 앱 기록 기준이에요.</div>
     ${L.map(m=>{const n=sessAsc(m.id).length;return `<div class="row" style="margin-top:8px;align-items:center"><div class="grow"><b>${h(m.name)}</b> <span class="sub">진행 ${n}회</span></div><div style="width:78px"><div class="sub" style="font-size:11px">누적</div>${inp(m,'total',{im:'numeric',ph:'24',up:'totR',at:`data-mid="${m.id}" id="tt_${m.id}"`})}</div><div style="width:78px;margin-left:6px"><div class="sub" style="font-size:11px">남은</div><input inputmode="numeric" placeholder="8" data-o="${ref({v:''})}" data-f="v" data-up="remR" data-mid="${m.id}" value="${remain(m)!=null&&remain(m)>=0?remain(m):''}"></div></div><div id="tr_${m.id}" style="text-align:right;font-size:13px">${totRem(m)}</div>`}).join('')}
     <button class="btn w" style="margin-top:14px" data-act="totDone">저장하고 닫기</button>`)},
   totDone(){save();closeM();render();toast('등록 횟수를 저장했어요.')}});
 /* 묶은 알림 → 회원 목록 */
 Object.assign(PRO_ACT,{
-  alGrp(e){if(/^(w1|cel):/.test(e.dataset.k))return celOpen(e.dataset.k);if(e.dataset.k==='date:')return dateFix();if(e.dataset.k==='tot:')return PRO_ACT.totOpen();const [k,ids]=e.dataset.k.split(':'),L=ids.split(',').map(mem).filter(Boolean),rv=k==='rev';
+  alGrp(e){if(/^(w1|cel):/.test(e.dataset.k))return celOpen(e.dataset.k);if(e.dataset.k==='date:')return dateFix();if(e.dataset.k==='tot:')return PRO_ACT.totOpen();if(e.dataset.k==='neg:')return PRO_ACT.totOpen({neg:1});const [k,ids]=e.dataset.k.split(':'),L=ids.split(',').map(mem).filter(Boolean),rv=k==='rev';
     const info=m=>{const a=sessAsc(m.id),r=remain(m),l=a[a.length-1];return `${a.length}회 진행${r!=null?' · 남은 '+r+'회':''}${l?' · 마지막 '+md(l.date):''}`};
     const S=rv?L.slice().sort((a,b)=>(remain(a)??999)-(remain(b)??999)):L;
     openM(rv?'🔄 재평가 할 회원':'📋 상담카드가 빈 회원',()=>`<div class="note">${rv?'남은 횟수가 적은 회원부터 보여요. 재등록 상담 전에 재평가를 해 두면 변화를 숫자로 보여줄 수 있어요.':'다음 수업 때 5분만 물어보고 채워 주세요. 주의 부위가 들어가야 루틴 추천에서 위험한 운동이 빠져요.'}</div>
@@ -374,7 +374,7 @@ function rrPrepHtml(m){const P=report(m),r=remain(m),ld=lastRev(m),age=ld?Math.r
   const nums=[];if(P.n)nums.push(`${P.weeks}주 · ${P.n}회 운동`);if(P.p0!=null&&P.p1!=null)nums.push(`통증 평균 ${fmt(P.p0)} → ${fmt(P.p1)}`);if(P.vp>0)nums.push(`회당 운동량 +${Math.round(P.vp*100)}%`);if(P.hw!=null)nums.push(`홈 과제 ${pct(P.hw)}`);if(P.imp&&P.imp.length)nums.push(`재평가 개선 ${P.imp.length}개`);
   const st=(ok,t)=>`<span class="bdg ${ok?'g':'y'}" style="margin:0 6px 0 0">${ok?'✔':'!'} ${t}</span>`;
   const row=(no,t,stat,btn,tip)=>`<div class="card" style="margin-top:8px"><div class="nm">${no}. ${t}</div><div style="margin-top:4px">${stat}</div>${tip?`<div class="note">${tip}</div>`:''}<div style="margin-top:6px">${btn}</div></div>`;
-  return `<div class="bx">${h(m.name)} 회원 · ${r==null?'등록 횟수 미입력':r<=0?'횟수 소진':'남은 '+r+'회'}<br>${nums.length?h(nums.join(' · ')):'아직 숫자로 보여줄 기록이 적어요'}</div>`+
+  return `<div class="bx">${h(m.name)} 회원 · ${r==null?'등록 횟수 미입력':r<=0?'횟수 소진':'남은 '+r+'회'}${r>0?h(etaTxt(m,r)):''}<br>${nums.length?h(nums.join(' · ')):'아직 숫자로 보여줄 기록이 적어요'}</div>`+
    row(1,'재평가 하기',st(revOk,ld?`최근 재평가 ${md(ld)} (${age}일 전)`:'아직 재평가 기록 없음'),`<button class="btn s o" data-act="goSub" data-id="${m.id}" data-v="rev">재평가 입력하러 가기</button>`,revOk?'':'남은 2~3회 안에 해 두면 상담 때 변화를 숫자로 보여줄 수 있어요.')+
    row(2,'성과 이미지 보여주기',st(P.n>=4,P.n>=4?'보여줄 기록 충분':'기록 4회 이상부터 보기 좋아요'),`<button class="btn s o" data-act="repImg" data-id="${m.id}">📷 성과 이미지 만들기</button>`,'상담 때 휴대폰으로 보여주거나 카톡으로 미리 보내요.')+
    row(3,'다음 12주 계획 제안',st(true,'통증 단계에 맞춰 자동 제안'),`<button class="btn s o" data-act="planOpen" data-id="${m.id}">🗺 12주 계획 보기</button>`,'\"그다음엔 무엇을 하나요?\"에 대한 답이에요. 재등록 이유가 돼요.')+
@@ -512,7 +512,10 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-20d',NEWS=[
+const NEWS_V='2026-12-20e',NEWS=[
+ ['🧮 남은 횟수','마이너스 회원 알림 → ‘남은’ 칸으로 고치기 · 수업 시작할 때 남은 3회 이하·초과 알림 · 수업 화면 위에 남은 횟수'],
+ ['🔁 재등록','[재등록 완료] 후 감사 문구 · 재등록 대상에 마지막 안내일 · 상담 준비에 소진 예상일'],
+ ['📊 월간 숫자','만기 예정(이번 달·다음 달) · 🧭 유입 경로별 회원·평균 수업·재등록 표'],
  ['🔎 운동 탭','최근 90일 많이 한 본운동 TOP 15'],
  ['📝 불편한 부위','지난 수업에 누른 부위가 옆에 보여요'],
  ['📞 연락 기록','회원 요약 → 연락 기록에서 안부·결석 확인·재등록 안내 등을 한 번에 기록 (월간 숫자에 집계)'],
@@ -566,3 +569,11 @@ function exUseCard(){const c={};D.sessions.filter(s=>daysSince(s.date)<=90).forE
   return `<details class="card"><summary class="nm">📊 최근 90일 많이 한 본운동 TOP ${L.length}</summary><div class="tw"><table><tr><th>운동</th><th>수업</th><th>회원</th></tr>${L.map(([n,x])=>`<tr><td>${h(n)}</td><td>${x.n}</td><td>${x.m.size}</td></tr>`).join('')}</table></div><div class="note">자주 쓰는 운동은 블로그·인스타 운동 설명 콘텐츠로 쓰기 좋아요.</div></details>`}
 // 식단 피드백 복사 → 연락 기록 자동
 (()=>{const f=PLUS_ACT.fbCopy,g=PLUS_ACT.nutCopy;PLUS_ACT.fbCopy=function(){const r=f.apply(this,arguments),m=mem(D.ui.mview);if(m)addCall(m,'식단 피드백');return r};if(g)PLUS_ACT.nutCopy=function(){const r=g.apply(this,arguments),m=mem(D.ui.mview);if(m)addCall(m,'식단 피드백');return r}})();
+
+// 수업 시작할 때 남은 횟수 안내 (0 이하면 재등록 확인)
+(()=>{const f=startSess;startSess=function(mid){const r=f.apply(this,arguments),m=mem(mid);if(m){const x=remain(m);if(x!=null){if(x<0)setTimeout(()=>toast(`⚠ ${m.name} 회원 등록 횟수를 넘었어요. 재등록·남은 횟수를 확인해 주세요`),600);else if(x<=3)setTimeout(()=>toast(`${m.name} 회원 남은 ${x}회 — 재등록 안내할 때예요`),600)}}return r}})();
+// 유입 경로별 성과 · 만기 예정
+function srcPerf(){const G={};D.members.forEach(m=>{const k=m.src||'미입력',g=G[k]||(G[k]={n:0,s:0,ren:0,lost:0});g.n++;g.s+=sessAsc(m.id).length;g.ren+=(m.renew||[]).length;if(isLost(m))g.lost++});
+  const L=Object.entries(G).sort((a,b)=>b[1].n-a[1].n);return `<details class="card" style="margin-top:12px"><summary class="nm">🧭 유입 경로별 회원 <span class="sub">전체 ${D.members.length}명</span></summary><div class="tw"><table><tr><th>경로</th><th>회원</th><th>평균 수업</th><th>재등록</th></tr>${L.map(([k,g])=>`<tr><td>${h(k)}</td><td>${g.n}</td><td>${fmt(g.s/g.n,0)}회</td><td>${g.ren}</td></tr>`).join('')}</table></div><div class="note">회원이 많고 평균 수업이 긴 경로가 우리 센터에 맞는 채널이에요. 마케팅 시간·비용을 그쪽에 먼저 쓰세요.</div></details>`}
+function dueKv(){const k=today().slice(0,7),nk=shiftMon(k,1),A=[],B=[];D.members.forEach(m=>{const r=remain(m);if(r==null||r<0||isLost(m))return;if(r===0){A.push(m);return}const e=eta(m,r);if(!e||e.none)return;const mk=e.date.slice(0,7);if(mk===k)A.push(m);else if(mk===nk)B.push(m)});
+  if(!A.length&&!B.length)return '';return kv('만기 예정 (재등록 영업)',`이번 달 ${A.length}명 · 다음 달 ${B.length}명<div class="sub">${h(A.concat(B).slice(0,6).map(m=>m.name).join(', '))}${A.length+B.length>6?' 외':''}</div>`)}
