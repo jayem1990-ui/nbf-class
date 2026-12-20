@@ -16,14 +16,18 @@ await E(async()=>{const D=__app.D;const mkp=(col)=>{const c=document.createEleme
 // 전후 사진
 await E(()=>{const D=__app.D;D.ui.tab='mem';D.ui.mview='a';D.ui.msub='rep';__app.render()});
 await pg.click('[data-act=baOpen][data-id=a]');await pg.waitForTimeout(500);
-ck('전후 사진 창: 선택지 2개·미리보기 2장',await E(()=>document.querySelectorAll('#baB option').length===2&&document.querySelectorAll('#baPrev img').length===2));
-ck('미리보기 사진이 실제로 뜸',await E(()=>[...document.querySelectorAll('#baPrev img')].every(i=>i.src.startsWith('data:'))));
+ck('사진첩 형태: 썸네일 2장·BEFORE/AFTER 칸',await E(()=>document.querySelectorAll('[data-act=baPick]').length===2&&document.querySelectorAll('[data-act=baSlot]').length===2));
+await pg.click('[data-act=baSlot][data-k=a]');await pg.click('[data-act=baPick][data-i="0"]');await pg.waitForTimeout(200);
+ck('칸을 누르고 사진을 누르면 그 칸에 들어감',await E(()=>/AFTER[\s\S]*· A/.test(document.querySelector('#mb').innerText)||document.querySelectorAll('[data-act=baSlot] img').length===2));
+await pg.click('[data-act=baPick][data-i="1"]');await pg.waitForTimeout(200);await pg.click('[data-act=baSlot][data-k=b]');await pg.click('[data-act=baPick][data-i="0"]');await pg.click('[data-act=baSlot][data-k=a]');await pg.click('[data-act=baPick][data-i="1"]');await pg.waitForTimeout(200);
+ck('사진 추가 버튼(사진첩·카메라)',await E(()=>!!document.querySelector('[data-act=phAdd][data-t^="r:"]')));
+ck('썸네일 사진이 실제로 뜸',await E(()=>[...document.querySelectorAll('[data-act=baPick] img')].every(i=>i.src.startsWith('data:'))));
 await pg.click('[data-act=baMake]');await pg.waitForTimeout(600);
 const im=await E(()=>{const i=document.querySelector('#mb img');return i&&{w:i.naturalWidth,h:i.naturalHeight}});ck('전후 사진 이미지 생성',im&&im.w===1080&&im.h>=700,im);await pg.screenshot({path:'s16_ba.png'});
 const [d1]=await Promise.all([pg.waitForEvent('download'),pg.click('[data-act=repSave]')]);ck('파일명',/김철수/.test(d1.suggestedFilename()),d1.suggestedFilename());
 await pg.click('[data-act=mclose]');
 // 동의 아니오 차단
-await E(()=>{__app.A.baOpen({dataset:{id:'n'}})});await pg.waitForTimeout(200);ck('동의 아니오면 차단',!(await E(()=>document.querySelector('#baB'))));
+await E(()=>{__app.A.baOpen({dataset:{id:'n'}})});await pg.waitForTimeout(200);ck('동의 아니오면 차단',!(await E(()=>document.querySelector('[data-act=baPick]'))));
 // 성과 이미지에 전후 사진 포함
 await pg.click('[data-act=repImg][data-id=a]');await pg.waitForTimeout(900);
 let h1=await E(()=>document.querySelector('#mb img').naturalHeight);ck('성과 이미지(요약+사진+오늘 운동표) 생성',h1>1800,h1);
