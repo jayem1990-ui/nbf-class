@@ -505,3 +505,8 @@ function freqTxt(m){const a=sessAsc(m.id);if(a.length<4)return '';const c=(f,t)=
 
 function topKv(S){const c={};S.forEach(s=>c[s.mid]=(c[s.mid]||0)+1);const L=Object.entries(c).filter(([id])=>mem(id)).sort((a,b)=>b[1]-a[1]).slice(0,3);if(L.length<2)return '';
   return kv('출석 많은 회원',L.map(([id,n],i)=>`${['🥇','🥈','🥉'][i]} ${h(mem(id).name)} ${n}회`).join(' ')+'<div class="sub">칭찬 한마디 보내 주면 꾸준함이 이어져요</div>')}
+
+// 최고 무게(PR): 같은 운동의 이전 최고 kg보다 무거우면 표시 (이전 기록이 있을 때만)
+function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)return [];const best={};
+  a.slice(0,ix).forEach(p=>(p.items||[]).forEach(i=>{const k=kgNum(i);if(i.sec==='본운동'&&i.n&&k!=null&&!(best[i.n]>=k))best[i.n]=k}));
+  return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
