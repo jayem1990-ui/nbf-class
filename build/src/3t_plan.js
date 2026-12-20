@@ -12,6 +12,7 @@ function schedRows(date){if(!cHas()||!CC.bk)return [];const R=[];CC.bk.filter(l=
 function schedBadges(m){const o=[],ss=sessAsc(m.id),r=remain(m),l=ss[ss.length-1];
   if(r!=null)o.push(`<span class="tag ${r<=0?'r':r<=4?'y':''}">남은 ${r}회</span>`);
   if(parqN(m)||tg(m).c.length)o.push('<span class="tag r">⚠ 주의</span>');
+  if(stgOf(m))o.push(`<span class="tag">🪜 ${h(stgOf(m).s)}</span>`);
   if((ss.length+1)%10===0)o.push('<span class="tag y">🔔 재평가</span>');
   if(l&&painD(l)>0)o.push('<span class="tag r">통증↑</span>');
   if(l&&l.hwd&&l.hwd[0]==='✕')o.push('<span class="tag y">과제 ✕</span>');

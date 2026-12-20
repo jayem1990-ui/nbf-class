@@ -33,6 +33,7 @@ function alerts(){const o=[];D.members.forEach(m=>{const n=sessAsc(m.id).length,
     if(n&&n%10===0&&!((m.reval&&m.reval.cols||[])[n/10-1]||{}).date)o.push(['y',`🔔 ${m.name} · ${n}회 완료 → 재평가 할 차례`,m.id]);
     if(r!=null&&r<=4&&!isLost(m)&&!(r<0&&!cm(m)))o.push([r<=0?'r':'y',`${m.name} · ${reregText(m)}`,m.id]);
     moreAlerts(m,o)});
+  {const sg=o.filter(x=>x[1].startsWith('🪜 '));if(sg.length>2){sg.forEach(x=>o.splice(o.indexOf(x),1));o.push(['y',`🪜 단계 점검할 회원 ${sg.length}명 · ${sg.slice(0,4).map(x=>(mem(x[2])||{}).name).join(', ')}${sg.length>4?' 외':''} → 회원 탭 ‘단계’ 확인`,sg[0][2]])}}
   {const rv=o.filter(x=>/재평가 할 (차례|시점)/.test(x[1]));if(rv.length>2){const ids=uniq(rv.map(x=>x[2])),nm=ids.map(i=>(mem(i)||{}).name);rv.forEach(x=>o.splice(o.indexOf(x),1));o.push(['y',`🔄 재평가 할 때가 된 회원 ${ids.length}명 · ${nm.slice(0,5).join(', ')}${ids.length>5?' 외 '+(ids.length-5)+'명':''} (눌러서 목록 보기)`,ids[0],'rev:'+ids.join(',')])}}
   if(o.cardEmpty){const L=o.cardEmpty;o.push(['y',`📋 상담카드가 빈 회원 ${L.length}명 · ${L.slice(0,4).map(m=>m.name).join(', ')}${L.length>4?' 외 '+(L.length-4)+'명':''} (눌러서 목록 보기)`,L[0].id,'card:'+L.map(m=>m.id).join(',')])}
   {const L=D.members.filter(m=>!cm(m)&&!isLost(m)&&remain(m)!=null&&remain(m)<0);if(L.length)o.push(['r',`⚠ 남은 횟수가 마이너스인 회원 ${L.length}명 · ${L.slice(0,3).map(m=>m.name).join(', ')}${L.length>3?' 외':''} — 등록권 크기(예: 30회권)로 넣으신 것 같아요 (눌러서 남은 횟수로 고치기)`,'','neg:'])}
