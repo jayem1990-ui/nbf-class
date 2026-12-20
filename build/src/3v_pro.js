@@ -214,7 +214,7 @@ PRO_ACT.csvAll=function(){csvDown('전체회원',D.members)};
 // 주간요약 '부위별 세트 수' (시트와 같은 규칙: 세트 운동은 종목별로 나눠 셈 · 등:밀기 = 등 ÷ (가슴+어깨))
 const PSP=['하체전면','하체후면','가슴','등','어깨','팔·전완','코어·전신','기능','스트레칭','기타'];
 function partSets(m){const ix={};DB().ex.forEach(e=>{if(!ix[e.n])ix[e.n]=e.p});const W=[];
-  sessAsc(m.id).forEach((s,i)=>{const w=Math.floor(i/6),o=W[w]=W[w]||{};s.items.forEach(it=>{if(it.sec!=='본운동'||!it.n)return;const k=num(it.set)||0;if(!k)return;
+  const SA=sessAsc(m.id);SA.forEach((s,i)=>{const w=wkIdx(SA,i),o=W[w]=W[w]||{};s.items.forEach(it=>{if(it.sec!=='본운동'||!it.n)return;const k=num(it.set)||0;if(!k)return;
     const cs=it.n.split('+').map(x=>x.trim()).filter(Boolean),ps=cs.length>1?cs.map(c=>ix[c]):[PSP.includes(it.p)?it.p:ix[it.n]];
     ps.forEach(p=>{p=PSP.includes(p)?p:'기타';o[p]=(o[p]||0)+k})})});return W}
 function partSetsHtml(m){const W=partSets(m);if(!W.length)return '';const tot={};W.forEach(o=>PSP.forEach(p=>{if(o&&o[p])tot[p]=(tot[p]||0)+o[p]}));
@@ -240,7 +240,7 @@ function importSheet(j){const nz=s=>String(s||'').replace(/[\s·,.\/()]/g,''),AL
     j.members[nm].forEach(x=>{const id='sh_'+m.id+'_'+x.no;
       if(D.sessions.some(s=>s.id===id||(s.src!=='sheet'&&s.mid===m.id&&s.date===x.date&&s.items.length))){skip++;return}
       D.sessions.push({id,mid:m.id,date:x.date,ct:Date.parse(x.date)||0,routine:x.routine||'',purpose:x.purpose||'',cond:x.cond||'',rpe:x.rpe||'',pre:x.pre||'',post:x.post||'',note:x.note||'',good:x.good||'',
-        items:(x.items||[]).map(i=>Object.assign({sec:'본운동',p:'',n:'',set:'',kg:'',reps:'',rir:'',t:'',int:'',done:'',memo:''},i)),hw:(x.hw||[]).map(h=>Object.assign({p:'',n:'',set:'',t:'',reps:'',cue:''},h)),hwf:x.hwf||'',hwd:x.hwd||'',ph:[],src:'sheet'});add++})});
+        items:(x.items||[]).map(i=>Object.assign({sec:'본운동',p:'',n:'',set:'',kg:'',reps:'',rir:'',t:'',int:'',done:'',memo:''},i)),hw:(x.hw||[]).map(h=>Object.assign({p:'',n:'',set:'',t:'',reps:'',cue:''},h)),hwf:x.hwf||'',hwd:x.hwd||'',ph:[],src:'sheet',wk:+(x.wk||x.week||x['주차'])||0});add++})});
   migrate();reindex();render();if(typeof save==='function')save();
   alert(`시트 기록을 가져왔어요.\n· 더한 수업 ${add}회\n· 이미 있어서 건너뜀 ${skip}회`+(nw.length?`\n· 앱에 없어서 새로 만든 회원: ${nw.join(', ')}`:''))}
 /* 등록 횟수 한꺼번에 넣기 */
