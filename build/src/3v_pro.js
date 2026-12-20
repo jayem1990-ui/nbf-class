@@ -291,3 +291,7 @@ function edJump(s){const n=k=>s.items.filter(i=>i.sec===k).length,L=[['top','정
   return `<div id="ejump" style="position:sticky;top:0;z-index:5;background:var(--bg,#f4f5f5);padding:6px 0;margin-bottom:6px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px">${L.map(([k,l,c])=>`<button class="chip" style="padding:5px 0;margin:0;width:100%;text-align:center;font-size:13.5px;line-height:1.25;white-space:nowrap" data-act="eJ" data-k="${k}">${l}${c!==''?`<br><span style="font-size:11px;opacity:.7">${c}</span>`:''}</button>`).join('')}</div>`}
 Object.assign(PRO_ACT,{eJ(e){const k=e.dataset.k;if(k==='top'){scrollTo(0,0);return}const el=document.getElementById('es_'+k),b=$('#ejump');
   if(!el){toast(k==='쿨다운'||k==='웜업'?`${k} 운동이 없어요. 아래 + 추가로 넣을 수 있어요.`:'해당 칸이 없어요.');return}scrollBy(0,el.getBoundingClientRect().top-(b?b.offsetHeight:0)-6)}});
+/* 웜업·쿨다운·홈과제도 한 번 터치 입력 */
+const qkL=(it,f,arr,lab,show)=>{const cur=String(it[f]==null?'':it[f]),L=arr.map(String),all=cur&&!L.includes(cur)?L.concat(cur):L;show=show||(x=>x);
+  return `<div class="row qk"><span class="sub">${lab}</span><div class="chips">${all.map(x=>`<button class="chip ${cur===x?'on':''}" data-act="pick" data-o="${ref(it)}" data-f="${f}" data-v="${h(x)}">${h(show(x))}</button>`).join('')}</div></div>`};
+const qkSub=(it,int)=>qkL(it,'set',[1,2,3,4,5],'SET')+qkL(it,'t',['30s','45s','60s','90s','120s'],'시간',x=>/^\d+s$/.test(x)?x.replace('s','초'):x)+qkL(it,'reps',[5,8,10,12,15,20],'횟수')+(int?qkL(it,'int',['약','중','강'],'강도'):'');
