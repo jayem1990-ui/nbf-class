@@ -265,7 +265,8 @@ function spark(vals,color,max){const v=vals.map((x,i)=>[i,x]).filter(p=>p[1]!=nu
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" points="${v.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>${v.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3" fill="${color}"/>`).join('')}<text x="8" y="12" font-size="11" fill="#6b767b">${fmt(v[0][1])}</text><text x="${W-8}" y="12" font-size="11" fill="#6b767b" text-anchor="end">${fmt(v[v.length-1][1])}</text></svg>`}
 
 /* ---------- 수업 ---------- */
-const hwRate=mid=>{const a=sessAsc(mid).map(s=>s.hwd).filter(Boolean);if(!a.length)return null;return a.reduce((t,x)=>t+(x[0]==='✔'?1:x[0]==='△'?.5:0),0)/a.length};
+const hwRate=mid=>{const a=sessAsc(mid).map(s=>s.hwd).filter(Boolean);if(a.length<3)return null; // 기록 3회 미만이면 수행률을 내지 않음(1회 '안함'이 0%로 보이는 오해 방지)
+ return a.reduce((t,x)=>t+(x[0]==='✔'?1:x[0]==='△'?.5:0),0)/a.length};
 const remain=m=>{const c=cm(m);if(c)return c.rem;return num(m.total)==null||m.total===''?null:num(m.total)-sessAsc(m.id).length};
 function reregText(m){const r=remain(m);if(r==null)return '';return r<=0?'🔴 등록 횟수 소진 → 오늘 재등록 상담 · 성과 리포트로 변화 공유':r<=4?`🟠 남은 ${r}회 → 이번 주 재등록 상담 (재평가 비교·성과 리포트 보여주기)`:r<=8?`🟡 남은 ${r}회 (약 4주 전) → 재평가 진행하고 변화 공유 준비`:`🟢 남은 ${r}회 → 진행 중`}
 function queue(){const c={};D.sessions.forEach(s=>s.items.forEach(i=>{if(i.p==='기타(직접입력)'&&i.n&&!EXN[i.n])c[i.n]=(c[i.n]||0)+1}));return Object.keys(c).map(n=>({n,c:c[n]}))}
@@ -470,7 +471,7 @@ function rvForm(m,ci){const r=rv(m);if(ci<0)return `<div class="note">초기 체
 const wkIdx=(ss,i)=>ss.every(s=>+s.wk>0)?+ss[i].wk-1:Math.floor(i/6);
 function weekly(m){const ss=sessAsc(m.id),W=[];ss.forEach((s,i)=>{const w=wkIdx(ss,i);(W[w]=W[w]||[]).push(s)});
   return W.map((a,w)=>a&&{a,w}).filter(Boolean).map(({a,w})=>{const A=f=>avg(a.map(f).filter(x=>x!=null)),v=a.reduce((t,s)=>t+sessVol(s),0),hw=a.map(s=>s.hwd).filter(Boolean);
-    return {w:w+1,n:a.length,vol:v,avgv:v/a.length,rpe:A(s=>RPEMID[s.rpe]||null),rir:A(sessRir),pre:A(s=>num(s.pre)),post:A(s=>num(s.post)),bad:a.filter(s=>s.cond==='불편함'||s.cond==='힘듬').length,hw:hw.length?hw.reduce((t,x)=>t+(x[0]==='✔'?1:x[0]==='△'?.5:0),0)/hw.length:null}})}
+    return {w:w+1,n:a.length,vol:v,avgv:v/a.length,rpe:A(s=>RPEMID[s.rpe]||null),rir:A(sessRir),pre:A(s=>num(s.pre)),post:A(s=>num(s.post)),bad:a.filter(s=>s.cond==='불편함'||s.cond==='힘듬').length,hw:hw.length>=2?hw.reduce((t,x)=>t+(x[0]==='✔'?1:x[0]==='△'?.5:0),0)/hw.length:null}})}
 function vLog(m){const ss=sessAsc(m.id),n=ss.length;if(!n)return '<div class="empty">수업 기록이 쌓이면 주간요약과 운동별 기록이 나와요.</div>';
   const W=weekly(m),g=exStats(m,false),names=Object.keys(g).sort((a,b)=>g[b].length-g[a].length),pa=avg(ss.map(s=>num(s.pre)).filter(x=>x!=null)),po=avg(ss.map(s=>num(s.post)).filter(x=>x!=null));
   const cur=g[D.ui.lex]?D.ui.lex:names[0],recs=cur?g[cur]:[];
@@ -541,9 +542,10 @@ const MON_ACT={monGoal(){const m=mem(G&&G.mid);if(!m||!G.mon)return;m.monGoal=m.
 function drawWeeks(c,y,m){const Wk=weekly(m),L=Wk.slice(-5),mx=Math.max(1,...L.map(w=>w.avgv));
   c.fillStyle='#222';c.font='bold 40px sans-serif';c.fillText('주차별 변화',70,y);y+=30;
   if(!L.length){c.fillStyle='#666';c.font='32px sans-serif';return wrapTxt(c,'수업 기록이 쌓이면 주차별 변화가 나와요.',70,y+50,940,48)+20}
-  if(L.length>=2){const a=L[0].avgv,b=L[L.length-1].avgv;if(a>0){const p=Math.round((b/a-1)*100);c.fillStyle='#fff8d6';c.fillRect(60,y+10,960,96);c.fillStyle='#ffd84d';c.fillRect(60,y+10,8,96);c.fillStyle='#222';c.font='bold 32px sans-serif';
-    wrapTxt(c,`${L[0].w}주차 → ${L[L.length-1].w}주차 회당 운동량 ${p>=0?'+':''}${p}%`,90,y+70,900,40);y+=116}}
-  L.forEach((w,i)=>{const pv=i?L[i-1]:Wk[Wk.indexOf(w)-1],pc=pv&&pv.avgv?Math.round((w.avgv/pv.avgv-1)*100):null,d=w.pre!=null&&w.post!=null?[w.pre,w.post]:null;
+  const F=L.filter(w=>w.n>=3); // 수업 3회 미만(진행 중) 주차는 첫·끝 비교에서 뺌
+  if(F.length>=2){const a=F[0].avgv,b=F[F.length-1].avgv;if(a>0){const p=Math.round((b/a-1)*100);c.fillStyle='#fff8d6';c.fillRect(60,y+10,960,96);c.fillStyle='#ffd84d';c.fillRect(60,y+10,8,96);c.fillStyle='#222';c.font='bold 32px sans-serif';
+    wrapTxt(c,`${F[0].w}주차 → ${F[F.length-1].w}주차 회당 운동량 ${p>=0?'+':''}${p}%`,90,y+70,900,40);y+=116}}
+  L.forEach((w,i)=>{const pv=i?L[i-1]:Wk[Wk.indexOf(w)-1],pc=pv&&pv.avgv&&w.n>=3?Math.round((w.avgv/pv.avgv-1)*100):null,d=w.pre!=null&&w.post!=null?[w.pre,w.post]:null;
     c.fillStyle='#fff';c.fillRect(60,y+10,960,150);c.fillStyle='#222';c.font='bold 32px sans-serif';c.fillText(`${w.w}주차`,90,y+56);c.fillStyle='#888';c.font='24px sans-serif';c.fillText(`${w.n}회 운동${w.n<6?' (진행 중)':''}`,200,y+56);
     if(pc!=null){c.textAlign='right';c.fillStyle=pc>=0?'#e24840':'#53707f';c.font='bold 28px sans-serif';c.fillText(`전주 대비(회당) ${pc>=0?'▲':'▼'} ${Math.abs(pc)}%`,990,y+56);c.textAlign='left'}
     c.fillStyle='#eee';c.fillRect(90,y+74,900,26);c.fillStyle=i===L.length-1?'#e24840':'#53707f';c.fillRect(90,y+74,Math.max(6,900*w.avgv/mx),26);
@@ -749,10 +751,11 @@ const monLab=k=>k.replace('-','년 ')+'월';
 function drawMon(c,y,m,k){const S=sessAsc(m.id).filter(s=>s.date.slice(0,7)===k),Pv=sessAsc(m.id).filter(s=>s.date.slice(0,7)===shiftMon(k,-1));
   c.fillStyle='#222';c.font='bold 40px sans-serif';c.fillText('이번 달 기록',70,y);y+=40;
   if(!S.length){c.fillStyle='#666';c.font='32px sans-serif';return wrapTxt(c,'이 달에는 수업 기록이 없어요.',70,y+50,940,48)+20}
-  const pre=avg(S.map(s=>num(s.pre)).filter(x=>x!=null)),post=avg(S.map(s=>num(s.post)).filter(x=>x!=null)),v=S.reduce((t,s)=>t+sessVol(s),0),pv=Pv.reduce((t,s)=>t+sessVol(s),0),hws=S.map(s=>s.hwd).filter(Boolean),hw=hws.length?hws.reduce((t,x)=>t+(x[0]==='✔'?1:x[0]==='△'?.5:0),0)/hws.length:null;
+  const pre=avg(S.map(s=>num(s.pre)).filter(x=>x!=null)),post=avg(S.map(s=>num(s.post)).filter(x=>x!=null)),v=S.reduce((t,s)=>t+sessVol(s),0),pv=Pv.reduce((t,s)=>t+sessVol(s),0),hws=S.map(s=>s.hwd).filter(Boolean),hw=hws.length>=3?hws.reduce((t,x)=>t+(x[0]==='✔'?1:x[0]==='△'?.5:0),0)/hws.length:null;
   const rows=[['수업 출석',`${S.length}회`+(Pv.length?`  (지난달 ${Pv.length}회)`:''),S.length>=Pv.length&&Pv.length>0]];
   if(pre!=null&&post!=null)rows.push(['수업 전 → 후 통증 평균',`${fmt(pre)} → ${fmt(post)}`,post<pre]);
-  if(v)rows.push(['총 운동량(볼륨)',fmt(v,0)+(pv?`  (${v>=pv?'+':''}${Math.round((v/pv-1)*100)}%)`:''),pv>0&&v>pv]);
+  if(v){const sv=S.filter(s=>sessVol(s)>0),pvs=Pv.filter(s=>sessVol(s)>0),a1=sv.length?v/sv.length:0,a0=pvs.length?pv/pvs.length:0; // 달 중간엔 총량 비교가 불리 → 회당 평균으로 비교
+    rows.push(['총 운동량(볼륨)',fmt(v,0),false]);if(a1&&a0&&sv.length>=2&&pvs.length>=2){const p=Math.round((a1/a0-1)*100);rows.push(['회당 운동량 (지난달 대비)',`${fmt(a1,0)}  (${p>=0?'+':''}${p}%)`,p>0])}}
   if(hw!=null)rows.push(['홈 과제 수행률',pct(hw),hw>=.7]);
   try{measTrend(m).forEach(t=>rows.push([t.l,`${fmt(t.a)} → ${fmt(t.b)} ${t.u}`,t.good]))}catch(e){}
   rows.forEach(r=>{c.fillStyle='#fff';c.fillRect(60,y+10,960,100);c.fillStyle='#555';c.font='30px sans-serif';c.fillText(r[0],90,y+72);c.textAlign='right';c.fillStyle=r[2]?'#e24840':'#222';c.font='bold 38px sans-serif';c.fillText(r[1],990,y+74);c.textAlign='left';y+=116});
