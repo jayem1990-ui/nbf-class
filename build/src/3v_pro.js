@@ -5,7 +5,7 @@ function briefHtml(m){const ss=sessAsc(m.id),n=ss.length,l=ss[n-1],r=remain(m),t
   if(!l)return `<div class="empty">아직 수업 기록이 없어요. 첫 수업이에요 👋</div>${cardWarn(m)}`;
   const L=logOf(m.id).filter(x=>x.si===n-1),pd=painD(l),rk=rtRank(m)[0],nxt=n+1,hw=(l.hw||[]).filter(x=>x.n);
   const rec=x=>x.rec==='통증'?'<span class="tag r">🟥 통증↑ → 강도 유지·낮춤</span>':x.rec==='증량'?'<span class="tag g">🟩 증량 추천</span>':'';
-  return `${cardWarn(m)}${bdLeft(m)!=null&&bdLeft(m)<=3?`<div class="bx y">🎂 ${bdLeft(m)===0?'오늘 생일이에요!':bdLeft(m)+'일 뒤 생일이에요'}</div>`:''}${nosOf(m,30).filter(x=>x.t!=='일정 변경').length>=2?`<div class="sub" style="margin-bottom:6px">❌ 최근 30일 취소·노쇼 ${nosOf(m,30).filter(x=>x.t!=='일정 변경').length}번 → 다음 일정 확실히 잡기</div>`:''}${m.wk?`<div class="sub" style="margin-bottom:6px">🎯 목표 주 ${m.wk}회</div>`:''}${stgOf(m)?`<div class="sub" style="margin-bottom:6px">🪜 ${stgTxt(m)}</div>`:''}${t.c.length?`<div class="bx r">🚫 주의 대상: ${t.c.map(h).join(' · ')}</div>`:''}
+  return `${cardWarn(m)}${bdLeft(m)!=null&&bdLeft(m)<=3?`<div class="bx y">🎂 ${bdLeft(m)===0?'오늘 생일이에요!':bdLeft(m)+'일 뒤 생일이에요'}</div>`:''}${nosOf(m,30).filter(x=>x.t!=='일정 변경').length>=2?`<div class="sub" style="margin-bottom:6px">❌ 최근 30일 취소·노쇼 ${nosOf(m,30).filter(x=>x.t!=='일정 변경').length}번 → 다음 일정 확실히 잡기</div>`:''}${m.wk?`<div class="sub" style="margin-bottom:6px">🎯 목표 주 ${m.wk}회</div>`:''}${(()=>{const x=satOf(m);return x&&daysSince(x.date)<=90?`<div class="sub" style="margin-bottom:6px;${x.v<=6?'color:var(--r)':''}">🙂 만족도 ${x.v}점 (${md(x.date)})${x.v<=6?' → 오늘 아쉬운 점 직접 여쭤보기':''}</div>`:''})()}${stgOf(m)?`<div class="sub" style="margin-bottom:6px">🪜 ${stgTxt(m)}</div>`:''}${t.c.length?`<div class="bx r">🚫 주의 대상: ${t.c.map(h).join(' · ')}</div>`:''}
   <div class="card"><div class="nm">${h(m.name)} <span class="sub">다음 ${nxt}회차${nxt%10===0?' · 🔔 재평가 차례':''}${r!=null?' · 남은 '+r+'회':''}</span></div>
    ${t.b.length?`<div class="sub">체형 태그: ${t.b.map(h).join(' · ')}</div>`:''}
    ${l.tnx?`<div class="bx g">📌 지난번 메모: ${h(l.tnx)}</div>`:''}<div class="sub" style="margin-top:6px">지난 수업 ${md(l.date)} (${Math.floor(daysSince(l.date))}일 전) · ${h(l.routine||exSum(l))}${l.cond?' · 컨디션 '+h(l.cond):''}</div>
@@ -28,7 +28,7 @@ function absentCard(){const ids=(typeof riskList==='function'?riskList():[]).map
 function absentCard0(skip){const L=absentList().filter(x=>!(skip||[]).includes(x.m.id));if(!L.length)return '';
   return `<div class="card"><div class="nm">😴 2주 이상 못 온 회원 <span class="sub">${L.length}명</span></div>${L.slice(0,5).map(x=>`<div class="li" style="cursor:default"><div class="grow" data-act="memOpen" data-id="${x.m.id}" style="cursor:pointer"><div class="nm">${h(x.m.name)} <span class="tag y">${x.d}일째</span></div></div><button class="btn s" data-act="absMsg" data-id="${x.m.id}">안부 문구</button><button class="btn s o" data-act="absAsk" data-id="${x.m.id}">연락함</button></div>`).join('')}${L.length>5?`<div class="note">나머지 ${L.length-5}명은 회원 탭 ‘오래 안 온 순’에서 확인</div>`:''}<div class="note">빠진 지 얼마 안 된 회원부터 보여요. [연락함]을 누르면 2주 동안 숨겨요.${absentOld()?` 90일 넘게 안 온 회원 ${absentOld()}명은 여기서 빠져요 — 회원 화면 요약에서 ‘재등록 안 함’으로 정리해 두세요.`:''}</div></div>`}
 // (8) 후기 요청 타이밍
-function reviewList(){return D.members.map(m=>({m,n:sessAsc(m.id).length})).filter(x=>x.n>=10&&!x.m.rvAsk&&(lastD(x.m)||0)<=21&&!consentNoFeedback(x.m)).map(x=>{const P=report(x.m);return Object.assign(x,{up:P.pd!=null&&P.pd<0})}).sort((a,b)=>(b.up-a.up)||(b.n-a.n))}
+function reviewList(){return D.members.map(m=>({m,n:sessAsc(m.id).length})).filter(x=>x.n>=10&&!x.m.rvAsk&&(lastD(x.m)||0)<=21&&!consentNoFeedback(x.m)).map(x=>{const P=report(x.m);return Object.assign(x,{up:P.pd!=null&&P.pd<0})}).sort((a,b)=>((typeof satHi==='function'&&satHi(b.m))-(typeof satHi==='function'&&satHi(a.m)))||(b.up-a.up)||(b.n-a.n))}
 const consentNoFeedback=m=>false;
 function reviewMsg(m){const n=sessAsc(m.id).length,url=((D.cfg||{}).reviewUrl||'').trim(),nm=(m.name?m.name+' ':'')+'회원님, ';
   return ['⑥ 후기 요청 (10회 이상 · 만족 확인 후)',nm+`벌써 ${n}회를 함께했네요 😊 꾸준히 해 주셔서 감사해요. 혹시 수업이 도움이 되셨다면 네이버 플레이스에 솔직한 후기를 남겨 주실 수 있을까요? 느끼신 그대로 편하게 적어 주시면 되고, 부담되시면 안 쓰셔도 전혀 괜찮아요.\n${url||'[후기 링크를 설정 탭에 넣어 두면 여기에 자동으로 들어가요]'}`]}
@@ -122,7 +122,7 @@ function monSumHtml(){const k=MSM,S=D.sessions.filter(s=>s.date.slice(0,7)===k),
   <div class="card"><div class="nm">✅ 이번 달 한 일</div>${kv('수업 횟수',S.length+'회')}${kv('수업한 회원',mids.length+'명')}${kv('남긴 수업 사진',ph+'장')}
    ${per.length?`<div class="note">${per.slice(0,10).map(x=>h(x[0])+' '+x[1]+'회').join(' · ')}</div>`:''}</div>
   <div class="card"><div class="nm">⚠ 놓친 기록 (${k.replace('-','.')} 수업 기준)</div>${kv('통증 점수 빠진 수업',noPain+'건')}${kv('KG 안 적은 수업',noKg+'건')}${kv('좋았던 점 안 적은 수업',noGood+'건')}${kv('홈과제 안 낸 수업',nohw+'건')}</div>
-  <div class="card"><div class="nm">📌 챙길 회원 (지금 기준)</div>${li('🔁 남은 4회 이하·소진',rr)||''}${li('🐢 평소보다 뜸함',slow)}${li('😴 2주 이상 미방문',gone)}${li('⭐ 후기 요청 대상',rv)}${li('❌ 취소·노쇼 2번 이상 (30일)',D.members.filter(m=>nosOf(m,30).filter(x=>x.t!=='일정 변경').length>=2).map(m=>({m})))}${li('🎂 이달 생일',bdList(k).map(m=>({m})))}${li('⏸ 홀딩 중',D.members.filter(isHold).map(m=>({m})))}${li('💤 90일 이상 미방문',sleepList())}${li('🪜 단계 점검 (오래 머묾)',stgLate())}${(()=>{const mk=monSendKey();return mk?li('📅 '+(+mk.slice(5))+'월 리포트 안 보냄',monSendList(mk).filter(x=>!(x.m.monSent||[]).includes(mk))):''})()}${(rr.length+slow.length+gone.length+rv.length)?'':'<div class="note">챙길 회원이 없어요 👏</div>'}</div>
+  <div class="card"><div class="nm">📌 챙길 회원 (지금 기준)</div>${li('🔁 남은 4회 이하·소진',rr)||''}${li('🐢 평소보다 뜸함',slow)}${li('😴 2주 이상 미방문',gone)}${li('⭐ 후기 요청 대상',rv)}${li('❌ 취소·노쇼 2번 이상 (30일)',D.members.filter(m=>nosOf(m,30).filter(x=>x.t!=='일정 변경').length>=2).map(m=>({m})))}${li('📞 30일 넘게 연락 기록 없음',noCallList())}${li('🎂 이달 생일',bdList(k).map(m=>({m})))}${li('⏸ 홀딩 중',D.members.filter(isHold).map(m=>({m})))}${li('💤 90일 이상 미방문',sleepList())}${li('🪜 단계 점검 (오래 머묾)',stgLate())}${(()=>{const mk=monSendKey();return mk?li('📅 '+(+mk.slice(5))+'월 리포트 안 보냄',monSendList(mk).filter(x=>!(x.m.monSent||[]).includes(mk))):''})()}${(rr.length+slow.length+gone.length+rv.length)?'':'<div class="note">챙길 회원이 없어요 👏</div>'}</div>
   <div class="note">대략적인 참고 정리예요. 숫자는 앱에 기록한 것만 기준이에요.</div>`}
 PRO_ACT.monSum=function(){MSM=today().slice(0,7);openM('📋 월말 정리',monSumHtml)};
 PRO_ACT.msMove=function(b){MSM=shiftMon(MSM,+b.dataset.d);$('#mb').innerHTML=monSumHtml()};
@@ -513,7 +513,11 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-20o',NEWS=[
+const NEWS_V='2026-12-20p',NEWS=[
+ ['⏰ 알림 미루기','알림마다 [⏰ 7일] → 7일 동안 숨김 · 아래 ‘미룬 알림 다시 보기’'],
+ ['📌 회원 챙길 것','회원 화면 맨 위에 그 회원 알림만 모아서 보여요'],
+ ['💚 만족도 9~10점','소개 부탁·후기 요청 알림 · 후기 요청 목록 맨 앞 · 만족도 지난 기록 · 브리핑에 표시'],
+ ['📋 월말 정리','30일 넘게 연락 기록이 없는 회원'],
  ['🙂 만족도','회원 요약에서 0~10점 기록 · 8회차·3개월마다 묻기 알림·문구 · 6점 이하면 상담 알림 · 월간 평균'],
  ['👋 신규 안부','첫 수업 2주·한 달째 안부 알림·문구 (한 달엔 기록 이미지 함께)'],
  ['🤔 재등록 고민 중','상담 준비 5번에서 ‘3일·1주·2주 뒤’ 다시 연락 → 그날 알림·후속 문구 · 재등록 목록에 표시'],
@@ -768,7 +772,7 @@ function memMini(m){const o=[],b=bdLeft(m),n=nosOf(m,30).filter(x=>x.t!=='일정
 
 // 🙂 만족도 (0~10 · "주변에 추천할 마음"): 8회차·3개월마다 묻기 알림 · 6 이하면 상담 알림 · 월간 평균
 const satOf=m=>{const a=m.sat||[];return a.length?a[a.length-1]:null};
-function satBox(m){const x=satOf(m);return `<div class="fld" style="margin-top:8px"><label>🙂 만족도 <span class="sub">${x?`마지막 ${md(x.date)} · ${x.v}점`:'(0~10 · 회원님 답을 그대로 눌러요)'}</span></label><div class="chips">${[0,1,2,3,4,5,6,7,8,9,10].map(v=>`<button class="chip" style="min-width:34px;padding:6px 0" data-act="satSet" data-id="${m.id}" data-v="${v}">${v}</button>`).join('')}</div><div style="margin-top:4px"><button class="mini" data-act="satAsk" data-id="${m.id}">💬 만족도 묻는 문구</button></div>${x&&x.v<=6?`<div class="sub" style="margin-top:4px;color:var(--r)">${x.v}점 — 아쉬운 점을 직접 여쭤보고 수업에 반영해 주세요</div>`:''}</div>`}
+function satBox(m){const x=satOf(m);return `<div class="fld" style="margin-top:8px"><label>🙂 만족도 <span class="sub">${x?`마지막 ${md(x.date)} · ${x.v}점`:'(0~10 · 회원님 답을 그대로 눌러요)'}</span></label><div class="chips">${[0,1,2,3,4,5,6,7,8,9,10].map(v=>`<button class="chip" style="min-width:34px;padding:6px 0" data-act="satSet" data-id="${m.id}" data-v="${v}">${v}</button>`).join('')}</div><div style="margin-top:4px"><button class="mini" data-act="satAsk" data-id="${m.id}">💬 만족도 묻는 문구</button></div>${satHist(m)}${x&&x.v<=6?`<div class="sub" style="margin-top:4px;color:var(--r)">${x.v}점 — 아쉬운 점을 직접 여쭤보고 수업에 반영해 주세요</div>`:''}</div>`}
 function satAskMsg(m){const nm=m.name.split(/[,·]/)[0];return `${nm} 회원님, 늘 열심히 해 주셔서 감사해요 😊\n수업을 더 잘 맞춰 드리고 싶어서 짧게 여쭤봐요!\n\n1) 지금 수업을 주변 분께 추천하고 싶은 마음은 0~10점 중 몇 점인가요?\n2) 좋았던 점 한 가지, 아쉬웠던 점 한 가지만 알려 주세요.\n\n솔직하게 말씀해 주시면 바로 반영할게요 🙏`}
 function satDue(m){const n=sessAsc(m.id).length,x=satOf(m);if(isLost(m)||isHold(m)||(lastD(m)??99)>21)return false;if(!x)return n>=8;return daysSince(x.date)>=90&&n>=8}
 Object.assign(PRO_ACT,{
@@ -803,3 +807,29 @@ function allSearch(q){q=(q||'').trim().toLowerCase();if(q.length<2)return '';con
 // 만족도 묻기 알림이 3명 이상이면 1줄로 묶고 목록 창에서 하나씩
 function satGrpOpen(){const L=D.members.filter(m=>satDue(m)&&!(m.satAsk&&daysSince(m.satAsk)<30));openM('🙂 만족도 물어볼 회원 '+L.length+'명',()=>`<div class="note">한 번에 다 보내지 말고 이번 주 수업 오는 회원부터 2~3명씩 물어보세요. 수업 중 직접 물어보고 점수만 눌러도 돼요.</div>${L.map(m=>`<div class="li" style="cursor:default"><div class="grow" data-act="memOpen" data-id="${m.id}" style="cursor:pointer"><div class="nm">${h(m.name)}</div><div class="sub">${sessAsc(m.id).length}회차${satOf(m)?' · 지난 '+satOf(m).v+'점':''}</div></div><button class="mini" data-act="satAsk" data-id="${m.id}">💬 문구</button></div>`).join('')}`)}
 (()=>{const f=PRO_ACT.alGrp;PRO_ACT.alGrp=function(e){const k=e&&e.dataset&&e.dataset.k||'';if(k==='satg:')return satGrpOpen();return f.apply(this,arguments)}})();
+
+// ⏰ 알림 미루기: 알림마다 [⏰ 7일] → 7일 동안 숨김 (동기화되는 fav에 저장) · 미룬 알림 다시 보기
+const SNZ=()=>{D.fav=D.fav||{};return D.fav.__snz=D.fav.__snz||{}};
+const alKey=a=>(a[3]||'')+'|'+(a[2]||'')+'|'+[...String(a[1])].slice(0,2).join('');
+let ALRAW=null;
+{const _al=alerts;alerts=function(){const all=_al.apply(this,arguments),S=SNZ(),t=today();Object.keys(S).forEach(k=>{if(S[k]<t)delete S[k]});ALRAW=all;const f=all.filter(a=>!(S[alKey(a)]>=t));ALRAW.nf=f.length;return f}}
+const snzN=()=>ALRAW?ALRAW.length-ALRAW.nf:0;
+Object.assign(PRO_ACT,{
+  alSnz(b){const a=alerts()[+b.dataset.i];if(!a)return;SNZ()[alKey(a)]=addDays(today(),7);save();render();toast('7일 동안 숨겼어요 (알림 아래 ‘미룬 알림’에서 다시 보기)')},
+  alSnzClr(){D.fav.__snz={};save();render();toast('미룬 알림을 다시 보여요')}});
+
+// 👤 회원 화면 맨 위: 이 회원에게 지금 걸린 알림만 모아 보기
+function memTodo(m){const L=alerts().filter(a=>a[2]===m.id&&a[1].includes(m.name+' ·'));if(!L.length)return '';return `<div class="card" style="border:2px solid #ffd84d;margin-bottom:8px"><div class="nm">📌 ${h(m.name.split(/[,·]/)[0])} 회원 챙길 것 ${L.length}건</div>${L.map(a=>`<div class="bx ${a[0]}" ${a[3]?`data-act="alGrp" data-k="${a[3]}" style="cursor:pointer"`:''}>${h(a[1].replace(m.name+' · ',''))}</div>`).join('')}</div>`}
+
+// 🙂 만족도 9~10점 → 소개 부탁·후기 요청 연결
+const satHi=m=>{const x=satOf(m);return x&&x.v>=9&&daysSince(x.date)<=60};
+function satHiAlert(m,o){if(!satHi(m)||isLost(m))return;const asked=(m.calls||[]).some(c=>c.t==='소개 부탁'&&daysSince(c.date)<=90);if(!asked&&!(m.shAsk&&daysSince(m.shAsk)<60))o.push(['y',`💚 ${m.name} · 만족도 ${satOf(m).v}점 → 소개 부탁·후기 요청하기 좋은 때`,m.id,'sh:'+m.id])}
+function shOpen(id){const m=mem(id);if(!m)return;openM('💚 만족도 높은 회원 · '+m.name,()=>`<div class="note">만족을 직접 확인한 지금이 소개·후기를 부탁드리기 가장 자연스러운 때예요. 둘 중 하나만 골라 부탁하세요.</div><button class="btn w" style="margin-top:8px" data-act="refAskOpen" data-id="${m.id}">🎁 소개 부탁 문구</button><button class="btn o w" style="margin-top:8px" data-act="memOpen" data-id="${m.id}">⭐ 회원 화면에서 후기 요청</button><button class="btn o w" style="margin-top:8px" data-act="shLater" data-id="${m.id}">이번엔 넘기기 (60일 숨김)</button>`)}
+PRO_ACT.shLater=function(b){const m=mem(b.dataset.id);if(!m)return;m.shAsk=today();save();closeM();render()};
+(()=>{const f=PRO_ACT.alGrp;PRO_ACT.alGrp=function(e){const k=e&&e.dataset&&e.dataset.k||'';if(k.startsWith('sh:'))return shOpen(k.slice(3));return f.apply(this,arguments)}})();
+(()=>{const f=PRO_ACT.satSet;PRO_ACT.satSet=function(b){const r=f.apply(this,arguments);if(+b.dataset.v>=9)setTimeout(()=>toast('💚 9~10점! 소개 부탁·후기 요청하기 좋은 때예요 (알림에 떠요)'),900);return r}})();
+const satHist=m=>(m.sat||[]).length>1?`<div class="sub" style="margin-top:4px">지난 기록: ${m.sat.map(x=>md(x.date)+' '+x.v+'점').join(' → ')}</div>`:'';
+
+// 📞 연락 공백: 30일 넘게 기록된 연락이 없는 활성 회원 (월말 정리)
+const lastCall=m=>{const a=m.calls||[];return a.length?a.map(c=>c.date).sort().pop():null};
+function noCallList(){return D.members.filter(m=>!isLost(m)&&!isHold(m)&&(lastD(m)??99)<=21&&sessAsc(m.id).length>=4).filter(m=>{const c=lastCall(m);return !c||daysSince(c)>30}).map(m=>({m}))}
