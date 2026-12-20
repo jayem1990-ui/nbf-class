@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},acceptDownloads:true});const pg=await ctx.newPage();const errs=[];let fails=0;
 pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());
 const ck=(n,v,x)=>{if(!v)fails++;console.log(v?'OK  ':'FAIL',n,x===undefined?'':JSON.stringify(x))};const E=(f,a)=>pg.evaluate(f,a);
-await pg.goto('file:///home/user/nbf-class/index.html');
+await pg.goto('file:///home/user/nbf-class/index.html');await pg.evaluate(()=>{__app.D.ui.tdOpen=true});
 await pg.click('nav [data-t=set]');await pg.setInputFiles('#impf','/tmp/claude-0/s/518675832593/scratchpad/db.json');await pg.waitForTimeout(400);
 await E(()=>{const D=__app.D,td=new Date().toISOString().slice(0,10);D.members.push({id:'a',name:'긴운동회원',goal:'',memo:'',body:[],caut:[],age:'',rhr:'',total:'30',created:'2025-01-01'});
  const it=(sec,n)=>({sec,p:'등',n,set:'3',kg:sec==='본운동'?'30':'',reps:'12',rir:'2',t:'',int:'',done:'',memo:''});

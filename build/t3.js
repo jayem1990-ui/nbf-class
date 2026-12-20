@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:390,height:844}});const errs=[];let fails=0;
 pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});pg.on('dialog',d=>d.accept());
-await pg.goto('file:///home/user/nbf-class/index.html');
+await pg.goto('file:///home/user/nbf-class/index.html');await pg.evaluate(()=>{__app.D.ui.tdOpen=true});
 const ck=(n,v,x)=>{if(!v)fails++;console.log(v?'OK  ':'FAIL',n,x===undefined?'':JSON.stringify(x))};
 const E=f=>pg.evaluate(f);
 ck('공개 파일에 운동DB 없음',await E(()=>__app.DB().ex.length===0)&&/운동DB가 아직 없어요/.test(await pg.innerText('#main')));
@@ -33,7 +33,7 @@ const ed=await pg.innerText('#main');ck('배지·심박',/1회차/.test(ed)&&/PA
 await pg.fill('#main input[data-f=rhr]','60');await pg.dispatchEvent('#main input[data-f=rhr]','change');
 ck('카보넨 구간',/108/.test(await pg.innerText('.zn'))&&/168/.test(await pg.innerText('.zn')),await pg.innerText('.zn'));
 const ix=await E(()=>__app.D.sessions[0].items.findIndex(i=>i.sec==='본운동'));
-const fillMain=async(i,set,kg,reps,rir)=>{await pg.selectOption(`.it:has(#calc${i}) select[data-f=set]`,String(set));await pg.fill(`.it:has(#calc${i}) input[data-f=kg]`,kg);await pg.fill(`.it:has(#calc${i}) input[data-f=reps]`,String(reps));await pg.selectOption(`.it:has(#calc${i}) select[data-f=rir]`,String(rir))};
+const fillMain=async(i,set,kg,reps,rir)=>{{const q=`.it:has(#calc${i}) button[data-f=set][data-v="${set}"]`;if(!/\bon\b/.test(await pg.getAttribute(q,'class')))await pg.click(q)};await pg.fill(`.it:has(#calc${i}) input[data-f=kg]`,kg);await pg.fill(`.it:has(#calc${i}) input[data-f=reps]`,String(reps));{const q=`.it:has(#calc${i}) button[data-f=rir][data-v="${rir}"]`;if(!/\bon\b/.test(await pg.getAttribute(q,'class')))await pg.click(q)}};
 await fillMain(ix,3,'20',15,3);let c=await pg.innerText('#calc'+ix);ck('Volume·1RM(RIR 포함)',/Volume 900/.test(c)&&/1RM\(추정\) 32/.test(c),c);
 await fillMain(ix+1,3,'20/25/30',10,2);c=await pg.innerText('#calc'+(ix+1));ck('KG 나눠 적기 볼륨',/Volume 2,250/.test(c),c);
 ck('Total Volume',/3,150/.test(await pg.innerText('#tot')),await pg.innerText('#tot'));

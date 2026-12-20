@@ -2,7 +2,7 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
 pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());
 const ck=(n,v,x)=>{if(!v)fails++;console.log(v?'OK  ':'FAIL',n,x===undefined?'':JSON.stringify(x))};const E=(f,a)=>pg.evaluate(f,a);
 const day=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
-await pg.goto('file:///home/user/nbf-class/index.html');
+await pg.goto('file:///home/user/nbf-class/index.html');await pg.evaluate(()=>{__app.D.ui.tdOpen=true});
 await pg.click('nav [data-t=set]');await pg.setInputFiles('#impf','/tmp/claude-0/s/518675832593/scratchpad/db.json');await pg.waitForTimeout(400);
 await E(([d])=>{const D=__app.D;const mm=(id,name,x)=>Object.assign({id,name,goal:'다이어트',memo:'',body:[],caut:[],age:'30',rhr:'',total:'20',created:d[90]},x||{});
  D.members.push(mm('n','영양회원',{reval:{cols:[{date:d[30],nrs:'',f:{},meas:{9:'75',10:'28',11:'30',12:'90'}},{date:d[2],nrs:'',f:{},meas:{9:'72',10:'25',11:'31',12:'86'}},{date:'',nrs:'',f:{},meas:{}},{date:'',nrs:'',f:{},meas:{}}],m0:{9:'78',10:'30',11:'29.5',12:'93'},gi:'',gt:'',memo:''}}),mm('r','위험회원'),mm('k','멀쩡회원'),mm('p','임신회원',{age:'30'}));

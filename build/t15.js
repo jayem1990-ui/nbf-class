@@ -2,7 +2,7 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
 pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());
 const ck=(n,v,x)=>{if(!v)fails++;console.log(v?'OK  ':'FAIL',n,x===undefined?'':JSON.stringify(x))};const E=(f,a)=>pg.evaluate(f,a);
 const day=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
-await pg.goto('file:///home/user/nbf-class/index.html');
+await pg.goto('file:///home/user/nbf-class/index.html');await pg.evaluate(()=>{__app.D.ui.tdOpen=true});
 await pg.click('nav [data-t=set]');await pg.setInputFiles('#impf','/tmp/claude-0/s/518675832593/scratchpad/db.json');await pg.waitForTimeout(400);
 await E(([d])=>{const D=__app.D;const mm=(id,name,total)=>({id,name,goal:'',memo:'',body:[],caut:[],age:'',rhr:'',total,created:d[40]});
  D.members.push(mm('d','재평가회원','30'),mm('a','빠른회원','12'),mm('b','느린회원','12'),mm('c','쉬는회원','12'));

@@ -6,7 +6,7 @@ const URL='https://script.google.com/macros/s/CENTERFAKE/exec';
 const center={members:[{id:'c1',name:'김철수',status:'진행중',baseRemain:5,baseDate:'2020-01-01'}],passes:[],lessons:[],
  leads:[{id:'x1',name:'문의A',status:'체험 예약',when:td,next:'',phone:'010-9999-8888',memo:'비밀'},{id:'x2',name:'문의B',status:'체험 완료',when:add(-3),next:''},{id:'x3',name:'문의C',status:'상담 중',next:add(-2),prob:'높음'},{id:'x4',name:'끝난D',status:'등록 완료',next:add(-5)},{id:'x5',name:'먼미래E',status:'상담 중',next:add(9)}]};
 await ctx.route('https://script.google.com/**',async r=>{const body=JSON.parse(r.request().postData()||'{}');r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body.token==='TK'?{ok:true,rev:1,data:center}:{ok:false,error:'auth'})})});
-await pg.goto('file:///home/user/nbf-class/index.html');
+await pg.goto('file:///home/user/nbf-class/index.html');await pg.evaluate(()=>{__app.D.ui.tdOpen=true});
 await pg.click('nav [data-t=set]');await pg.setInputFiles('#impf','/tmp/claude-0/s/518675832593/scratchpad/db.json');await pg.waitForTimeout(400);
 // 사진 2장 + 수업
 await E(async()=>{const D=__app.D;const mkp=(col)=>{const c=document.createElement('canvas');c.width=300;c.height=400;const x=c.getContext('2d');x.fillStyle=col;x.fillRect(0,0,300,400);x.fillStyle='#fff';x.fillRect(100,100,100,200);return c.toDataURL('image/jpeg',.8)};
