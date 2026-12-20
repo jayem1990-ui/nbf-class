@@ -250,7 +250,7 @@ function importSheet(j){const nz=s=>String(s||'').replace(/[\s·,.\/()]/g,''),AL
   alert(`시트 기록을 가져왔어요.\n· 더한 수업 ${add}회\n· 이미 있어서 건너뜀 ${skip}회`+(nw.length?`\n· 앱에 없어서 새로 만든 회원: ${nw.join(', ')}`:''))}
 /* 등록 횟수 한꺼번에 넣기 */
 function totCard(){const n=D.members.filter(m=>!(num(m.total)>0)).length;if(!n)return '';
-  return `<div class="card" style="border:1.5px solid #f0c36d"><div class="nm">🧮 등록 횟수가 빈 회원 ${n}명</div><div class="note">등록 횟수를 넣어야 남은 횟수 · 재등록 알림 · 소진 표시(🔴🟠)가 켜져요.</div><button class="btn w" style="margin-top:8px" data-act="totOpen">한 화면에서 한꺼번에 넣기</button></div>`}
+  return `<div class="li" data-act="totOpen" style="margin:0 0 8px;padding:8px 12px;border-radius:10px;background:#fff7e6"><div class="grow sub">🧮 등록 횟수 빈 회원 <b>${n}명</b> <span style="opacity:.7">(재등록 알림용)</span></div><span class="sub">넣기 ›</span></div>`}
 Object.assign(PRO_ACT,{
   hwCopy(){const s=curS();if(!s)return;const a=sessAsc(s.mid),i=a.findIndex(x=>x.id===s.id),p=i>0?a[i-1]:null;if(!p||!(p.hw||[]).length)return;s.hw=JSON.parse(JSON.stringify(p.hw));if(!s.hwf)s.hwf=p.hwf||'';save();render();toast('지난 과제 '+s.hw.length+'개를 그대로 넣었어요')},
   allS(e){D.ui.allS=e.dataset.id;render()},
