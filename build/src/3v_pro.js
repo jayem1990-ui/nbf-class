@@ -513,7 +513,12 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-22e',NEWS=[
+const NEWS_V='2026-12-22f',NEWS=[
+ ['🧯 수업 화면 안내','수업 전 통증 6점 이상·수업 후 2점 이상 상승 안내 · 오늘 최고 기록 + 축하 문구 · 수업 몇 분째'],
+ ['🪜 다음 단계 기준','진행 단계 아래에 다음 단계로 넘어가는 현장 참고 기준 + 최근 통증 평균'],
+ ['😮‍💨 피로 신호·🩺 의사 소견','RPE 8~10 3회 연속·컨디션 나쁨 2회 연속 알림 · 진단/수술 이력 있는데 소견 칸 빈 회원'],
+ ['🔄 루틴 변화·🏋 추정 1RM','⚡ 브리핑: 같은 루틴 6회 연속 안내 · 주요 운동 추정 1RM(참고)'],
+ ['🙋 요청사항','회원 화면 맨 위 [🙋 요청 기록] → 처리 전이면 맨 위에 표시 · 3일 넘으면 알림'],
  ['💰 결제 기록','회원 화면 아래 💰 결제 기록(예: 132만 24회 카드) · 결제 확인 문구 · 재등록 기록 뒤 금액 입력'],
  ['📊 결제 매출·🎯 매출 목표','월간 숫자에 결제 매출·객단가·회당 단가·지난달 비교 · 설정에 월 매출 목표 → 목표 줄 진행률'],
  ['⏳ 이용 기간','회원별 마지막 날 → 2주 전부터 알림'],
@@ -1398,3 +1403,42 @@ function leadSrcKv(k){const L=LEADS().filter(l=>(l.date||'').slice(0,7)===k);if(
 function oldLeads(){return LEADS().filter(l=>leadOpen(l)&&daysSince(l.date||today())>60)}
 function oldLeadHtml(){const L=oldLeads();return L.length?`<div class="note">상담한 지 60일이 넘은 진행 중 상담이에요. 정리하면 알림·목록에서 빠지고 기록은 남아요.</div>`+L.map(l=>`<div class="li" style="cursor:default"><div class="grow"><div style="font-size:14px">${h(l.name)} <span class="sub">${md(l.date)} · ${h(l.st||'')}</span></div>${l.goal?`<div class="sub">${h(l.goal)}</div>`:''}</div><button class="mini" data-act="leadEnd" data-id="${l.id}">종료</button></div>`).join('')+`<button class="btn o w" data-act="leadEndAll" style="margin-top:8px">모두 종료</button>`:'<div class="empty">정리할 상담이 없어요 👍</div>'}
 Object.assign(PRO_ACT,{leadEnd(b){const l=LEADS().find(x=>x.id===b.dataset.id);if(!l)return;l.st='종료';l.done=today();l.endWhy='장기 미응답';save();render();PRO_ACT.toolO({dataset:{k:'oldl'}})},leadEndAll(){if(!confirm('모두 종료할까요?'))return;oldLeads().forEach(l=>{l.st='종료';l.done=today();l.endWhy='장기 미응답'});save();render();PRO_ACT.toolO({dataset:{k:'oldl'}})}});
+
+// ===== Batch K: 수업 화면·PT 판단 =====
+// 🧯 수업 화면 배너: 수업 전 통증 높음 · 수업 후 통증 크게 오름 · 오늘 최고 기록 · 경과 시간
+function sessBanner(s){const o=[],pre=num(s.pre),post=num(s.post);
+  if(pre!=null&&pre>=6)o.push(`<div class="bx r">🧯 수업 전 통증 ${pre}점 — 오늘은 강도를 낮추고 호흡·가동성·통증 없는 범위 위주로. 평소와 다른 통증(저림·힘 빠짐·밤에 심해짐)이면 진료를 먼저 권해 주세요.</div>`);
+  if(pre!=null&&post!=null&&post-pre>=2)o.push(`<div class="bx y">⚠ 수업 후 통증이 ${post-pre}점 올랐어요 — 원인 동작을 📌 다음 수업 메모에 남기고, 오늘 저녁·내일 상태를 한 번 물어봐 주세요.</div>`);
+  const pr=s.date===today()?prOf(s):[];if(pr.length)o.push(`<div class="bx g">🏅 오늘 최고 기록: ${pr.map(h).join(', ')} <button class="mini" data-act="prMsg" data-id="${s.id}">축하 문구</button></div>`);
+  return o.length?`<div style="margin-bottom:8px">${o.join('')}</div>`:''}
+PRO_ACT.prMsg=function(b){const s=D.sessions.find(x=>x.id===b.dataset.id),m=s&&mem(s.mid);if(!m)return;const t=`${m.name} 회원님, 오늘 ${prOf(s).join(', ')} 최고 기록 세우셨어요 🎉\n자세를 지키면서 올린 기록이라 더 의미가 있어요. 오늘 정말 수고 많으셨어요!\n- ${CENTER} PT&헬스 서산점`;MSG=[['최고 기록',t]];openM('🏅 최고 기록 축하 · '+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">축하 문구</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(t)}</pre></div>`)};
+{const _ve=vEdit;vEdit=function(s){const r=_ve.apply(this,arguments);try{const mn=$('#main'),b=sessBanner(s);if(b&&mn&&mn.firstElementChild)mn.firstElementChild.insertAdjacentHTML('afterend',b);if(s.date===today()&&s.ct){const mi=Math.floor((Date.now()-s.ct)/60000);if(mi>=0&&mi<180){const hs=$('#hsub');if(hs)hs.textContent+=` · ⏱ ${mi}분째`}}}catch(e){}return r}}
+
+// 🪜 다음 단계로 넘어가는 기준 (현장 참고 기준)
+const STGNX=['일상 동작 통증이 3점 이하로 2주 이상 유지 · 수업 후 통증이 오르지 않음','목표 관절 움직임 범위가 늘고 · 그 범위에서 통증 없이 움직임','한 발 서기·플랭크 등 자세 유지 30초 안팎 · 보상 동작(허리 꺾임·무릎 모임) 줄어듦','주요 운동 자세가 안정적이고 · 무게를 올려도 통증 반응이 없음'];
+{const _sb=stgBox;stgBox=function(m){const o=_sb.apply(this,arguments),x=stgOf(m),i=x?STG2.indexOf(x.s):-1;if(i<0||!STGNX[i])return o;const ps=sessAsc(m.id).slice(-4).map(s=>num(s.pre)).filter(v=>v!=null),av=ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:null;
+  return o+`<div class="note" style="margin-top:4px">➡ ‘${STG2[i+1]}’ 단계로 넘어가는 기준(현장 참고): ${STGNX[i]}${av!=null?` · 최근 ${ps.length}회 수업 전 통증 평균 ${fmt(av)}점`:''}</div>`}}
+
+// 😮‍💨 피로 신호: 최근 3회 RPE 8~10 · 컨디션 ‘힘듬/불편함’ 2회 연속
+function tiredAlert(m,o){if(isLost(m))return;const a=sessAsc(m.id).filter(s=>daysSince(s.date)<=21);const r=a.slice(-3);if(r.length===3&&r.every(s=>s.rpe==='8~10'))o.push(['y',`😮‍💨 ${m.name} · 최근 3회 운동 강도(RPE)가 모두 8~10 — 회복·수면 확인, 다음 수업은 강도 조절 고려`,m.id]);
+  const c=a.slice(-2);if(c.length===2&&c.every(s=>s.cond==='힘듬'||s.cond==='불편함'))o.push(['y',`😮‍💨 ${m.name} · 컨디션 ‘${c[1].cond}’이 2회 연속 — 생활(수면·업무·식사) 안부 묻기`,m.id])}
+
+// 🔄 같은 루틴 6회 연속 → 변화 제안 · 🏋 추정 1RM (브리핑)
+function rtSame(m){const a=sessAsc(m.id).slice(-6);return a.length===6&&a[0].routine&&a.every(s=>s.routine===a[0].routine)?a[0].routine:''}
+const e1=i=>{const k=kgNum(i),r=num(i.reps);return k>0&&r>0&&r<=20?k*(1+r/30):null};
+function e1Box(m){const ss=sessAsc(m.id),c={};ss.slice(-8).forEach(s=>s.items.forEach(i=>{if(i.sec==='본운동'&&e1(i))c[i.n]=(c[i.n]||0)+1}));const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);if(!top.length)return '';
+  const best=(n,L)=>Math.max(0,...[].concat(...L.map(s=>s.items.filter(i=>i.n===n).map(i=>e1(i)||0))));const R=top.map(n=>{const now=best(n,ss.slice(-4)),old=best(n,ss.slice(-12,-4));return `${h(n)} ${fmt(Math.round(now))}kg${old?` <span class="sub">(전 ${fmt(Math.round(old))})</span>`:''}`});
+  return `<div class="note" style="margin-top:6px">🏋 추정 1RM(무게×(1+횟수/30), 참고용): ${R.join(' · ')}</div>`}
+{const _bh=briefHtml;briefHtml=function(m){const o=_bh.apply(this,arguments),r=rtSame(m);return o+(r?`<div class="note" style="margin-top:6px">🔄 ‘${h(r)}’ 루틴을 6회 연속 했어요 → 운동 순서·도구·템포를 하나 바꿔 자극 변화를 줘 보세요</div>`:'')+e1Box(m)}}
+
+// 🩺 진단·수술 이력은 있는데 의사 소견 칸이 비어 있음
+function medAlert(m,o){if(isLost(m)||(lastD(m)??999)>60)return;const f=cf(m);if((String(f.h0||'').trim()||String(f.h2||'').trim())&&!String(f.h6||'').trim())o.push(['y',`🩺 ${m.name} · 진단·수술 이력이 있는데 ‘의사 소견’ 칸이 비어 있어요 — 확인해서 적어 두기`,m.id,'med:'+m.id])}
+(()=>{const f=PRO_ACT.alGrp;PRO_ACT.alGrp=function(e){const k=e&&e.dataset&&e.dataset.k||'';if(k.startsWith('med:')){closeM&&closeM();D.ui.tab='mem';D.ui.mview=k.slice(4);D.ui.msub='card';render();scrollTo(0,0);return}return f.apply(this,arguments)}})();
+
+// 🙋 회원 요청사항 (처리 체크 · 3일 넘으면 알림)
+PRO_ACT.reqAdd=function(b){const m=mem(b.dataset.id);if(!m)return;const v=prompt(`${m.name} 회원 요청사항 (예: 다음 주부터 저녁 7시로 변경)`);if(!v||!v.trim())return;m.req=(m.req||[]).concat({date:today(),t:v.trim(),ct:Date.now()});save();render()};
+PRO_ACT.reqDone=function(b){const m=mem(b.dataset.id),x=m&&(m.req||[]).find(x=>String(x.ct)===b.dataset.v);if(!x)return;x.done=today();save();render();toast('처리 완료')};
+function reqBox(m){const L=(m.req||[]).filter(x=>!x.done);return `${L.map(x=>`<div class="bx y" style="margin-bottom:6px">🙋 요청 (${md(x.date)}): ${h(x.t)} <button class="mini" data-act="reqDone" data-id="${m.id}" data-v="${x.ct}">✔ 처리</button></div>`).join('')}`}
+function reqAlert(m,o){(m.req||[]).filter(x=>!x.done&&daysSince(x.date)>=3).forEach(x=>o.push(['y',`🙋 ${m.name} · 요청사항 ${Math.floor(daysSince(x.date))}일째 처리 전: ${String(x.t).slice(0,25)}`,m.id]))}
+{const _kb=keyBar;keyBar=function(m){return reqBox(m)+_kb.apply(this,arguments)}}
+{const _nb=nxBtn;nxBtn=function(m){return _nb.apply(this,arguments)+` <button class="mini" data-act="reqAdd" data-id="${m.id}">🙋 요청 기록</button>`}}
