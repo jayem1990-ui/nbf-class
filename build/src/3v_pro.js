@@ -2324,3 +2324,37 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 function calTodayMap(){const d=today(),M={};try{calDay(d,wkMon(d)).out.forEach(o=>{if(o.m&&(!M[o.m.id]||o.s<M[o.m.id].s))M[o.m.id]={s:o.s}})}catch(e){}return M}
 {const _vc=vCls;vCls=function(){const r=_vc.apply(this,arguments);try{if(calOn()&&!D.ui.sid)calFetch(wkMon(today()))}catch(e){}return r}}
+
+// AH: 📋 오늘 출석 (센터 앱) — 출석·노쇼·취소를 센터 앱에 바로 기록 + 수업하기·다음 수업 안내
+const ATT_ST={booked:['예정',''],done:['✔ 출석','g'],noshow:['노쇼','r']};
+let attBusy=false;
+async function cSetState(lid,st){if(!cOn()||attBusy)return false;attBusy=true;try{
+  for(let k=0;k<2;k++){const g=await fetch(CC.u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:CC.t,action:'get'}),redirect:'follow'}).then(x=>x.json());
+    if(!g||!g.ok||!g.data)throw new Error(g&&g.error||'get');const l=(g.data.lessons||[]).find(x=>String(x.id)===String(lid));if(!l){toast('센터 앱에서 그 수업을 못 찾았어요. 새로고침해 주세요.');return false}
+    l.state=st;const r=await fetch(CC.u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:CC.t,action:'put',baseRev:g.rev,data:g.data}),redirect:'follow'}).then(x=>x.json());
+    if(r&&r.ok){const sn=cSnap(g.data);CC.mem=sn.mem;CC.bk=sn.bk;CC.leads=sn.leads;CC.ls=sn.ls;CC.at=Date.now();cSave();return true}if(!(r&&r.conflict))throw new Error(r&&r.error||'put')}
+  toast('센터 앱이 막 바뀌어서 저장을 못 했어요. 다시 눌러 주세요.');return false}
+  catch(e){toast(e&&e.message==='auth'?'센터 앱 연결 코드가 달라요.':'센터 앱에 저장하지 못했어요 (인터넷 확인).');return false}finally{attBusy=false}}
+const cMem=cid=>D.members.find(m=>m.cid===cid)||null;
+const cName=cid=>{const m=cMem(cid);if(m)return m.name;const x=(CC.mem||[]).find(y=>y.cid===cid);return x?x.name:'?'};
+function attRows(d){return (CC.ls||[]).filter(l=>l.date===d).sort((a,b)=>a.start.localeCompare(b.start))}
+function nextLesson(cid,after){return (CC.ls||[]).filter(l=>l.state==='booked'&&l.cids.includes(cid)&&(l.date+' '+l.start)>after).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))[0]||null}
+function attCard(){if(!cOn()||!cHas()||!CC.ls)return '';const t=today(),L=attRows(t);const tm=attRows(dAdd(t,1)).filter(l=>l.state==='booked');
+  const dn=L.filter(l=>l.state==='done').length,ns=L.filter(l=>l.state==='noshow').length;
+  return `<div class="card" style="border:2px solid var(--b)"><div class="row" style="align-items:center"><div class="nm grow">📋 오늘 출석 <span class="sub">${L.length}건 · 출석 ${dn}${ns?' · 노쇼 '+ns:''} · 센터 앱 ${cAge()}</span></div><button class="mini" data-act="attRf">🔄</button></div>
+   ${L.length?L.map(l=>{const st=ATT_ST[l.state]||ATT_ST.booked,ms=l.cids.map(cMem),nm=l.cids.map(cName).join('·'),m=ms.find(Boolean),rec=m&&todayS(m.id);
+     return `<div style="border-top:1px solid var(--ln);padding:10px 0"><div class="row" style="align-items:center"><span class="tag" style="background:#53707f;color:#fff">${h(l.start)}</span><b style="font-size:16px">${h(nm)}</b>${l.kind==='2:1'?' <span class="sub">2:1</span>':''}<span class="grow"></span>${l.state!=='booked'?`<span class="tag ${st[1]}">${st[0]}</span>`:''}${rec?'<span class="tag g">✏ 기록</span>':''}</div>
+      <div class="row" style="margin-top:6px;gap:5px;flex-wrap:wrap">${l.state==='booked'?`<button class="btn s" data-act="attSet" data-l="${h(l.id)}" data-s="done">✔ 출석</button><button class="btn s o" data-act="attSet" data-l="${h(l.id)}" data-s="noshow">노쇼</button><button class="btn s o" data-act="attSet" data-l="${h(l.id)}" data-s="cancel">취소</button>`:`<button class="mini" data-act="attSet" data-l="${h(l.id)}" data-s="booked">되돌리기</button>`}
+       ${m?`<button class="btn s ${rec?'o':''}" style="${rec?'':'background:#2f8f5b'}" data-act="rec" data-id="${m.id}">✏ 수업하기</button><button class="btn s o" data-act="attNx" data-l="${h(l.id)}">📅 다음 수업 안내</button>`:`<span class="sub">수업노트 회원과 짝이 안 맞아요 (설정 → 회원 짝 맞추기)</span>`}</div></div>`}).join(''):'<div class="note">오늘 센터 앱에 잡힌 수업이 없어요.</div>'}
+   ${tm.length?`<div class="sub" style="margin-top:6px">내일 ${tm.length}건: ${tm.map(l=>h(l.start+' '+l.cids.map(cName).join('·'))).join(' · ')}</div>`:''}</div>`}
+PRO_ACT.attRf=async function(){toast('센터 앱에서 가져오는 중…');await cPull(true);render()};
+PRO_ACT.attSet=async function(b){const lid=b.dataset.l,st=b.dataset.s,l=(CC.ls||[]).find(x=>x.id===lid);if(!l)return;const nm=l.cids.map(cName).join('·');
+  const msg={done:`${nm} 출석 처리할까요? (센터 앱 횟수 1회 차감)`,noshow:`${nm} 노쇼로 기록할까요?`,cancel:`${nm} ${l.start} 수업을 취소할까요? (센터 앱 예약 취소)`,booked:`${nm} 출석 기록을 ‘예정’으로 되돌릴까요?`}[st];if(!confirm(msg))return;
+  b.disabled=true;b.textContent='저장 중…';const ok=await cSetState(lid,st);render();if(!ok)return;
+  const m=l.cids.map(cMem).find(Boolean);if(st==='done'){const x=(CC.mem||[]).find(y=>y.cid===l.cids[0]);toast(`✔ ${nm} 출석 · 남은 ${x?x.rem:'-'}회${m&&!todayS(m.id)?' · ✏ 수업하기로 기록하세요':''}`)}else toast(st==='cancel'?'취소했어요.':st==='noshow'?'노쇼로 기록했어요.':'되돌렸어요.')};
+PRO_ACT.attNx=function(b){const l=(CC.ls||[]).find(x=>x.id===b.dataset.l);if(!l)return;const m=l.cids.map(cMem).find(Boolean);if(!m)return;const nx=nextLesson(l.cids[0],l.date+' '+l.start);
+  const W='일월화수목금토',dd=d=>`${+d.slice(5,7)}월 ${+d.slice(8)}일(${W[new Date(d+'T12:00:00').getDay()]})`,x=(CC.mem||[]).find(y=>y.cid===l.cids[0]),rem=x?x.rem-(l.state==='booked'?1:0):null;
+  const txt=nx?`${m.name} 회원님, 오늘도 수고 많으셨어요 😊\n다음 수업은 ${dd(nx.date)} ${nx.start}입니다.${rem!=null&&rem>=0?`\n(남은 수업 ${rem}회)`:''}\n\n일정이 바뀌면 미리 편하게 말씀해 주세요!\n- 뉴트럴바디핏 PT&헬스 서산점`:`${m.name} 회원님, 오늘도 수고 많으셨어요 😊\n다음 수업 날짜를 같이 잡아 볼까요?\n편하신 요일·시간 알려 주시면 맞춰 드릴게요.${rem!=null&&rem>=0?`\n(남은 수업 ${rem}회)`:''}\n- 뉴트럴바디핏 PT&헬스 서산점`;
+  MSG=[['다음 수업 안내',txt]];openM('📅 다음 수업 안내 · '+m.name,()=>`${nx?'':'<div class="bx y">센터 앱에 다음 예약이 아직 없어요. 날짜를 물어보는 문구예요.</div>'}<div class="card"><pre class="msg">${h(txt)}</pre></div><button class="btn w" data-act="copyM" data-i="0">복사</button>${m.ph1||m.phone?'':''}`)};
+{const _sc=scheduleCard;scheduleCard=function(){if(cOn()&&cHas()&&CC.ls)return '';return _sc.apply(this,arguments)}}
+{const _q=quickRec;quickRec=function(){return attCard()+_q.apply(this,arguments)}}

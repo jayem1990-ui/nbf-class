@@ -20,12 +20,13 @@ function cSnap(D0){const P=D0.passes||[],L=D0.lessons||[],M=D0.members||[];
       passes:ps.filter(p=>!p.hist).map(p=>({date:String(p.date||''),count:+p.count||0}))}});
   const t=today(),bk=L.filter(l=>l.state==='booked'&&l.date>=t&&l.date<=shiftDay(t,7)).map(l=>({date:l.date,start:l.start||'',cids:l.mids||[]}));
   const leads=(D0.leads||[]).map(l=>({name:String(l.name||''),st:l.status||'',prob:l.prob||'',next:l.next||'',when:l.when||''}));
-  return{mem,bk,leads}}
+  const ls=L.filter(l=>l.state!=='cancel'&&l.date>=shiftDay(t,-1)&&l.date<=shiftDay(t,14)).map(l=>({id:String(l.id),date:l.date,start:l.start||'',len:+l.len||50,state:l.state||'booked',cids:l.mids||[],kind:l.kind||''}));
+  return{mem,bk,leads,ls}}
 function shiftDay(d,n){const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return iso(x)}
 async function cPull(quiet){if(!cOn())return false;
   try{const r=await fetch(CC.u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:CC.t,action:'get'}),redirect:'follow'}).then(x=>x.json());
     if(!r||!r.ok||!r.data){if(!quiet)toast(r&&r.error==='auth'?'센터 앱 연결 코드가 달라요.':'센터 앱 내용을 못 가져왔어요.');return false}
-    const s=cSnap(r.data);CC.mem=s.mem;CC.bk=s.bk;CC.leads=s.leads;CC.at=Date.now();cSave();render();if(!quiet)toast(`센터 앱에서 회원 ${s.mem.length}명을 가져왔어요.`);return true}
+    const s=cSnap(r.data);CC.mem=s.mem;CC.bk=s.bk;CC.leads=s.leads;CC.ls=s.ls;CC.at=Date.now();cSave();render();if(!quiet)toast(`센터 앱에서 회원 ${s.mem.length}명을 가져왔어요.`);return true}
   catch(e){if(!quiet)toast('인터넷 연결을 확인해 주세요.');return false}}
 const cAge=()=>{if(!CC.at)return '';const d=new Date(CC.at);return `${d.getMonth()+1}/${d.getDate()} ${d.toTimeString().slice(0,5)}`};
 // 연결 안내: 기기마다 한 번 붙여넣어요
