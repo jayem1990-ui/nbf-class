@@ -513,7 +513,7 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-24h',NEWS=[
+const NEWS_V='2026-12-24i',NEWS=[
  ['📅 일정 탭 (구글 캘린더 주간 시간표)','아래 메뉴 📅 일정: 이번 주 시간표 · 구글 캘린더 일정 + 앱 예약 · 빈 칸 누르면 회원 골라 예약(캘린더에도 들어감) · 수업 누르면 바로 운동 기록 · 처음 한 번 PC에서 스크립트 새 버전 배포 필요'],
  ['🧍 체형 사진 따로 · 운동 사진엔 운동 이름','전후(BEFORE·AFTER) 비교는 체형 사진(상담·재평가)만 써요 · 수업 화면 사진 칸 [🧍 체형 사진]으로 바로 촬영 · 4컷·수업정리 이미지의 운동 사진엔 운동 이름이 붙어요'],
  ['📏 웜업·쿨다운 한 줄로','값을 넣은 웜업·쿨다운은 한 줄 요약 + 완료 버튼만 · 이름을 누르면 펼쳐져요'],
