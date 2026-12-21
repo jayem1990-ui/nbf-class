@@ -47,7 +47,7 @@ function alerts(){const o=[];D.members.forEach(m=>{const n=sessAsc(m.id).length,
   LEADS().filter(l=>leadOpen(l)&&l.tday===today()).forEach(l=>o.push(['r',`📅 오늘 체험 예정 · ${l.name} 님${l.goal?' ('+l.goal+')':''}${l.pain?' · 불편: '+l.pain:''} — 눌러서 체험 구성 보기`,'','ltr:'+l.id]));
   LEADS().filter(l=>leadOpen(l)&&l.next&&l.next<=today()).forEach(l=>o.push(['y',`📞 ${l.name} 님 · ${l.st} 후속 연락할 차례예요 (회원 탭 → 상담·체험 관리)`,'','lead:']));
   {const od=oddDates();if(od.length)o.push(['y',`📅 날짜 확인이 필요한 수업 ${od.length}건 · 시트에서 가져온 기록 (눌러서 고치기)`,'','date:'])}
-  bkAlert(o);missAlert(o);futAlert(o);syncAlert(o);postAlert(o);const q=queue();if(q.length)o.push(['y',`➕ 신규 운동 대기 ${q.length}개 → 운동 탭에서 운동DB에 추가`,'']);return o.map((a,i)=>[a,i]).sort((x,y)=>((x[0][0]==='r')?0:1)-((y[0][0]==='r')?0:1)||x[1]-y[1]).map(x=>x[0])}
+  bkAlert(o);missAlert(o);eqAlert(o);futAlert(o);syncAlert(o);postAlert(o);const q=queue();if(q.length)o.push(['y',`➕ 신규 운동 대기 ${q.length}개 → 운동 탭에서 운동DB에 추가`,'']);return o.map((a,i)=>[a,i]).sort((x,y)=>((x[0][0]==='r')?0:1)-((y[0][0]==='r')?0:1)||x[1]-y[1]).map(x=>x[0])}
 function vCls(){const s=D.sessions.find(x=>x.id===D.ui.sid);if(s)return vEdit(s);
   if(!DB().ex.length){$('#main').innerHTML=`<div class="card"><div class="nm">운동DB가 아직 없어요</div><div class="note" style="font-size:14px">운동DB·루틴은 앱 파일에 들어 있지 않아요. 아래 둘 중 하나로 한 번만 불러오면 돼요.<br><br>• 이미 다른 기기에서 쓰고 있다면 → 설정에서 <b>연결 코드</b>로 연동<br>• 처음이라면 → 설정에서 <b>운동DB 파일 불러오기</b></div><button class="btn w" data-act="tab" data-t="set">설정으로 가기</button></div>`;return}
   const u=D.ui,al=alerts(),rec=D.sessions.slice().sort((a,b)=>-chrono(a,b)).slice(0,15),m=mem(u.mid),lastS=m?sessOf(m.id)[0]:null,alShow=u.alAll?al:al.slice(0,6);
