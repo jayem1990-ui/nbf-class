@@ -9,10 +9,10 @@ const pick=(o,f,arr,cls)=>`<div class="chips">${arr.map(x=>`<button class="chip 
 const tgl=(o,f,arr,cls,lock)=>`<div class="chips">${arr.map(x=>{const L=(lock||[]).includes(x);return `<button class="chip ${cls||''} ${L||(o[f]||[]).includes(x)?'on':''}" ${L?'disabled style="opacity:.75"':`data-act="tgl" data-o="${ref(o)}" data-f="${f}" data-v="${h(x)}"`}>${h(x)}${L?' ·자동':''}</button>`}).join('')}</div>`;
 const nrs=(o,f)=>{let s='';for(let i=0;i<=10;i++)s+=`<button data-act="pick" data-o="${ref(o)}" data-f="${f}" data-v="${i}" class="${String(o[f]==null?'':o[f])===String(i)?'on':''}">${i}</button>`;return `<div class="nrs">${s}</div>`};
 const kv=(k,v)=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`;
-const TABS=[['cls','📝','수업'],['mem','👤','회원'],['rt','📋','루틴'],['ex','🔎','운동'],['set','⚙️','설정']];
+const TABS=[['cls','📝','수업'],['cal','📅','일정'],['mem','👤','회원'],['rt','📋','루틴'],['ex','🔎','운동'],['set','⚙️','설정']];
 function nav(){$('#nav').innerHTML=TABS.map(t=>`<button data-act="tab" data-t="${t[0]}" class="${D.ui.tab===t[0]?'on':''}"><i>${t[1]}</i>${t[2]}</button>`).join('')}
 let MODAL=null;
-function render(){SAC=null;R.length=0;dirty();nav();$('#hsub').textContent='';({cls:vCls,mem:vMem,rt:vRt,ex:vEx,set:vSet})[D.ui.tab]();if(MODAL){$('#mt').textContent=MODAL.t;$('#mb').innerHTML=MODAL.f()}hydrate();save()}
+function render(){SAC=null;R.length=0;dirty();nav();$('#hsub').textContent='';(({cls:vCls,cal:vCal,mem:vMem,rt:vRt,ex:vEx,set:vSet})[D.ui.tab]||vCls)();if(MODAL){$('#mt').textContent=MODAL.t;$('#mb').innerHTML=MODAL.f()}hydrate();save()}
 function openM(t,f){MODAL={t,f:typeof f==='function'?f:()=>f};$('#mt').textContent=t;$('#mb').innerHTML=MODAL.f();$('#modal').classList.add('on');$('#mb').scrollTop=0;hydrate()}
 function closeM(){MODAL=null;PK=null;$('#modal').classList.remove('on');$('#mb').innerHTML=''}
 const memSel=(id,ph)=>`<select data-chg="selMem">${`<option value="">${ph||'회원 선택'}</option>`+D.members.map(m=>`<option value="${m.id}" ${id===m.id?'selected':''}>${h(m.name)}</option>`).join('')}</select>`;

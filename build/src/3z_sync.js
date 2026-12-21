@@ -54,10 +54,11 @@ async function photoSync(){if(!photoOn())return;if(phBusy){phAgain=true;return}p
 const b64e=o=>'NBC1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=t=>{try{let x=String(t).replace(/[\s\u200B-\u200D\uFEFF\u00A0]/g,'');const m=x.match(/NBC1[.·]?([A-Za-z0-9+\/_=-]+)/i);x=(m?m[1]:x).replace(/-/g,'+').replace(/_/g,'/').replace(/=+$/,'');while(x.length%4)x+='=';return JSON.parse(decodeURIComponent(escape(atob(x))))}catch(e){return null}};
 const newToken=()=>{const a=new Uint8Array(24);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('')};
-const scriptText=tk=>`// 뉴바핏 수업노트 연동 스크립트 v2 (내 구글 드라이브에 데이터 파일 2개와 사진 폴더 1개를 저장합니다)
+const scriptText=tk=>`// 뉴바핏 수업노트 연동 스크립트 v3 (내 구글 드라이브에 데이터 파일 2개와 사진 폴더 1개를 저장하고, 내 기본 구글 캘린더의 일정을 읽고 수업노트 예약만 쓰고 지웁니다)
 const TOKEN = ${JSON.stringify(tk)};
 const FILES = { data: 'nbf-class-data.json', db: 'nbf-class-db.json' };
-const VERSION = 2;
+const VERSION = 3;
+const CAL_TAG = '[수업노트]';
 const PHOTO_FOLDER = 'nbf-class-photos';
 function getFile_(k) {
   const it = DriveApp.getFilesByName(FILES[k]);
@@ -101,13 +102,38 @@ function photo_(req) {
   }
   return out_({ ok: false, error: 'unknown action' });
 }
-function setup() { getFile_('data'); getFile_('db'); folder_(); }
+function cal_(req) {
+  const cal = CalendarApp.getDefaultCalendar();
+  const mine = function (ev) { return ev && String(ev.getDescription() || '').indexOf(CAL_TAG) === 0; };
+  if (req.action === 'calget') {
+    const ev = cal.getEvents(new Date(Number(req.from)), new Date(Number(req.to))).slice(0, 500).map(function (e) {
+      return { id: e.getId(), t: e.getTitle(), s: e.getStartTime().getTime(), e: e.getEndTime().getTime(), ad: e.isAllDayEvent(), app: mine(e) };
+    });
+    return out_({ ok: true, ev: ev });
+  }
+  if (req.action === 'calput') {
+    const s = new Date(Number(req.s)), e = new Date(Number(req.e));
+    let ev = req.id ? cal.getEventById(req.id) : null;
+    if (ev && !mine(ev)) return out_({ ok: false, error: 'not mine' });
+    if (ev) { ev.setTime(s, e); ev.setTitle(String(req.t)); }
+    else ev = cal.createEvent(String(req.t), s, e, { description: CAL_TAG + ' ' + String(req.d || '') });
+    return out_({ ok: true, id: ev.getId() });
+  }
+  if (req.action === 'caldel') {
+    const ev = cal.getEventById(req.id);
+    if (ev && mine(ev)) ev.deleteEvent();
+    return out_({ ok: true });
+  }
+  return out_({ ok: false, error: 'unknown action' });
+}
+function setup() { getFile_('data'); getFile_('db'); folder_(); CalendarApp.getDefaultCalendar(); }
 function doGet(e) { if (!e || !e.parameter || e.parameter.token !== TOKEN) return out_({ ok: false, error: 'auth' }); return out_({ ok: true, msg: 'ready' }); }
 function doPost(e) {
   let req;
   try { req = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, error: 'bad request' }); }
   if (req.token !== TOKEN) return out_({ ok: false, error: 'auth' });
   if (String(req.action).indexOf('ph') === 0) return photo_(req);
+  if (String(req.action).indexOf('cal') === 0) return cal_(req);
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
