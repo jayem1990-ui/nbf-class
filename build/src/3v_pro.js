@@ -513,7 +513,9 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-24d',NEWS=[
+const NEWS_V='2026-12-24e',NEWS=[
+ ['🧭 수업 화면 바로가기 줄','수업 화면 위에 [통증·웜업·본운동·쿨다운·메모·과제·사진] 바로가기가 따라다녀요 · 나이·심박수·루틴은 ⚙ 접기 · 메모 칸은 운동 아래로'],
+ ['↩ 닫으면 온 곳으로','회원 화면에서 기록을 열었으면 닫을 때 그 회원 화면으로 돌아가요'],
  ['🧩 같은 날 수업이 두 번 잡히지 않게','오늘 기록이 이미 있으면 새로 만들지 않고 그 기록을 열어요 · 이미 나뉜 기록은 [하나로 합치기]'],
  ['✏ 운동 기록 바로 가기','수업 탭 맨 위 회원 이름 누르기 · 회원 목록 [✏ 기록] · 회원 화면 큰 [✏ 오늘 운동 기록] → 오늘 기록이 있으면 바로 열리고, 없으면 지난 수업 그대로/루틴/빈 수업 중 하나만 누르면 시작'],
  ['📷 촬영은 카메라로 바로','운동 카드 [📷 촬영]은 카메라가 바로 열려요 · 사진 칸에 [📷 촬영]·[🖼 앨범] 따로'],
@@ -2190,7 +2192,7 @@ function recOpen(id){const m=mem(id);if(!m)return;const t=todayS(id);if(t){D.ui.
    ${l?`<button class="btn w" style="margin-top:8px;padding:14px;font-size:16px" data-act="recGo" data-id="${id}" data-k="copy">🔁 지난 수업 그대로 시작<br><span class="sub" style="color:inherit;opacity:.8">${md(l.date)} · ${h(l.routine||'루틴 없음')} · ${l.items.length}개 운동</span></button>`:''}
    ${R3.length?`<div class="sub" style="margin-top:10px">루틴으로 시작</div>${R3.map(r=>`<button class="btn o w" style="margin-top:6px" data-act="recGo" data-id="${id}" data-k="rt" data-n="${h(r.name)}">📋 ${h(r.name)}</button>`).join('')}`:''}
    <button class="btn o w" style="margin-top:10px" data-act="recGo" data-id="${id}" data-k="">＋ 빈 수업으로 시작 (운동 직접 추가)</button>`)}
-PRO_ACT.rec=function(b){recOpen(b.dataset.id)};
+PRO_ACT.rec=function(b){D.ui.from=D.ui.tab==='mem'&&D.ui.mview?'mem:'+D.ui.mview:'';recOpen(b.dataset.id)};
 PRO_ACT.recGo=function(b){const id=b.dataset.id,k=b.dataset.k;D.ui.mid=id;closeM();if(k==='copy'){D.ui.tab='cls';D.ui.sid='';A.startCopy();return}startSess(id,k==='rt'?b.dataset.n:'')};
 
 // AB: 같은 날 중복 수업 방지·합치기
@@ -2218,3 +2220,14 @@ function dupHtml(){const L=dupAll(0);return `<div class="note">한 번의 수업
 PRO_ACT.dupO=function(){openM('🧩 같은 날 나뉜 수업 기록',dupHtml)};
 {const _ve=vEdit;vEdit=function(s){const r=_ve.apply(this,arguments);try{const L=sameDay(s.mid,s.date);if(L.length>1)$('#main').insertAdjacentHTML('afterbegin',`<div class="bx y" style="margin-bottom:8px">🧩 ${md(s.date)}에 이 회원 기록이 <b>${L.length}개</b>로 나뉘어 있어요. <button class="btn s" style="margin-top:6px" data-act="sMerge" data-m="${s.mid}" data-d="${s.date}">하나로 합치기</button></div>`)}catch(e){}return r}}
 {const _q=quickRec;quickRec=function(){let r=_q.apply(this,arguments);try{const n=dupAll(60).length;if(n&&r)r=r.replace(/<\/div>$/,`<button class="btn s o w" style="margin-top:8px;background:#fff6dd" data-act="dupO">🧩 같은 날 두 번 잡힌 기록 ${n}건 → 확인·합치기</button></div>`)}catch(e){}return r}}
+
+// AC: 수업 화면 바로가기·돌아가기
+PRO_ACT.back=function(){const f=D.ui.from||'',cs=curS();D.ui.sid='';D.ui.from='';if(cs&&f==='mem:'+cs.mid&&mem(cs.mid)){D.ui.tab='mem';D.ui.mview=f.slice(4)}render();scrollTo(0,0)};
+const JMP=[['es_pain','통증'],['es_0','웜업'],['es_1','본운동'],['es_2','쿨다운'],['es_memo','메모'],['es_hw','과제'],['es_ph','사진']];
+function jmpTo(id){const el=document.getElementById(id);if(!el)return;const hd=document.querySelector('header'),jb=$('#jmpb'),off=(hd?hd.offsetHeight:0)+(jb?jb.offsetHeight:0)+6;scrollTo({top:el.getBoundingClientRect().top+scrollY-off,behavior:'smooth'})}
+PRO_ACT.jmp=function(b){jmpTo(b.dataset.k)};
+{const _ve=vEdit;vEdit=function(s){const r=_ve.apply(this,arguments);try{const mn=$('#main');
+  const pc=[...mn.querySelectorAll('.card')].find(c=>c.textContent.includes('통증 (수업 전) NRS'));if(pc)pc.id='es_pain';
+  const hd=document.querySelector('header'),top=hd?hd.offsetHeight:0,f=D.ui.from||'';
+  const bar=`<div id="jmpb" style="position:sticky;top:${top}px;z-index:4;background:var(--bg,#f4f3f1);margin:0 -12px 8px;padding:6px 12px;display:flex;gap:5px;overflow-x:auto;white-space:nowrap;box-shadow:0 2px 6px #0001">${JMP.filter(x=>document.getElementById(x[0])).map(x=>`<button class="mini" style="flex:none;padding:6px 9px" data-act="jmp" data-k="${x[0]}">${x[1]}</button>`).join('')}<button class="mini" style="flex:none;padding:6px 9px;margin-left:auto;background:var(--b);color:#fff" data-act="back">✓ 닫기</button></div>`;
+  const row=mn.querySelector('.row');if(row){row.insertAdjacentHTML('afterend',bar);const bk=row.querySelector('[data-act="back"]');if(bk&&f==='mem:'+s.mid)bk.textContent='‹ 회원 화면'}}catch(e){}return r}}
