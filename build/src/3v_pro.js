@@ -513,7 +513,11 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-22c',NEWS=[
+const NEWS_V='2026-12-22d',NEWS=[
+ ['🔁 고정 요일·🗓 7일 예약','회원 화면 맨 위 [🔁 고정 요일] (예: 월목 19:00) → 수업 탭 예약 카드 · 운영 도구 앞으로 7일 · 예약 지킴률'],
+ ['💬 내일 수업 안내','수업 탭 예약 카드의 내일 회원 [💬 안내] → 리마인드 문구'],
+ ['📅 다음 수업 안 잡은 회원','오늘 수업 마무리 아래: 눌러서 바로 날짜 잡기'],
+ ['🗣 소통 스타일·🏖 휴무일·☀ 오늘 한눈에','회원별 소통 방식 → 브리핑 · 휴무일 등록 · 오늘 할 일 복사 · 📤 회원 명단 CSV · 월간 숫자에 상담→체험→등록'],
  ['📅 다음 수업 잡기','회원 화면 맨 위 버튼 → 수업 탭에 오늘·내일 예약 · 예약일에 기록 없으면 알림'],
  ['⚡ 브리핑 더 똑똑하게','오랜만의 수업 주의 · 4회째 같은 무게 · 통증 오른 날 자주 있던 운동 · 주별 운동량 그래프 · 오늘 브리핑 한 번에'],
  ['✍ 블로그 제목·🏋 운동 TOP·❓ FAQ 답장','운영 도구 · 내 문구에 자주 묻는 질문 6개 · 데이터 점검에 비슷한 운동 이름'],
@@ -990,7 +994,7 @@ const BADW=[['완치','좋아지는 데 도움'],['치료','관리'],['통증 �
 function badCheck(t){t=String(t||'');return BADW.filter(([w])=>t.includes(w))}
 function badWarn(t){const L=badCheck(t);return L.length?`<div class="bx r" style="margin-top:8px">⚠ 과장으로 보일 수 있는 표현: ${L.map(([w,s])=>`‘${h(w)}’${s?` → ‘${h(s)}’`:' → 빼기'}`).join(' · ')}</div>`:''}
 let TOOL={k:'',txt:'',rv:'',star:'5',off:'',offTo:'',why:'센터 휴무'};
-function toolsCard(){return `<div class="card"><div class="nm">🧰 운영 도구</div><div class="grid g2" style="margin-top:8px"><button class="btn o" data-act="toolO" data-k="bad">📝 홍보 문구 점검</button><button class="btn o" data-act="toolO" data-k="rv">⭐ 리뷰 답글</button><button class="btn o" data-act="toolO" data-k="off">📢 휴무·공지 문구</button><button class="btn o" data-act="toolO" data-k="price">💬 가격 문의 답장</button><button class="btn o" data-act="toolO" data-k="mon">📋 이번 달 정리 복사</button><button class="btn o" data-act="toolO" data-k="holi">🎊 명절·새해 인사</button><button class="btn o" data-act="toolO" data-k="tag">#️⃣ 해시태그 세트</button><button class="btn o" data-act="toolO" data-k="week">📋 지난주 정리 복사</button><button class="btn o" data-act="toolO" data-k="chk">🧹 데이터 점검</button><button class="btn o" data-act="toolO" data-k="ttl">✍ 블로그 제목 만들기</button><button class="btn o" data-act="toolO" data-k="ex">🏋 많이 쓰는 운동 TOP</button><button class="btn o" data-act="toolO" data-k="ends">📆 3주 안에 끝나는 회원</button><button class="btn o" data-act="toolO" data-k="grow">📈 이달 성장 기록 글</button><button class="btn o" data-act="toolO" data-k="mvp">🏅 이달 꾸준왕 글</button><button class="btn o" data-act="toolO" data-k="todo">🗒 센터 할 일</button><button class="btn o" data-act="toolO" data-k="tpl">💬 내 문구</button><button class="btn o" data-act="toolO" data-k="calls">📞 오늘 연락할 사람</button><button class="btn o" data-act="toolO" data-k="old">💤 90일 미방문 정리</button><button class="btn o" data-act="darkTog">🌙 어두운 화면 ${(D.cfg||{}).dark?'끄기':'켜기'}</button><button class="btn o" data-act="bigTog">🔠 큰 글씨 ${(D.cfg||{}).big?'끄기':'켜기'}</button></div></div>`}
+function toolsCard(){return `<div class="card"><div class="nm">🧰 운영 도구</div><div class="grid g2" style="margin-top:8px"><button class="btn o" data-act="toolO" data-k="bad">📝 홍보 문구 점검</button><button class="btn o" data-act="toolO" data-k="rv">⭐ 리뷰 답글</button><button class="btn o" data-act="toolO" data-k="off">📢 휴무·공지 문구</button><button class="btn o" data-act="toolO" data-k="price">💬 가격 문의 답장</button><button class="btn o" data-act="toolO" data-k="mon">📋 이번 달 정리 복사</button><button class="btn o" data-act="toolO" data-k="holi">🎊 명절·새해 인사</button><button class="btn o" data-act="toolO" data-k="tag">#️⃣ 해시태그 세트</button><button class="btn o" data-act="toolO" data-k="week">📋 지난주 정리 복사</button><button class="btn o" data-act="toolO" data-k="chk">🧹 데이터 점검</button><button class="btn o" data-act="toolO" data-k="day">☀ 오늘 한눈에</button><button class="btn o" data-act="toolO" data-k="nxw">🗓 앞으로 7일 예약</button><button class="btn o" data-act="toolO" data-k="offd">🏖 휴무일</button><button class="btn o" data-act="rosterCsv">📤 회원 명단 CSV</button><button class="btn o" data-act="toolO" data-k="ttl">✍ 블로그 제목 만들기</button><button class="btn o" data-act="toolO" data-k="ex">🏋 많이 쓰는 운동 TOP</button><button class="btn o" data-act="toolO" data-k="ends">📆 3주 안에 끝나는 회원</button><button class="btn o" data-act="toolO" data-k="grow">📈 이달 성장 기록 글</button><button class="btn o" data-act="toolO" data-k="mvp">🏅 이달 꾸준왕 글</button><button class="btn o" data-act="toolO" data-k="todo">🗒 센터 할 일</button><button class="btn o" data-act="toolO" data-k="tpl">💬 내 문구</button><button class="btn o" data-act="toolO" data-k="calls">📞 오늘 연락할 사람</button><button class="btn o" data-act="toolO" data-k="old">💤 90일 미방문 정리</button><button class="btn o" data-act="darkTog">🌙 어두운 화면 ${(D.cfg||{}).dark?'끄기':'켜기'}</button><button class="btn o" data-act="bigTog">🔠 큰 글씨 ${(D.cfg||{}).big?'끄기':'켜기'}</button></div></div>`}
 function toolHtml(){const k=TOOL.k;
   if(k==='bad')return `<div class="note">블로그·인스타·플레이스·당근에 올릴 글을 붙여 넣으면 과장으로 보일 수 있는 표현을 찾아요.</div><textarea id="tTxt" rows="8" placeholder="여기에 글 붙여 넣기">${h(TOOL.txt)}</textarea><button class="btn w" style="margin-top:8px" data-act="toolBad">점검하기</button>${TOOL.txt?(badCheck(TOOL.txt).length?badWarn(TOOL.txt):'<div class="bx g" style="margin-top:8px">✅ 걸리는 표현이 없어요.</div>'):''}<div class="note">의료광고 관련 규정상 운동 센터는 ‘치료·완치’ 같은 의료 효과 표현을 피하는 게 안전해요. 최종 판단은 글 전체 맥락으로 해 주세요.</div>`;
   if(k==='rv'){const s=+TOOL.star;MSG=[['리뷰 답글',rvReply(TOOL.rv,s)]];return `<div class="note">받은 리뷰를 붙여 넣고 별점을 고르면 답글 초안이 나와요.</div><textarea id="tRv" rows="4" placeholder="리뷰 내용 (선택)">${h(TOOL.rv)}</textarea><div class="chips" style="margin-top:6px">${[5,4,3,2,1].map(v=>`<button class="chip ${s===v?'on':''}" data-act="toolStar" data-v="${v}">★${v}</button>`).join('')}</div><div class="card" style="margin-top:8px"><div class="row"><div class="nm grow" style="font-size:14px">답글 초안</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg" style="white-space:pre-wrap">${h(MSG[0][1])}</pre></div><div class="note">회원 이름·운동 내용 등 개인 정보는 답글에 쓰지 마세요.</div>`}
@@ -999,6 +1003,9 @@ function toolHtml(){const k=TOOL.k;
   if(k==='todo')return todoHtml();
   if(k==='ends')return endsHtml();
   if(k==='ttl')return titleHtml();
+  if(k==='nxw')return nxwHtml();
+  if(k==='offd')return offdHtml();
+  if(k==='day'){MSG=[['오늘 한눈에',dayText()]];return `<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">오늘 한눈에</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div>`}
   if(k==='ex')return exTopHtml();
   if(k==='grow')return growHtml();
   if(k==='mvp')return mvpHtml();
@@ -1016,7 +1023,7 @@ function offMsg(){const a=TOOL.off||today(),b=TOOL.offTo,dw=d=>'일월화수목�
 function priceReply(){const p=((D.cfg||{}).priceText||'').trim();return `안녕하세요, ${CENTER} PT&헬스 서산점입니다 😊 가격 문의 감사해요!\n${p||'(설정 → 가격 안내 문구를 넣으면 여기에 들어가요)'}\n\n처음 오시면 자세·움직임 체크와 체험 수업으로 지금 몸 상태부터 확인해요. 그다음에 횟수·주기를 맞춰 추천해 드려서 불필요한 등록은 권하지 않아요.\n편하신 요일·시간 알려 주시면 체험 일정 잡아 드릴게요!`}
 function monText(){const k=today().slice(0,7),strip=x=>String(x).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();const tmp=document.createElement('div');tmp.innerHTML=monthCard();return `[${CENTER} ${+k.slice(5)}월 정리 · ${today()} 기준]\n`+[...tmp.querySelectorAll('.kv')].map(e=>{const k=e.querySelector('span'),v=e.querySelector('b');return '• '+strip(k?k.textContent:'')+': '+strip(v?v.textContent:e.textContent)}).filter((v,i,a)=>a.indexOf(v)===i).slice(0,40).join('\n')}
 Object.assign(PRO_ACT,{
-  toolO(b){TOOL.k=b.dataset.k;openM({bad:'📝 홍보 문구 점검',rv:'⭐ 리뷰 답글',off:'📢 휴무·공지 문구',price:'💬 가격 문의 답장',mon:'📋 이번 달 정리',holi:'🎊 명절·새해 인사',tag:'#️⃣ 해시태그 세트',week:'📋 지난주 정리',chk:'🧹 데이터 점검',todo:'🗒 센터 할 일',tpl:'💬 내 문구',old:'💤 90일 미방문 정리',calls:'📞 오늘 연락할 사람',ends:'📆 3주 안에 끝나는 회원',grow:'📈 이달 성장 기록',mvp:'🏅 이달 꾸준왕',ttl:'✍ 블로그 제목',ex:'🏋 많이 쓰는 운동 TOP'}[TOOL.k],toolHtml)},
+  toolO(b){TOOL.k=b.dataset.k;openM({bad:'📝 홍보 문구 점검',rv:'⭐ 리뷰 답글',off:'📢 휴무·공지 문구',price:'💬 가격 문의 답장',mon:'📋 이번 달 정리',holi:'🎊 명절·새해 인사',tag:'#️⃣ 해시태그 세트',week:'📋 지난주 정리',chk:'🧹 데이터 점검',todo:'🗒 센터 할 일',tpl:'💬 내 문구',old:'💤 90일 미방문 정리',calls:'📞 오늘 연락할 사람',ends:'📆 3주 안에 끝나는 회원',grow:'📈 이달 성장 기록',mvp:'🏅 이달 꾸준왕',ttl:'✍ 블로그 제목',ex:'🏋 많이 쓰는 운동 TOP',nxw:'🗓 앞으로 7일 예약',offd:'🏖 휴무일',day:'☀ 오늘 한눈에'}[TOOL.k],toolHtml)},
   toolBad(){TOOL.txt=($('#tTxt')||{}).value||'';$('#mb').innerHTML=toolHtml()},
   toolStar(b){TOOL.rv=($('#tRv')||{}).value||TOOL.rv;TOOL.star=b.dataset.v;$('#mb').innerHTML=toolHtml()},
   toolWhy(b){TOOL.off=($('#tOff')||{}).value||TOOL.off;TOOL.offTo=($('#tOffTo')||{}).value||'';TOOL.why=b.dataset.v;$('#mb').innerHTML=toolHtml()},
@@ -1276,7 +1283,7 @@ function nxAlert(m,o){if(!m.nx||isLost(m))return;const d=m.nx.date;if(daysSince(
 {const _kb=keyBar;keyBar=function(m){return _kb.apply(this,arguments)+`<div style="margin:-2px 0 8px">${nxBtn(m)}</div>`}}
 
 // ⚡ 오늘 올 회원 브리핑 한 번에
-PRO_ACT.briefAll=function(){const ids=uniq(likelyToday().map(x=>x.m.id).concat(D.members.filter(m=>m.nx&&m.nx.date===today()).map(m=>m.id)));openM('⚡ 오늘 브리핑 '+ids.length+'명',()=>ids.map(id=>`<h3>${h(mem(id).name)}</h3>`+briefHtml(mem(id))).join('<hr>'))};
+PRO_ACT.briefAll=function(){const ids=uniq(likelyToday().map(x=>x.m.id).concat(bookOn(today()).map(x=>x.m.id)));openM('⚡ 오늘 브리핑 '+ids.length+'명',()=>ids.map(id=>`<h3>${h(mem(id).name)}</h3>`+briefHtml(mem(id))).join('<hr>'))};
 {const _lc=likelyCard;likelyCard=function(){const o=_lc.apply(this,arguments);if(!o)return o;return o.slice(0,-6)+'<button class="btn o w" data-act="briefAll" style="margin-top:8px">⚡ 오늘 브리핑 한 번에 보기</button></div>'}}
 
 // 🏋 많이 쓰는 운동 TOP (최근 4주)
@@ -1295,3 +1302,52 @@ PRO_ACT.faqAdd=function(){const have=new Set(TPL().map(x=>x.n));let n=0;FAQ.forE
 
 // 🧹 데이터 점검: 비슷한 운동 이름
 {const _dc=dataCheck;dataCheck=function(){const out=_dc.apply(this,arguments),c={};D.sessions.forEach(s=>s.items.forEach(i=>{if(i.n)c[i.n]=(c[i.n]||0)+1}));const g={};Object.keys(c).forEach(n=>{const k=n.replace(/[\s\-_()·/]/g,'').toLowerCase();(g[k]=g[k]||[]).push(n)});Object.values(g).filter(a=>a.length>1).forEach(a=>out.push(['🔤 비슷한 운동 이름',a.map(n=>`${n} (${c[n]})`).join(' / '),'']));return out}}
+
+// ===== Batch I =====
+const DOWS='일월화수목금토';
+// 🗓 휴무일 (동기화)
+const OFFD=()=>{D.fav=D.fav||{};return D.fav.__off=Array.isArray(D.fav.__off)?D.fav.__off:[]};
+const isOff=d=>OFFD().includes(d);
+function offdHtml(){const L=OFFD().filter(d=>daysSince(d)<=0).sort();return `<div class="note">휴무일을 넣어 두면 그날 예약·‘올 것 같은 회원’ 대신 휴무 표시가 나오고, 예약 잡을 때 알려 줘요.</div><div class="row"><input id="offIn" type="date" class="grow"><button class="btn s" data-act="offAdd">추가</button></div>${L.map(d=>`<div class="li" style="cursor:default"><div class="grow">${md(d)} (${DOWS[new Date(d).getDay()]})</div><button class="mini" data-act="offDel" data-v="${d}">✕</button></div>`).join('')||'<div class="empty">등록한 휴무일이 없어요.</div>'}`}
+Object.assign(PRO_ACT,{offAdd(){const v=($('#offIn')||{}).value;if(!v)return;if(!isOff(v))OFFD().push(v);save();render();PRO_ACT.toolO({dataset:{k:'offd'}})},offDel(b){D.fav.__off=OFFD().filter(x=>x!==b.dataset.v);save();render();PRO_ACT.toolO({dataset:{k:'offd'}})}});
+
+// 🔁 고정 요일 수업 (예: 월목 19:00)
+PRO_ACT.fixSet=function(b){const m=mem(b.dataset.id);if(!m)return;const cur=m.fix?m.fix.days.map(i=>DOWS[i]).join('')+(m.fix.time?' '+m.fix.time:''):'';const v=prompt(`${m.name} 고정 수업 요일 (예: 월목 19:00 / 지우려면 비우기)`,cur);if(v===null)return;const t=v.trim();if(!t){m.fix=null;save();render();return}
+  const days=[...new Set(t.replace(/\d.*$/,'').split('').map(c=>DOWS.indexOf(c)).filter(i=>i>=0))].sort(),tm=(t.match(/(\d{1,2})(?::(\d{2}))?\s*$/)||[]);if(!days.length){toast('‘월목 19:00’처럼 적어 주세요');return}m.fix={days,time:tm[1]?`${String(tm[1]).padStart(2,'0')}:${tm[2]||'00'}`:''};save();render();toast('고정 요일 저장')};
+// 날짜별 예약(수동 예약 + 고정 요일)
+function bookOn(d){if(isOff(d))return [];const w=new Date(d).getDay();return D.members.filter(m=>!isLost(m)&&!isHold(m)).map(m=>m.nx&&m.nx.date===d?{m,time:m.nx.time||'',fx:false}:(m.fix&&m.fix.days.includes(w)&&!(m.nx&&daysSince(m.nx.date)<=0&&m.nx.date!==d&&daysSince(m.nx.date)>-7&&new Date(m.nx.date).getDay()===w)?{m,time:m.fix.time||'',fx:true}:null)).filter(Boolean).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'))}
+{const _nb=nxBtn;nxBtn=function(m){return _nb.apply(this,arguments)+` <button class="mini" data-act="fixSet" data-id="${m.id}">🔁 ${m.fix?'고정 '+m.fix.days.map(i=>DOWS[i]).join('')+(m.fix.time?' '+m.fix.time:''):'고정 요일'}</button>`+(()=>{const L=(m.nxLog||[]).slice(-10);return L.length>=3?` <span class="sub">예약 지킴 ${L.filter(x=>x.ok).length}/${L.length}</span>`:''})()}}
+nxCard=function(){if(cOn&&cOn())return '';const t=today(),tm=addDays(t,1);if(isOff(t))return `<div class="card"><div class="nm">🏖 오늘은 휴무일이에요</div>${bookOn(tm).length?`<div class="sub">내일 예약 ${bookOn(tm).length}건</div>`:''}</div>`;
+  const R=[...bookOn(t).map(x=>Object.assign({d:t},x)),...bookOn(tm).map(x=>Object.assign({d:tm},x))].filter(x=>!(x.d===t&&sessAsc(x.m.id).some(s=>s.date===t)));if(!R.length)return '';
+  return `<div class="card"><div class="nm">📅 예약한 수업 <span class="sub">수동 예약·고정 요일</span></div>${R.map(x=>`<div class="li" style="cursor:default"><div class="grow"><div class="nm" style="font-size:14px">${x.d===t?'오늘':'내일'} ${x.time} · ${h(x.m.name)}${x.fx?' <span class="sub">🔁</span>':''}</div></div>${x.d===t?`<button class="mini" data-act="brief" data-id="${x.m.id}">⚡ 브리핑</button>`:`<button class="mini" data-act="remind" data-id="${x.m.id}" data-v="${x.time}">💬 안내</button>`}</div>`).join('')}</div>`};
+// 💬 내일 수업 안내 문구
+PRO_ACT.remind=function(b){const m=mem(b.dataset.id);if(!m)return;const tm=addDays(today(),1),t=`${m.name} 회원님, 내일(${md(tm)} ${DOWS[new Date(tm).getDay()]}) ${b.dataset.v?b.dataset.v+' ':''}수업 안내드려요 😊\n편한 운동복으로 오시고, 몸 상태가 평소와 다르면 미리 말씀해 주세요.\n일정 변경이 필요하시면 오늘 중으로 편하게 연락 주세요!\n- ${CENTER} PT&헬스 서산점`;MSG=[['내일 안내',t]];openM('💬 내일 수업 안내 · '+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">내일 수업 안내</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(t)}</pre></div>`)};
+// 📅 예약 지킴 기록: 새 예약을 잡거나 알림을 누를 때 지난 예약 결과를 남김
+const nxLog=m=>{if(!m.nx||daysSince(m.nx.date)<1)return;m.nxLog=(m.nxLog||[]).concat({date:m.nx.date,ok:sessAsc(m.id).some(s=>s.date===m.nx.date)}).slice(-30)};
+{const _ns=PRO_ACT.nxSet;PRO_ACT.nxSet=function(b){const m=mem(b.dataset.id);if(m)nxLog(m);const r=_ns.apply(this,arguments);if(m&&m.nx&&isOff(m.nx.date))toast(`⚠ ${md(m.nx.date)}은 휴무일로 등록돼 있어요`);return r}}
+(()=>{const f=PRO_ACT.alGrp;PRO_ACT.alGrp=function(e){const k=e&&e.dataset&&e.dataset.k||'';if(k.startsWith('nx:')){const m=mem(k.slice(3));if(m)nxLog(m)}return f.apply(this,arguments)}})();
+// 🗓 앞으로 7일 예약
+function nxwHtml(){const out=[];for(let i=0;i<7;i++){const d=addDays(today(),i),L=bookOn(d);out.push(`<div class="card"><div class="nm" style="font-size:14px">${md(d)} (${DOWS[new Date(d).getDay()]})${i===0?' 오늘':''} <span class="sub">${isOff(d)?'🏖 휴무':L.length+'건'}</span></div>${L.map(x=>`<div class="sub">${x.time||'시간 미정'} · ${h(x.m.name)}${x.fx?' 🔁':''}</div>`).join('')}</div>`)}return out.join('')+'<div class="note">🔁 = 고정 요일. 회원 화면 맨 위 [📅 다음 수업]·[🔁 고정 요일]로 넣어요.</div>'}
+
+// 🧾 오늘 수업한 회원 중 다음 날짜 안 잡은 회원
+{const _td=todayDone;todayDone=function(){const o=_td.apply(this,arguments);const L=uniq(D.sessions.filter(s=>s.date===today()&&mem(s.mid)).map(s=>s.mid)).map(mem).filter(m=>!(m.nx&&daysSince(m.nx.date)<0)&&!m.fix);if(!L.length)return o;return o+`<div class="card"><div class="nm">📅 다음 수업 안 잡은 회원 <span class="sub">오늘 수업 ${L.length}명</span></div><div class="chips" style="margin-top:6px">${L.map(m=>`<button class="chip" data-act="nxSet" data-id="${m.id}">${h(m.name)} 📅</button>`).join('')}</div><div class="note">수업 끝날 때 다음 날짜를 같이 잡으면 빠지는 회원이 줄어요.</div></div>`}}
+
+// 🗣 소통 스타일 (브리핑에 표시)
+const CST=['칭찬 많이','숫자로 설명','짧고 간단히','자세히 설명','조용히 집중'];
+PRO_ACT.csTog=function(b){const m=mem(b.dataset.id);if(!m)return;const v=b.dataset.v;m.cs=(m.cs||[]).includes(v)?m.cs.filter(x=>x!==v):(m.cs||[]).concat(v);save();render()};
+{const _kb=keyBar;keyBar=function(m){return _kb.apply(this,arguments)+`<details style="margin:-2px 0 8px"><summary class="sub">🗣 소통 스타일${(m.cs||[]).length?': '+m.cs.map(h).join('·'):' (눌러서 고르기)'}</summary><div class="chips">${CST.map(c=>`<button class="chip ${(m.cs||[]).includes(c)?'on':''}" data-act="csTog" data-id="${m.id}" data-v="${c}">${c}</button>`).join('')}</div></details>`}}
+{const _bh=briefHtml;briefHtml=function(m){const o=_bh.apply(this,arguments);return (m.cs||[]).length?`<div class="sub" style="margin-bottom:6px">🗣 ${m.cs.map(h).join(' · ')}</div>`+o:o}}
+
+// 🔻 이달 상담 → 체험 → 등록 (월간 숫자)
+function funnelKv(k){const L=LEADS().filter(l=>(l.date||'').slice(0,7)===k);if(!L.length)return '';const tr=L.filter(l=>l.tday).length,rg=L.filter(l=>l.st==='등록').length;return kv('상담 → 체험 → 등록',`${L.length} → ${tr} → ${rg}${L.length?` <span class="sub">(등록 전환 ${Math.round(rg/L.length*100)}%)</span>`:''}`)}
+
+// 📤 회원 명단 CSV
+PRO_ACT.rosterCsv=function(){const q=v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`;const hd=['이름','목적','단계','남은 횟수','총 수업','마지막 수업','등록일','유입','목표','고정 요일','다음 예약','상태'];
+  const rows=D.members.map(m=>{const a=sessAsc(m.id);return [m.name,m.goal,stgOf(m)?stgOf(m).s:'',remain(m),a.length,a.length?a[a.length-1].date:'',m.created||(a[0]||{}).date||'',m.src,m.goalTxt,m.fix?m.fix.days.map(i=>DOWS[i]).join('')+' '+(m.fix.time||''):'',m.nx?m.nx.date+' '+(m.nx.time||''):'',isLost(m)?'재등록 안 함':isHold(m)?'홀딩':'진행']});
+  const txt='\ufeff'+[hd].concat(rows).map(r=>r.map(q).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'}));a.download=`회원명단_${today()}.csv`;a.click();toast('회원 명단을 내려받았어요')};
+
+// ☀ 오늘 한눈에 (복사용)
+function dayText(){const t=today(),B=bookOn(t),lk=likelyToday().filter(x=>!B.some(b=>b.m.id===x.m.id)),bd=D.members.filter(m=>bdLeft&&bdLeft(m)===0),al=alerts(),r=al.filter(a=>a[0]==='r');
+  return `[${md(t)} (${DOWS[new Date(t).getDay()]}) 오늘 한눈에]${isOff(t)?'\n🏖 휴무일':''}\n\n📅 예약 ${B.length}건\n${B.map(x=>`• ${x.time||'시간 미정'} ${x.m.name}${x.m.memo?' (📌'+x.m.memo+')':''}`).join('\n')||'• 없음'}\n\n🔮 올 수도 있는 회원\n${lk.slice(0,6).map(x=>'• '+x.m.name).join('\n')||'• 없음'}${bd.length?`\n\n🎂 오늘 생일: ${bd.map(m=>m.name).join(', ')}`:''}\n\n🔴 꼭 할 일 ${r.length}건 · 전체 알림 ${al.length}건\n${r.slice(0,3).map(a=>'• '+String(a[1]).replace(/ — .*$/,'').slice(0,50)).join('\n')}\n\n🗒 센터 할 일 ${TODO().filter(x=>!x.ok).length}개`}
+{const _lc=likelyCard;likelyCard=function(){return isOff(today())?'':_lc.apply(this,arguments)}}
+{const _lt=likelyToday;likelyToday=function(){const B=new Set(bookOn(today()).map(x=>x.m.id));return _lt.apply(this,arguments).filter(x=>!B.has(x.m.id))}}
