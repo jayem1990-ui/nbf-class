@@ -513,7 +513,9 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-24a',NEWS=[
+const NEWS_V='2026-12-24b',NEWS=[
+ ['📷 촬영은 카메라로 바로','운동 카드 [📷 촬영]은 카메라가 바로 열려요 · 사진 칸에 [📷 촬영]·[🖼 앨범] 따로'],
+ ['🎤 메모 칸마다 말로 입력','웜업·쿨다운·홈과제·수업 메모 칸 아래 [🎤 말로] 버튼'],
  ['🎤 운동마다 말로 입력·📷 사진','본운동 카드마다 [🎤 말로] → 그 운동 메모에 바로 · [📷 사진] → 이 수업 사진에 추가 (운동 이름 표시)'],
  ['＋ 운동 중간에 추가','운동 카드마다 [＋아래]로 바로 아래에 운동 추가 · 각 구간 맨 끝에도 [+ 추가] 버튼'],
  ['🔄 새 버전 알림','앱을 켜 둔 채로 새 버전이 나오면 위에 [지금 적용] 알림 — 앱 껐다 켤 필요 없음'],
@@ -2158,10 +2160,16 @@ let PHIT=null;
 const phnCnt=(s,n)=>{const M=s.phn||{};return (s.ph||[]).filter(id=>M[id]===n).length};
 {const _ic=itCard;itCard=function(s,m,it,ix){let r=_ic.apply(this,arguments);try{
   const sw='<button class="mini" data-act="swap"';const k=r.indexOf(sw);if(k>0)r=r.slice(0,k)+`<button class="mini" data-act="addAt" data-i="${ix}">＋아래</button>`+r.slice(k);
-  if(it.sec==='본운동'&&it.n){const q='<button class="mini" data-act="plO"',j=r.indexOf(q),c=phnCnt(s,it.n);if(j>0)r=r.slice(0,j)+`<button class="mini" data-act="voice" data-o="${ref(it)}" data-f="memo" style="background:#e6f1ff">🎤 말로</button><button class="mini" data-act="phIt" data-i="${ix}" style="background:#e6f1ff">📷 사진${c?' '+c:''}</button>`+r.slice(j)}
+  if(it.sec==='본운동'&&it.n){const q='<button class="mini" data-act="plO"',j=r.indexOf(q),c=phnCnt(s,it.n);if(j>0)r=r.slice(0,j)+`<button class="mini" data-act="voice" data-o="${ref(it)}" data-f="memo" style="background:#e6f1ff">🎤 말로</button><button class="mini" data-act="phIt" data-i="${ix}" style="background:#e6f1ff">📷 촬영${c?' '+c:''}</button>`+r.slice(j)}
   const nx=s.items[ix+1];if(!nx||nx.sec!==it.sec)r+=`<button class="btn s o w" data-act="add" data-sec="${h(it.sec)}" style="margin:-2px 0 12px">+ ${h(it.sec)} 추가</button>`}catch(e){}return r}}
 PRO_ACT.addAt=function(b){const s=curS(),i=+b.dataset.i,it=s&&s.items[i];if(!it)return;picker(it.sec,(p,n)=>{s.items.splice(i+1,0,newItem(it.sec,p,n));toast(it.n+' 아래에 넣었어요.')})};
-PRO_ACT.phIt=function(b){const s=curS(),it=s&&s.items[+b.dataset.i];if(!it)return;if((s.ph||[]).length>=12)return toast('사진은 수업당 12장까지예요.');PHIT={sid:s.id,n:it.n,before:(s.ph||[]).slice()};A.phAdd({dataset:{t:'s:'+s.id}})};
+PRO_ACT.phIt=function(b){const s=curS(),it=s&&s.items[+b.dataset.i];if(!it)return;if((s.ph||[]).length>=12)return toast('사진은 수업당 12장까지예요.');PHIT={sid:s.id,n:it.n,before:(s.ph||[]).slice()};A.phAdd({dataset:{t:'s:'+s.id,cam:'1'}})};
 {const _ap=addPhotos;addPhotos=async function(){const P=PHIT;PHIT=null;const r=await _ap.apply(this,arguments);try{if(P){const s=D.sessions.find(x=>x.id===P.sid);if(s){s.phn=s.phn||{};(s.ph||[]).filter(id=>!P.before.includes(id)).forEach(id=>s.phn[id]=P.n);save();render()}}}catch(e){}return r}}
 // 말로 입력 버튼 글자 되돌리기 (운동 카드용은 짧게)
 {const _v=PRO_ACT.voice;PRO_ACT.voice=function(b){const short=b.textContent.includes('말로')&&!b.textContent.includes('입력');const r=_v.apply(this,arguments);if(short&&VR){const rr=VR,oe=rr.onend;rr.onend=function(){oe&&oe.apply(this,arguments);b.textContent='🎤 말로'}}return r}}
+
+// Z: 메모 칸마다 🎤 (수업 기록 화면)
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(D.ui.tab==='cls'&&$('#es_ph')){const mn=$('#main');
+  mn.querySelectorAll('textarea[data-o][data-f], input[data-f="memo"][data-o]').forEach(el=>{const o=el.dataset.o,f=el.dataset.f;
+    if(mn.querySelector(`[data-act="voice"][data-o="${o}"][data-f="${f}"]`))return;
+    const b=document.createElement('button');b.className='mini';b.dataset.act='voice';b.dataset.o=o;b.dataset.f=f;b.style.cssText='background:#e6f1ff;margin-top:4px';b.textContent='🎤 말로';el.insertAdjacentElement('afterend',b)})}}catch(e){}return r}}

@@ -120,7 +120,7 @@ const A={
     delete D.fav[k];reindex();XE=null;closeM();render();toast('운동DB에 저장했어요.')},
   exDel(){if(!confirm('이 운동을 운동DB에서 삭제할까요? 지난 수업 기록은 그대로 남아요.'))return;const d=ownDb();d.ex=d.ex.filter(x=>x.p+'|'+x.n!==XE.old);reindex();XE=null;closeM();render()},
   qAdd(b){const n=b.dataset.n,p=$$('select[data-qn]').find(s=>s.dataset.qn===n).value;if(!p){toast('넣을 부위를 골라 주세요.');return}const d=ownDb();let at=-1;d.ex.forEach((x,i)=>{if(x.p===p)at=i});const e={p,n,c:'',w:'',v:'',t:[],x:[],e:'',a:'',f:false};at<0?d.ex.push(e):d.ex.splice(at+1,0,e);reindex();render();toast('운동DB에 넣었어요. 운동 탭에서 큐잉·태그를 채워 주세요.')},
-  phAdd(b){const a=phArr(b.dataset.t);if(b.dataset.t[0]==='s'&&a.length>=12){toast('사진은 수업당 12장까지예요.');return}PHT=b.dataset.t;$('#phf').value='';$('#phf').click()},
+  phAdd(b){const a=phArr(b.dataset.t);if(b.dataset.t[0]==='s'&&a.length>=12){toast('사진은 수업당 12장까지예요.');return}PHT=b.dataset.t;const fi=$(b.dataset.cam?'#phc':'#phf');fi.value='';fi.click()},
   phDel(b){if(!confirm('이 사진을 지울까요?'))return;const a=phArr(b.dataset.t),i=a.indexOf(b.dataset.id);if(i>=0)a.splice(i,1);dropPh([b.dataset.id]);render()},
   phView(b){if(!b.src||MODAL)return;openM('사진',`<img src="${b.src}" style="width:100%;border-radius:10px">`)},
   async exp(){const ph={};try{for(const id of allPh()){const v=await IDB.get(id);if(v)ph[id]=v}}catch(e){}
@@ -158,7 +158,7 @@ document.addEventListener('input',e=>{const t=e.target;
 document.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
 document.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(!f)return;e.preventDefault();if(/\.json$/i.test(f.name)||f.type==='application/json')restore(f)});
 document.addEventListener('change',e=>{const t=e.target;
-  if(t.id==='phf')return addPhotos(t.files);if(t.id==='impf')return restore(t.files[0]);
+  if(t.id==='phf'||t.id==='phc')return addPhotos(t.files);if(t.id==='impf')return restore(t.files[0]);
   if(t.dataset.chg)return C[t.dataset.chg](t);
   if(t.dataset.o==null)return;R[t.dataset.o][t.dataset.f]=t.type==='checkbox'?t.checked:t.value;dirty();if(t.dataset.up)U[t.dataset.up](t);if(t.dataset.re)render();else save()});
 async function addPhotos(files){const a=phArr(PHT);if(!a)return;let n=0;for(const f of [...files]){if(PHT[0]==='s'&&a.length>=12){toast('사진은 수업당 12장까지예요.');break}try{const lm=f.lastModified>1e12&&f.lastModified<=Date.now()?f.lastModified:Date.now(),id='p_'+lm.toString(36)+Math.random().toString(36).slice(2,6);await IDB.put(id,await shrink(f));a.push(id);n++}catch(e){toast('사진을 저장하지 못했어요.')}}if(n){render();toast('사진 '+n+'장을 저장했어요.')}}
