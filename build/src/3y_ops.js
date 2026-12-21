@@ -35,7 +35,7 @@ const OPS_ACT={
   rrRep(b){closeM();D.ui.tab='mem';D.ui.mview=b.dataset.id;D.ui.msub='rep';D.ui.sid='';render();scrollTo(0,0)},
   rrDone(b){const m=mem(b.dataset.id);if(!m)return;if(cm(m)){toast('센터 앱에 결제를 등록하면 남은 횟수가 자동으로 바뀌어요.');return}const n=parseInt(prompt(`${m.name} 회원이 몇 회를 추가로 등록했나요? (예: 12)\n지금 등록 ${m.total||0}회 · 진행 ${sessAsc(m.id).length}회`),10);if(!(n>0))return;
     m.total=String((num(m.total)||sessAsc(m.id).length)+n);m.renew=(m.renew||[]).concat({date:today(),add:n,ct:Date.now()});render();toast(`${m.name} 회원 재등록 ${n}회를 기록했어요. 남은 ${remain(m)}회`)},
-  startCopy(){const m=mem(D.ui.mid);if(!m){toast('회원을 선택해 주세요.');return}const l=sessOf(m.id)[0];if(!l){toast('이 회원의 지난 수업이 아직 없어요.');return}
+  startCopy(){const m=mem(D.ui.mid);if(!m){toast('회원을 선택해 주세요.');return}if(dupGuard(m.id,($('#sdate')||{}).value||today()))return;const l=sessOf(m.id)[0];if(!l){toast('이 회원의 지난 수업이 아직 없어요.');return}
     const s={id:uid(),mid:m.id,date:($('#sdate')||{}).value||today(),ct:Date.now(),routine:l.routine||'',purpose:l.purpose||'',cond:'',rpe:'',pre:'',post:'',note:'',hwf:l.hwf||'',hwd:'',ph:[],
       items:l.items.map(i=>({sec:i.sec,p:i.p,n:i.n,set:i.set,reps:i.reps,rir:'',kg:'',t:i.t||'',int:i.int||'',done:'',memo:''})),hw:(l.hw||[]).map(x=>Object.assign({},x))};
     D.sessions.push(s);D.ui.sid=s.id;D.ui.tab='cls';render();scrollTo(0,0);toast('지난 수업 운동 목록을 가져왔어요. 무게는 ‘지난 값 채우기’로 넣을 수 있어요.')},

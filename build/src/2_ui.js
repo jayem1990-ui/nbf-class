@@ -103,7 +103,7 @@ function newItem(sec,p,n,g){g=g||{};return {sec,p,n,set:g.set||'',kg:'',reps:g.r
 const hwItem=(p,n,g)=>{g=g||{};const e=exOf(p,n);return {p,n,set:g.set||'',t:secT(g.sec),reps:g.reps||'',cue:e?e.c:''}};
 function applyRt(s,name){s.routine=name;const r=DB().routines.find(x=>x.name===name);s.items=[];s.hw=[];if(!r)return;
   r.items.forEach(i=>{if(i.s==='홈과제')s.hw.push(hwItem(i.p,i.n,i));else s.items.push(newItem(i.s,i.p,i.n,i))})}
-function startSess(mid,rt,date){const m=mem(mid);if(!m){toast('회원을 선택해 주세요.');return}
+function startSess(mid,rt,date){const m=mem(mid);if(!m){toast('회원을 선택해 주세요.');return}if(dupGuard(mid,date||today()))return;
   const last=sessOf(mid)[0],s={id:uid(),mid,date:date||today(),ct:Date.now(),routine:'',purpose:last?last.purpose:(PURPOSE.includes(m.goal)?m.goal:''),cond:'',rpe:'',pre:'',post:'',note:'',items:[],hw:[],hwf:'',hwd:'',ph:[]};
   if(rt)applyRt(s,rt);D.sessions.push(s);D.ui.sid=s.id;D.ui.tab='cls';render();scrollTo(0,0)}
 const curS=()=>D.sessions.find(x=>x.id===D.ui.sid);

@@ -513,7 +513,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-24c',NEWS=[
+const NEWS_V='2026-12-24d',NEWS=[
+ ['🧩 같은 날 수업이 두 번 잡히지 않게','오늘 기록이 이미 있으면 새로 만들지 않고 그 기록을 열어요 · 이미 나뉜 기록은 [하나로 합치기]'],
  ['✏ 운동 기록 바로 가기','수업 탭 맨 위 회원 이름 누르기 · 회원 목록 [✏ 기록] · 회원 화면 큰 [✏ 오늘 운동 기록] → 오늘 기록이 있으면 바로 열리고, 없으면 지난 수업 그대로/루틴/빈 수업 중 하나만 누르면 시작'],
  ['📷 촬영은 카메라로 바로','운동 카드 [📷 촬영]은 카메라가 바로 열려요 · 사진 칸에 [📷 촬영]·[🖼 앨범] 따로'],
  ['🎤 메모 칸마다 말로 입력','웜업·쿨다운·홈과제·수업 메모 칸 아래 [🎤 말로] 버튼'],
@@ -2191,3 +2192,29 @@ function recOpen(id){const m=mem(id);if(!m)return;const t=todayS(id);if(t){D.ui.
    <button class="btn o w" style="margin-top:10px" data-act="recGo" data-id="${id}" data-k="">＋ 빈 수업으로 시작 (운동 직접 추가)</button>`)}
 PRO_ACT.rec=function(b){recOpen(b.dataset.id)};
 PRO_ACT.recGo=function(b){const id=b.dataset.id,k=b.dataset.k;D.ui.mid=id;closeM();if(k==='copy'){D.ui.tab='cls';D.ui.sid='';A.startCopy();return}startSess(id,k==='rt'?b.dataset.n:'')};
+
+// AB: 같은 날 중복 수업 방지·합치기
+const sameDay=(mid,date)=>D.sessions.filter(x=>x.mid===mid&&x.date===date).sort((a,b)=>(a.ct||0)-(b.ct||0));
+function dupGuard(mid,date){const L=sameDay(mid,date);if(!L.length)return false;const m=mem(mid);
+  if(!confirm(`${m?m.name:''} 회원의 ${md(date)} 기록이 이미 있어요.\n\n[확인] 그 기록 이어서 쓰기 (추천)\n[취소] 새 수업 하나 더 만들기 (하루 2번 수업일 때만)`))return false;
+  const t=L[L.length-1];D.ui.mid=mid;D.ui.sid=t.id;D.ui.tab='cls';closeM();render();scrollTo(0,0);toast('기존 기록을 열었어요.');return true}
+const itData=i=>['kg','reps','done','memo','rir','t','int','L','R'].some(k=>i[k]!=null&&String(i[k])!=='')||(i.sd&&i.sd.some&&i.sd.some(Boolean));
+function mergeSess(mid,date){const L=sameDay(mid,date);if(L.length<2)return null;
+  const sc=x=>x.items.filter(itData).length*3+x.items.length+(x.note?2:0);const base=L.slice().sort((a,b)=>sc(b)-sc(a))[0];
+  L.forEach(o=>{if(o===base)return;
+    o.items.forEach(it=>{const j=base.items.findIndex(b=>b.sec===it.sec&&b.n===it.n);if(j>=0){if(!itData(base.items[j])&&itData(it))base.items[j]=it;else if(itData(it)&&itData(base.items[j]))base.items.push(it)}else base.items.push(it)});
+    (o.hw||[]).forEach(x=>{base.hw=base.hw||[];if(!base.hw.some(y=>y.n===x.n))base.hw.push(x)});
+    base.ph=(base.ph||[]).concat(o.ph||[]);if(o.phn)base.phn=Object.assign({},o.phn,base.phn||{});
+    Object.keys(o).forEach(k=>{if(['id','mid','date','ct','items','hw','ph','phn'].includes(k))return;const a=base[k],b=o[k];
+      if(a==null||a===''||(Array.isArray(a)&&!a.length))base[k]=b;else if(typeof a==='string'&&typeof b==='string'&&b&&a!==b&&!a.includes(b)&&b.length>3&&/note|pre|post|tnx|good|say|memo|cue/.test(k))base[k]=a+' / '+b});
+    D.sessions=D.sessions.filter(x=>x!==o)});
+  const sec={};SECS.forEach((x,i)=>sec[x]=i);base.items.sort((a,b)=>(sec[a.sec]??9)-(sec[b.sec]??9));dirty();save();return base}
+function dupAll(days){const c={},lim=days?addDays(today(),-days):'';D.sessions.forEach(s=>{if(lim&&s.date<lim)return;const k=s.mid+'|'+s.date;c[k]=(c[k]||0)+1});
+  return Object.keys(c).filter(k=>c[k]>1).map(k=>{const [mid,date]=k.split('|');return {mid,date,n:c[k],m:mem(mid)}}).filter(x=>x.m).sort((a,b)=>a.date<b.date?1:-1)}
+PRO_ACT.sMerge=function(b){const mid=b.dataset.m,date=b.dataset.d,L=sameDay(mid,date);if(!confirm(`${md(date)} 기록 ${L.length}개를 하나로 합칠까요?\n운동·메모·사진을 모두 한 기록에 모아요. (회차·남은 횟수도 바로잡혀요)`))return;
+  const s=mergeSess(mid,date);if(!s)return;if(D.ui.sid&&!D.sessions.some(x=>x.id===D.ui.sid))D.ui.sid=s.id;if(D.ui.tab==='cls'&&D.ui.sid)D.ui.sid=s.id;
+  if(MODAL&&MODAL.t.includes('같은 날')){const L2=dupAll(0);if(L2.length)MODAL.f=dupHtml;else closeM()}render();toast('하나로 합쳤어요.')};
+function dupHtml(){const L=dupAll(0);return `<div class="note">한 번의 수업이 여러 기록으로 나뉘면 회차·남은 횟수가 더 빠져요. 하루 2번 수업한 게 아니라면 합쳐 주세요.</div>`+L.map(x=>`<div class="li" style="cursor:default"><div class="grow"><div class="nm" style="font-size:14px">${h(x.m.name)} · ${md(x.date)}</div><div class="sub">기록 ${x.n}개</div></div><button class="btn s" data-act="sMerge" data-m="${x.mid}" data-d="${x.date}">하나로 합치기</button></div>`).join('')}
+PRO_ACT.dupO=function(){openM('🧩 같은 날 나뉜 수업 기록',dupHtml)};
+{const _ve=vEdit;vEdit=function(s){const r=_ve.apply(this,arguments);try{const L=sameDay(s.mid,s.date);if(L.length>1)$('#main').insertAdjacentHTML('afterbegin',`<div class="bx y" style="margin-bottom:8px">🧩 ${md(s.date)}에 이 회원 기록이 <b>${L.length}개</b>로 나뉘어 있어요. <button class="btn s" style="margin-top:6px" data-act="sMerge" data-m="${s.mid}" data-d="${s.date}">하나로 합치기</button></div>`)}catch(e){}return r}}
+{const _q=quickRec;quickRec=function(){let r=_q.apply(this,arguments);try{const n=dupAll(60).length;if(n&&r)r=r.replace(/<\/div>$/,`<button class="btn s o w" style="margin-top:8px;background:#fff6dd" data-act="dupO">🧩 같은 날 두 번 잡힌 기록 ${n}건 → 확인·합치기</button></div>`)}catch(e){}return r}}
