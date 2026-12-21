@@ -867,7 +867,7 @@ function memSorted(){const q=(D.ui.mq||'').trim().toLowerCase(),k=D.ui.msort||''
   if(k==='remain')L=L.slice().sort((a,b)=>rv(a)-rv(b));else if(k==='recent')L=L.slice().sort((a,b)=>last(b).localeCompare(last(a)));else if(k==='old')L=L.slice().sort((a,b)=>(last(a)||'9').localeCompare(last(b)||'9'));else if(k==='name')L=L.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko'));
   return L}
 function memBar(){const k=D.ui.msort||'',b=(v,t)=>`<button class="chip ${k===v?'on':''}" data-act="mSort" data-v="${v}">${t}</button>`;
-  return `<div class="card"><input placeholder="🔎 회원 이름 · 수업 기록 검색 (예: 무릎)" value="${h(D.ui.mq||'')}" data-inp="memq"><div class="chips" style="margin-top:8px">${b('','등록순')}${b('name','이름순')}${b('remain','남은 횟수 적은 순')}${b('recent','최근 수업 순')}${b('old','오래 안 온 순')}${b('sat','만족도 낮은 순')}${b('call','연락 오래된 순')}<button class="chip ${D.ui.mact?'on':''}" data-act="mAct">재등록 안 함 숨기기</button><button class="chip ${D.ui.mf==='hold'?'on':''}" data-act="mFil" data-v="hold">⏸ 홀딩</button><button class="chip ${D.ui.mf==='nostg'?'on':''}" data-act="mFil" data-v="nostg">🪜 단계 미선택</button></div></div>`}
+  return `<div class="card"><input placeholder="🔎 회원 이름 · 수업 기록 검색 (예: 무릎)" value="${h(D.ui.mq||'')}" data-inp="memq" type="search" name="nbf-mq" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><div class="chips" style="margin-top:8px">${b('','등록순')}${b('name','이름순')}${b('remain','남은 횟수 적은 순')}${b('recent','최근 수업 순')}${b('old','오래 안 온 순')}${b('sat','만족도 낮은 순')}${b('call','연락 오래된 순')}<button class="chip ${D.ui.mact?'on':''}" data-act="mAct">재등록 안 함 숨기기</button><button class="chip ${D.ui.mf==='hold'?'on':''}" data-act="mFil" data-v="hold">⏸ 홀딩</button><button class="chip ${D.ui.mf==='nostg'?'on':''}" data-act="mFil" data-v="nostg">🪜 단계 미선택</button></div></div>`}
 PRO_ACT.mSort=function(b){D.ui.msort=b.dataset.v;render()};
 // 재등록 상담: 다음 12주 계획 (통증 관리 → 가동성 → 안정화 → 강화 → 목표 운동)
 const STG=[['통증 관리·움직임 회복','불편한 동작을 줄이고 통증 없는 범위에서 움직이기 · 호흡·릴리즈·가벼운 활성화'],
@@ -2307,6 +2307,11 @@ function backMsg(m){return `${m.name} 회원님, 새해 복 많이 받으세요 
 function backHtml(){const L=backList();MSG=L.map(m=>[m.name,backMsg(m)]);return L.length?`<div class="note">30일 넘게 수업이 없는 회원 ${L.length}명이에요 (가까운 순). [✔ 보냄]을 누르면 연락 기록에 남고 2주 동안 목록에서 빠져요.</div>`+L.map((m,i)=>`<div class="li" style="cursor:default"><div class="grow"><div class="nm" style="font-size:14px">${h(m.name)}</div><div class="sub">${lastD(m)}일 전${isLost(m)?' · 재등록 안 함':''}${remain(m)>0?' · 남은 '+remain(m)+'회':''}</div></div><button class="mini" data-act="copyM" data-i="${i}">복사</button><button class="mini" data-act="callAdd" data-id="${m.id}" data-v="안부">✔ 보냄</button></div>`).join(''):'<div class="empty">30일 넘게 쉬는 회원이 없어요.</div>'}
 // 👆 회원 이름 누르면 회원 화면 (창이 열려 있으면 닫고 요약으로)
 PRO_ACT.memOpen=function(b){const id=b&&b.dataset&&b.dataset.id;if(!id||!mem(id))return;if(MODAL)closeM();D.ui.tab='mem';D.ui.mview=id;D.ui.msub='sum';D.ui.sid='';render();scrollTo(0,0)};
+
+// ⌨ 한글 입력 끊김 방지: 글자를 조합하는 동안에는 화면을 다시 그리지 않고, 조합이 끝나면 한 번에 반영
+document.addEventListener('input',e=>{if(!e.isComposing)return;const t=e.target;if(t.dataset.inp==='memq'){D.ui.mq=t.value;e.stopImmediatePropagation();return}if(t.dataset.o!=null&&t.dataset.re){try{R[t.dataset.o][t.dataset.f]=t.value}catch(x){}e.stopImmediatePropagation()}},true);
+document.addEventListener('compositionend',e=>{const t=e.target;if(!t||!t.dataset)return;if(t.dataset.inp==='memq'||(t.dataset.o!=null&&t.dataset.re))setTimeout(()=>{if(document.body.contains(t))t.dispatchEvent(new Event('input',{bubbles:true}))},0)});
+{const _as=allSearch;allSearch=function(q){return isCho(String(q||'').trim())?`<div class="note">초성으로 회원 이름을 찾고 있어요 (예: ㄱㄷㅇ → 김도연)</div>`:_as.apply(this,arguments)}}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
