@@ -999,7 +999,7 @@ Object.assign(PRO_ACT,{
     const info=m=>{const a=sessAsc(m.id),r=remain(m),l=a[a.length-1];return `${a.length}회 진행${r!=null?' · 남은 '+r+'회':''}${l?' · 마지막 '+md(l.date):''}`};
     const S=rv?L.slice().sort((a,b)=>(remain(a)??999)-(remain(b)??999)):L;
     openM(rv?'🔄 재평가 할 회원':'📋 상담카드가 빈 회원',()=>`<div class="note">${rv?'남은 횟수가 적은 회원부터 보여요. 재등록 상담 전에 재평가를 해 두면 변화를 숫자로 보여줄 수 있어요.':'다음 수업 때 5분만 물어보고 채워 주세요. 주의 부위가 들어가야 루틴 추천에서 위험한 운동이 빠져요.'}</div>
-    ${S.map(m=>`<div class="li" style="cursor:default"><div class="grow"><div class="nm">${h(m.name)}</div><div class="sub">${info(m)}</div></div><button class="btn s o" data-act="alGo" data-id="${m.id}" data-s="${rv?'rev':'card'}">${rv?'재평가 입력':'카드 채우기'}</button></div>`).join('')}`)},
+    ${S.map(m=>`<div class="li" style="cursor:default"><div class="grow" data-act="memOpen" data-id="${m.id}" style="cursor:pointer"><div class="nm">${h(m.name)}</div><div class="sub">${info(m)}</div></div><button class="btn s o" data-act="alGo" data-id="${m.id}" data-s="${rv?'rev':'card'}">${rv?'재평가 입력':'카드 채우기'}</button></div>`).join('')}`)},
   alGo(e){closeM();D.ui.tab='mem';D.ui.mview=e.dataset.id;D.ui.msub=e.dataset.s;D.ui.sid='';render();scrollTo(0,0)}});
 function totRem(m){const r=remain(m);if(r==null)return '';return r<0?`<span style="color:#c0392b">남은 ${r}회 — 누적 횟수로 넣어 주세요</span>`:`<span class="sub">→ 남은 ${r}회</span>`}
 /* 상담카드: 칸 버튼으로 나눠 보기 + 요약 */
@@ -1247,7 +1247,11 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-22i',NEWS=[
+const NEWS_V='2026-12-22j',NEWS=[
+ ['◀ 뒤로 버튼','폰 뒤로 버튼: 창 닫기 → 회원·수업 화면에서 목록 → 수업 탭 (앱이 바로 꺼지지 않아요)'],
+ ['🕘 최근 본 회원·↩ 목록 위치 기억','회원 탭 맨 위 최근 본 회원 · 회원 화면에서 돌아오면 보던 위치 그대로'],
+ ['🔎 검색 편하게','✕ 지우기 · 섞어서 찾기(김ㄷ → 김도연)'],
+ ['👆 누르기 쉽게','작은 버튼 크게 · 숫자 칸 누르면 전체 선택 · ⬆ 맨 위로 · 이름 누르면 회원 화면'],
  ['📅 2026 연말 결산','운영 도구: 수업·신규·재등록·결제 + 월별 표 + 출석 TOP·운동 TOP + 결산 글(이름 가림)'],
  ['🎯 새해 목표','운영 도구: 연 신규·재등록률·결제 목표 → 새해부터 목표 줄에 진행률'],
  ['🎊 올해 기록 감사 문구','12·1월 회원 메시지 창: 회원별 올해 수업 수·성장·통증 변화'],
@@ -1750,7 +1754,7 @@ const BADW=[['완치','좋아지는 데 도움'],['치료','관리'],['통증 �
 function badCheck(t){t=String(t||'');return BADW.filter(([w])=>t.includes(w))}
 function badWarn(t){const L=badCheck(t);return L.length?`<div class="bx r" style="margin-top:8px">⚠ 과장으로 보일 수 있는 표현: ${L.map(([w,s])=>`‘${h(w)}’${s?` → ‘${h(s)}’`:' → 빼기'}`).join(' · ')}</div>`:''}
 let TOOL={k:'',txt:'',rv:'',star:'5',off:'',offTo:'',why:'센터 휴무'};
-function toolsCard(){return `<div class="card"><div class="nm">🧰 운영 도구</div><div class="grid g2" style="margin-top:8px"><button class="btn o" data-act="toolO" data-k="bad">📝 홍보 문구 점검</button><button class="btn o" data-act="toolO" data-k="rv">⭐ 리뷰 답글</button><button class="btn o" data-act="toolO" data-k="off">📢 휴무·공지 문구</button><button class="btn o" data-act="toolO" data-k="price">💬 가격 문의 답장</button><button class="btn o" data-act="toolO" data-k="mon">📋 이번 달 정리 복사</button><button class="btn o" data-act="toolO" data-k="holi">🎊 명절·새해 인사</button><button class="btn o" data-act="toolO" data-k="tag">#️⃣ 해시태그 세트</button><button class="btn o" data-act="toolO" data-k="week">📋 지난주 정리 복사</button><button class="btn o" data-act="toolO" data-k="chk">🧹 데이터 점검</button><button class="btn o" data-act="toolO" data-k="year">📅 연말 결산</button><button class="btn o" data-act="toolO" data-k="yg">🎯 새해 목표</button><button class="btn o" data-act="toolO" data-k="jan">🎉 1월 이벤트 문구</button><button class="btn o" data-act="toolO" data-k="back">💤 새해 복귀 문구</button><button class="btn o" data-act="toolO" data-k="refc">🎁 소개 부탁하기 좋은 회원</button><button class="btn o" data-act="toolO" data-k="rvs">⭐ 받은 후기 모음</button><button class="btn o" data-act="toolO" data-k="oc">🔓 오픈·마감 체크</button><button class="btn o" data-act="toolO" data-k="eq">🔧 장비 점검</button><button class="btn o" data-act="toolO" data-k="story">📷 이번 주 스토리 문구</button><button class="btn o" data-act="toolO" data-k="roster">📋 활동 회원 명단</button><button class="btn o" data-act="toolO" data-k="calc">🧮 할인 계산·견적</button><button class="btn o" data-act="toolO" data-k="oldl">🧹 오래된 상담 정리</button><button class="btn o" data-act="toolO" data-k="day">☀ 오늘 한눈에</button><button class="btn o" data-act="toolO" data-k="nxw">🗓 앞으로 7일 예약</button><button class="btn o" data-act="toolO" data-k="offd">🏖 휴무일</button><button class="btn o" data-act="rosterCsv">📤 회원 명단 CSV</button><button class="btn o" data-act="toolO" data-k="ttl">✍ 블로그 제목 만들기</button><button class="btn o" data-act="toolO" data-k="ex">🏋 많이 쓰는 운동 TOP</button><button class="btn o" data-act="toolO" data-k="ends">📆 3주 안에 끝나는 회원</button><button class="btn o" data-act="toolO" data-k="grow">📈 이달 성장 기록 글</button><button class="btn o" data-act="toolO" data-k="mvp">🏅 이달 꾸준왕 글</button><button class="btn o" data-act="toolO" data-k="todo">🗒 센터 할 일</button><button class="btn o" data-act="toolO" data-k="tpl">💬 내 문구</button><button class="btn o" data-act="toolO" data-k="calls">📞 오늘 연락할 사람</button><button class="btn o" data-act="toolO" data-k="old">💤 90일 미방문 정리</button><button class="btn o" data-act="darkTog">🌙 어두운 화면 ${(D.cfg||{}).dark?'끄기':'켜기'}</button><button class="btn o" data-act="bigTog">🔠 큰 글씨 ${(D.cfg||{}).big?'끄기':'켜기'}</button></div></div>`}
+function toolsCard(){return `<div class="card"><div class="nm">🧰 운영 도구</div><div class="grid g2" style="margin-top:8px"><button class="btn o" data-act="toolO" data-k="bad">📝 홍보 문구 점검</button><button class="btn o" data-act="toolO" data-k="rv">⭐ 리뷰 답글</button><button class="btn o" data-act="toolO" data-k="off">📢 휴무·공지 문구</button><button class="btn o" data-act="toolO" data-k="price">💬 가격 문의 답장</button><button class="btn o" data-act="toolO" data-k="mon">📋 이번 달 정리 복사</button><button class="btn o" data-act="toolO" data-k="holi">🎊 명절·새해 인사</button><button class="btn o" data-act="toolO" data-k="tag">#️⃣ 해시태그 세트</button><button class="btn o" data-act="toolO" data-k="week">📋 지난주 정리 복사</button><button class="btn o" data-act="toolO" data-k="chk">🧹 데이터 점검</button><button class="btn o" data-act="toolO" data-k="year">📅 연말 결산</button><button class="btn o" data-act="toolO" data-k="yg">🎯 새해 목표</button><button class="btn o" data-act="toolO" data-k="jan">🎉 1월 이벤트 문구</button><button class="btn o" data-act="toolO" data-k="back">💤 새해 복귀 문구</button><button class="btn o" data-act="toolO" data-k="refc">🎁 소개 부탁하기 좋은 회원</button><button class="btn o" data-act="toolO" data-k="rvs">⭐ 받은 후기 모음</button><button class="btn o" data-act="toolO" data-k="oc">🔓 오픈·마감 체크</button><button class="btn o" data-act="toolO" data-k="eq">🔧 장비 점검</button><button class="btn o" data-act="toolO" data-k="story">📷 이번 주 스토리 문구</button><button class="btn o" data-act="toolO" data-k="roster">📋 활동 회원 명단</button><button class="btn o" data-act="toolO" data-k="calc">🧮 할인 계산·견적</button><button class="btn o" data-act="toolO" data-k="oldl">🧹 오래된 상담 정리</button><button class="btn o" data-act="toolO" data-k="day">☀ 오늘 한눈에</button><button class="btn o" data-act="toolO" data-k="nxw">🗓 앞으로 7일 예약</button><button class="btn o" data-act="toolO" data-k="offd">🏖 휴무일</button><button class="btn o" data-act="rosterCsv">📤 회원 명단 CSV</button><button class="btn o" data-act="toolO" data-k="ttl">✍ 블로그 제목 만들기</button><button class="btn o" data-act="toolO" data-k="ex">🏋 많이 쓰는 운동 TOP</button><button class="btn o" data-act="toolO" data-k="ends">📆 3주 안에 끝나는 회원</button><button class="btn o" data-act="toolO" data-k="grow">📈 이달 성장 기록 글</button><button class="btn o" data-act="toolO" data-k="mvp">🏅 이달 꾸준왕 글</button><button class="btn o" data-act="toolO" data-k="todo">🗒 센터 할 일</button><button class="btn o" data-act="toolO" data-k="tpl">💬 내 문구</button><button class="btn o" data-act="toolO" data-k="calls">📞 오늘 연락할 사람</button><button class="btn o" data-act="toolO" data-k="old">💤 90일 미방문 정리</button><button class="btn o" data-act="darkTog">🌙 어두운 화면 ${(D.cfg||{}).dark?'끄기':'켜기'}</button><button class="btn o" data-act="bigTog">🔠 큰 글씨 ${(+cmf().fs||0)>0?'끄기':'켜기'}</button></div></div>`}
 function toolHtml(){const k=TOOL.k;
   if(k==='bad')return `<div class="note">블로그·인스타·플레이스·당근에 올릴 글을 붙여 넣으면 과장으로 보일 수 있는 표현을 찾아요.</div><textarea id="tTxt" rows="8" placeholder="여기에 글 붙여 넣기">${h(TOOL.txt)}</textarea><button class="btn w" style="margin-top:8px" data-act="toolBad">점검하기</button>${TOOL.txt?(badCheck(TOOL.txt).length?badWarn(TOOL.txt):'<div class="bx g" style="margin-top:8px">✅ 걸리는 표현이 없어요.</div>'):''}<div class="note">의료광고 관련 규정상 운동 센터는 ‘치료·완치’ 같은 의료 효과 표현을 피하는 게 안전해요. 최종 판단은 글 전체 맥락으로 해 주세요.</div>`;
   if(k==='rv'){const s=+TOOL.star;MSG=[['리뷰 답글',rvReply(TOOL.rv,s)]];return `<div class="note">받은 리뷰를 붙여 넣고 별점을 고르면 답글 초안이 나와요.</div><textarea id="tRv" rows="4" placeholder="리뷰 내용 (선택)">${h(TOOL.rv)}</textarea><div class="chips" style="margin-top:6px">${[5,4,3,2,1].map(v=>`<button class="chip ${s===v?'on':''}" data-act="toolStar" data-v="${v}">★${v}</button>`).join('')}</div><div class="card" style="margin-top:8px"><div class="row"><div class="nm grow" style="font-size:14px">답글 초안</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg" style="white-space:pre-wrap">${h(MSG[0][1])}</pre></div><div class="note">회원 이름·운동 내용 등 개인 정보는 답글에 쓰지 마세요.</div>`}
@@ -1912,8 +1916,8 @@ function weekText(){const s=addDays(wkStart(),-7),e=addDays(s,6),S=D.sessions.fi
   return `[${CENTER} 지난주 정리 ${md(s)}~${md(e)}]\n• 수업 ${S.length}회 · 회원 ${new Set(S.map(x=>x.mid)).size}명\n• 연락 ${calls.length}건${calls.length?' ('+Object.entries(calls.reduce((o,c)=>(o[c.t]=(o[c.t]||0)+1,o),{})).map(([k,v])=>k+' '+v).join(', ')+')':''}\n• 새 상담 ${L.length}건 · 올린 글 ${P.length}건\n• 지금 재등록 대상 ${reregList().filter(x=>x.r<=4).length}명 · 2주 이상 못 온 회원 ${absentList().length}명`}
 
 // 🔠 큰 글씨 (설정)
-function bigApply(){document.body.style.zoom=(D.cfg||{}).big?'1.15':''}
-PRO_ACT.bigTog=function(){D.cfg.big=!D.cfg.big;save();bigApply();render()};
+function bigApply(){document.body.style.zoom=''}
+PRO_ACT.bigTog=function(){const c=cmf();c.fs=(+c.fs||0)>0?0:Math.min(2,FS_OPT.length-1);D.cfg.big=+c.fs>0;save();fsApply();render()};
 setTimeout(()=>{try{bigApply()}catch(e){}},0);
 
 // 📞 연락 기록에 한 줄 메모
@@ -2304,7 +2308,7 @@ PRO_ACT.yrMem=function(b){const m=mem(b.dataset.id),t=m&&yrMemText(m);if(!t){toa
 function janText(){const y=+today().slice(0,4)+(today().slice(5,7)==='12'?1:0);return `[${CENTER} ${y} 새해 몸 점검 🎉]\n\n새해 운동, 무작정 시작하기 전에 지금 몸 상태부터 확인해 보세요.\n\n✔ 자세·움직임 체크 (거북목·라운드숄더·골반 균형)\n✔ 불편한 부위 상담\n✔ 몸 상태에 맞춘 1:1 체험 운동\n\n📍 서산 예천동 · 1:1 PT\n📅 1월 한정 (기간·혜택은 센터 사정에 맞게 적어 주세요)\n\n통증·불편함이 있어도 괜찮아요. 무리하지 않는 범위부터 시작해요.\n문의: 네이버 플레이스·전화\n\n#서산PT #예천동PT #서산체형교정 #서산헬스 #새해운동`}
 function backList(){return D.members.filter(m=>sessAsc(m.id).length&&(lastD(m)??0)>=30&&!isHold(m)&&!(m.calls||[]).some(c=>daysSince(c.date)<14)).sort((a,b)=>lastD(a)-lastD(b)).slice(0,20)}
 function backMsg(m){return `${m.name} 회원님, 새해 복 많이 받으세요 😊 ${CENTER}입니다.\n요즘 몸은 좀 어떠세요? 쉬는 동안 다시 뻐근해진 곳은 없으신지 궁금해서 연락드렸어요.\n새해에 다시 시작하고 싶으시면 지금 몸 상태부터 가볍게 같이 점검해요. 편하실 때 답 주세요!`}
-function backHtml(){const L=backList();MSG=L.map(m=>[m.name,backMsg(m)]);return L.length?`<div class="note">30일 넘게 수업이 없는 회원 ${L.length}명이에요 (가까운 순). [✔ 보냄]을 누르면 연락 기록에 남고 2주 동안 목록에서 빠져요.</div>`+L.map((m,i)=>`<div class="li" style="cursor:default"><div class="grow"><div class="nm" style="font-size:14px">${h(m.name)}</div><div class="sub">${lastD(m)}일 전${isLost(m)?' · 재등록 안 함':''}${remain(m)>0?' · 남은 '+remain(m)+'회':''}</div></div><button class="mini" data-act="copyM" data-i="${i}">복사</button><button class="mini" data-act="callAdd" data-id="${m.id}" data-v="안부">✔ 보냄</button></div>`).join(''):'<div class="empty">30일 넘게 쉬는 회원이 없어요.</div>'}
+function backHtml(){const L=backList();MSG=L.map(m=>[m.name,backMsg(m)]);return L.length?`<div class="note">30일 넘게 수업이 없는 회원 ${L.length}명이에요 (가까운 순). [✔ 보냄]을 누르면 연락 기록에 남고 2주 동안 목록에서 빠져요.</div>`+L.map((m,i)=>`<div class="li" style="cursor:default"><div class="grow" data-act="memOpen" data-id="${m.id}" style="cursor:pointer"><div class="nm" style="font-size:14px">${h(m.name)}</div><div class="sub">${lastD(m)}일 전${isLost(m)?' · 재등록 안 함':''}${remain(m)>0?' · 남은 '+remain(m)+'회':''}</div></div><button class="mini" data-act="copyM" data-i="${i}">복사</button><button class="mini" data-act="callAdd" data-id="${m.id}" data-v="안부">✔ 보냄</button></div>`).join(''):'<div class="empty">30일 넘게 쉬는 회원이 없어요.</div>'}
 // 👆 회원 이름 누르면 회원 화면 (창이 열려 있으면 닫고 요약으로)
 PRO_ACT.memOpen=function(b){const id=b&&b.dataset&&b.dataset.id;if(!id||!mem(id))return;if(MODAL)closeM();D.ui.tab='mem';D.ui.mview=id;D.ui.msub='sum';D.ui.sid='';render();scrollTo(0,0)};
 
@@ -2312,6 +2316,35 @@ PRO_ACT.memOpen=function(b){const id=b&&b.dataset&&b.dataset.id;if(!id||!mem(id)
 document.addEventListener('input',e=>{if(!e.isComposing)return;const t=e.target;if(t.dataset.inp==='memq'){D.ui.mq=t.value;e.stopImmediatePropagation();return}if(t.dataset.o!=null&&t.dataset.re){try{R[t.dataset.o][t.dataset.f]=t.value}catch(x){}e.stopImmediatePropagation()}},true);
 document.addEventListener('compositionend',e=>{const t=e.target;if(!t||!t.dataset)return;if(t.dataset.inp==='memq'||(t.dataset.o!=null&&t.dataset.re))setTimeout(()=>{if(document.body.contains(t))t.dispatchEvent(new Event('input',{bubbles:true}))},0)});
 {const _as=allSearch;allSearch=function(q){return isCho(String(q||'').trim())?`<div class="note">초성으로 회원 이름을 찾고 있어요 (예: ㄱㄷㅇ → 김도연)</div>`:_as.apply(this,arguments)}}
+
+// ===== Batch O: 폰에서 쓰기 편하게 =====
+// ◀ 안드로이드 뒤로 버튼: 앱이 꺼지지 않고 한 단계씩 뒤로 (창 → 회원/수업 화면 → 수업 탭)
+function appBack(){if(MODAL){closeM();render();return true}if(D.ui.tab==='cls'&&D.ui.sid){A.back();return true}if(D.ui.tab==='mem'&&D.ui.mview){D.ui.mview='';render();memScrollRestore();return true}if(D.ui.tab!=='cls'){D.ui.tab='cls';D.ui.sid='';render();scrollTo(0,0);return true}return false}
+try{history.pushState({nbf:1},'');addEventListener('popstate',()=>{if(appBack())history.pushState({nbf:1},'');else history.back()})}catch(e){}
+
+// ↩ 회원 목록 스크롤 위치 기억 · 🕘 최근 본 회원
+let MEMY=0;
+function memScrollRestore(){const y=MEMY;setTimeout(()=>scrollTo(0,y),0)}
+{const _mo=PRO_ACT.memOpen;PRO_ACT.memOpen=function(b){if(D.ui.tab==='mem'&&!D.ui.mview)MEMY=scrollY;const id=b&&b.dataset&&b.dataset.id;if(id&&mem(id)){D.ui.recent=[id].concat((D.ui.recent||[]).filter(x=>x!==id)).slice(0,6)}return _mo.apply(this,arguments)}}
+PRO_ACT.tab=function(b){const was=D.ui.tab==='mem'&&D.ui.mview,t=b.dataset.t;D.ui.tab=t;if(t!=='cls')D.ui.sid='';if(t==='mem')D.ui.mview='';render();if(was&&t==='mem')memScrollRestore();else scrollTo(0,0)};
+function recentBar(){const L=(D.ui.recent||[]).map(mem).filter(Boolean);return L.length?`<div class="chips" style="margin-bottom:8px"><span class="sub" style="align-self:center">🕘 최근</span>${L.map(m=>`<button class="chip" data-act="memOpen" data-id="${m.id}">${h(m.name)}</button>`).join('')}</div>`:''}
+{const _mt=memTools;memTools=function(){return recentBar()+_mt.apply(this,arguments)}}
+
+// ✕ 검색어 지우기 · 섞인 초성 검색 (예: 김ㄷ → 김도연)
+PRO_ACT.mqClr=function(){D.ui.mq='';render();const e=document.querySelector('[data-inp=memq]');if(e)e.focus()};
+{const _mb=memBar;memBar=function(){const o=_mb.apply(this,arguments);if(!(D.ui.mq||'').trim())return o;return o.replace('data-inp="memq"','data-inp="memq" style="padding-right:40px"').replace(/(<input[^>]*data-inp="memq"[^>]*>)/,'<div style="position:relative">$1<button class="mini" data-act="mqClr" style="position:absolute;right:6px;top:50%;transform:translateY(-50%)">✕</button></div>')}}
+const mixMatch=(name,q)=>{const n=String(name||'').replace(/\s/g,''),c=choOf(n);for(let i=0;i+q.length<=n.length;i++){let ok=true;for(let j=0;j<q.length;j++){const x=q[j];if(!(n[i+j]===x||(/[ㄱ-ㅎ]/.test(x)&&c[i+j]===x))){ok=false;break}}if(ok)return true}return false};
+{const _ms=memSorted;memSorted=function(){const q=(D.ui.mq||'').trim().replace(/\s/g,'');if(!q||isCho(q)||!/[ㄱ-ㅎ]/.test(q)||!/[가-힣]/.test(q))return _ms.apply(this,arguments);D.ui.mq='';try{return _ms.apply(this,arguments).filter(m=>mixMatch(m.name,q))}finally{D.ui.mq=q}}}
+
+// 👆 작은 버튼 크게 (손가락으로 누르기 쉽게)
+{const st=document.createElement('style');st.textContent='.mini{min-height:32px;padding:6px 10px;font-size:13px;display:inline-flex;align-items:center;gap:2px;text-decoration:none}.chip{min-height:34px}';document.head.appendChild(st)}
+
+// 🔢 숫자 칸 누르면 전체 선택 (무게·횟수 바로 고쳐 쓰기)
+document.addEventListener('focusin',e=>{const t=e.target;if(t.tagName==='INPUT'&&/numeric|decimal/.test(t.getAttribute('inputmode')||'')&&t.value)setTimeout(()=>{try{t.select()}catch(x){}},0)});
+
+// ⬆ 맨 위로 버튼 (길게 내려갔을 때)
+{const bt=document.createElement('button');bt.textContent='⬆';bt.setAttribute('aria-label','맨 위로');bt.style.cssText='position:fixed;right:14px;bottom:86px;z-index:40;width:44px;height:44px;border-radius:22px;border:0;background:#53707fdd;color:#fff;font-size:18px;display:none;box-shadow:0 2px 6px #0003';bt.onclick=()=>scrollTo({top:0,behavior:'smooth'});document.body.appendChild(bt);addEventListener('scroll',()=>{bt.style.display=scrollY>1200&&!MODAL?'block':'none'},{passive:true})}
+
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
