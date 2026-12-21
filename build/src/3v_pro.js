@@ -71,11 +71,11 @@ function missingOf(s){const o=[];if(!s.items.length)return o;
   const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix>0&&(a[ix-1].hw||[]).length&&!s.hwd)o.push('지난 홈 과제 수행 여부');
   if(!s.good)o.push('😊 오늘 좋았던 점');if(!(s.hw||[]).filter(x=>x.n).length)o.push('이번 홈 과제');return o}
 const PRO_ACT={
-  back(){const s=curS();const close=()=>{D.ui.sid='';render();scrollTo(0,0)};if(!s||CKD===s.id){CKD='';close();return}
+  back(){const s=curS();const close=()=>leaveSess();if(!s||CKD===s.id){CKD='';close();return}
     const L=missingOf(s);if(!L.length){close();return}CKD=s.id;
     openM('✅ 마무리 체크',()=>`<div class="note">빠진 게 있어요. 채우거나, 괜찮으면 그냥 닫으세요.</div><div class="card">${L.slice(0,10).map(x=>`<div class="bx y">${h(x)}</div>`).join('')}${L.length>10?`<div class="note">외 ${L.length-10}건</div>`:''}</div><button class="btn w" data-act="ckKeep">계속 입력하기</button><button class="btn o w" style="margin-top:8px" data-act="backForce">그냥 닫기</button>`)},
   ckKeep(){closeM();CKD=''},
-  backForce(){closeM();CKD='';D.ui.sid='';render();scrollTo(0,0)},
+  backForce(){closeM();CKD='';leaveSess()},
   brief(b){const m=mem(b.dataset.id)||mem(D.ui.mid);if(!m){toast('회원을 선택해 주세요.');return}
     openM('⚡ 30초 브리핑 · '+m.name,()=>briefHtml(m)+(sessOf(m.id)[0]?`<button class="btn w" style="margin-top:8px" data-act="briefGo" data-id="${m.id}">지난 수업 그대로 시작</button>`:'')+`<button class="btn o w" style="margin-top:8px" data-act="goalSet" data-id="${m.id}">🎯 이 회원 목표 적기·수정</button>`+`<button class="btn o w" style="margin-top:8px" data-act="briefNew" data-id="${m.id}">빈 수업으로 시작 (루틴은 수업 화면에서)</button>`)},
   goalSet(b){const m=mem(b.dataset.id);if(!m)return;const v=prompt('이 회원의 목표를 짧게 적어 주세요 (예: 3개월 안에 계단 오를 때 무릎 불편 줄이기, -4kg)',m.goalTxt||'');if(v===null)return;m.goalTxt=v.trim();m.goalDone='';save();closeM();A.brief({dataset:{id:m.id}})},
@@ -2222,7 +2222,7 @@ PRO_ACT.dupO=function(){openM('🧩 같은 날 나뉜 수업 기록',dupHtml)};
 {const _q=quickRec;quickRec=function(){let r=_q.apply(this,arguments);try{const n=dupAll(60).length;if(n&&r)r=r.replace(/<\/div>$/,`<button class="btn s o w" style="margin-top:8px;background:#fff6dd" data-act="dupO">🧩 같은 날 두 번 잡힌 기록 ${n}건 → 확인·합치기</button></div>`)}catch(e){}return r}}
 
 // AC: 수업 화면 바로가기·돌아가기
-PRO_ACT.back=function(){const f=D.ui.from||'',cs=curS();D.ui.sid='';D.ui.from='';if(cs&&f==='mem:'+cs.mid&&mem(cs.mid)){D.ui.tab='mem';D.ui.mview=f.slice(4)}render();scrollTo(0,0)};
+function leaveSess(){const f=D.ui.from||'',cs=curS();D.ui.sid='';D.ui.from='';if(cs&&f==='mem:'+cs.mid&&mem(cs.mid)){D.ui.tab='mem';D.ui.mview=cs.mid}render();scrollTo(0,0)}
 const JMP=[['es_pain','통증'],['es_0','웜업'],['es_1','본운동'],['es_2','쿨다운'],['es_memo','메모'],['es_hw','과제'],['es_ph','사진']];
 function jmpTo(id){const el=document.getElementById(id);if(!el)return;const hd=document.querySelector('header'),jb=$('#jmpb'),off=(hd?hd.offsetHeight:0)+(jb?jb.offsetHeight:0)+6;scrollTo({top:el.getBoundingClientRect().top+scrollY-off,behavior:'smooth'})}
 PRO_ACT.jmp=function(b){jmpTo(b.dataset.k)};
