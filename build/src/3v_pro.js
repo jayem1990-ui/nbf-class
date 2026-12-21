@@ -513,7 +513,23 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-22s',NEWS=[
+const NEWS_V='2026-12-23u',NEWS=[
+ ['🔍 기능 찾기','운영 도구 맨 위: ‘혈압’ ‘원판’ ‘공지’처럼 적으면 어디 있는지 바로 · 수업 탭에 💡 오늘의 기능 팁'],
+ ['💸 지출·순이익','운영 도구 [💸 지출 기록]: 월세·관리비·장비·광고 → 월간 숫자에 이달 지출·순이익 · 지난달 고정비 복사'],
+ ['📢 공지 한 번에 보내기','운영 도구: 활동 회원·내일 예약·이번 주 예약 골라 번호 복사 / 문자 앱 열기'],
+ ['📋 이용 규정 안내문','운영 도구: 취소·노쇼·홀딩·양도·환불 규정을 내 센터에 맞게 고쳐 두고 등록 때 복사'],
+ ['🗓 이달 운영 달력','운영 도구: 날짜별 수업·예약·휴무·공휴일·생일·끝나는 회원 한눈에'],
+ ['📞 연락 선호 시간','회원 화면 [📞 연락 선호]: 오전·저녁·카톡만 등 → 회원 화면에 표시'],
+ ['🙋 트레이너 소개 문구','운영 도구: 경력·자격·전문 분야 넣으면 플레이스·당근·인스타 소개 문구 3가지'],
+ ['💬 회원이 한 말 모음','운영 도구: 수업 화면에 적은 회원 소감 모아 보기 → 동의 받으면 ⭐ 후기로 저장'],
+ ['⏳ 회원 유지 기간','월간 숫자(이번 달)에 회원 평균 유지 기간·평균 수업 횟수'],
+ ['↔ 좌우 따로 기록','본운동 카드 [↔ 좌우]: 왼쪽·오른쪽 횟수 따로 → 15% 넘게 차이 나면 표시 · 회원 요약에 좌우 차이 모음'],
+ ['📐 가동범위 기록','회원 요약 [📐 가동범위]: 어깨·고관절·발목·흉추 등 좌우 각도 → 처음 대비 변화·좌우 차이'],
+ ['⏱ 템포·🔄 비슷한 운동','본운동 카드 [⏱ 템포] 3-1-1 등 · [🔄 비슷한 운동]으로 기구가 차 있을 때 같은 부위로 바로 바꾸기'],
+ ['📶 피라미드 채우기','[🏋 원판·워밍업] 창: 시작 무게·올리는 폭·세트 수 → 세트별 무게(40/45/50) 한 번에'],
+ ['🩺 오늘 혈압','심혈관 주의 회원은 수업 화면 위에 혈압 칸 · 높으면 강도·휴식 안내 (다른 회원은 [🩺] 누르면 나와요)'],
+ ['🎯 이번 주 진행·🎉 회차 축하','주 목표 횟수가 있으면 회원 화면에 ‘이번 주 1/2회’ · 10·30·50·100회째 수업이면 축하 문구'],
+ ['💬 회원이 한 말','수업 화면에 ‘회원이 한 말’ 칸 → 운영 도구에서 모아 보고 동의 받으면 후기로 저장'],
  ['🕐 이번 주 빈 시간 안내','운영 도구: 예약·고정 요일을 빼고 남은 시간으로 ‘체험 가능 시간’ 문구 → 당근·인스타·카톡'],
  ['🔥 요일·시간대 수업 표','운영 도구: 최근 12주 수업이 몰리는 요일·시간 한눈에 (빈 시간 홍보·시간표 짤 때)'],
  ['🎌 공휴일 알림','수업 탭: 2일 안에 공휴일이면 휴무 공지 챙기기 · 휴무일 도구에서 공휴일 한 번에 넣기'],
@@ -1085,7 +1101,7 @@ function offMsg(){const a=TOOL.off||today(),b=TOOL.offTo,dw=d=>'일월화수목�
 function priceReply(){const p=((D.cfg||{}).priceText||'').trim();return `안녕하세요, ${CENTER} PT&헬스 서산점입니다 😊 가격 문의 감사해요!\n${p||'(설정 → 가격 안내 문구를 넣으면 여기에 들어가요)'}\n\n처음 오시면 자세·움직임 체크와 체험 수업으로 지금 몸 상태부터 확인해요. 그다음에 횟수·주기를 맞춰 추천해 드려서 불필요한 등록은 권하지 않아요.\n편하신 요일·시간 알려 주시면 체험 일정 잡아 드릴게요!`}
 function monText(){const k=today().slice(0,7),strip=x=>String(x).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();const tmp=document.createElement('div');tmp.innerHTML=monthCard();return `[${CENTER} ${+k.slice(5)}월 정리 · ${today()} 기준]\n`+[...tmp.querySelectorAll('.kv')].map(e=>{const k=e.querySelector('span'),v=e.querySelector('b');return '• '+strip(k?k.textContent:'')+': '+strip(v?v.textContent:e.textContent)}).filter((v,i,a)=>a.indexOf(v)===i).slice(0,40).join('\n')}
 Object.assign(PRO_ACT,{
-  toolO(b){TOOL.k=b.dataset.k;openM({bad:'📝 홍보 문구 점검',rv:'⭐ 리뷰 답글',off:'📢 휴무·공지 문구',price:'💬 가격 문의 답장',mon:'📋 이번 달 정리',holi:'🎊 명절·새해 인사',tag:'#️⃣ 해시태그 세트',week:'📋 지난주 정리',chk:'🧹 데이터 점검',todo:'🗒 센터 할 일',tpl:'💬 내 문구',old:'💤 90일 미방문 정리',calls:'📞 오늘 연락할 사람',ends:'📆 3주 안에 끝나는 회원',grow:'📈 이달 성장 기록',mvp:'🏅 이달 꾸준왕',ttl:'✍ 블로그 제목',ex:'🏋 많이 쓰는 운동 TOP',nxw:'🗓 앞으로 7일 예약',offd:'🏖 휴무일',day:'☀ 오늘 한눈에',calc:'🧮 할인 계산·견적',oldl:'🧹 오래된 상담 정리',oc:'🔓 오픈·마감 체크',eq:'🔧 장비 점검',story:'📷 이번 주 스토리 문구',roster:'📋 활동 회원 명단',refc:'🎁 소개 부탁하기 좋은 회원',rvs:'⭐ 받은 후기 모음',year:'📅 연말 결산',yg:'🎯 새해 목표',jan:'🎉 1월 이벤트 문구',back:'💤 새해 복귀 문구',cons:'📝 첫 상담 질문',obj:'💬 망설임 대응 문구',free:'🕐 이번 주 빈 시간 안내',stor:'💾 저장 공간 점검',vcf:'📇 회원 연락처 저장 파일',heat:'🔥 요일·시간대 수업 표',wtl:'⚖ 체중 변화 모아 보기'}[TOOL.k],toolHtml)},
+  toolO(b){TOOL.k=b.dataset.k;openM({bad:'📝 홍보 문구 점검',rv:'⭐ 리뷰 답글',off:'📢 휴무·공지 문구',price:'💬 가격 문의 답장',mon:'📋 이번 달 정리',holi:'🎊 명절·새해 인사',tag:'#️⃣ 해시태그 세트',week:'📋 지난주 정리',chk:'🧹 데이터 점검',todo:'🗒 센터 할 일',tpl:'💬 내 문구',old:'💤 90일 미방문 정리',calls:'📞 오늘 연락할 사람',ends:'📆 3주 안에 끝나는 회원',grow:'📈 이달 성장 기록',mvp:'🏅 이달 꾸준왕',ttl:'✍ 블로그 제목',ex:'🏋 많이 쓰는 운동 TOP',nxw:'🗓 앞으로 7일 예약',offd:'🏖 휴무일',day:'☀ 오늘 한눈에',calc:'🧮 할인 계산·견적',oldl:'🧹 오래된 상담 정리',oc:'🔓 오픈·마감 체크',eq:'🔧 장비 점검',story:'📷 이번 주 스토리 문구',roster:'📋 활동 회원 명단',refc:'🎁 소개 부탁하기 좋은 회원',rvs:'⭐ 받은 후기 모음',year:'📅 연말 결산',yg:'🎯 새해 목표',jan:'🎉 1월 이벤트 문구',back:'💤 새해 복귀 문구',cons:'📝 첫 상담 질문',obj:'💬 망설임 대응 문구',free:'🕐 이번 주 빈 시간 안내',stor:'💾 저장 공간 점검',vcf:'📇 회원 연락처 저장 파일',heat:'🔥 요일·시간대 수업 표',wtl:'⚖ 체중 변화 모아 보기',find:'🔍 기능 찾기',exp:'💸 지출 기록',bulk:'📢 공지 한 번에 보내기',rule:'📋 이용 규정 안내문',mcal:'🗓 이달 운영 달력',bio:'🙋 트레이너 소개 문구',say:'💬 회원이 한 말 모음'}[TOOL.k],toolHtml)},
   toolBad(){TOOL.txt=($('#tTxt')||{}).value||'';$('#mb').innerHTML=toolHtml()},
   toolStar(b){TOOL.rv=($('#tRv')||{}).value||TOOL.rv;TOOL.star=b.dataset.v;$('#mb').innerHTML=toolHtml()},
   toolWhy(b){TOOL.off=($('#tOff')||{}).value||TOOL.off;TOOL.offTo=($('#tOffTo')||{}).value||'';TOOL.why=b.dataset.v;$('#mb').innerHTML=toolHtml()},
@@ -1847,3 +1863,129 @@ PRO_ACT.consLead=function(){const c=CONS();if(!c.nm)return toast('이름을 먼�
 {const _th=toolHtml;toolHtml=function(){const k=TOOL.k;if(k==='free')return freeHtml();if(k==='heat')return heatHtml();if(k==='vcf')return vcfHtml();if(k==='stor')return storHtml();if(k==='wtl')return wtlHtml();return _th.apply(this,arguments)}}
 {const _tc=toolsCard;toolsCard=function(){const o=_tc.apply(this,arguments),i=o.lastIndexOf('</div></div>');return o.slice(0,i)+[['free','🕐 이번 주 빈 시간 안내'],['heat','🔥 요일·시간대 수업 표'],['wtl','⚖ 체중 변화 모아 보기'],['vcf','📇 회원 연락처 파일'],['stor','💾 저장 공간 점검']].map(([k,l])=>`<button class="btn o" data-act="toolO" data-k="${k}">${l}</button>`).join('')+o.slice(i)}}
 PRO_ACT.cwTog=function(b){const v=+b.dataset.v,a=D.cfg.cw||[];D.cfg.cw=a.includes(v)?a.filter(x=>x!==v):a.concat(v);save();$('#mb').innerHTML=toolHtml()};
+
+/* ---------- 체형교정·수업 보강: 좌우 기록 · 가동범위 · 템포 · 비슷한 운동 · 피라미드 · 혈압 · 주 목표 · 회차 축하 · 회원이 한 말 ---------- */
+const TEMPO=['3-1-1','2-0-2','4-1-1','2-2-2','빠르게'];
+const lrDiff=it=>{const a=num(it.L),b=num(it.R);if(a==null||b==null||!Math.max(a,b))return null;return {a,b,p:Math.abs(a-b)/Math.max(a,b)}};
+const lrTxt=it=>{const d=lrDiff(it);return d?(d.p>=.15?`⚠ 좌우 차이 ${Math.round(d.p*100)}% (${d.a<d.b?'왼쪽':'오른쪽'}이 약해요)`:`✅ 좌우 차이 ${Math.round(d.p*100)}%`):''};
+{const _ic=itCard;itCard=function(s,m,it,ix){let r=_ic.apply(this,arguments);try{if(it.sec!=='본운동'||r.indexOf('data-act="plO"')<0)return r;const o=ref(it);
+  const btn=`<button class="mini ${it.lr?'on':''}" data-act="lrTog" data-o="${o}">↔ 좌우</button><button class="mini" data-act="simO" data-i="${ix}">🔄 비슷한 운동</button>`;
+  const q='📈 기록</button>',k=r.indexOf(q);if(k>0)r=r.slice(0,k+q.length)+btn+r.slice(k+q.length);
+  const lr=it.lr?`<div class="inp" style="margin-top:6px"><div><label>왼쪽 횟수</label>${inp(it,'L',{im:'numeric',ph:'L'})}</div><div><label>오른쪽 횟수</label>${inp(it,'R',{im:'numeric',ph:'R'})}</div></div><div class="sub lrd" style="margin-top:2px">${lrTxt(it)}</div>`:'';
+  const tp=`<details style="margin-top:6px"><summary class="sub" style="cursor:pointer">⏱ 템포${it.tempo?': <b>'+h(it.tempo)+'</b>':' (내리기-멈춤-올리기 초)'}</summary><div class="chips" style="margin-top:4px">${TEMPO.map(t=>`<button class="chip ${it.tempo===t?'on':''}" data-act="pick" data-o="${o}" data-f="tempo" data-v="${t}">${t}</button>`).join('')}</div></details>`;
+  const j=r.lastIndexOf('<details class="cueb"');if(j>0)r=r.slice(0,j)+lr+tp+r.slice(j)}catch(e){}return r}}
+PRO_ACT.lrTog=function(b){const it=R[b.dataset.o];if(!it)return;it.lr=!it.lr;save();render()};
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||(t.dataset.f!=='L'&&t.dataset.f!=='R'))return;const it=R[t.dataset.o],c=t.closest('.card.it'),d=c&&c.querySelector('.lrd');if(it&&d){it[t.dataset.f]=t.value;d.textContent=lrTxt(it)}});
+// 🔄 비슷한 운동
+PRO_ACT.simO=function(b){const s=curS(),i=+b.dataset.i,it=s&&s.items[i];if(!it)return;const m=mem(s.mid),L=DB().ex.filter(x=>x.p===it.p&&x.n!==it.n&&!x.n.includes('+')),ok=L.filter(x=>!m||!hits(x,m).length),bad=L.length-ok.length;
+  openM('🔄 '+it.n+' 대신',()=>`<div class="note">같은 부위(${h(it.p)}) · 회원 주의 운동 ${bad}개는 뺐어요. 누르면 바로 바뀌어요 (기록한 무게·횟수는 그대로).</div><div class="card">${ok.slice(0,15).map(x=>`<div class="li" data-act="simTo" data-i="${i}" data-k="${h(x.p+'|'+x.n)}"><div class="grow"><span class="nm">${h(x.n)}</span>${likeHit(m,x.n,'hates')?' <span class="tag r">😖</span>':''}${likeHit(m,x.n,'likes')?' <span class="tag g">❤</span>':''}</div><span class="sub">바꾸기 ›</span></div>`).join('')||'<div class="note">같은 부위에 다른 운동이 없어요.</div>'}</div>`)};
+PRO_ACT.simTo=function(b){const s=curS(),it=s&&s.items[+b.dataset.i],e=EX[b.dataset.k];if(!it||!e)return;closeM();const was=it.n;it.p=e.p;it.n=e.n;it.memo=((it.memo?it.memo+' / ':'')+'(원래 '+was+')');save();render();toast(e.n+'(으)로 바꿨어요.')};
+// 📶 피라미드
+{const _pr=plRes;plRes=function(){let o=_pr.apply(this,arguments);try{const st=PLB.ps!=null?PLB.ps:r25((PLB.kg||0)*.8),sp=PLB.pp||5,n=PLB.pn||3;const L=Array.from({length:n},(_,i)=>Math.round((st+sp*i)*100)/100);
+  o+=`<div class="card"><div class="nm">📶 세트별 무게 (피라미드)</div><div class="inp" style="margin-top:6px"><div><label>시작 kg</label><input id="pyS" inputmode="decimal" value="${st||''}"></div><div><label>올리는 폭</label><input id="pyP" inputmode="decimal" value="${sp}"></div><div><label>세트</label><input id="pyN" inputmode="numeric" value="${n}"></div></div><div class="sub" id="pyL" style="margin-top:4px">${L.filter(x=>x>0).map(x=>fmt(x,2)).join(' / ')} kg</div><button class="btn s w" style="margin-top:6px" data-act="pyGo">이 운동 KG 칸에 채우기</button></div>`}catch(e){}return o}}
+const pyRead=()=>{PLB.ps=parseFloat(($('#pyS')||{}).value)||0;PLB.pp=parseFloat(($('#pyP')||{}).value);if(isNaN(PLB.pp))PLB.pp=5;PLB.pn=Math.max(1,Math.min(8,parseInt(($('#pyN')||{}).value)||3));return Array.from({length:PLB.pn},(_,i)=>Math.round((PLB.ps+PLB.pp*i)*100)/100).filter(x=>x>0)};
+document.addEventListener('input',e=>{const t=e.target;if(t&&['pyS','pyP','pyN'].includes(t.id)){const L=pyRead(),el=$('#pyL');if(el)el.textContent=L.map(x=>fmt(x,2)).join(' / ')+' kg'}});
+PRO_ACT.pyGo=function(){const L=pyRead(),s=curS(),it=s&&s.items[PLB.i];if(!it||!L.length)return;it.kg=L.map(x=>String(x)).join('/');it.set=L.length;save();closeM();render();toast('세트별 무게를 채웠어요: '+it.kg)};
+// 🩺 혈압
+const bpOf=s=>{const m=String(s.bp||'').match(/(\d{2,3})\s*[\/\-]\s*(\d{2,3})/);return m?[+m[1],+m[2]]:null};
+const bpWarn=s=>{const b=bpOf(s);if(!b)return '';const[a,d]=b;if(a>=200||d>=110)return `<div class="bx r" style="margin:4px 0">🩺 ${a}/${d} — 쉬는 상태 혈압이 매우 높아요. 오늘 운동은 쉬고 의료진 확인을 권해 주세요.</div>`;if(a>=160||d>=100)return `<div class="bx y" style="margin:4px 0">🩺 ${a}/${d} — 높은 편이에요. 5분 쉬고 다시 재기 · 강도 낮추기 · 숨 참고 힘주기 피하기 · 머리 아래로 가는 자세 피하기.</div>`;return ''};
+{const _ve=vEdit;vEdit=function(s){const r=_ve.apply(this,arguments);try{const m=mem(s.mid),need=m&&tg(m).c.includes('심혈관'),wt=document.querySelector('#main input[data-f=wt]');if(wt){const bar=wt.parentNode;
+  if(need||s.bp||s.bpo)bar.insertAdjacentHTML('beforeend',`<span class="sub">🩺 혈압</span><input data-o="${ref(s)}" data-f="bp" value="${h(s.bp||'')}" placeholder="130/85" style="width:90px;padding:6px 8px">`);else bar.insertAdjacentHTML('beforeend',`<button class="mini" data-act="bpOn">🩺</button>`);
+  const w=bpWarn(s);if(w)bar.insertAdjacentHTML('afterend',w)}}catch(e){}return r}}
+PRO_ACT.bpOn=function(){const s=curS();if(!s)return;s.bpo=1;save();render()};
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.f==='bp'&&t.closest('#main')){const s=curS();if(s){s.bp=t.value;save();render()}}});
+// 🎉 회차 축하
+const MILE=[10,20,30,50,70,100,150,200,300];
+{const _sb=sessBanner;sessBanner=function(s){let o=_sb.apply(this,arguments);try{if(s.date===today()){const n=sessAsc(s.mid).findIndex(x=>x.id===s.id)+1;if(MILE.includes(n)){const b=`<div class="bx g">🎉 오늘 ${n}회째 수업이에요! <button class="mini" data-act="mileMsg" data-id="${s.id}">축하 문구</button></div>`;o=o?o.replace('<div style="margin-bottom:8px">','<div style="margin-bottom:8px">'+b):`<div style="margin-bottom:8px">${b}</div>`}}}catch(e){}return o}}
+PRO_ACT.mileMsg=function(b){const s=D.sessions.find(x=>x.id===b.dataset.id),m=s&&mem(s.mid);if(!m)return;const n=sessAsc(m.id).findIndex(x=>x.id===s.id)+1,nm=m.name.split(/[,·]/)[0],f=sessAsc(m.id)[0];
+  MSG=[['회차 축하',`${nm} 님, 오늘이 함께한 ${n}번째 수업이었어요 🎉\n${f?md(f.date)+'부터 ':''}꾸준히 나와 주셔서 정말 감사해요. 처음보다 ${s.good?s.good:'움직임이 훨씬 안정적이에요'}.\n다음 ${n<50?n+10:n+50}회까지 같이 가 봐요! 💪`]];openM('🎉 '+n+'회 축하 · '+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">문구</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg" style="white-space:pre-wrap">${h(MSG[0][1])}</pre></div>`)};
+// 💬 회원이 한 말
+{const _ve=vEdit;vEdit=function(s){const r=_ve.apply(this,arguments);try{const hw=document.getElementById('es_hw');if(hw&&!document.querySelector('#main [data-f=say]'))hw.insertAdjacentHTML('beforebegin',`<div class="fld" style="margin:10px 0"><label>💬 회원이 한 말 <span class="sub">(좋은 변화·소감 · 동의 받으면 후기로)</span></label>${inp(s,'say',{re:1,ph:'예: “계단 오를 때 무릎이 덜 불편해요”'})}</div>`)}catch(e){}return r}}
+// 🎯 주 목표 횟수
+const wkSt0=()=>{const d=new Date(today());const k=(d.getDay()+6)%7;return addDays(today(),-k)};
+const wkCnt=m=>{const st=wkSt0();return sessOf(m.id).filter(s=>s.date>=st&&s.date<=today()).length};
+{const _kb=keyBar;keyBar=function(m){const o=_kb.apply(this,arguments),g=num(m.wk)||0;if(!g)return o;const c=wkCnt(m);return o+`<div class="sub" style="margin:-2px 0 8px">🎯 이번 주 <b style="color:${c>=g?'#2a9d5c':'inherit'}">${c}/${g}회</b>${c>=g?' ✅ 목표 달성':' · '+(g-c)+'회 남음'}</div>`}}
+// 📐 가동범위
+const ROMT=[['sf','어깨 굽힘 (팔 위로)','°'],['ser','어깨 바깥돌림','°'],['hf','고관절 굽힘','°'],['slr','다리 펴고 들기 (SLR)','°'],['ank','발목 (무릎-벽 거리)','cm'],['tr','흉추 회전','°']];
+const romOf=m=>Array.isArray(m.rom)?m.rom:[];
+function romBox(m){const R0=romOf(m);const rows=ROMT.map(([k,l,u])=>{const L=R0.filter(x=>x.k===k);if(!L.length)return '';const f=L[0],z=L[L.length-1],asy=(num(z.L)!=null&&num(z.R)!=null)?Math.abs(num(z.L)-num(z.R)):null,th=u==='cm'?2:10;
+  return kv(l,`L ${h(z.L||'-')} · R ${h(z.R||'-')}${u}${L.length>1?` <span class="sub">(처음 ${h(f.L||'-')}/${h(f.R||'-')}, ${md(f.d)})</span>`:''}${asy!=null&&asy>=th?` <span class="tag y">좌우 ${fmt(asy)}${u}</span>`:''}`)}).join('');
+  return `<details class="card"><summary class="nm" style="font-size:14px">📐 가동범위 <span class="sub">${R0.length?'최근 '+md(R0[R0.length-1].d):'기록 없음'}</span></summary>${rows||'<div class="note">아직 기록이 없어요.</div>'}<button class="btn s o" style="margin-top:6px" data-act="romO" data-id="${m.id}">+ 오늘 측정 넣기</button><div class="note">같은 자세·같은 방법으로 재야 비교가 돼요. 측정은 참고용이고 진단이 아니에요.</div></details>`}
+PRO_ACT.romO=function(b){const m=mem(b.dataset.id);if(!m)return;openM('📐 가동범위 · '+m.name,()=>`<div class="note">잰 것만 적으세요. 비우면 안 넣어요.</div>${ROMT.map(([k,l,u])=>`<div style="margin-top:8px"><label>${l} (${u})</label><div class="inp"><div>${'<input data-rom="'+k+'_L" inputmode="decimal" placeholder="왼쪽">'}</div><div><input data-rom="${k}_R" inputmode="decimal" placeholder="오른쪽"></div></div></div>`).join('')}<button class="btn w" style="margin-top:10px" data-act="romSave" data-id="${m.id}">저장</button>`)};
+PRO_ACT.romSave=function(b){const m=mem(b.dataset.id);if(!m)return;const d=today();let n=0;m.rom=romOf(m).slice();ROMT.forEach(([k])=>{const L=($(`[data-rom="${k}_L"]`)||{}).value||'',R=($(`[data-rom="${k}_R"]`)||{}).value||'';if(L||R){m.rom=m.rom.filter(x=>!(x.k===k&&x.d===d));m.rom.push({d,k,L:L.trim(),R:R.trim()});n++}});if(!n)return toast('적은 값이 없어요.');save();closeM();render();toast(n+'개 저장했어요.')};
+// ↔ 좌우 차이 모음
+function lrBox(m){const seen={},out=[];sessOf(m.id).filter(s=>daysSince(s.date)<=90).forEach(s=>s.items.forEach(it=>{if(it.sec!=='본운동'||!it.n||seen[it.n])return;const d=lrDiff(it);if(d){seen[it.n]=1;out.push([it.n,d,s.date])}}));
+  return out.length?`<div class="card"><div class="nm" style="font-size:14px">↔ 좌우 차이 (최근 90일, 운동별 마지막 기록)</div>${out.map(([n,d,dt])=>kv(h(n),`L ${d.a} · R ${d.b} <span class="${d.p>=.15?'':'up'}">${Math.round(d.p*100)}%${d.p>=.15?' ⚠':''}</span> <span class="sub">${md(dt)}</span>`)).join('')}</div>`:''}
+{const _sb=streakBox;streakBox=function(m){let o=_sb.apply(this,arguments);try{o+=romBox(m)+lrBox(m)}catch(e){}return o}}
+
+/* ---------- 운영 보강 2: 기능 찾기 · 오늘의 팁 · 지출/순이익 · 공지 일괄 · 이용 규정 · 운영 달력 · 연락 선호 · 소개 문구 · 회원이 한 말 · 유지 기간 ---------- */
+// 🔍 기능 찾기
+function findRes(q){q=(q||'').trim().toLowerCase();if(!q)return '<div class="note">예: 혈압 · 원판 · 공지 · 사진 · 재등록 · 백업</div>';const W=q.split(/\s+/);const src=NEWS.map(x=>['🆕',x[0],x[1]]).concat((typeof MAP!=='undefined'?MAP:[]).map(x=>['📖',x[0],x[1]]));
+  const L=src.filter(x=>W.every(w=>(x[1]+' '+x[2]).toLowerCase().includes(w)||choOf(x[1]+' '+x[2]).includes(w)));return L.length?`<div class="card">${L.slice(0,25).map(x=>`<div class="li" style="cursor:default;display:block"><div class="nm" style="font-size:14px">${h(x[1])}</div><div class="sub">${h(x[2])}</div></div>`).join('')}</div>`:'<div class="note">못 찾았어요. 다른 말로 적어 보세요.</div>'}
+function findHtml(){return `<input id="findQ" type="search" autocomplete="off" placeholder="찾을 기능 (예: 혈압)" value="${h(TOOL.fq||'')}"><div id="findR" style="margin-top:8px">${findRes(TOOL.fq)}</div>`}
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='findQ'&&!e.isComposing){TOOL.fq=t.value;const r=$('#findR');if(r)r.innerHTML=findRes(t.value)}});
+document.addEventListener('compositionend',e=>{const t=e.target;if(t&&t.id==='findQ'){TOOL.fq=t.value;const r=$('#findR');if(r)r.innerHTML=findRes(t.value)}});
+// 💡 오늘의 기능 팁
+function tipCard(){if(D.ui.tipD===today()||!NEWS.length)return '';const d=Math.floor(Date.parse(today())/86400000),x=NEWS[d%NEWS.length];return `<div class="note" style="background:#fff8d6;border-radius:10px;padding:8px 10px;margin-bottom:8px">💡 <b>${h(x[0])}</b> — ${h(x[1])} <button class="mini" data-act="tipOff">닫기</button> <button class="mini" data-act="toolO" data-k="find">🔍 기능 찾기</button></div>`}
+PRO_ACT.tipOff=function(){D.ui.tipD=today();save();render()};
+{const _nc=nxCard;nxCard=function(){const o=_nc.apply(this,arguments);try{return o+tipCard()}catch(e){return o}}}
+// 💸 지출
+const smw=n=>n<0?'-'+manw(-n):manw(n);
+const EXPC=['월세','관리비·공과금','장비·소모품','광고·마케팅','인건비','기타'];
+const EXPS=()=>{D.fav=D.fav||{};return D.fav.__exp=Array.isArray(D.fav.__exp)?D.fav.__exp:[]};
+const expMon=k=>EXPS().filter(x=>(x.d||'').slice(0,7)===k);
+function expHtml(){const k=TOOL.em||today().slice(0,7),L=expMon(k).sort((a,b)=>b.d.localeCompare(a.d)),sum=L.reduce((a,x)=>a+x.amt,0),pay=payMon(k).reduce((a,x)=>a+x.amt,0),c={};L.forEach(x=>c[x.cat]=(c[x.cat]||0)+x.amt);
+  return `<div class="row"><button class="mini" data-act="expMv" data-d="-1">◀</button><div class="grow" style="text-align:center;font-weight:700">${k.replace('-','년 ')}월</div><button class="mini" data-act="expMv" data-d="1">▶</button></div>
+  <div class="card">${kv('결제 매출 (기록)',manw(pay))}${kv('지출',manw(sum))}${kv('순이익 (참고)',`<b class="${pay-sum>=0?'up':''}">${smw(pay-sum)}</b>`)}${Object.keys(c).length?`<div class="sub" style="margin-top:4px">${Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([a,v])=>`${a} ${manw(v)}`).join(' · ')}</div>`:''}</div>
+  <div class="card"><div class="nm" style="font-size:14px">+ 지출 넣기</div><div class="chips" style="margin:6px 0">${EXPC.map(x=>`<button class="chip ${TOOL.ec===x?'on':''}" data-act="expCat" data-v="${x}">${x}</button>`).join('')}</div><div class="inp"><div><label>금액(원)</label><input id="eAmt" inputmode="numeric" placeholder="예: 1500000"></div><div><label>날짜</label><input id="eD" type="date" value="${k===today().slice(0,7)?today():k+'-01'}"></div></div><input id="eMemo" placeholder="메모 (선택)" style="margin-top:6px"><button class="btn w" style="margin-top:6px" data-act="expAdd">넣기</button><button class="btn o w" style="margin-top:6px" data-act="expCopy">지난달 월세·관리비·인건비 그대로 넣기</button></div>
+  ${L.length?`<div class="card">${L.map(x=>`<div class="li" style="cursor:default"><div class="grow">${md(x.d)} ${h(x.cat)} <span class="sub">${h(x.memo||'')}</span></div><b>${manw(x.amt)}</b> <button class="mini d" data-act="expDel" data-id="${x.id}">✕</button></div>`).join('')}</div>`:''}<div class="note">결제 기록에 넣은 금액 기준이에요. 세금·카드 수수료는 빠져 있어요.</div>`}
+const expRe=()=>{$('#mb').innerHTML=toolHtml();hydrate()};
+Object.assign(PRO_ACT,{expMv(b){const k=TOOL.em||today().slice(0,7);TOOL.em=shiftMon(k,+b.dataset.d);expRe()},expCat(b){TOOL.ec=b.dataset.v;expRe()},
+  expAdd(){const a=parseInt(String(($('#eAmt')||{}).value||'').replace(/[^\d]/g,''))||0;if(!a)return toast('금액을 적어 주세요.');const d=($('#eD')||{}).value||today();EXPS().push({id:uid(),d,cat:TOOL.ec||'기타',amt:a,memo:(($('#eMemo')||{}).value||'').trim()});TOOL.em=d.slice(0,7);save();expRe();toast('넣었어요.')},
+  expDel(b){D.fav.__exp=EXPS().filter(x=>x.id!==b.dataset.id);save();expRe()},
+  expCopy(){const k=TOOL.em||today().slice(0,7),pv=expMon(shiftMon(k,-1)).filter(x=>['월세','관리비·공과금','인건비'].includes(x.cat)),have=expMon(k);let n=0;pv.forEach(x=>{if(!have.some(y=>y.cat===x.cat&&y.amt===x.amt)){EXPS().push({id:uid(),d:k+x.d.slice(7),cat:x.cat,amt:x.amt,memo:x.memo||''});n++}});save();expRe();toast(n?n+'건 넣었어요.':'넣을 게 없어요.')}});
+{const _pk=payKv;payKv=function(k){let o=_pk.apply(this,arguments);try{const e=expMon(k).reduce((a,x)=>a+x.amt,0);if(e){const p=payMon(k).reduce((a,x)=>a+x.amt,0);o+=kv('💸 지출 · 순이익',`${manw(e)} · <b>${smw(p-e)}</b> <span class="sub">(기록 기준)</span>`)}
+  if(k===today().slice(0,7)){const R=D.members.map(m=>sessAsc(m.id)).filter(a=>a.length>=2);if(R.length>=5){const mo=R.map(a=>(Date.parse(a[a.length-1].date)-Date.parse(a[0].date))/86400000/30.4);o+=kv('⏳ 회원 유지 기간',`평균 ${fmt(avg(mo),1)}개월 · 평균 ${fmt(avg(R.map(a=>a.length)),0)}회 <span class="sub">(수업 2회 이상 ${R.length}명)</span>`)}}}catch(x){}return o}}
+// 📢 공지 일괄
+const BT={all:'활동 회원',tm:'내일 예약',wk:'이번 주 예약',hold:'홀딩 포함 전체'};
+function bulkList(){const k=TOOL.bt||'all',t=today();let L;if(k==='tm')L=bookOn(addDays(t,1)).map(x=>x.m);else if(k==='wk'){const S=new Set();for(let i=0;i<7;i++)bookOn(addDays(t,i)).forEach(x=>S.add(x.m));L=[...S]}else L=D.members.filter(m=>!isLost(m)&&(k==='hold'||!isHold(m)));return L.filter(m=>telOf(m).length>=9)}
+function bulkHtml(){const L=bulkList(),tx=D.ui.bulkT==null?`안녕하세요, ${CENTER} 서산점입니다 😊\n(공지 내용을 적어 주세요)\n감사합니다!`:D.ui.bulkT,nums=L.map(telOf);
+  return `<div class="chips">${Object.entries(BT).map(([k,l])=>`<button class="chip ${(TOOL.bt||'all')===k?'on':''}" data-act="bulkT" data-v="${k}">${l}</button>`).join('')}</div><div class="sub" style="margin:6px 0">번호 있는 회원 ${L.length}명${L.length?': '+L.slice(0,12).map(m=>h(m.name)).join(', ')+(L.length>12?' 외':''):''}</div><textarea id="bulkTx" rows="6">${h(tx)}</textarea>
+  <div class="row" style="margin-top:6px"><button class="btn grow" data-act="bulkNum">📋 번호 복사</button><button class="btn o grow" data-act="bulkTxt">📋 문구 복사</button></div>${L.length?`<a class="btn w" style="margin-top:6px;display:block;text-align:center" href="sms:${nums.join(',')}?body=${encodeURIComponent(tx)}">💬 문자 앱으로 열기 (${L.length}명)</a>`:''}<div class="note">폰 기종에 따라 여러 명 문자가 안 열리면 [번호 복사] → 문자 앱 받는 사람에 붙여 넣기. 광고성 문자는 수신 동의한 분에게만 보내 주세요.</div>`}
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='bulkTx'){D.ui.bulkT=t.value;save();const a=t.parentNode.querySelector('a[href^="sms:"]');if(a)a.href=a.href.split('?')[0]+'?body='+encodeURIComponent(t.value)}});
+Object.assign(PRO_ACT,{bulkT(b){TOOL.bt=b.dataset.v;$('#mb').innerHTML=toolHtml()},bulkNum(){const n=bulkList().map(telOf);if(!n.length)return toast('번호가 없어요.');copy(n.join(','),n.length+'명 번호를 복사했어요.')},bulkTxt(){copy(($('#bulkTx')||{}).value||'','문구를 복사했어요.')}});
+// 📋 이용 규정
+const RULE0=`[${CENTER} PT&헬스 서산점 이용 안내]\n\n1. 수업 변경·취소\n· 수업 (  )시간 전까지 연락 주시면 차감 없이 변경돼요.\n· 그 이후 취소나 연락 없는 불참은 1회 차감돼요.\n\n2. 늦게 오실 때\n· 다음 수업 때문에 수업은 정해진 시간에 마쳐요.\n\n3. 홀딩(일시 정지)\n· 등록 기간 중 (  )회, 최대 (  )주까지 가능해요. 부상·출장 등은 말씀 주세요.\n\n4. 양도\n· (가능/불가) · 남은 횟수 기준 · 수수료 (  )\n\n5. 환불\n· 관련 법령과 소비자분쟁해결기준에 따라 (이용한 횟수·위약금 기준)으로 계산해요.\n\n6. 건강\n· 수술·질환·임신 등 변화가 있으면 꼭 먼저 알려 주세요. 필요하면 의료진 소견을 부탁드려요.`;
+function ruleHtml(){const t=(D.fav||{}).__rule||RULE0;MSG=[['이용 안내',t]];return `<div class="note">괄호 ( )를 우리 센터 규정으로 채워서 저장해 두세요. 등록할 때 복사해서 보내면 나중에 오해가 줄어요. 환불 기준은 법령·소비자분쟁해결기준을 한 번 확인해 주세요.</div><textarea id="ruleTx" rows="16">${h(t)}</textarea><div class="row" style="margin-top:6px"><button class="btn grow" data-act="ruleSave">저장</button><button class="btn o grow" data-act="copyM" data-i="0">복사</button><button class="btn o" data-act="ruleReset">기본으로</button></div>`}
+Object.assign(PRO_ACT,{ruleSave(){D.fav.__rule=($('#ruleTx')||{}).value||'';save();$('#mb').innerHTML=toolHtml();toast('저장했어요.')},ruleReset(){if(!confirm('기본 문구로 되돌릴까요?'))return;delete D.fav.__rule;save();$('#mb').innerHTML=toolHtml()}});
+// 🗓 이달 운영 달력
+function mcalDay(ds){const o=[];if(KHOL[ds])o.push('🎌 '+KHOL[ds]);if(isOff(ds))o.push('🏖 휴무');const S=D.sessions.filter(s=>s.date===ds&&mem(s.mid));if(S.length)o.push(`✅ 수업 ${S.length}회: ${uniq(S.map(s=>mem(s.mid).name)).join(', ')}`);
+  if(daysSince(ds)<=0){const B=bookOn(ds);if(B.length)o.push(`📅 예약 ${B.length}: ${B.map(x=>x.m.name+(x.time?' '+x.time:'')).join(', ')}`)}
+  const bd=D.members.filter(m=>!isLost(m)&&bdNext(m)===ds);if(bd.length)o.push('🎂 '+bd.map(m=>m.name).join(', '));const en=D.members.filter(m=>!isLost(m)).filter(m=>{const e=endEst(m);return e&&e.d===ds});if(en.length)o.push('🔚 끝날 예정 '+en.map(m=>m.name).join(', '));return o}
+function mcalHtml(){const k=TOOL.cm||today().slice(0,7),[y,mo]=k.split('-').map(Number),nd=new Date(y,mo,0).getDate(),st=new Date(y,mo-1,1).getDay(),t=today();let c='';for(let i=0;i<st;i++)c+='<div></div>';
+  for(let d=1;d<=nd;d++){const ds=k+'-'+String(d).padStart(2,'0'),n=D.sessions.filter(s=>s.date===ds&&mem(s.mid)).length,b=daysSince(ds)<=0?bookOn(ds).length:0,off=isOff(ds)||KHOL[ds],bd=D.members.some(m=>!isLost(m)&&bdNext(m)===ds);
+    c+=`<div data-act="mcalD" data-d="${ds}" style="cursor:pointer;text-align:center;padding:3px 0;border-radius:8px;font-size:12px;min-height:44px;background:${off?'#ffe3e0':TOOL.cd===ds?'#e6f1ff':'#0000000a'};${ds===t?'box-shadow:inset 0 0 0 2px #ffd84d':''}"><b>${d}</b>${bd?'🎂':''}<div style="font-size:10px;color:#2a9d5c">${n?'✅'+n:''}</div><div style="font-size:10px;color:#2a7de1">${b?'📅'+b:''}</div></div>`}
+  const L=TOOL.cd?mcalDay(TOOL.cd):[];return `<div class="row"><button class="mini" data-act="mcalMv" data-d="-1">◀</button><div class="grow" style="text-align:center;font-weight:700">${y}년 ${mo}월</div><button class="mini" data-act="mcalMv" data-d="1">▶</button></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:6px">${'일월화수목금토'.split('').map(w=>`<div style="text-align:center;font-size:11px" class="sub">${w}</div>`).join('')}${c}</div><div class="sub" style="margin-top:4px">✅ 한 수업 · 📅 예약(고정 요일 포함) · 🎂 생일 · 분홍 = 휴무/공휴일 · 날짜를 누르면 자세히</div>${TOOL.cd?`<div class="card" style="margin-top:8px"><div class="nm" style="font-size:14px">${md(TOOL.cd)} (${dow(TOOL.cd)[0]})</div>${L.length?L.map(x=>`<div class="sub" style="margin-top:4px">${h(x)}</div>`).join(''):'<div class="note">일정 없음</div>'}</div>`:''}`}
+Object.assign(PRO_ACT,{mcalMv(b){TOOL.cm=shiftMon(TOOL.cm||today().slice(0,7),+b.dataset.d);TOOL.cd='';$('#mb').innerHTML=toolHtml()},mcalD(b){TOOL.cd=b.dataset.d;$('#mb').innerHTML=toolHtml()}});
+// 📞 연락 선호
+const CTM=['오전','점심','오후','저녁','주말','카톡 선호','전화 OK','전화 X'];
+{const _kb=keyBar;keyBar=function(m){return _kb.apply(this,arguments)+`<details style="margin:-2px 0 8px"><summary class="sub">📞 연락 선호${(m.ctm||[]).length?': <b>'+m.ctm.map(h).join('·')+'</b>':' (눌러서 고르기)'}</summary><div class="chips">${CTM.map(c=>`<button class="chip ${(m.ctm||[]).includes(c)?'on':''}" data-act="ctmTog" data-id="${m.id}" data-v="${c}">${c}</button>`).join('')}</div></details>`}}
+PRO_ACT.ctmTog=function(b){const m=mem(b.dataset.id),v=b.dataset.v,a=m.ctm||[];m.ctm=a.includes(v)?a.filter(x=>x!==v):a.concat(v);save();render()};
+{const _mm=msgModal;msgModal=function(m){_mm.apply(this,arguments);try{if(m&&MODAL&&(m.ctm||[]).length){const f0=MODAL.f;MODAL.f=()=>`<div class="sub" style="margin-bottom:6px">📞 연락 선호: <b>${m.ctm.map(h).join(' · ')}</b></div>`+f0();$('#mb').innerHTML=MODAL.f();hydrate()}}catch(e){}}}
+// 🙋 트레이너 소개
+const BIO=()=>{D.fav=D.fav||{};return D.fav.__bio=D.fav.__bio&&typeof D.fav.__bio==='object'?D.fav.__bio:{}};
+function bioTexts(){const b=BIO(),yr=b.yr?`경력 ${b.yr}년`:'',ct=b.cert||'',sp=b.spec||'체형교정·통증 관리 운동·다이어트',ms=b.msg||'몸 상태를 먼저 확인하고, 할 수 있는 것부터 차근차근 함께해요.';
+  return [['플레이스 소개',`${CENTER} PT&헬스 서산점 (예천동)\n\n${[yr,ct].filter(Boolean).join(' · ')}\n전문 분야: ${sp}\n\n${ms}\n\n· 첫 수업은 자세·움직임 평가부터\n· 통증·수술 이력이 있으면 의료진 소견을 바탕으로 강도를 정해요\n· 4~12주 단위 개인 계획 · 수업마다 기록 공유`],
+   ['당근 프로필',`안녕하세요, 예천동 ${CENTER} 트레이너입니다 😊 ${yr?yr+' 동안 ':''}${sp} 수업을 해 왔어요. ${ms} 체험수업 문의 편하게 주세요!`],
+   ['인스타 소개',`📍서산 예천동 ${CENTER}\n🏋 ${sp}\n${ct?'🎓 '+ct+'\n':''}✍ ${ms}\n📩 체험 문의 DM`]]}
+function bioHtml(){const b=BIO();MSG=bioTexts();return `<div class="inp"><div><label>경력(년)</label><input data-bio="yr" value="${h(b.yr||'')}" inputmode="numeric"></div><div><label>자격</label><input data-bio="cert" value="${h(b.cert||'')}" placeholder="예: 생활스포츠지도사 2급"></div></div><label style="margin-top:6px;display:block">전문 분야</label><input data-bio="spec" value="${h(b.spec||'')}" placeholder="체형교정·통증 관리 운동·다이어트"><label style="margin-top:6px;display:block">한 마디</label><input data-bio="msg" value="${h(b.msg||'')}" placeholder="몸 상태를 먼저 확인하고…"><button class="btn s o w" style="margin-top:6px" data-act="bioRe">문구 다시 만들기</button>
+  ${MSG.map((x,i)=>`<div class="card" style="margin-top:8px"><div class="row"><div class="nm grow" style="font-size:14px">${x[0]}</div><button class="btn s" data-act="copyM" data-i="${i}">복사</button></div><pre class="msg" style="white-space:pre-wrap">${h(x[1])}</pre></div>`).join('')}<div class="note">자격·경력은 사실대로만 · ‘치료·완치’ 같은 표현은 넣지 않았어요.</div>`}
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.bio&&!e.isComposing){BIO()[t.dataset.bio]=t.value;save()}});
+document.addEventListener('compositionend',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.bio){BIO()[t.dataset.bio]=t.value;save()}});
+PRO_ACT.bioRe=function(){$('#mb').innerHTML=toolHtml()};
+// 💬 회원이 한 말 모음
+function sayHtml(){const L=D.sessions.filter(s=>s.say&&mem(s.mid)).sort((a,b)=>b.date.localeCompare(a.date));return L.length?`<div class="note">수업 화면 ‘💬 회원이 한 말’에 적은 것 ${L.length}개. 홍보에 쓰려면 동의를 받고 ⭐ 후기로 저장하세요 (이름은 빼고).</div><div class="card">${L.slice(0,50).map(s=>`<div class="li" style="cursor:default;display:block"><div>“${h(s.say)}”</div><div class="row" style="margin-top:4px"><span class="sub grow">${h(mem(s.mid).name)} · ${md(s.date)}</span>${s.sayRv?'<span class="tag g">⭐ 저장됨</span>':`<button class="mini" data-act="sayRv" data-id="${s.id}">⭐ 후기로</button>`}</div></div>`).join('')}</div>`:'<div class="note">아직 없어요. 수업 화면 아래쪽 ‘💬 회원이 한 말’ 칸에 회원이 한 좋은 말을 적어 보세요.</div>'}
+PRO_ACT.sayRv=function(b){const s=D.sessions.find(x=>x.id===b.dataset.id),m=s&&mem(s.mid);if(!m)return;const ok=confirm('홍보에 써도 된다고 동의받았나요? (확인=예 / 취소=아직)');RVS().push({mid:m.id,name:m.name,t:s.say,date:s.date,ok});s.sayRv=1;save();$('#mb').innerHTML=toolHtml();toast('후기 모음에 저장했어요.')};
+{const _th=toolHtml;toolHtml=function(){const k=TOOL.k;const F={find:findHtml,exp:expHtml,bulk:bulkHtml,rule:ruleHtml,mcal:mcalHtml,bio:bioHtml,say:sayHtml}[k];return F?F():_th.apply(this,arguments)}}
+{const _tc=toolsCard;toolsCard=function(){let o=_tc.apply(this,arguments);const i=o.lastIndexOf('</div></div>');o=o.slice(0,i)+[['exp','💸 지출 기록'],['bulk','📢 공지 한 번에 보내기'],['rule','📋 이용 규정 안내문'],['mcal','🗓 이달 운영 달력'],['bio','🙋 트레이너 소개 문구'],['say','💬 회원이 한 말 모음']].map(([k,l])=>`<button class="btn o" data-act="toolO" data-k="${k}">${l}</button>`).join('')+o.slice(i);
+  const j=o.indexOf('<div class="grid g2"');return j>0?o.slice(0,j)+`<button class="btn w" style="margin-top:8px" data-act="toolO" data-k="find">🔍 기능 찾기</button>`+o.slice(j):o}}
