@@ -513,7 +513,9 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-24e',NEWS=[
+const NEWS_V='2026-12-24f',NEWS=[
+ ['📏 웜업·쿨다운 한 줄로','값을 넣은 웜업·쿨다운은 한 줄 요약 + 완료 버튼만 · 이름을 누르면 펼쳐져요'],
+ ['✓ 주의 운동 “이 회원은 괜찮아요”','🚫 주의 운동 표시 옆 [✓ 이 회원은 괜찮아요] → 이 회원·이 운동은 다시 안 떠요 (회원 화면에서 되돌리기)'],
  ['🧭 수업 화면 바로가기 줄','수업 화면 위에 [통증·웜업·본운동·쿨다운·메모·과제·사진] 바로가기가 따라다녀요 · 나이·심박수·루틴은 ⚙ 접기 · 메모 칸은 운동 아래로'],
  ['↩ 닫으면 온 곳으로','회원 화면에서 기록을 열었으면 닫을 때 그 회원 화면으로 돌아가요'],
  ['🧩 같은 날 수업이 두 번 잡히지 않게','오늘 기록이 이미 있으면 새로 만들지 않고 그 기록을 열어요 · 이미 나뉜 기록은 [하나로 합치기]'],
@@ -2229,5 +2231,22 @@ PRO_ACT.jmp=function(b){jmpTo(b.dataset.k)};
 {const _ve=vEdit;vEdit=function(s){const r=_ve.apply(this,arguments);try{const mn=$('#main');
   const pc=[...mn.querySelectorAll('.card')].find(c=>c.textContent.includes('통증 (수업 전) NRS'));if(pc)pc.id='es_pain';
   const hd=document.querySelector('header'),top=hd?hd.offsetHeight:0,f=D.ui.from||'';
-  const bar=`<div id="jmpb" style="position:sticky;top:${top}px;z-index:4;background:var(--bg,#f4f3f1);margin:0 -12px 8px;padding:6px 12px;display:flex;gap:5px;overflow-x:auto;white-space:nowrap;box-shadow:0 2px 6px #0001">${JMP.filter(x=>document.getElementById(x[0])).map(x=>`<button class="mini" style="flex:none;padding:6px 9px" data-act="jmp" data-k="${x[0]}">${x[1]}</button>`).join('')}<button class="mini" style="flex:none;padding:6px 9px;margin-left:auto;background:var(--b);color:#fff" data-act="back">✓ 닫기</button></div>`;
+  const bar=`<div id="jmpb" style="position:sticky;top:${top}px;z-index:4;background:var(--bg,#f4f3f1);margin:0 -12px 8px;padding:6px 12px;display:flex;gap:3px;overflow-x:auto;white-space:nowrap;box-shadow:0 2px 6px #0001">${JMP.filter(x=>document.getElementById(x[0])).map(x=>`<button class="mini" style="flex:none;padding:6px 6px;font-size:13px" data-act="jmp" data-k="${x[0]}">${x[1]}</button>`).join('')}<button class="mini" style="flex:none;padding:6px 7px;font-size:13px;margin-left:auto;background:var(--b);color:#fff" data-act="back">닫기</button></div>`;
   const row=mn.querySelector('.row');if(row){row.insertAdjacentHTML('afterend',bar);const bk=row.querySelector('[data-act="back"]');if(bk&&f==='mem:'+s.mid)bk.textContent='‹ 회원 화면'}}catch(e){}return r}}
+
+// AD: 웜업·쿨다운 한 줄 접기
+const WXO=new WeakSet(),WXC=new WeakSet();
+const wxSum=it=>[it.set?it.set+'세트':'',it.t?String(it.t).replace('s','초'):'',it.reps?it.reps+'회':'',it.int||''].filter(Boolean).join(' · ');
+const wxFold=it=>it.sec!=='본운동'&&!WXO.has(it)&&(WXC.has(it)||!!(it.set||it.t||it.reps||it.done));
+{const _ic=itCard;itCard=function(s,m,it,ix){const r=_ic.apply(this,arguments);try{if(it.sec==='본운동')return r;
+  if(!wxFold(it)){const k=r.indexOf('<button class="mini" data-act="addAt"');return k>0?r.slice(0,k)+`<button class="mini" data-act="wxT" data-i="${ix}">▴ 접기</button>`+r.slice(k):r}
+  const ab=r.lastIndexOf('<button class="btn s o w" data-act="add"'),tail=ab>0?r.slice(ab):'',e=exOf(it.p,it.n),hit=hits(e,m);
+  return `<div class="card it ${hit.length?'hit':''}" style="padding:8px 12px"><div class="row" style="flex-wrap:nowrap;gap:6px"><div class="grow" data-act="wxT" data-i="${ix}" style="cursor:pointer;min-width:0"><div style="font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${hit.length?'🚫 ':''}${h(it.n.replace(/\+/g,' + '))}</div><div class="sub">${h(wxSum(it)||'설정 없음')} · ▾ 펼치기</div></div><div style="flex:none">${pick(it,'done',['✔','△','✕'])}</div></div>${it.memo?`<div class="sub" style="margin-top:4px">📝 ${h(it.memo)}</div>`:''}</div>`+tail}catch(e){return r}}}
+PRO_ACT.wxT=function(b){const s=curS(),it=s&&s.items[+b.dataset.i];if(!it)return;if(wxFold(it)){WXO.add(it);WXC.delete(it)}else{WXO.delete(it);WXC.add(it)}render()};
+// AE: 주의 운동 “이 회원은 괜찮아요”
+{const _ic=itCard;itCard=function(s,m,it,ix){let r=_ic.apply(this,arguments);try{const e=exOf(it.p,it.n);if(!e||!m)return r;
+  const q='회원 주의 운동 · ',k=r.indexOf(q);if(k>0){const j=r.indexOf('</span>',k)+7;r=r.slice(0,j)+`<button class="mini" style="margin-left:4px" data-act="okEx" data-m="${m.id}" data-n="${h(e.n)}">✓ 이 회원은 괜찮아요</button>`+r.slice(j)}}catch(x){}return r}}
+PRO_ACT.okEx=function(b){const m=mem(b.dataset.m);if(!m)return;m.okEx=m.okEx||[];if(!m.okEx.includes(b.dataset.n))m.okEx.push(b.dataset.n);dirty();save();render();toast(`${m.name} 회원은 ‘${b.dataset.n}’ 주의 표시를 안 띄워요.`)};
+PRO_ACT.okExDel=function(b){const m=mem(b.dataset.m);if(!m)return;m.okEx=(m.okEx||[]).filter(x=>x!==b.dataset.n);dirty();save();render();toast('주의 표시를 다시 띄워요.')};
+function okExBox(m){const L=m.okEx||[];if(!L.length)return '';return `<details style="margin:-2px 0 8px"><summary class="sub">✓ 괜찮다고 한 주의 운동 ${L.length}개</summary><div class="note">주의 부위(${h(tg(m).c.join('·')||'-')})에 걸리지만 이 회원은 해도 된다고 확인한 운동이에요. ✕를 누르면 다시 주의 표시가 떠요.</div>${L.map(n=>`<span class="tag">${h(n)} <a data-act="okExDel" data-m="${m.id}" data-n="${h(n)}" style="cursor:pointer;color:var(--r)">✕</a></span>`).join(' ')}</details>`}
+{const _kb=keyBar;keyBar=function(m){return _kb.apply(this,arguments)+okExBox(m)}}
