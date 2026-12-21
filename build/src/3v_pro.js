@@ -513,7 +513,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-24b',NEWS=[
+const NEWS_V='2026-12-24c',NEWS=[
+ ['✏ 운동 기록 바로 가기','수업 탭 맨 위 회원 이름 누르기 · 회원 목록 [✏ 기록] · 회원 화면 큰 [✏ 오늘 운동 기록] → 오늘 기록이 있으면 바로 열리고, 없으면 지난 수업 그대로/루틴/빈 수업 중 하나만 누르면 시작'],
  ['📷 촬영은 카메라로 바로','운동 카드 [📷 촬영]은 카메라가 바로 열려요 · 사진 칸에 [📷 촬영]·[🖼 앨범] 따로'],
  ['🎤 메모 칸마다 말로 입력','웜업·쿨다운·홈과제·수업 메모 칸 아래 [🎤 말로] 버튼'],
  ['🎤 운동마다 말로 입력·📷 사진','본운동 카드마다 [🎤 말로] → 그 운동 메모에 바로 · [📷 사진] → 이 수업 사진에 추가 (운동 이름 표시)'],
@@ -2173,3 +2174,20 @@ PRO_ACT.phIt=function(b){const s=curS(),it=s&&s.items[+b.dataset.i];if(!it)retur
   mn.querySelectorAll('textarea[data-o][data-f], input[data-f="memo"][data-o]').forEach(el=>{const o=el.dataset.o,f=el.dataset.f;
     if(mn.querySelector(`[data-act="voice"][data-o="${o}"][data-f="${f}"]`))return;
     const b=document.createElement('button');b.className='mini';b.dataset.act='voice';b.dataset.o=o;b.dataset.f=f;b.style.cssText='background:#e6f1ff;margin-top:4px';b.textContent='🎤 말로';el.insertAdjacentElement('afterend',b)})}}catch(e){}return r}}
+
+// AA: 운동 기록 바로 가기
+const todayS=mid=>D.sessions.find(x=>x.mid===mid&&x.date===today());
+function recBig(m){const t=todayS(m.id);return `<button class="btn w" style="margin:0 0 10px;font-size:17px;padding:14px" data-act="rec" data-id="${m.id}">${t?'✏ 오늘 기록 이어서 하기':'✏ 오늘 운동 기록'}</button>`}
+function quickRec(){if(!D.members.length)return '';const now=Date.now(),act=D.members.filter(m=>!isLost(m)&&!holdOf(m));
+  const sc=m=>{const t=todayS(m.id);if(t)return 1e13+(t.ct||0);const l=sessOf(m.id)[0];return l?(l.ct||Date.parse(l.date)||0):0};
+  const L=act.slice().sort((a,b)=>sc(b)-sc(a)).slice(0,D.ui.qrAll?60:12);
+  return `<div class="card" style="border:2px solid var(--p,#537)"><div class="nm">✏ 운동 기록 <span class="sub">회원 이름을 누르세요</span></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${L.map(m=>{const t=todayS(m.id);return `<button class="btn s ${t?'':'o'}" style="font-size:15px;padding:9px 12px" data-act="rec" data-id="${m.id}">${t?'✏ ':''}${h(m.name)}</button>`}).join('')}${act.length>12?`<button class="mini" data-act="qrAll">${D.ui.qrAll?'접기':'전체 '+act.length+'명'}</button>`:''}</div><div class="sub" style="margin-top:6px">진한 버튼 = 오늘 기록 중 · 최근 수업한 회원 순</div></div>`}
+PRO_ACT.qrAll=function(){D.ui.qrAll=!D.ui.qrAll;render()};
+function recOpen(id){const m=mem(id);if(!m)return;const t=todayS(id);if(t){D.ui.mid=id;D.ui.sid=t.id;D.ui.tab='cls';closeM();render();scrollTo(0,0);return}
+  const l=sessOf(id)[0],R3=rtRank(m).slice(0,3);
+  openM('✏ '+m.name+' 오늘 운동 기록',()=>`${m.memo?`<div class="bx y">📌 ${h(m.memo)}</div>`:''}${tg(m).c.length?`<div class="note">${tg(m).c.map(x=>`<span class="tag r">🚫 ${h(x)}</span>`).join('')}</div>`:''}
+   ${l?`<button class="btn w" style="margin-top:8px;padding:14px;font-size:16px" data-act="recGo" data-id="${id}" data-k="copy">🔁 지난 수업 그대로 시작<br><span class="sub" style="color:inherit;opacity:.8">${md(l.date)} · ${h(l.routine||'루틴 없음')} · ${l.items.length}개 운동</span></button>`:''}
+   ${R3.length?`<div class="sub" style="margin-top:10px">루틴으로 시작</div>${R3.map(r=>`<button class="btn o w" style="margin-top:6px" data-act="recGo" data-id="${id}" data-k="rt" data-n="${h(r.name)}">📋 ${h(r.name)}</button>`).join('')}`:''}
+   <button class="btn o w" style="margin-top:10px" data-act="recGo" data-id="${id}" data-k="">＋ 빈 수업으로 시작 (운동 직접 추가)</button>`)}
+PRO_ACT.rec=function(b){recOpen(b.dataset.id)};
+PRO_ACT.recGo=function(b){const id=b.dataset.id,k=b.dataset.k;D.ui.mid=id;closeM();if(k==='copy'){D.ui.tab='cls';D.ui.sid='';A.startCopy();return}startSess(id,k==='rt'?b.dataset.n:'')};
