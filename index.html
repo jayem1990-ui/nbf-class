@@ -1220,7 +1220,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-25c',NEWS=[
+const NEWS_V='2026-12-25d',NEWS=[
+ ['🎥 영상 촬영','수업 화면 📷 촬영 → 위에서 [🎥 영상] → ● 녹화 · ■ 저장 (최대 60초) · 사진 칸 아래에서 재생·📤 보내기·저장 · 영상은 이 기기에만 보관'],
  ['➕ 수업 중 새 운동 넣기','운동 고르기에서 [➕ 목록에 없는 새 운동 넣기] · 검색해서 없으면 바로 뜸 · 부위 고르면 운동DB에도 저장'],
  ['📌 입력 중엔 안 접혀요','웜업·새로 추가한 운동은 값을 넣거나 ✔를 눌러도 펼쳐진 채로 · 접기는 이름 누르거나 ▴ 접기로 직접'],
  ['🧹 화면 간소화','수업 탭은 수업에 필요한 것만 · 다음 예약 없는 회원·이번 달 숫자·올 것 같은 회원·6개월 추이는 회원 탭 위에 접어 둠 · 운동+루틴은 📚 한 탭 · 최근 수업 5건만'],
@@ -3280,6 +3281,37 @@ Object.assign(PRO_ACT,{
     if(EXN[n]){const e=EXN[n];closeM();cb(e.p,e.n);render();toast('이미 있는 운동이라 그대로 넣었어요');return}
     if(p){exQAddTo(n,p);save();closeM();cb(p,n);render();toast(`'${n}' 기록 · 운동DB(${p})에도 저장했어요`)}
     else{if(!EXQ().includes(n))EXQ().push(n);save();closeM();cb('기타(직접입력)',n);render();toast(`'${n}' 기록 · 부위는 나중에 운동 탭에서`)}}});
+
+// BB: 🎥 영상 촬영 (앱 카메라 [사진 | 영상] 전환 · 이 기기에 저장 · 회원에게 보내기)
+const VMAX=60;
+const vidMime=()=>{try{for(const t of ['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(t))return t}catch(e){}return ''};
+const vidOK=()=>!!window.MediaRecorder&&camOK();
+const VURL={};
+function hydrateV(){$$('video[data-vid]').forEach(v=>{if(v.src)return;const id=v.dataset.vid;if(VURL[id]){v.src=VURL[id];return}IDB.get(id).then(b=>{if(b&&b instanceof Blob){VURL[id]=URL.createObjectURL(b);v.src=VURL[id]}}).catch(()=>{})})}
+function vidBox(s){const L=s.vid||[];if(!L.length)return '';return `<div class="card"><div class="nm" style="font-size:14px">🎥 영상 <span class="sub">${L.length}개 · 이 기기에만 저장</span></div>${L.map((x,i)=>`<div style="margin-top:8px"><video data-vid="${h(x.id)}" controls playsinline preload="metadata" style="width:100%;max-height:50vh;border-radius:10px;background:#000"></video><div class="row" style="margin-top:4px"><span class="sub grow">${x.n?h(x.n)+' · ':''}${x.d||0}초</span><button class="mini" data-act="vidShare" data-sid="${s.id}" data-i="${i}">📤 보내기·저장</button><button class="mini d" data-act="vidDel" data-sid="${s.id}" data-i="${i}">✕</button></div></div>`).join('')}<div class="sub" style="margin-top:6px">영상은 용량이 커서 구글 드라이브로 올리지 않아요. 남길 영상은 [📤 보내기·저장]으로 회원 카톡이나 휴대폰 갤러리에 저장해 주세요.</div></div>`}
+{const _ve=vEdit;vEdit=function(s){const r=_ve.apply(this,arguments);try{const sec=$('#es_ph');if(sec){const t=sec.querySelector('span');if(t&&t.firstChild&&t.firstChild.nodeType===3)t.firstChild.textContent='📷 사진·영상 ';const card=sec.nextElementSibling;if(card)card.insertAdjacentHTML('afterend',vidBox(s));hydrateV()}}catch(e){}return r}}
+{const _co=camOpen;camOpen=async function(){const p=_co.apply(this,arguments);try{const f0=MODAL&&MODAL.f;if(MODAL&&f0&&vidOK()){MODAL.f=()=>{let o=f0();const vm=D.ui.camMode==='v';o=`<div class="seg" style="margin-bottom:8px"><button class="${vm?'':'on'}" data-act="camMode" data-v="p">📷 사진</button><button class="${vm?'on':''}" data-act="camMode" data-v="v">🎥 영상</button></div>`+o;
+    if(vm){const rec=CAM&&CAM.rec;o=o.replace(/<button class="btn" data-act="camShot"[^>]*>📷<\/button>/,`<button class="btn" data-act="camRec" style="width:76px;height:76px;border-radius:50%;font-size:${rec?'26px':'30px'};padding:0;background:${rec?'#fff':'#d92d20'};color:${rec?'#d92d20':'#fff'};border:4px solid #d92d20">${rec?'■':'●'}</button>`).replace(/<span class="sub grow" id="camN">[^<]*<\/span>/,`<span class="sub grow" id="camN">${rec?'🔴 녹화 중 0초':CAM&&CAM.vn?`✓ 영상 ${CAM.vn}개 저장`:'● 누르면 녹화 · ■ 누르면 저장 (최대 '+VMAX+'초)'}</span>`)}return o};$('#mb').innerHTML=MODAL.f()}}catch(e){}return p}}
+Object.assign(PRO_ACT,{
+  camMode(b){if(CAM&&CAM.rec){toast('녹화를 먼저 멈춰 주세요');return}D.ui.camMode=b.dataset.v;render()},
+  camRec(){const c=CAM;if(!c||!c.st)return;if(c.rec){c.rec.stop();return}
+    const mt=vidMime();let mr;try{mr=new MediaRecorder(c.st,Object.assign({videoBitsPerSecond:2500000},mt?{mimeType:mt}:{}))}catch(e){toast('이 휴대폰에선 앱 안 녹화가 안 돼요. 기본 카메라로 찍어 주세요');return}
+    const ch=[],t0=Date.now();c.rec=mr;mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+    const tick=setInterval(()=>{const n=$('#camN'),sec=Math.round((Date.now()-t0)/1000);if(n)n.textContent=`🔴 녹화 중 ${sec}초`;if(sec>=VMAX&&mr.state==='recording')mr.stop()},500);
+    mr.onstop=async()=>{clearInterval(tick);c.rec=null;const type=(mr.mimeType||mt||'video/webm').split(';')[0],bl=new Blob(ch,{type}),d=Math.round((Date.now()-t0)/1000);
+      const s=c.P?D.sessions.find(x=>x.id===c.P.sid):(String(c.T||'').startsWith('s:')?D.sessions.find(x=>x.id===String(c.T).slice(2)):curS());
+      if(!s||!bl.size){toast('영상을 저장할 수업을 못 찾았어요');render();return}
+      const id='v_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);try{await IDB.put(id,bl)}catch(e){toast('저장 공간이 부족해요');render();return}
+      s.vid=(s.vid||[]).concat({id,n:c.P?c.P.n:'',d,t:type});c.vn=(c.vn||0)+1;save();render();toast(`🎥 영상 저장 (${d}초 · ${Math.round(bl.size/1048576*10)/10}MB)`)};
+    mr.start(1000);render()},
+  async vidShare(b){const s=D.sessions.find(x=>x.id===b.dataset.sid),x=s&&(s.vid||[])[+b.dataset.i];if(!x)return;const bl=await IDB.get(x.id);if(!bl){toast('영상 파일이 이 기기에 없어요');return}
+    const m=mem(s.mid),ext=/mp4/.test(bl.type)?'mp4':'webm',nm=`${m?m.name.split(/[,·]/)[0]:'회원'}_${s.date}${x.n?'_'+x.n:''}.${ext}`.replace(/[\\/:*?"<>|\s]+/g,'_'),f=new File([bl],nm,{type:bl.type});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nm});return}}catch(e){if(e&&e.name==='AbortError')return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);document.body.removeChild(a)},4000);toast('영상을 내려받았어요 (다운로드 폴더)')},
+  async vidDel(b){const s=D.sessions.find(x=>x.id===b.dataset.sid),i=+b.dataset.i,x=s&&(s.vid||[])[i];if(!x||!confirm('이 영상을 지울까요? 되돌릴 수 없어요.'))return;try{await IDB.del(x.id)}catch(e){}if(VURL[x.id]){URL.revokeObjectURL(VURL[x.id]);delete VURL[x.id]}s.vid.splice(i,1);save();render();toast('영상을 지웠어요')}});
+{const _cs=camStop;camStop=function(){try{if(CAM&&CAM.rec&&CAM.rec.state==='recording'){CAM.rec.onstop=null;CAM.rec.stop()}}catch(e){}return _cs.apply(this,arguments)}}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{hydrateV()}catch(e){}return r}}
+{const _sc=storCalc;storCalc=async function(){const r=await _sc.apply(this,arguments);try{let n=0,mb=0;for(const s of D.sessions)for(const x of (s.vid||[])){n++;try{const b=await IDB.get(x.id);if(b&&b.size)mb+=b.size/1048576}catch(e){}}if(n){const c=document.querySelector('#mb .card');if(c)c.insertAdjacentHTML('beforeend',kv('수업 영상 (이 기기만)',`${n}개 · ${fmt(mb,1)}MB`))}}catch(e){}return r}}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
