@@ -469,7 +469,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-24u',NEWS=[
+const NEWS_V='2026-12-24v',NEWS=[
+ ['⏸ 홀딩은 센터 앱에서','센터 앱에서 등록한 홀딩을 읽어 ⏸ 홀딩 중으로 표시해요 (결석·예약 알림 꺼짐 · 복귀 연락 문구는 그대로) · 등록·종료·만기 연장은 센터 앱'],
  ['💬 내일 수업 리마인드','📋 오늘 수업 아래 ‘내일 수업’에 회원별 [💬 안내] → 문구 복사하면 ✔ 보냄 표시 (취소 제외 · 캘린더 일정 포함)'],
  ['📅 다음 예약 없는 회원 (전체)','오늘 안 온 회원까지: 진행 중 · 남은 1회 이상 · 예약 없음 · 마지막 수업 45일 이내(신규 포함) · 고정 요일 제외 → [💬 문구][📅 예약][안내함(5일 숨김)]'],
  ['➕ 추가한 운동으로 바로 이동','＋아래·＋추가로 운동을 넣으면 화면이 그 운동 칸으로 바로 가고 초록 테두리로 깜빡여요'],
@@ -714,10 +715,10 @@ function leadHist(m){const l=LEADS().find(x=>x.mid===m.id);if(!l||l.date===l.don
 // ⏸ 홀딩(일시 정지): 여행·부상 등으로 쉬는 회원은 결석·빈도 알림에서 빼고, 끝날 날에 복귀 연락 알림
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
 const HOLDW=['부상·통증','병원·수술','여행·출장','업무·시험','개인 사정'];
-function holdOf(m){const L=m&&m.hold;if(!L||!L.length)return null;const h0=L[L.length-1];if(h0.end)return null;if(sessAsc(m.id).some(s=>s.date>h0.from))return null;return h0}
+function holdOf(m){const c=cm(m);if(c&&c.hd){const t=today(),x=c.hd.find(x=>x.s<=t&&(!x.e||x.e>=t));return x?{id:x.id,from:x.s,to:x.e,why:x.why?[x.why]:[],memo:'',cen:1,sent:(D.fav.__holdSent||{})[m.id+'|'+x.id]}:null}const L=m&&m.hold;if(!L||!L.length)return null;const h0=L[L.length-1];if(h0.end)return null;if(sessAsc(m.id).some(s=>s.date>h0.from))return null;return h0}
 const isHold=m=>!!holdOf(m);
 function holdMsg(m,x){const nm=m.name.split(/[,·]/)[0];const med=/병원|부상/.test((x.why||[]).join());return `${nm} 회원님, 안녕하세요! 뉴트럴바디핏입니다 🙂\n${x.to?md(x.to)+'까지 쉬기로 하셨는데, ':''}그동안 잘 지내셨나요?\n${med?'몸 상태는 좀 어떠신지 궁금해요. 병원에서 운동해도 된다는 이야기를 들으셨다면 알려 주세요. 지금 상태에 맞춰 강도를 낮춰서 다시 시작할게요.':'다시 시작하실 때 지금 컨디션에 맞춰 무리 없이 이어 갈게요.'}\n편하신 요일·시간 알려 주시면 일정 잡아 드릴게요!`}
-function holdBox(m){const x=holdOf(m);if(!x)return `<div style="margin-bottom:8px;text-align:right"><button class="mini" data-act="holdOpen" data-id="${m.id}">⏸ 홀딩 (잠시 쉬기)</button></div>`;
+function holdBox(m){const x=holdOf(m);if(!x)return `<div style="margin-bottom:8px;text-align:right"><button class="mini" data-act="holdInfo" data-id="${m.id}">⏸ 홀딩은 센터 앱에서</button></div>`;
   const due=x.to&&x.to<=today();return `<div class="bx ${due?'y':''}" style="margin-bottom:8px">⏸ 홀딩 중 (${md(x.from)}~${x.to?md(x.to):'미정'}) · ${h((x.why||[]).join(', '))}${x.memo?'<br>메모: '+h(x.memo):''}${/병원/.test((x.why||[]).join())?'<br>복귀 전 의료진 소견(운동 가능 여부·주의 동작)을 확인해 주세요.':''}<div class="sub" style="margin-top:4px">수업을 기록하면 홀딩은 자동으로 끝나요. 홀딩 중에는 결석·빈도 알림이 뜨지 않아요.</div><div style="margin-top:6px"><button class="mini" data-act="holdMsg" data-id="${m.id}">💬 복귀 연락 문구</button> <button class="mini" data-act="holdEnd" data-id="${m.id}">홀딩 끝</button></div></div>`}
 let HOT=null;
 Object.assign(PRO_ACT,{
@@ -1105,7 +1106,7 @@ const SEAS={1:['새해 운동 시작, 첫 4주는 이렇게','다이어트'],2:[
 const HTAG={'공통':'#서산PT #서산헬스 #예천동PT #예천동헬스 #서산퍼스널트레이닝 #뉴트럴바디핏','체형교정':'#서산체형교정 #거북목 #라운드숄더 #골반틀어짐 #자세교정운동','통증·재활':'#서산재활운동 #허리통증운동 #무릎통증운동 #어깨통증운동 #재활PT','다이어트':'#서산다이어트 #서산다이어트PT #식단관리 #체지방감량','근력':'#서산근력운동 #근성장 #바디프로필준비 #웨이트트레이닝'};
 
 // ⏸ 홀딩 끝난 뒤 7일 넘게 수업 없음 → 복귀 확인
-function holdBackAlert(m,o){const L=m.hold||[];if(!L.length||isLost(m))return;const x=L[L.length-1],end=x.end||x.sent;if(!end)return;if(sessAsc(m.id).some(s=>s.date>x.from))return;const d=daysSince(end);if(d>=7&&d<=45&&!(m.calls||[]).some(c=>c.date>end))o.push(['y',`⏸ ${m.name} · 홀딩 뒤 ${Math.floor(d)}일째 아직 복귀 전 → 일정 다시 여쭤보기`,m.id])}
+function holdBackAlert(m,o){const c=cm(m),L=(c&&c.hd)?c.hd.filter(x=>x.e&&x.e<today()).map(x=>({from:x.s,end:x.e})):(m.hold||[]);if(!L.length||isLost(m))return;const x=L[L.length-1],end=x.end||x.sent;if(!end)return;if(sessAsc(m.id).some(s=>s.date>x.from))return;const d=daysSince(end);if(d>=7&&d<=45&&!(m.calls||[]).some(c=>c.date>end))o.push(['y',`⏸ ${m.name} · 홀딩 뒤 ${Math.floor(d)}일째 아직 복귀 전 → 일정 다시 여쭤보기`,m.id])}
 
 // 🌱 신규 첫 4주 출석 저조 → 초반 이탈 위험
 function earlyAlert(m,o){const a=sessAsc(m.id);if(!a.length||isLost(m)||isHold(m))return;const d=daysSince(a[0].date);if(d<14||d>35)return;const n=a.filter(s=>daysSince(s.date)<=14).length;if(n<2&&!(m.calls||[]).some(c=>daysSince(c.date)<=7))o.push(['y',`🌱 ${m.name} · 시작 ${Math.floor(d/7)}주째인데 최근 2주 ${n}회 → 초반 이탈 위험, 일정 확인`,m.id])}
@@ -2329,7 +2330,7 @@ PRO_ACT.rmdCopy=function(){const r=RMDSEL;if(!r)return;copy(MSG[0][1],'복사했
 // AQ: 📅 다음 예약 없는 회원 (전체 · 센터 앱에서 이관)
 const NXH=()=>{D.fav=D.fav||{};return D.fav.__nxHide=(D.fav.__nxHide&&typeof D.fav.__nxHide==='object'&&!Array.isArray(D.fav.__nxHide))?D.fav.__nxHide:{}};
 function nxNoneList(){const t=today(),now=Date.now(),H=NXH();
-  return D.members.filter(m=>{if(m.fix)return false;const c=cm(m);if(c){if(c.st&&c.st!=='진행중')return false;if(!(c.rem>=1))return false}else{if(isLost(m)||isHold(m))return false;const r=remain(m);if(r!=null&&r<1)return false}
+  return D.members.filter(m=>{if(m.fix||isHold(m))return false;const c=cm(m);if(c){if(c.st&&c.st!=='진행중')return false;if(!(c.rem>=1))return false}else{if(isLost(m)||isHold(m))return false;const r=remain(m);if(r!=null&&r<1)return false}
     const h0=H[m.id];if(h0&&daysSince(h0)<5)return false;const a=sessAsc(m.id),l=a.length?a[a.length-1].date:null;if(l&&daysSince(l)>45)return false;return !nextOf(m,now)})
    .map(m=>{const a=sessAsc(m.id),l=a.length?a[a.length-1].date:null;return {m,l,td:l===t}}).sort((x,y)=>(y.td-x.td)||String(y.l||'9').localeCompare(String(x.l||'9')))}
 let NXNR=[];
@@ -2345,3 +2346,9 @@ PRO_ACT.nxnHide=function(b){const x=NXNR[+b.dataset.i];if(!x)return;NXH()[x.m.id
 PRO_ACT.nxnAll=function(){D.ui.nxAll=!D.ui.nxAll;render()};
 // 예약 확인용: 다음 2주 캘린더도 불러오기
 {const _vc=vCls;let lastN=0;vCls=function(){const r=_vc.apply(this,arguments);try{if(calOn()&&!D.ui.sid&&Date.now()-lastN>120000){lastN=Date.now();const w0=wkMon(today());(async()=>{await new Promise(z=>setTimeout(z,3000));for(const k of [7,14]){let n=0;while(calBusy&&n++<20)await new Promise(z=>setTimeout(z,300));await calFetch(dAdd(w0,k))}})()}}catch(e){}return r}}
+
+// AR: 홀딩 원본 = 센터 앱 (holds 읽어서 표시 · 수업노트에선 등록 안 함)
+PRO_ACT.holdInfo=function(b){const m=mem(b.dataset.id);openM('⏸ 홀딩',()=>`<div class="note">홀딩 등록·연장·종료는 <b>센터 앱</b>에서 해 주세요. 만기일도 센터 앱이 자동으로 늘려요.</div><div class="card"><ol style="margin:0;padding-left:18px;line-height:1.8"><li>센터 앱 → 회원 → ${m?h(m.name):'회원'} → 홀딩</li><li>시작일·마지막 날·이유 입력 후 저장</li><li>수업노트에서 🔄(또는 앱 다시 열기) → 이 회원에 ⏸ 홀딩 중 표시</li></ol></div>${cHas()?'':'<div class="bx y">이 기기는 센터 앱 연결이 없어서 홀딩을 못 읽어요. ⚙️ 설정 → 🏢 센터 앱 연결을 해 주세요.</div>'}`)};
+{const _he=PRO_ACT.holdEnd;PRO_ACT.holdEnd=function(b){const m=mem(b.dataset.id),x=holdOf(m);if(x&&x.cen){toast('홀딩 종료는 센터 앱에서 해 주세요');return}return _he.apply(this,arguments)}}
+{const _hs=PRO_ACT.holdSent;PRO_ACT.holdSent=function(b){const m=mem(b.dataset.id),x=holdOf(m);if(x&&x.cen){D.fav.__holdSent=D.fav.__holdSent||{};D.fav.__holdSent[m.id+'|'+x.id]=today();addCall(m,'안부','복귀 연락');dirty();save();closeM();render();toast('기록했어요');return}return _hs.apply(this,arguments)}}
+{const _hb=holdBox;holdBox=function(m){const x=holdOf(m);let r=_hb.apply(this,arguments);if(x&&x.cen){r=r.replace(/<button class="mini" data-act="holdEnd"[^>]*>[^<]*<\/button>/,'').replace('수업을 기록하면 홀딩은 자동으로 끝나요. ','센터 앱 홀딩 · 바꾸기·끝내기는 센터 앱에서 · ')}return r}}
