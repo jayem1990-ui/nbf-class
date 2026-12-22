@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.json">
@@ -11,6 +11,7 @@
 <style>
 :root{--b:#0f766e;--bd:#0b5c56;--bl:#e6f2f1;--r:#d92d20;--g:#16794a;--y:#ffd84d;--bg:#eceff1;--c:#fff;--t:#14171a;--m:#5d6670;--ln:#e2e7ea;--sh:0 1px 2px rgba(16,24,28,.05),0 6px 18px rgba(16,24,28,.06)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}button,input,select,textarea,a,label,summary{touch-action:manipulation}
 html,body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
 body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
 header{position:sticky;top:0;z-index:5;background:var(--b);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
@@ -3256,6 +3257,10 @@ const libSeg=()=>`<div class="seg"><button class="${D.ui.tab==='ex'?'on':''}" da
 {const _vr=vRt;vRt=function(){D.ui.libLast='rt';const r=_vr.apply(this,arguments);try{$('#main').insertAdjacentHTML('afterbegin',libSeg())}catch(e){}return r}}
 PRO_ACT.libSw=function(b){D.ui.tab=b.dataset.t;render();scrollTo(0,0)};
 {const st=document.createElement('style');st.textContent='.mfold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px}.mfold>summary::-webkit-details-marker{display:none}.mfold>summary .mfo{margin-left:auto}.mfold>summary::before{content:"▸";color:var(--m)}.mfold[open]>summary::before{content:"▾"}.mfold[open]>summary{margin-bottom:8px}.mfold .card{box-shadow:none;border:0;padding:0;margin:0}.mfold .card>.nm:first-child{display:none}.mfn{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--r);color:#fff;font-size:12px;line-height:20px;text-align:center}.seg{display:flex;gap:4px;background:#e2e7ea;border-radius:14px;padding:4px;margin-bottom:12px}.seg button{flex:1;border:0;background:transparent;border-radius:10px;padding:10px 0;font:inherit;font-weight:700;color:var(--m);cursor:pointer}.seg button.on{background:#fff;color:var(--b);box-shadow:var(--sh)}';document.head.appendChild(st)}
+
+// AY: 화면 확대·축소 막기 (iOS는 viewport 설정을 무시해서 제스처도 막음)
+['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산

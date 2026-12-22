@@ -2506,3 +2506,7 @@ const libSeg=()=>`<div class="seg"><button class="${D.ui.tab==='ex'?'on':''}" da
 {const _vr=vRt;vRt=function(){D.ui.libLast='rt';const r=_vr.apply(this,arguments);try{$('#main').insertAdjacentHTML('afterbegin',libSeg())}catch(e){}return r}}
 PRO_ACT.libSw=function(b){D.ui.tab=b.dataset.t;render();scrollTo(0,0)};
 {const st=document.createElement('style');st.textContent='.mfold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px}.mfold>summary::-webkit-details-marker{display:none}.mfold>summary .mfo{margin-left:auto}.mfold>summary::before{content:"▸";color:var(--m)}.mfold[open]>summary::before{content:"▾"}.mfold[open]>summary{margin-bottom:8px}.mfold .card{box-shadow:none;border:0;padding:0;margin:0}.mfold .card>.nm:first-child{display:none}.mfn{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--r);color:#fff;font-size:12px;line-height:20px;text-align:center}.seg{display:flex;gap:4px;background:#e2e7ea;border-radius:14px;padding:4px;margin-bottom:12px}.seg button{flex:1;border:0;background:transparent;border-radius:10px;padding:10px 0;font:inherit;font-weight:700;color:var(--m);cursor:pointer}.seg button.on{background:#fff;color:var(--b);box-shadow:var(--sh)}';document.head.appendChild(st)}
+
+// AY: 화면 확대·축소 막기 (iOS는 viewport 설정을 무시해서 제스처도 막음)
+['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
