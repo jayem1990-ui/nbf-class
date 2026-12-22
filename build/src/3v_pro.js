@@ -468,7 +468,9 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-24n',NEWS=[
+const NEWS_V='2026-12-24o',NEWS=[
+ ['📷 누르면 바로 찍혀요','📷 촬영이 앱 안 카메라로 열려요. 셔터를 누르면 확인 없이 바로 저장되고 계속 찍을 수 있어요. (안 되면 ‘휴대폰 기본 카메라로 찍기’)'],
+ ['🔁 운동을 바꿔도 사진 유지','운동 종목을 바꾸면 그 운동에 찍어 둔 사진도 새 운동으로 따라가요'],
  ['📅 다음 수업 바로 잡기','수업 기록을 닫거나 📅 다음 수업을 누르면, 예약이 없을 때 평소 요일·시간으로 추천해요. 누르면 캘린더 예약 + 안내 문구까지 한 번에'],
  ['✏ 기록 안 한 수업 알림','지난 14일 캘린더 수업 중 운동 기록이 없는 걸 수업 탭에 띄워요. [✏ 기록] 또는 [안 함]'],
  ['👤 캘린더 일정 ↔ 회원 기억','이름이 없는 일정(예: ‘오전 PT’)을 눌러 회원을 한 번 고르면 다음부터 자동 연결'],
@@ -1819,7 +1821,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||(t.dat
 // 🔄 비슷한 운동
 PRO_ACT.simO=function(b){const s=curS(),i=+b.dataset.i,it=s&&s.items[i];if(!it)return;const m=mem(s.mid),L=DB().ex.filter(x=>x.p===it.p&&x.n!==it.n&&!x.n.includes('+')),ok=L.filter(x=>!m||!hits(x,m).length),bad=L.length-ok.length;
   openM('🔄 '+it.n+' 대신',()=>`<div class="note">같은 부위(${h(it.p)}) · 회원 주의 운동 ${bad}개는 뺐어요. 누르면 바로 바뀌어요 (기록한 무게·횟수는 그대로).</div><div class="card">${ok.slice(0,15).map(x=>`<div class="li" data-act="simTo" data-i="${i}" data-k="${h(x.p+'|'+x.n)}"><div class="grow"><span class="nm">${h(x.n)}</span>${likeHit(m,x.n,'hates')?' <span class="tag r">😖</span>':''}${likeHit(m,x.n,'likes')?' <span class="tag g">❤</span>':''}</div><span class="sub">바꾸기 ›</span></div>`).join('')||'<div class="note">같은 부위에 다른 운동이 없어요.</div>'}</div>`)};
-PRO_ACT.simTo=function(b){const s=curS(),it=s&&s.items[+b.dataset.i],e=EX[b.dataset.k];if(!it||!e)return;closeM();const was=it.n;it.p=e.p;it.n=e.n;it.memo=((it.memo?it.memo+' / ':'')+'(원래 '+was+')');save();render();toast(e.n+'(으)로 바꿨어요.')};
+PRO_ACT.simTo=function(b){const s=curS(),it=s&&s.items[+b.dataset.i],e=EX[b.dataset.k];if(!it||!e)return;closeM();const was=it.n;it.p=e.p;it.n=e.n;phRen(s,was,e.n);it.memo=((it.memo?it.memo+' / ':'')+'(원래 '+was+')');save();render();toast(e.n+'(으)로 바꿨어요.')};
 // 📶 피라미드
 {const _pr=plRes;plRes=function(){let o=_pr.apply(this,arguments);try{const st=PLB.ps!=null?PLB.ps:r25((PLB.kg||0)*.8),sp=PLB.pp||5,n=PLB.pn||3;const L=Array.from({length:n},(_,i)=>Math.round((st+sp*i)*100)/100);
   o+=`<div class="card"><div class="nm">📶 세트별 무게 (피라미드)</div><div class="inp" style="margin-top:6px"><div><label>시작 kg</label><input id="pyS" inputmode="decimal" value="${st||''}"></div><div><label>올리는 폭</label><input id="pyP" inputmode="decimal" value="${sp}"></div><div><label>세트</label><input id="pyN" inputmode="numeric" value="${n}"></div></div><div class="sub" id="pyL" style="margin-top:4px">${L.filter(x=>x>0).map(x=>fmt(x,2)).join(' / ')} kg</div><button class="btn s w" style="margin-top:6px" data-act="pyGo">이 운동 KG 칸에 채우기</button></div>`}catch(e){}return o}}
@@ -2295,3 +2297,25 @@ PRO_ACT.missNo=function(b){const x=MISSR[+b.dataset.i];if(!x)return;const k=attK
 {const _ac=attCard;attCard=function(){return _ac.apply(this,arguments)+missCard()}}
 // 지난주 캘린더도 불러오기 (누락 확인용)
 {const _vc=vCls;let lastPrev=0;vCls=function(){const r=_vc.apply(this,arguments);try{if(calOn()&&!D.ui.sid&&Date.now()-lastPrev>120000){lastPrev=Date.now();const pw=dAdd(wkMon(today()),-7);setTimeout(()=>calFetch(pw),1500)}}catch(e){}return r}}
+
+// AL: 운동을 바꿔도 그 운동 사진 유지 · 앱 안 카메라 (누르면 바로 저장, 확인 단계 없음)
+function phRen(s,o,n){try{if(!s||!s.phn||o===n||s.items.some(x=>x.n===o))return;Object.keys(s.phn).forEach(id=>{if(s.phn[id]===o)s.phn[id]=n});save()}catch(e){}}
+const camOK=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&D.cfg.sysCam!==true;
+let CAM=null;
+function camStop(){try{if(CAM&&CAM.st)CAM.st.getTracks().forEach(t=>t.stop())}catch(e){}CAM=null}
+async function camOpen(){const P=PHIT,T=PHT;camStop();CAM={P,T,n:0};
+  openM('📷 촬영'+(P?' · '+P.n:''),()=>`<div style="position:relative;background:#000;border-radius:10px;overflow:hidden"><video id="camV" autoplay playsinline muted style="width:100%;display:block;max-height:62vh;object-fit:cover"></video><div id="camF" style="position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .15s;pointer-events:none"></div></div>
+   <div class="row" style="margin-top:10px;align-items:center;gap:8px"><span class="sub grow" id="camN">${CAM&&CAM.n?`✓ ${CAM.n}장 저장 · 더 찍어도 돼요`:'누르면 바로 저장돼요'}</span><button class="btn" data-act="camShot" style="width:76px;height:76px;border-radius:50%;font-size:28px;padding:0">📷</button><span class="grow" style="text-align:right"><button class="btn s o" data-act="camDone">완료</button></span></div>
+   <button class="mini" style="margin-top:8px" data-act="camSys">휴대폰 기본 카메라로 찍기</button>`);
+  try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false});if(!CAM){st.getTracks().forEach(t=>t.stop());return}CAM.st=st;const v=$('#camV');if(v){v.srcObject=st;await v.play().catch(()=>{})}}
+  catch(e){camStop();closeM();toast('앱 카메라를 못 열어서 기본 카메라로 열어요');PHIT=P;PHT=T;const fi=$('#phc');fi.value='';fi.click()}}
+PRO_ACT.camShot=async function(b){const c=CAM,v=$('#camV');if(!c||!v||!v.videoWidth)return;const cv=document.createElement('canvas');cv.width=v.videoWidth;cv.height=v.videoHeight;cv.getContext('2d').drawImage(v,0,0);
+  const f=$('#camF');if(f){f.style.opacity=.8;setTimeout(()=>f.style.opacity=0,120)}
+  const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));if(!bl)return;const s=c.P?D.sessions.find(x=>x.id===c.P.sid):null;
+  PHT=c.T;PHIT=c.P?Object.assign({},c.P,{before:((s&&s.ph)||[]).slice()}):null;
+  const md0=MODAL;c.n++;await addPhotos([new File([bl],'cam.jpg',{type:'image/jpeg',lastModified:Date.now()})]);if(MODAL!==md0)return;const n=$('#camN');if(n)n.textContent=`✓ ${c.n}장 저장 · 더 찍어도 돼요`};
+PRO_ACT.camDone=function(){camStop();closeM()};
+PRO_ACT.camSys=function(){const c=CAM;camStop();closeM();if(c){PHIT=c.P;PHT=c.T}const fi=$('#phc');fi.value='';fi.click()};
+{const _cm=closeM;closeM=function(){if(CAM)camStop();return _cm.apply(this,arguments)}}
+
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(CAM&&CAM.st){const v=$('#camV');if(v&&v.srcObject!==CAM.st){v.srcObject=CAM.st;v.play().catch(()=>{})}}}catch(e){}return r}}
