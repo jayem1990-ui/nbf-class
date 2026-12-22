@@ -469,7 +469,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-24q',NEWS=[
+const NEWS_V='2026-12-24r',NEWS=[
+ ['⚙ 설정 순서 바꿈','사용 안내 → 운영 도구 → 알림 끄기 → 보기 편의 → 주간 목표 → 취소 규정 순으로 위에, 동기화·백업·센터 연결은 맨 아래로'],
  ['👆 운동 이름을 누르면 접혀요','웜업·본운동·쿨다운 모두 이름을 누르면 한 줄로 접히고, 다시 누르면 펼쳐져요. 본운동은 접어도 ‘3세트 · 20kg × 10회’가 보여요'],
  ['✅ 마무리 체크에서 바로 이동','빠진 항목을 누르면 그 칸(무게·통증·좋았던 점·과제)으로 바로 가요'],
  ['📷 누르면 바로 찍혀요','📷 촬영이 앱 안 카메라로 열려요. 셔터를 누르면 확인 없이 바로 저장되고 계속 찍을 수 있어요. (안 되면 ‘휴대폰 기본 카메라로 찍기’)'],
@@ -2335,3 +2336,11 @@ function ckJump(s,x){let el=null;const q=(o,f)=>{const i=R.indexOf(o);return i<0
   if(!el)return;const card=el.closest('.it,.card')||el,hd=document.querySelector('header'),jb=$('#jmpb'),off=(hd?hd.offsetHeight:0)+(jb?jb.offsetHeight:0)+12;
   scrollTo({top:card.getBoundingClientRect().top+scrollY-off,behavior:'smooth'});card.style.transition='box-shadow .3s';card.style.boxShadow='0 0 0 3px #f2b705';setTimeout(()=>{card.style.boxShadow=''},1800);
   if(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))setTimeout(()=>{try{el.focus({preventScroll:true})}catch(e){}},450)}
+
+// AM: 설정 화면 순서 (자주 쓰는 것 위 · 동기화 등은 아래)
+const SET_TOP=['📖 사용 안내','🧰 운영 도구','🔕 알림 종류 끄기','🔆 보기 편의','주간 수업 목표','취소 규정 문구','⚡ 입력 방식','🎓 구글 시트 졸업 점검'];
+const SET_BOT=['백업 · 복원','PC·핸드폰 연동','🏢 센터 앱 연결','🔒 앱 잠금 PIN','운동DB · 루틴','구글시트와 다른 점','전체 삭제'];
+{const _vs=vSet;vSet=function(){const r=_vs.apply(this,arguments);try{const M=$('#main'),C=[...M.children],ttl=c=>(((c.querySelector('.nm,summary,h3')||c).innerText)||'').split('\n')[0].trim(),ix=(L,t)=>L.findIndex(k=>t.startsWith(k));
+  const top=[],mid=[],bot=[];C.forEach(c=>{const t=ttl(c);if(c.classList.contains('fld')){c.classList.add('card');c.style.marginTop=''}const a=ix(SET_TOP,t),b=ix(SET_BOT,t);if(a>=0)top.push([a,c]);else if(b>=0)bot.push([b,c]);else mid.push(c)});
+  top.sort((x,y)=>x[0]-y[0]);bot.sort((x,y)=>x[0]-y[0]);const sep=document.createElement('h3');sep.textContent='⚙ 연결·백업·데이터';sep.style.margin='22px 4px 8px';
+  [...top.map(x=>x[1]),...mid,...(bot.length?[sep]:[]),...bot.map(x=>x[1])].forEach(c=>M.appendChild(c))}catch(e){}return r}}
