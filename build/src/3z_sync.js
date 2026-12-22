@@ -45,7 +45,7 @@ function queuePhDel(ids){if(!syncOn()||!ids.length)return;const d=lsGet(PDK,[]);
 async function photoSync(){if(!photoOn())return;if(phBusy){phAgain=true;return}phBusy=true;let up=0,down=0,fail=false;
   try{const refs=uniq(allPh()),done=lsGet(PHK,{}),have=new Set(await IDB.keys());
     const del=lsGet(PDK,[]).filter(i=>!refs.includes(i));if(del.length){const r=await api({action:'phdel',ids:del});if(r.ok)lsSet(PDK,[])}else lsSet(PDK,[]);
-    const toUp=refs.filter(i=>have.has(i)&&!done[i]),toDown=refs.filter(i=>!have.has(i));
+    const toUp=refs.filter(i=>have.has(i)&&!done[i]),toDown=refs.filter(i=>!have.has(i)&&!phArc()[i]);
     for(const id of toUp){setSync(`☁ 사진 올리는 중 ${up+1}/${toUp.length}`);const v=await IDB.get(id);if(!v)continue;const r=await api({action:'phput',id,data:v});if(!r.ok){fail=true;break}done[id]=1;lsSet(PHK,done);up++}
     for(const id of toDown){if(fail)break;setSync(`☁ 사진 받는 중 ${down+1}/${toDown.length}`);const r=await api({action:'phget',id});if(!r.ok){fail=true;break}if(r.data){await IDB.put(id,r.data);done[id]=1;lsSet(PHK,done);down++}}
     setSync(fail?'⚠ 사진 동기화 오류 — 잠시 뒤 다시 시도해요':'☁ 동기화됨 '+hhmm());if(down){hydrate();toast('다른 기기의 사진 '+down+'장을 받았어요.')}}

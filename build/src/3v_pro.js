@@ -469,7 +469,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-24v',NEWS=[
+const NEWS_V='2026-12-24w',NEWS=[
+ ['🗂 오래된 사진은 드라이브에만','구글 드라이브에 올라간 사진 중 90일 지난 건 기기에서 비워 가볍게 · 열면 그때 드라이브에서 받아 와요 · 기간은 운영 도구 💾 저장 공간 점검에서'],
  ['⏸ 홀딩은 센터 앱에서','센터 앱에서 등록한 홀딩을 읽어 ⏸ 홀딩 중으로 표시해요 (결석·예약 알림 꺼짐 · 복귀 연락 문구는 그대로) · 등록·종료·만기 연장은 센터 앱'],
  ['💬 내일 수업 리마인드','📋 오늘 수업 아래 ‘내일 수업’에 회원별 [💬 안내] → 문구 복사하면 ✔ 보냄 표시 (취소 제외 · 캘린더 일정 포함)'],
  ['📅 다음 예약 없는 회원 (전체)','오늘 안 온 회원까지: 진행 중 · 남은 1회 이상 · 예약 없음 · 마지막 수업 45일 이내(신규 포함) · 고정 요일 제외 → [💬 문구][📅 예약][안내함(5일 숨김)]'],
@@ -2352,3 +2353,20 @@ PRO_ACT.holdInfo=function(b){const m=mem(b.dataset.id);openM('⏸ 홀딩',()=>`<
 {const _he=PRO_ACT.holdEnd;PRO_ACT.holdEnd=function(b){const m=mem(b.dataset.id),x=holdOf(m);if(x&&x.cen){toast('홀딩 종료는 센터 앱에서 해 주세요');return}return _he.apply(this,arguments)}}
 {const _hs=PRO_ACT.holdSent;PRO_ACT.holdSent=function(b){const m=mem(b.dataset.id),x=holdOf(m);if(x&&x.cen){D.fav.__holdSent=D.fav.__holdSent||{};D.fav.__holdSent[m.id+'|'+x.id]=today();addCall(m,'안부','복귀 연락');dirty();save();closeM();render();toast('기록했어요');return}return _hs.apply(this,arguments)}}
 {const _hb=holdBox;holdBox=function(m){const x=holdOf(m);let r=_hb.apply(this,arguments);if(x&&x.cen){r=r.replace(/<button class="mini" data-act="holdEnd"[^>]*>[^<]*<\/button>/,'').replace('수업을 기록하면 홀딩은 자동으로 끝나요. ','센터 앱 홀딩 · 바꾸기·끝내기는 센터 앱에서 · ')}return r}}
+
+// AS: 🗂 오래된 사진은 구글 드라이브에만 (기기 저장 공간 가볍게)
+const PHARC='nbfc_pharc';
+function phArc(){try{return JSON.parse(localStorage.getItem(PHARC))||{}}catch(e){return {}}}
+const phKeep=()=>{const v=(D.cfg||{}).phKeep;return v==null||v===''?90:+v};
+const phAge=id=>{const t=parseInt(String(id).slice(2,-4),36);return t>1.5e12&&t<=Date.now()+864e5?(Date.now()-t)/864e5:null};
+async function phArchive(force){try{if(!photoOn()||!phKeep())return 0;const tk='nbfc_pharcT';if(!force&&localStorage.getItem(tk)===today())return 0;
+  const done=lsGet(PHK,{}),A0=phArc(),keys=await IDB.keys();let n=0;
+  for(const id of keys){const a=phAge(id);if(done[id]&&a!=null&&a>phKeep()){await IDB.del(id);A0[id]=1;n++}}
+  localStorage.setItem(PHARC,JSON.stringify(A0));localStorage.setItem(tk,today());return n}catch(e){return 0}}
+// 비워 둔 사진을 열면 드라이브에서 받아 오기
+{const _g=IDB.get;IDB.get=async function(k){const v=await _g(k);if(v||!k||!phArc()[k]||!photoOn())return v;try{const r=await api({action:'phget',id:k});if(r&&r.ok&&r.data){await IDB.put(k,r.data);return r.data}}catch(e){}return v}}
+setTimeout(()=>phArchive(),25000);
+// 💾 저장 공간 점검에 보관 기간 고르기
+{const _sh=storHtml;storHtml=function(){const k=phKeep(),n=Object.keys(phArc()).length;return _sh.apply(this,arguments)+`<div class="card" style="margin-top:8px"><div class="nm" style="font-size:14px">🗂 기기에 사진 남길 기간</div><div class="sub">구글 드라이브에 올라간 사진 중 이 기간이 지난 건 기기에서 비워요. 열면 그때 드라이브에서 받아 와요.${n?` · 지금까지 ${n}장 비움`:''}</div><div class="chips" style="margin-top:6px">${[[30,'30일'],[90,'90일'],[180,'180일'],[0,'전부 남기기']].map(([v,t])=>`<button class="chip ${k===v?'on':''}" data-act="phKeepSet" data-v="${v}">${t}</button>`).join('')}</div>${photoOn()?`<button class="btn s o" style="margin-top:8px" data-act="phArcNow">지금 정리하기</button>`:'<div class="bx y" style="margin-top:6px">PC·핸드폰 연동(구글 드라이브)이 켜져 있어야 비울 수 있어요.</div>'}</div>`}}
+PRO_ACT.phKeepSet=function(b){D.cfg=D.cfg||{};D.cfg.phKeep=+b.dataset.v;save();PRO_ACT.toolO({dataset:{k:'stor'}})};
+PRO_ACT.phArcNow=async function(b){b.disabled=true;b.textContent='정리 중…';const n=await phArchive(true);toast(n?`사진 ${n}장을 기기에서 비웠어요 (드라이브엔 그대로)`:'비울 사진이 없어요');PRO_ACT.toolO({dataset:{k:'stor'}})};
