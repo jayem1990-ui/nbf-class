@@ -513,7 +513,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-24j',NEWS=[
+const NEWS_V='2026-12-24k',NEWS=[
+ ['✔ 출석·노쇼·취소는 수업노트에서','수업 탭 맨 위 📋 오늘 수업: [✔ 출석][노쇼][취소][✏ 수업하기][📅 다음 수업] · 📅 일정 탭 수업 칸에도 같은 버튼 · 출석은 센터 앱 횟수에 자동 반영(노쇼는 차감 없음)'],
  ['📅 일정 탭 (구글 캘린더 주간 시간표)','아래 메뉴 📅 일정: 이번 주 시간표 · 구글 캘린더 일정 + 앱 예약 · 빈 칸 누르면 회원 골라 예약(캘린더에도 들어감) · 수업 누르면 바로 운동 기록 · 처음 한 번 PC에서 스크립트 새 버전 배포 필요'],
  ['🧍 체형 사진 따로 · 운동 사진엔 운동 이름','전후(BEFORE·AFTER) 비교는 체형 사진(상담·재평가)만 써요 · 수업 화면 사진 칸 [🧍 체형 사진]으로 바로 촬영 · 4컷·수업정리 이미지의 운동 사진엔 운동 이름이 붙어요'],
  ['📏 웜업·쿨다운 한 줄로','값을 넣은 웜업·쿨다운은 한 줄 요약 + 완료 버튼만 · 이름을 누르면 펼쳐져요'],
@@ -2289,9 +2290,9 @@ function vCal(){const wk=D.ui.calW||wkMon(today());D.ui.calW=wk;calFetch(wk);$('
   <div></div>${days.map((d,i)=>`<div style="border-left:1px solid var(--ln);min-height:2px">${DD[i].allday.map(t=>`<div style="background:#eef3dd;font-size:10px;padding:1px 2px;overflow:hidden;white-space:nowrap">${h(t)}</div>`).join('')}</div>`).join('')}
   <div style="position:relative;height:${H}px">${[...Array(ch-oh)].map((_,k)=>`<div style="position:absolute;top:${k*RH}px;right:3px;font-size:10px;color:var(--m)">${oh+k}</div>`).join('')}</div>
   ${days.map((d,i)=>`<div style="position:relative;height:${H}px;border-left:1px solid var(--ln);background:${d===td?'#f3f7f9':'#fff'}" data-act="calNew" data-d="${d}" data-oh="${oh}">${[...Array(ch-oh)].map((_,k)=>`<div style="position:absolute;left:0;right:0;top:${k*RH}px;border-top:1px solid #eef0ee"></div>`).join('')}
-    ${DD[i].out.map((b,j)=>{const top=y(b.s),hh=Math.max(20,y(b.e)-top-2),col=b.done?'#2f8f5b':b.k==='a'?'#fff':b.m?'#53707f':'#9aa5aa';return `<div data-act="calEv" data-d="${d}" data-j="${j}" style="position:absolute;left:1px;right:1px;top:${top}px;height:${hh}px;background:${col};color:${b.k==='a'?'#53707f':'#fff'};border:${b.k==='a'?'1.5px dashed #53707f':'0'};border-radius:5px;padding:2px 3px;overflow:hidden;line-height:1.2;font-weight:700;z-index:2"><div style="font-size:9px;opacity:.85">${hm(b.s)}</div>${b.done?'✓':''}${h(b.m?b.m.name:b.t)}</div>`}).join('')}
+    ${DD[i].out.map((b,j)=>{const top=y(b.s),hh=Math.max(20,y(b.e)-top-2),col=b.st==='noshow'?'#e24840':b.st==='cancel'?'#c9cfd2':(b.done||b.st==='done')?'#2f8f5b':b.k==='a'?'#fff':b.m?'#53707f':'#9aa5aa';return `<div data-act="calEv" data-d="${d}" data-j="${j}" style="position:absolute;left:1px;right:1px;top:${top}px;height:${hh}px;background:${col};color:${b.k==='a'?'#53707f':'#fff'};border:${b.k==='a'?'1.5px dashed #53707f':'0'};border-radius:5px;padding:2px 3px;overflow:hidden;line-height:1.2;font-weight:700;z-index:2"><div style="font-size:9px;opacity:.85">${hm(b.s)}</div>${b.st==='noshow'?'노쇼 ':b.st==='cancel'?'<s>':''}${b.done?'✓':''}${h(b.m?b.m.name:b.t)}${b.st==='cancel'?'</s>':''}</div>`}).join('')}
     ${d===td&&nowY>=0?`<div style="position:absolute;left:0;right:0;top:${nowY}px;border-top:2px solid var(--r);z-index:3"></div>`:''}</div>`).join('')}
-  </div><div class="sub" style="margin-top:6px">■ 진한색 = 회원 수업(캘린더) · ■ 초록 = 기록 끝 · ▢ 점선 = 앱 예약(캘린더에 없음) · ■ 회색 = 회원이 아닌 일정</div>`;
+  </div><div class="sub" style="margin-top:6px">■ 진한색 = 회원 수업(캘린더) · ■ 초록 = 출석·기록 · ■ 빨강 = 노쇼 · ▢ 점선 = 앱 예약(캘린더에 없음) · ■ 회색 = 회원이 아닌 일정</div>`;
   $('#main').innerHTML=o}
 PRO_ACT.calW=function(b){const n=+b.dataset.d;D.ui.calW=n?dAdd(D.ui.calW||wkMon(today()),n):wkMon(today());render()};
 PRO_ACT.calRf=function(){calFetch(D.ui.calW||wkMon(today()),true);toast('캘린더 새로 불러오는 중…')};
@@ -2324,3 +2325,52 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 function calTodayMap(){const d=today(),M={};try{calDay(d,wkMon(d)).out.forEach(o=>{if(o.m&&(!M[o.m.id]||o.s<M[o.m.id].s))M[o.m.id]={s:o.s}})}catch(e){}return M}
 {const _vc=vCls;vCls=function(){const r=_vc.apply(this,arguments);try{if(calOn()&&!D.ui.sid)calFetch(wkMon(today()))}catch(e){}return r}}
+
+
+// AH: ✔ 출석·노쇼·취소 (수업노트에서 처리 → 센터 앱 횟수에 자동 반영)
+const ATT_ST={booked:['예정',''],done:['✔ 출석','g'],noshow:['노쇼','r'],cancel:['취소','']};
+const attL=()=>{D.fav=D.fav||{};return D.fav.__att=(D.fav.__att&&typeof D.fav.__att==='object'&&!Array.isArray(D.fav.__att))?D.fav.__att:{}};
+const attKey=(d,st,mid)=>d+'|'+st+'|'+mid;
+const cMem=cid=>D.members.find(m=>m.cid===cid)||null;
+const cName=cid=>{const m=cMem(cid);if(m)return m.name;const x=(CC.mem||[]).find(y=>y.cid===cid);return x?x.name:'?'};
+function attFind(d,start,m){if(!m||!m.cid||!CC.ls)return null;const L=CC.ls.filter(l=>l.date===d&&l.cids.includes(m.cid));return L.find(l=>l.start===start)||(L.length===1?L[0]:null)}
+// 그날 수업 목록: 구글 캘린더(회원) + 앱 예약 + 센터 앱 수업
+function dayLessons(d){const rows=[];try{calDay(d,wkMon(d)).out.forEach(o=>{if(o.m)rows.push({d,start:hm(o.s),len:Math.round((o.e-o.s)/6e4)||lessonLen(),m:o.m,src:o.k})})}catch(e){}
+  (CC.ls||[]).filter(l=>l.date===d).forEach(l=>{const m=l.cids.map(cMem).find(Boolean);if(!m||rows.some(r=>r.m.id===m.id&&(r.start===l.start||!attFind(d,r.start,m)||attFind(d,r.start,m)===l)))return;rows.push({d,start:l.start,len:l.len,m,src:'c'})});
+  rows.forEach(r=>{r.cl=attFind(d,r.start,r.m);r.st=r.cl?r.cl.state:(attL()[attKey(d,r.start,r.m.id)]||'booked');r.rec=sameDay(r.m.id,d).length>0});
+  return rows.sort((a,b)=>a.start.localeCompare(b.start))}
+let attBusy=false;
+async function cPost(o){return fetch(CC.u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:CC.t},o)),redirect:'follow'}).then(x=>x.json())}
+async function cAtt(r,st){attBusy=true;try{for(let k=0;k<2;k++){const g=await cPost({action:'get'});if(!g||!g.ok||!g.data)throw new Error(g&&g.error||'get');const D0=g.data;D0.lessons=D0.lessons||[];
+    let l=r.cl?D0.lessons.find(x=>String(x.id)===r.cl.id):null;if(!l){const L=D0.lessons.filter(x=>x.date===r.d&&(x.mids||[]).includes(r.m.cid)&&x.state!=='cancel');l=L.find(x=>x.start===r.start)||(L.length===1?L[0]:null)}
+    if(!l){if(st==='cancel'||st==='booked')return true;l={id:Math.random().toString(36).slice(2,10),date:r.d,start:r.start,len:r.len||50,kind:'1:1',mids:[r.m.cid],state:'booked',note:'수업노트'};D0.lessons.push(l)}
+    l.state=st;const p=await cPost({action:'put',baseRev:g.rev,data:D0});if(p&&p.ok){const sn=cSnap(D0);CC.mem=sn.mem;CC.bk=sn.bk;CC.leads=sn.leads;CC.ls=sn.ls;CC.at=Date.now();cSave();return true}if(!(p&&p.conflict))throw new Error(p&&p.error||'put')}
+  throw new Error('busy')}finally{attBusy=false}}
+function attBtns(r,i,sc){const a=`data-sc="${sc}" data-i="${i}"`;return r.st==='booked'?`<button class="btn s" data-act="attSet" ${a} data-s="done">✔ 출석</button><button class="btn s o" data-act="attSet" ${a} data-s="noshow">노쇼</button><button class="btn s o" data-act="attSet" ${a} data-s="cancel">취소</button>`:`<button class="mini" data-act="attSet" ${a} data-s="booked">↩ 되돌리기</button>`}
+let ATTR=[];
+function attCard(){const t=today(),L=dayLessons(t);if(!L.length&&!calOn())return '';ATTR=L;const tm=dayLessons(dAdd(t,1)).filter(r=>r.st==='booked'),dn=L.filter(r=>r.st==='done').length,ns=L.filter(r=>r.st==='noshow').length,miss=L.filter(r=>r.st==='done'&&!r.rec).length;
+  const warn=!cOn()&&L.some(r=>r.m.cid)?'<div class="bx y" style="margin-top:6px">이 기기에 센터 앱 연결이 없어서 출석이 센터 앱 횟수에 안 들어가요. 설정 → 센터 앱 연결을 이 기기에서도 해 주세요.</div>':'';
+  return `<div class="card" style="border:2px solid var(--b)"><div class="row" style="align-items:center"><div class="nm grow">📋 오늘 수업 <span class="sub">${L.length}건 · 출석 ${dn}${ns?' · 노쇼 '+ns:''}${miss?` · <b style="color:var(--r)">기록 안 함 ${miss}</b>`:''}</span></div><button class="mini" data-act="attRf">🔄</button></div>${warn}
+   ${L.length?L.map((r,i)=>{const st=ATT_ST[r.st]||ATT_ST.booked;return `<div style="border-top:1px solid var(--ln);padding:10px 0;${r.st==='cancel'?'opacity:.5':''}"><div class="row" style="align-items:center"><span class="tag" style="background:#53707f;color:#fff">${h(r.start)}</span><b style="font-size:16px">${h(r.m.name)}</b><span class="grow"></span>${r.st!=='booked'?`<span class="tag ${st[1]}">${st[0]}</span>`:''}${r.rec?'<span class="tag g">✏ 기록함</span>':''}</div>
+     <div class="row" style="margin-top:6px;gap:5px;flex-wrap:wrap">${attBtns(r,i,'t')}${r.st==='cancel'?'':`${r.st==='noshow'?'':`<button class="btn s ${r.rec?'o':''}" style="${r.rec?'':'background:#2f8f5b;color:#fff'}" data-act="rec" data-id="${r.m.id}">✏ 수업하기</button>`}<button class="btn s o" data-act="attNx" data-id="${r.m.id}" data-sc="t" data-i="${i}">📅 다음 수업</button>`}</div></div>`}).join(''):'<div class="note">오늘 잡힌 수업이 없어요. 📅 일정 탭에서 빈 칸을 눌러 예약할 수 있어요.</div>'}
+   ${tm.length?`<div class="sub" style="margin-top:6px">내일 ${tm.length}건: ${tm.map(r=>h(r.start+' '+r.m.name)).join(' · ')}</div>`:''}</div>`}
+PRO_ACT.attRf=async function(){toast('새로 불러오는 중…');const w=[];if(cOn())w.push(cPull(true));if(calOn())w.push(calFetch(wkMon(today()),true));await Promise.all(w);render()};
+const attRow=b=>b.dataset.sc==='c'?(CALSEL&&CALSEL.r):ATTR[+b.dataset.i];
+PRO_ACT.attSet=async function(b){const r=attRow(b),st=b.dataset.s;if(!r||attBusy)return;const nm=r.m.name;
+  const msg={done:`${nm} ${r.start} 출석 처리할까요?${r.m.cid?' (센터 앱 횟수 1회 차감)':''}`,noshow:`${nm} 노쇼로 기록할까요? (횟수는 차감 안 해요)`,cancel:`${nm} ${r.start} 수업을 취소로 기록할까요?${r.src==='g'?'\n(구글 캘린더 일정은 그대로예요)':''}`,booked:`${nm} 기록을 ‘예정’으로 되돌릴까요?`}[st];if(!confirm(msg))return;
+  if(r.m.cid&&cOn()){b.disabled=true;b.textContent='저장 중…';try{await cAtt(r,st)}catch(e){render();toast(e&&e.message==='auth'?'센터 앱 연결 코드가 달라요.':e&&e.message==='busy'?'센터 앱이 막 바뀌었어요. 다시 눌러 주세요.':'센터 앱에 저장하지 못했어요 (인터넷 확인).');return}}
+  const k=attKey(r.d,r.start,r.m.id);if(st==='booked')delete attL()[k];else attL()[k]=st;dirty();save();if(MODAL&&b.dataset.sc==='c')closeM();render();
+  if(st==='done'){const c=cm(r.m);toast(`✔ ${nm} 출석${c?' · 남은 '+c.rem+'회':''}${r.rec?'':' · ✏ 수업하기로 기록하세요'}`)}else toast(st==='cancel'?'취소로 기록했어요.':st==='noshow'?'노쇼로 기록했어요.':'되돌렸어요.')};
+function nextOf(m,after){const c=[];Object.values(cevG()).forEach(w=>(w.ev||[]).forEach(e=>{if(!e.ad&&calMatch(e.t)===m&&e.s>after)c.push({d:iso(new Date(e.s)),t:hm(e.s),s:e.s})}));
+  (CC.ls||[]).forEach(l=>{if(l.state==='booked'&&m.cid&&l.cids.includes(m.cid)){const s=new Date(l.date+'T'+(l.start||'00:00')+':00').getTime();if(s>after)c.push({d:l.date,t:l.start,s})}});
+  if(m.nx&&m.nx.time){const s=new Date(m.nx.date+'T'+m.nx.time+':00').getTime();if(s>after)c.push({d:m.nx.date,t:m.nx.time,s})}return c.sort((a,b)=>a.s-b.s)[0]||null}
+PRO_ACT.attNx=function(b){const m=mem(b.dataset.id);if(!m)return;const r=attRow(b),after=r?new Date(r.d+'T'+r.start+':00').getTime()+60000:Date.now(),nx=nextOf(m,after),c=cm(m),rem=c?c.rem:remain(m);
+  const W='일월화수목금토',dd=d=>`${+d.slice(5,7)}월 ${+d.slice(8)}일(${W[new Date(d+'T12:00:00').getDay()]})`;
+  const txt=nx?`${m.name} 회원님, 오늘도 수고 많으셨어요 😊\n다음 수업은 ${dd(nx.d)} ${nx.t}입니다.${rem!=null&&rem>=0?`\n(남은 수업 ${rem}회)`:''}\n\n일정이 바뀌면 미리 편하게 말씀해 주세요!\n- 뉴트럴바디핏 PT&헬스 서산점`:`${m.name} 회원님, 오늘도 수고 많으셨어요 😊\n다음 수업 날짜를 같이 잡아 볼까요?\n편하신 요일·시간 알려 주시면 맞춰 드릴게요.${rem!=null&&rem>=0?`\n(남은 수업 ${rem}회)`:''}\n- 뉴트럴바디핏 PT&헬스 서산점`;
+  MSG=[['다음 수업 안내',txt]];closeM();openM('📅 다음 수업 안내 · '+m.name,()=>`${nx?'':'<div class="bx y">다음 예약이 아직 없어요. 날짜를 물어보는 문구예요. 정해지면 📅 일정 탭 빈 칸을 눌러 예약하세요.</div>'}<div class="card"><pre class="msg">${h(txt)}</pre></div><button class="btn w" data-act="copyM" data-i="0">복사</button>${nx?'':'<button class="btn o w" style="margin-top:8px" data-act="tab" data-t="cal">📅 일정 탭으로</button>'}`)};
+{const _sc=scheduleCard;scheduleCard=function(){if(calOn()||(cOn()&&cHas()&&CC.ls))return '';return _sc.apply(this,arguments)}}
+{const _q=quickRec;quickRec=function(){return attCard()+_q.apply(this,arguments)}}
+// 📅 일정 탭: 수업 칸 창에 출석 버튼 · 블록 색에 출석 상태
+{const _ce=PRO_ACT.calEv;PRO_ACT.calEv=function(b){_ce.apply(this,arguments);try{const c=CALSEL;if(!c||!c.x.m||!MODAL)return;const r=dayLessons(c.d).find(z=>z.m.id===c.x.m.id&&z.start===hm(c.x.s))||{d:c.d,start:hm(c.x.s),len:Math.round((c.x.e-c.x.s)/6e4),m:c.x.m,src:c.x.k,st:'booked'};c.r=r;
+  const f0=MODAL.f;MODAL.f=()=>`<div class="row" style="gap:5px;flex-wrap:wrap;margin-bottom:8px;align-items:center">${r.st!=='booked'?`<span class="tag ${ATT_ST[r.st][1]}">${ATT_ST[r.st][0]}</span>`:''}${attBtns(r,0,'c')}<button class="btn s o" data-act="attNx" data-id="${r.m.id}" data-sc="c" data-i="0">📅 다음 수업</button></div>`+f0();$('#mb').innerHTML=MODAL.f();hydrate()}catch(e){}}}
+{const _cd=calDay;calDay=function(d,wk){const R=_cd.apply(this,arguments);try{R.out.forEach(o=>{if(!o.m)return;const st=(()=>{const cl=attFind(d,hm(o.s),o.m);return cl?cl.state:attL()[attKey(d,hm(o.s),o.m.id)]})();o.st=st;if(st==='noshow'||st==='cancel'){o.t2=st}})}catch(e){}return R}}
