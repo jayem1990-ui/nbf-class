@@ -1220,7 +1220,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-25a',NEWS=[
+const NEWS_V='2026-12-25b',NEWS=[
+ ['📌 입력 중엔 안 접혀요','웜업·새로 추가한 운동은 값을 넣거나 ✔를 눌러도 펼쳐진 채로 · 접기는 이름 누르거나 ▴ 접기로 직접'],
  ['🧹 화면 간소화','수업 탭은 수업에 필요한 것만 · 다음 예약 없는 회원·이번 달 숫자·올 것 같은 회원·6개월 추이는 회원 탭 위에 접어 둠 · 운동+루틴은 📚 한 탭 · 최근 수업 5건만'],
  ['➕ 새 운동 바로 넣기','운동 탭 ‘신규 운동 대기열’에서 이름만 적고 넣기 · 부위를 고르면 운동DB로 바로, 비워 두면 대기열에 남겨 두고 나중에 정리'],
  ['🎨 센터 앱과 같은 디자인','초록 색감 · 둥근 카드 · 탭 제목 크게 · 📊 이번 달 숫자(수업·출석률·이번 주·관리 누락) · 🎯 오늘 할 일만 보기'],
@@ -3261,6 +3262,11 @@ PRO_ACT.libSw=function(b){D.ui.tab=b.dataset.t;render();scrollTo(0,0)};
 // AY: 화면 확대·축소 막기 (iOS는 viewport 설정을 무시해서 제스처도 막음)
 ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+
+// AZ: 입력 중인 웜업·추가한 운동은 자동으로 접지 않기 (직접 ▴ 접기 눌렀을 때만)
+{const keep=e=>{try{const el=e.target.closest&&e.target.closest('.it [data-o]');if(!el)return;if(el.closest('[data-act=wxT]'))return;const it=R[+el.dataset.o];const s=curS();if(it&&s&&s.items.includes(it)){WXO.add(it)}else if(it&&s){const own=s.items.find(x=>x===it||Object.values(x).includes(it));if(own)WXO.add(own)}}catch(_){}};
+  document.addEventListener('pointerdown',keep,true);document.addEventListener('focusin',keep,true)}
+{const _pk=picker;picker=function(sec,cb){const s=curS(),before=new Set(s?s.items:[]);return _pk.call(this,sec,function(){const r=cb.apply(this,arguments);try{const s2=curS();if(s2)s2.items.forEach(x=>{if(!before.has(x))WXO.add(x)})}catch(e){}return r})}}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
