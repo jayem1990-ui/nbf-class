@@ -1219,7 +1219,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-24y',NEWS=[
+const NEWS_V='2026-12-24z',NEWS=[
+ ['➕ 새 운동 바로 넣기','운동 탭 ‘신규 운동 대기열’에서 이름만 적고 넣기 · 부위를 고르면 운동DB로 바로, 비워 두면 대기열에 남겨 두고 나중에 정리'],
  ['🎨 센터 앱과 같은 디자인','초록 색감 · 둥근 카드 · 탭 제목 크게 · 📊 이번 달 숫자(수업·출석률·이번 주·관리 누락) · 🎯 오늘 할 일만 보기'],
  ['🏠 수업 홈','맨 위에 오늘 요약 · 자주 쓰는 버튼 8개(빨간 숫자 = 할 것) · 👉 오늘 먼저 할 일 · 버튼은 ✎ 버튼 바꾸기로 순서·종류 변경'],
  ['🗂 오래된 사진은 드라이브에만','구글 드라이브에 올라간 사진 중 90일 지난 건 기기에서 비워 가볍게 · 열면 그때 드라이브에서 받아 와요 · 기간은 운영 도구 💾 저장 공간 점검에서'],
@@ -3202,6 +3203,23 @@ const FOCUS=['🏠 오늘','📋 오늘 수업','💬 내일 수업','✏ 기록
 {const _vc=vCls;vCls=function(){const r=_vc.apply(this,arguments);try{if(D.ui.sid||!D.ui.hmFocus)return r;const M=$('#main');let keepNext=false;[...M.children].forEach(c=>{if(keepNext){keepNext=false;return}const t=(((c.tagName==='H3'?c:(c.querySelector('.nm,summary,h3')||c)).innerText)||'').split('\n')[0].trim();const k=FOCUS.some(x=>t.startsWith(x));if(!k)c.style.display='none';else if(c.tagName==='H3')keepNext=true})}catch(e){}return r}}
 {const _hc=homeCard;homeCard=function(){return _hc.apply(this,arguments).replace('<button class="mini" data-act="hmEdit">',`<button class="mini" data-act="hmFoc" style="margin-right:6px">${D.ui.hmFocus?'📋 전체 보기':'🎯 오늘 할 일만 보기'}</button><button class="mini" data-act="hmEdit">`)}}
 PRO_ACT.hmFoc=function(){D.ui.hmFocus=!D.ui.hmFocus;save();render();toast(D.ui.hmFocus?'오늘 할 일만 보여요':'전체를 보여요')};
+
+// AV: ➕ 신규 운동 대기열 · 언제든 바로 새 운동 넣기
+const EXQ=()=>{D.fav.__exQ=D.fav.__exQ||[];return D.fav.__exQ};
+{const _qu=queue;queue=function(){const L=_qu.apply(this,arguments),have=new Set(L.map(x=>x.n));EXQ().forEach(n=>{if(!EXN[n]&&!have.has(n)){L.push({n,c:0,mq:1});have.add(n)}});return L}}
+function exQAddTo(n,p){const d=ownDb();let at=-1;d.ex.forEach((x,i)=>{if(x.p===p)at=i});const e={p,n,c:'',w:'',v:'',t:[],x:[],e:'',a:'',f:false};at<0?d.ex.push(e):d.ex.splice(at+1,0,e);D.fav.__exQ=EXQ().filter(x=>x!==n);reindex()}
+{const _ve=vEx;vEx=function(){const r=_ve.apply(this,arguments);try{const M=$('#main'),L=DB().lists,parts=L.parts.filter(p=>p!=='기타(직접입력)');let c=[...M.querySelectorAll('.card')].find(x=>(x.querySelector('.nm')||{}).innerText?.startsWith('➕ 신규 운동 대기열'));
+  const form=`<div class="exqf" style="margin-top:10px;padding:10px;border:1px dashed var(--b);border-radius:12px;background:var(--bl)"><div class="nm" style="font-size:14px">✏️ 새 운동 바로 넣기</div><input id="exqN" placeholder="운동 이름 (예: 케이블 페이스풀)" style="margin-top:6px"><div class="row" style="margin-top:6px"><select id="exqP" class="grow">${opt(parts,(D.ui.ex||{}).p||'','부위 (모르면 비워 두기)')}</select><button class="btn" data-act="exqGo">넣기</button></div><div class="sub" style="margin-top:4px">부위를 고르면 운동DB에 바로 들어가요 · 비워 두면 아래 대기열에 남겨 두고 나중에 정리해요 · <a href="#" data-act="exNew">큐잉·태그까지 자세히</a></div></div>`;
+  if(!c){M.querySelector('#exl')&&M.children[0]&&M.insertBefore(document.createRange().createContextualFragment(`<div class="card"><div class="nm">➕ 신규 운동 대기열 <span class="sub">0개</span></div>${form}</div>`),[...M.children].find(x=>x.querySelector&&x.querySelector('[data-inp=exq]'))||M.firstChild)}
+  else{const nt=c.querySelector('.note');(nt||c.querySelector('.nm')).insertAdjacentHTML('afterend',form);
+    c.querySelectorAll('[data-act=qAdd]').forEach(b=>{const n=b.dataset.n;if(EXQ().includes(n)){const s=b.parentElement.querySelector('.sub');if(s)s.textContent='직접 추가 · 부위 미정';b.insertAdjacentHTML('afterend',`<button class="mini d" data-act="exqDel" data-n="${h(n)}">✕</button>`)}})}
+  if(D.ui.exqFocus){D.ui.exqFocus=0;const i=$('#exqN');if(i)setTimeout(()=>i.focus(),50)}}catch(e){}return r}}
+Object.assign(PRO_ACT,{
+  exqGo(){const n=(($('#exqN')||{}).value||'').trim(),p=($('#exqP')||{}).value||'';if(!n){toast('운동 이름을 적어 주세요');return}
+    if(EXN[n]){toast('이미 운동DB에 있는 운동이에요');return}
+    if(p){exQAddTo(n,p);save();D.ui.exqFocus=1;render();toast(`'${n}' → ${p}에 넣었어요`)}else{if(!EXQ().includes(n))EXQ().push(n);save();D.ui.exqFocus=1;render();toast(`'${n}'를 대기열에 넣었어요 · 부위는 나중에`)}},
+  exqDel(b){const n=b.dataset.n;D.fav.__exQ=EXQ().filter(x=>x!==n);save();render();toast('대기열에서 뺐어요')}});
+PRO_ACT.qAdd=function(b){const n=b.dataset.n,sel=$$('select[data-qn]').find(s=>s.dataset.qn===n),p=sel?sel.value:'';if(!p){toast('넣을 부위를 골라 주세요.');return}exQAddTo(n,p);save();render();toast('운동DB에 넣었어요. 운동 탭에서 큐잉·태그를 채워 주세요.')};
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
