@@ -123,16 +123,7 @@ function restTick(){const e=$('#rest');if(!e)return;const left=Math.ceil((REST.e
   if(REST.end&&left<=0){REST.end=0;clearInterval(REST.tm);e.classList.remove('run');b.textContent='⏱ 휴식';try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(x){}try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.frequency.value=880;o.connect(a.destination);o.start();setTimeout(()=>o.stop(),500)}catch(x){}toast('휴식 끝! 다음 세트 시작해요 💪');return}
   if(REST.end)b.textContent='⏱ '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')}
 // 신규 문의 팔로업 (센터 앱 상담·문의 명단, 읽기 전용)
-function leadCard(){if(!cHas()||!CC.leads||!CC.leads.length)return '';const t=today(),R=[];
-  CC.leads.forEach(l=>{if(['등록 완료','거절','보류'].includes(l.st))return;let u=0,why='';
-    if(l.when===t&&l.st==='체험 예약'){u=1;why='오늘 체험·상담 일정'}
-    else if(l.when&&l.when>t&&l.when<=shiftDay(t,1)&&l.st==='체험 예약'){u=3;why='내일 체험·상담 (리마인드)'}
-    else if(l.next&&l.next<=t){u=l.next<t?2:1;why=l.next<t?`연락 예정일 ${daysSince(l.next)|0}일 지남`:'오늘 연락 예정'}
-    else if(l.st==='체험 완료'&&(!l.next)&&l.when&&daysSince(l.when)>=1){u=2;why=`체험 후 ${daysSince(l.when)|0}일 · 등록 안내 연락`}
-    else if(l.st==='문의'&&!l.next){u=4;why='문의만 받고 다음 연락일이 없어요'}
-    if(why)R.push({l,u,why})});
-  if(!R.length)return '';R.sort((a,b)=>a.u-b.u);
-  return `<div class="card"><div class="nm">📞 신규 문의 팔로업 <span class="sub">${R.length}건 · 센터 앱 기준</span></div>${R.slice(0,8).map(x=>`<div class="li" style="cursor:default"><div class="grow"><div class="nm">${h(x.l.name)} <span class="tag ${x.u<=2?'y':''}">${h(x.l.st)}</span></div><div class="sub">${h(x.why)}${x.l.prob==='높음'?' · 가능성 높음':''}</div></div></div>`).join('')}<div class="note">연락한 뒤에는 센터 앱 → 상담·문의에서 상태와 다음 연락일을 바꿔 주세요. 수업노트는 읽기만 해요.</div></div>`}
+
 const MORE_ACT={
   repImg(b){const m=mem(b.dataset.id);if(!m)return;if(!sessAsc(m.id).length){toast('수업 기록이 없어요.');return}const l=sessOf(m.id)[0];G=newG(m,{sum:true,ph:true,wk:l&&l.date===today()?l.id:''});showImg()},
   gTog(b){const k=b.dataset.k;if(k==='mon'){G.mon=G.mon?'':today().slice(0,7)}else if(k==='wk'){const l=sessOf(G.mid)[0];G.wk=G.wk?'':(l?l.id:'')}else if(k==='nx'){const m=mem(G.mid),r=m&&rtRank(m)[0],l=sessOf(G.mid)[0];G.nx=G.nx?'':((r&&r.name)||(l&&l.routine)||(DB().routines[0]||{}).name||'')}else G[k]=!G[k];showImg()},
