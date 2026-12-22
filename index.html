@@ -3206,7 +3206,7 @@ PRO_ACT.hmFoc=function(){D.ui.hmFocus=!D.ui.hmFocus;save();render();toast(D.ui.h
 
 // AV: ➕ 신규 운동 대기열 · 언제든 바로 새 운동 넣기
 const EXQ=()=>{D.fav.__exQ=D.fav.__exQ||[];return D.fav.__exQ};
-{const _qu=queue;queue=function(){const L=_qu.apply(this,arguments),have=new Set(L.map(x=>x.n));EXQ().forEach(n=>{if(!EXN[n]&&!have.has(n)){L.push({n,c:0,mq:1});have.add(n)}});return L}}
+{const _qu=queue;queue=function(){const L=_qu.apply(this,arguments),have=new Set(L.map(x=>x.n));const M=[];EXQ().forEach(n=>{if(!EXN[n]&&!have.has(n)){M.push({n,c:0,mq:1});have.add(n)}});return M.concat(L)}}
 function exQAddTo(n,p){const d=ownDb();let at=-1;d.ex.forEach((x,i)=>{if(x.p===p)at=i});const e={p,n,c:'',w:'',v:'',t:[],x:[],e:'',a:'',f:false};at<0?d.ex.push(e):d.ex.splice(at+1,0,e);D.fav.__exQ=EXQ().filter(x=>x!==n);reindex()}
 {const _ve=vEx;vEx=function(){const r=_ve.apply(this,arguments);try{const M=$('#main'),L=DB().lists,parts=L.parts.filter(p=>p!=='기타(직접입력)');let c=[...M.querySelectorAll('.card')].find(x=>(x.querySelector('.nm')||{}).innerText?.startsWith('➕ 신규 운동 대기열'));
   const form=`<div class="exqf" style="margin-top:10px;padding:10px;border:1px dashed var(--b);border-radius:12px;background:var(--bl)"><div class="nm" style="font-size:14px">✏️ 새 운동 바로 넣기</div><input id="exqN" placeholder="운동 이름 (예: 케이블 페이스풀)" style="margin-top:6px"><div class="row" style="margin-top:6px"><select id="exqP" class="grow">${opt(parts,(D.ui.ex||{}).p||'','부위 (모르면 비워 두기)')}</select><button class="btn" data-act="exqGo">넣기</button></div><div class="sub" style="margin-top:4px">부위를 고르면 운동DB에 바로 들어가요 · 비워 두면 아래 대기열에 남겨 두고 나중에 정리해요 · <a href="#" data-act="exNew">큐잉·태그까지 자세히</a></div></div>`;
