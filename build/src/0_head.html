@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#53707f">
+<meta name="theme-color" content="#0f766e">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>뉴바핏 수업노트</title>
 <style>
-:root{--b:#53707f;--bd:#3d5560;--bl:#e9eff2;--r:#e24840;--g:#2f8f5b;--y:#ffd84d;--bg:#f4f5f3;--c:#fff;--t:#1c2428;--m:#6b767b;--ln:#e2e5e3}
+:root{--b:#0f766e;--bd:#0b5c56;--bl:#e6f2f1;--r:#d92d20;--g:#16794a;--y:#ffd84d;--bg:#eceff1;--c:#fff;--t:#14171a;--m:#5d6670;--ln:#e2e7ea;--sh:0 1px 2px rgba(16,24,28,.05),0 6px 18px rgba(16,24,28,.06)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
 body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
@@ -106,6 +106,35 @@ pre.msg{white-space:pre-wrap;font:inherit;font-size:13.5px;margin:8px 0 0;backgr
 .mini.d{background:#fdecea;color:var(--r)}
 .fld{margin-bottom:8px}
 @media print{header,nav,.noprint{display:none!important}body{background:#fff;padding:0}#modal{position:static}#modal .mh{display:none}}
+
+/* 센터 앱 스타일 */
+header{background:var(--bg);color:var(--t);padding:14px 16px 8px;flex-wrap:wrap;row-gap:2px}
+header h1{font-size:24px;letter-spacing:-.02em;line-height:1.15}
+header small{opacity:1;color:var(--m)}
+header #syn{background:#fff;border:1px solid var(--ln);border-radius:99px;padding:3px 10px;font-size:12px;white-space:nowrap}
+header #hsub{flex-basis:100%;order:3;font-size:13px}
+nav{background:linear-gradient(180deg,#093a36,#0f6a63);border-top:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{color:rgba(255,255,255,.74);border-radius:14px;margin:0 2px;padding:8px 0 7px;font-weight:600;position:relative}
+nav button.on{color:#fff;background:rgba(255,255,255,.17);font-weight:800}
+.card{border:1px solid var(--ln);border-radius:16px;box-shadow:var(--sh);margin-bottom:12px}
+.btn{border-radius:12px;min-height:44px}
+.btn:not(.o):not(.d){box-shadow:0 2px 8px rgba(15,118,110,.25)}
+.btn.s{min-height:34px;border-radius:10px}
+.btn.o{background:#f2f5f6;color:var(--t);border:1px solid var(--ln)}
+.mini{border-radius:10px;padding:6px 10px;background:#f2f5f6;color:var(--t);border:1px solid var(--ln)}
+.chip{min-height:34px;font-weight:600}
+.bx.y{background:#fff6e5;border:1px solid #f2d79b;border-radius:14px}
+.bx.r{border-left:4px solid var(--r);border-radius:10px}
+.bx.g{background:#eaf6ef;border:1px solid #bfe3cd;color:var(--g);font-weight:700;border-radius:14px}
+h3{color:var(--m);font-size:14px}
+input,select,textarea{border-radius:12px;min-height:44px}
+textarea{min-height:64px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.kpi{border:1px solid var(--ln);border-radius:16px;padding:12px 14px;background:#fff;box-shadow:var(--sh)}
+.kpi .t{font-size:13px;color:var(--m);font-weight:700}.kpi .v{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}.kpi .v small{font-size:15px;color:var(--m);font-weight:700}.kpi .s{font-size:12.5px;color:var(--m)}
+.pbar{height:8px;border-radius:99px;background:#f2f5f6;overflow:hidden;margin:8px 0 6px}.pbar i{display:block;height:100%;border-radius:99px;background:var(--b)}
+.kpi.w .pbar i{background:#e8590c}.kpi.bad .v{color:var(--r)}.kpi.good .v{color:var(--g)}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>

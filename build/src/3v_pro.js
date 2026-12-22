@@ -469,7 +469,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-24x',NEWS=[
+const NEWS_V='2026-12-24y',NEWS=[
+ ['🎨 센터 앱과 같은 디자인','초록 색감 · 둥근 카드 · 탭 제목 크게 · 📊 이번 달 숫자(수업·출석률·이번 주·관리 누락) · 🎯 오늘 할 일만 보기'],
  ['🏠 수업 홈','맨 위에 오늘 요약 · 자주 쓰는 버튼 8개(빨간 숫자 = 할 것) · 👉 오늘 먼저 할 일 · 버튼은 ✎ 버튼 바꾸기로 순서·종류 변경'],
  ['🗂 오래된 사진은 드라이브에만','구글 드라이브에 올라간 사진 중 90일 지난 건 기기에서 비워 가볍게 · 열면 그때 드라이브에서 받아 와요 · 기간은 운영 도구 💾 저장 공간 점검에서'],
  ['⏸ 홀딩은 센터 앱에서','센터 앱에서 등록한 홀딩을 읽어 ⏸ 홀딩 중으로 표시해요 (결석·예약 알림 꺼짐 · 복귀 연락 문구는 그대로) · 등록·종료·만기 연장은 센터 앱'],
@@ -2429,3 +2430,25 @@ Object.assign(PRO_ACT,{
   hmE0(){HMP=HMB_DEF.slice();render()},
   hmES(){if(!HMP.length){toast('하나 이상 골라 주세요');return}D.cfg=D.cfg||{};D.cfg.hmBtn=HMP.slice();save();closeM();render();toast('홈 버튼을 바꿨어요')}});
 {const st=document.createElement('style');st.textContent=`.hmg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.hmb{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 2px 10px;border:1px solid var(--ln);border-radius:14px;background:var(--c);color:var(--t);font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:76px}.hmb:active{transform:scale(.96)}.hmb.on{background:var(--g);color:#fff;border-color:var(--g)}.hmi{font-size:26px;line-height:1}.hmn{position:absolute;top:4px;right:6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--r);color:#fff;font-size:12px;line-height:20px}.hmt{padding:8px 2px;border-top:1px dashed rgba(0,0,0,.12);cursor:pointer;font-weight:600}.hmt:first-of-type{border-top:0}@media(min-width:700px){.hmg{grid-template-columns:repeat(8,1fr)}}`;document.head.appendChild(st)}
+
+// AU: 센터 앱 스타일 · 탭 제목 · 📊 이번 달 숫자 · 🎯 오늘 할 일만 보기
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{const t=$('#ttl'),T=(TABS.find(x=>x[0]===D.ui.tab)||[])[2]||'수업노트',hs=$('#hsub');if(t)t.textContent=D.ui.tab==='cls'&&D.ui.sid?'수업 기록':T==='수업'?'수업 홈':T;
+  if(hs&&!hs.textContent){const d=new Date();hs.textContent=`${d.getMonth()+1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]})`}}catch(e){}return r}}
+function kpiCard(){if(!D.members.length)return '';const t=today(),m0=t.slice(0,8)+'01',dd=+t.slice(8,10),pm=new Date(+t.slice(0,4),+t.slice(5,7)-2,1),pm0=`${pm.getFullYear()}-${String(pm.getMonth()+1).padStart(2,'0')}-01`,pmE=pm0.slice(0,8)+String(dd).padStart(2,'0');
+  const S=D.sessions.filter(s=>mem(s.mid)),n=S.filter(s=>s.date>=m0&&s.date<=t).length,np=S.filter(s=>s.date>=pm0&&s.date<=pmE).length,df=n-np;
+  const A=attL(),ks=Object.keys(A).filter(k=>k>=m0&&k<=t+'|99');const dn=ks.filter(k=>A[k]==='done').length,ns=ks.filter(k=>A[k]==='noshow').length,cc=ks.filter(k=>A[k]==='cancel').length,rate=dn+ns?Math.round(dn*100/(dn+ns)):null;
+  const g=num((D.cfg||{}).goalWeek),wk=S.filter(s=>s.date>=wkStart()&&s.date<=t).length,wp=g?Math.min(100,Math.round(wk*100/g)):0;
+  let mr=0,pend=0;try{mr=missRec().length;pend=(calOn()?dayLessons(t):[]).filter(r=>r.st==='booked'&&r.start&&r.start<hhmm()).length}catch(e){}const miss=mr+pend;
+  const act=D.members.filter(m=>!isLost(m)&&S.some(s=>s.mid===m.id&&daysSince(s.date)<=14)).length;
+  return `<div class="card"><div class="nm">📊 이번 달 숫자</div><div class="kpis">
+   <div class="kpi"><div class="t">이번 달 수업</div><div class="v">${n}<small>회</small></div><div class="s">지난달 같은 기간 ${np}회 · <b class="${df>=0?'up':'dn'}">${df>=0?'+':''}${df}</b></div></div>
+   <div class="kpi ${rate==null?'':rate>=90?'good':rate<80?'w':''}"><div class="t">출석률</div><div class="v">${rate==null?'—':rate+'<small>%</small>'}</div>${rate==null?'<div class="s">출석·노쇼를 누르면 계산돼요</div>':`<div class="pbar"><i style="width:${rate}%"></i></div><div class="s">출석 ${dn} · 노쇼 ${ns}${cc?' · 취소 '+cc:''}</div>`}</div>
+   <div class="kpi ${g&&wk<g?'w':''}"><div class="t">이번 주 수업</div><div class="v">${wk}${g?`<small> / ${g}회</small>`:'<small>회</small>'}</div>${g?`<div class="pbar"><i style="width:${wp}%"></i></div><div class="s">${wk>=g?'목표 달성 ✅':'목표까지 '+(g-wk)+'회'}</div>`:'<div class="s">설정 → 주간 수업 목표</div>'}</div>
+   <div class="kpi ${miss?'bad':'good'}"><div class="t">관리 누락</div><div class="v">${miss}<small>건</small></div><div class="s">목표 0건${miss?` · 기록 ${mr} · 출결 ${pend}`:' ✅'}</div></div>
+  </div><div class="sub" style="margin-top:8px">최근 14일 수업한 회원 ${act}명</div></div>`}
+CLS_ORD.splice(CLS_ORD.indexOf('최근 수업'),0,'📊 이번 달 숫자');
+const FOCUS=['🏠 오늘','📋 오늘 수업','💬 내일 수업','✏ 기록 안 한 수업','📅 오늘 수업 일정','수업 시작','✏ 운동 기록','🧾 오늘 수업 마무리','📅 다음 수업 안 잡은 회원'];
+{const _q=quickRec;quickRec=function(){return _q.apply(this,arguments)+kpiCard()}}
+{const _vc=vCls;vCls=function(){const r=_vc.apply(this,arguments);try{if(D.ui.sid||!D.ui.hmFocus)return r;const M=$('#main');let keepNext=false;[...M.children].forEach(c=>{if(keepNext){keepNext=false;return}const t=(((c.tagName==='H3'?c:(c.querySelector('.nm,summary,h3')||c)).innerText)||'').split('\n')[0].trim();const k=FOCUS.some(x=>t.startsWith(x));if(!k)c.style.display='none';else if(c.tagName==='H3')keepNext=true})}catch(e){}return r}}
+{const _hc=homeCard;homeCard=function(){return _hc.apply(this,arguments).replace('<button class="mini" data-act="hmEdit">',`<button class="mini" data-act="hmFoc" style="margin-right:6px">${D.ui.hmFocus?'📋 전체 보기':'🎯 오늘 할 일만 보기'}</button><button class="mini" data-act="hmEdit">`)}}
+PRO_ACT.hmFoc=function(){D.ui.hmFocus=!D.ui.hmFocus;save();render();toast(D.ui.hmFocus?'오늘 할 일만 보여요':'전체를 보여요')};
