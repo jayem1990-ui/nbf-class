@@ -469,7 +469,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-25b',NEWS=[
+const NEWS_V='2026-12-25c',NEWS=[
+ ['➕ 수업 중 새 운동 넣기','운동 고르기에서 [➕ 목록에 없는 새 운동 넣기] · 검색해서 없으면 바로 뜸 · 부위 고르면 운동DB에도 저장'],
  ['📌 입력 중엔 안 접혀요','웜업·새로 추가한 운동은 값을 넣거나 ✔를 눌러도 펼쳐진 채로 · 접기는 이름 누르거나 ▴ 접기로 직접'],
  ['🧹 화면 간소화','수업 탭은 수업에 필요한 것만 · 다음 예약 없는 회원·이번 달 숫자·올 것 같은 회원·6개월 추이는 회원 탭 위에 접어 둠 · 운동+루틴은 📚 한 탭 · 최근 수업 5건만'],
  ['➕ 새 운동 바로 넣기','운동 탭 ‘신규 운동 대기열’에서 이름만 적고 넣기 · 부위를 고르면 운동DB로 바로, 비워 두면 대기열에 남겨 두고 나중에 정리'],
@@ -2516,3 +2517,15 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
 {const keep=e=>{try{const el=e.target.closest&&e.target.closest('.it [data-o]');if(!el)return;if(el.closest('[data-act=wxT]'))return;const it=R[+el.dataset.o];const s=curS();if(it&&s&&s.items.includes(it)){WXO.add(it)}else if(it&&s){const own=s.items.find(x=>x===it||Object.values(x).includes(it));if(own)WXO.add(own)}}catch(_){}};
   document.addEventListener('pointerdown',keep,true);document.addEventListener('focusin',keep,true)}
 {const _pk=picker;picker=function(sec,cb){const s=curS(),before=new Set(s?s.items:[]);return _pk.call(this,sec,function(){const r=cb.apply(this,arguments);try{const s2=curS();if(s2)s2.items.forEach(x=>{if(!before.has(x))WXO.add(x)})}catch(e){}return r})}}
+
+// BA: 운동 고르기에서 바로 새 운동 넣기 (목록에 없으면 이름 그대로 기록 + 운동DB 추가)
+{const _pl=pkList;pkList=function(){const r=_pl.apply(this,arguments);try{if(!PK||PK.p==='기타(직접입력)')return r;const none=/조건에 맞는 운동이 없어요/.test(r),q=(PK.q||'').trim(),open=PK.nw||(none&&q),L=DB().lists,parts=L.parts.filter(p=>p!=='기타(직접입력)'),dp=parts.includes(PK.p)?PK.p:'';
+  const box=open?`<div class="card" style="border:1px dashed var(--b);background:var(--bl)"><div class="nm" style="font-size:14px">➕ 새 운동 넣기${none&&q?' <span class="sub">목록에 없어요</span>':''}</div><input id="pknN" placeholder="운동 이름" value="${h(q)}" style="margin-top:6px"><select id="pknP" style="margin-top:6px">${opt(parts,dp,'부위 (모르면 비워 두기)')}</select><button class="btn w" style="margin-top:8px" data-act="pknGo">이 운동으로 기록하기</button><div class="sub" style="margin-top:4px">부위를 고르면 운동DB에도 저장돼서 다음부터 목록에 나와요 · 비워 두면 운동 탭 대기열에 모여요</div></div>`
+    :`<button class="btn s o w" style="margin-bottom:8px" data-act="pknO">➕ 목록에 없는 새 운동 넣기</button>`;
+  return box+r}catch(e){return r}}}
+Object.assign(PRO_ACT,{
+  pknO(){PK.nw=1;const l=$('#pkl');if(l)l.innerHTML=pkList();const i=$('#pknN');if(i)i.focus()},
+  pknGo(){const n=(($('#pknN')||{}).value||'').trim(),p=($('#pknP')||{}).value||'';if(!n){toast('운동 이름을 적어 주세요');return}const cb=PK.cb;
+    if(EXN[n]){const e=EXN[n];closeM();cb(e.p,e.n);render();toast('이미 있는 운동이라 그대로 넣었어요');return}
+    if(p){exQAddTo(n,p);save();closeM();cb(p,n);render();toast(`'${n}' 기록 · 운동DB(${p})에도 저장했어요`)}
+    else{if(!EXQ().includes(n))EXQ().push(n);save();closeM();cb('기타(직접입력)',n);render();toast(`'${n}' 기록 · 부위는 나중에 운동 탭에서`)}}});
