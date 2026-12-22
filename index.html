@@ -1220,7 +1220,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-25d',NEWS=[
+const NEWS_V='2026-12-25e',NEWS=[
+ ['📏 수업 기록 화면 절반으로','본운동 카드: SET → KG(±) → REPS → RIR 한 흐름 · 위·아래·교체·삭제는 ⋯ · 도구는 ⋯ 더보기 · 홈 과제는 한 줄 요약(누르면 펼침) · 메모 예시 문구 접기'],
  ['🎥 영상 촬영','수업 화면 📷 촬영 → 위에서 [🎥 영상] → ● 녹화 · ■ 저장 (최대 60초) · 사진 칸 아래에서 재생·📤 보내기·저장 · 영상은 이 기기에만 보관'],
  ['➕ 수업 중 새 운동 넣기','운동 고르기에서 [➕ 목록에 없는 새 운동 넣기] · 검색해서 없으면 바로 뜸 · 부위 고르면 운동DB에도 저장'],
  ['📌 입력 중엔 안 접혀요','웜업·새로 추가한 운동은 값을 넣거나 ✔를 눌러도 펼쳐진 채로 · 접기는 이름 누르거나 ▴ 접기로 직접'],
@@ -3312,6 +3313,45 @@ Object.assign(PRO_ACT,{
 {const _cs=camStop;camStop=function(){try{if(CAM&&CAM.rec&&CAM.rec.state==='recording'){CAM.rec.onstop=null;CAM.rec.stop()}}catch(e){}return _cs.apply(this,arguments)}}
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{hydrateV()}catch(e){}return r}}
 {const _sc=storCalc;storCalc=async function(){const r=await _sc.apply(this,arguments);try{let n=0,mb=0;for(const s of D.sessions)for(const x of (s.vid||[])){n++;try{const b=await IDB.get(x.id);if(b&&b.size)mb+=b.size/1048576}catch(e){}}if(n){const c=document.querySelector('#mb .card');if(c)c.insertAdjacentHTML('beforeend',kv('수업 영상 (이 기기만)',`${n}개 · ${fmt(mb,1)}MB`))}}catch(e){}return r}}
+
+// BC: 수업 기록 화면 간소화 (본운동 카드 · 홈 과제 한 줄 · 수업 메모 접기)
+const HWO=new WeakSet();
+const objOf=el=>{const x=el&&el.querySelector('[data-o]');return x?R[+x.dataset.o]:null};
+function slimMain(c){if(c.dataset.slim)return;c.dataset.slim=1;const hd=c.firstElementChild;if(!hd||!hd.querySelector('[data-act=wxT]'))return;
+  // 1) 머리 버튼 → ⋯ 메뉴
+  const hb=[...hd.querySelectorAll(':scope>button')];if(hb.length){const mn=document.createElement('div');mn.className='itmn';hb.forEach(b=>mn.appendChild(b));hd.insertAdjacentHTML('beforeend','<button class="mini itdot" data-act="itDot" aria-label="메뉴">⋯</button>');hd.after(mn)}
+  const q=s=>c.querySelector(s),row=f=>{const b=q(`.qk [data-act=pick][data-f="${f}"]`);return b?b.closest('.qk'):null};
+  const rSet=row('set'),rReps=row('reps'),rRir=row('rir'),inp=q(':scope>.inp'),kgI=inp&&inp.querySelector('[data-f=kg]'),rpI=inp&&inp.querySelector('[data-f=reps]');
+  const stepRow=[...c.querySelectorAll(':scope>.row')].find(r=>r.querySelector('[data-act=step]'));
+  // 2) KG 한 줄 (입력 + ±)
+  if(kgI&&rReps){const kr=document.createElement('div');kr.className='row qk kgr';kr.innerHTML='<span class="sub">KG</span>';kgI.style.width='92px';kgI.style.flex='none';kr.appendChild(kgI);
+    if(stepRow)stepRow.querySelectorAll('[data-act=step][data-f=kg]').forEach(b=>kr.appendChild(b));(rSet||hd).after(kr);
+    if(stepRow){const rc=rReps.querySelector('.chips')||rReps;stepRow.querySelectorAll('[data-act=step][data-f=reps]').forEach(b=>{b.classList.add('chip');rc.appendChild(b)})}
+    if(rpI){const w=rpI.closest('.inp>div');if(w)w.style.display='none'}if(inp&&![...inp.children].some(x=>x.style.display!=='none'&&x.querySelector('input,select')))inp.style.display='none';
+    kr.after(rReps);if(rRir)rReps.after(rRir)}
+  // 3) 세트 +1✔ 은 세트 체크 줄로
+  const sc=[...c.querySelectorAll(':scope>.row')].find(r=>r.querySelector('[data-act=sdTap]'));if(stepRow){const p=stepRow.querySelector('[data-act=step][data-f=set]');if(p&&sc)sc.appendChild(p);
+    if(!stepRow.querySelector('button'))stepRow.remove()}
+  // 4) 도구 버튼: 자주 쓰는 3개만, 나머지는 더보기
+  const tr=[...c.querySelectorAll(':scope>.row')].find(r=>r.querySelector('[data-act=phIt],[data-act=exH]'));const mi=c.querySelector(':scope>div>input[data-f=memo]'),vb=tr&&tr.querySelector('[data-act=voice]');if(mi&&vb){const w=mi.parentElement;w.classList.add('row');w.style.flexWrap='nowrap';mi.style.flex='1';vb.textContent='🎤';vb.style.flex='none';vb.style.padding='10px 12px';w.appendChild(vb)}
+  if(tr){const keep=['voice','phIt','exH'],more=[...tr.querySelectorAll(':scope>button')].filter(b=>!keep.includes(b.dataset.act)&&!b.classList.contains('on'));
+    if(more.length){const mb=document.createElement('div');mb.className='itmore';more.forEach(b=>mb.appendChild(b));tr.insertAdjacentHTML('beforeend',`<button class="mini" data-act="itMore">⋯ 더보기</button>`);tr.after(mb)}}}
+function slimHw(sec){const cont=sec&&sec.nextElementSibling;if(!cont)return;
+  [...cont.children].forEach(b=>{const hd=b.firstElementChild,del=hd&&hd.querySelector&&hd.querySelector('[data-act=hwDel]');if(!del||b.dataset.slim)return;b.dataset.slim=1;b.classList.add('hwi');
+    const it=objOf(b.children[1]||b),on=[...b.querySelectorAll('.chip.on[data-act=pick]')].map(x=>{const f=x.dataset.f,t=x.innerText.trim();return f==='set'?t+'세트':f==='reps'?t+'회':t}).join(' · ');
+    const open=!on||(it&&HWO.has(it));const g=hd.querySelector('.grow');if(g){g.dataset.act='hwT';g.style.cursor='pointer';if(it)g.dataset.o=R.indexOf(it)}
+    if(!open){[...b.children].slice(1).forEach(x=>x.style.display='none');if(g)g.insertAdjacentHTML('beforeend',`<div class="sub">${h(on)} · ▾ 펼치기</div>`)}
+    else if(on&&g)g.insertAdjacentHTML('beforeend','<div class="sub">▴ 접기</div>')})}
+function slimMemo(sec){const cont=sec&&sec.nextElementSibling;if(!cont)return;cont.querySelectorAll('.fld').forEach(f=>{if(f.dataset.slim)return;f.dataset.slim=1;const ch=f.querySelector(':scope>.chips');
+  if(ch&&ch.querySelector('[data-act=txQ]')){const d=document.createElement('details');d.className='qd';d.innerHTML='<summary>💡 예시 문구</summary>';f.insertBefore(d,ch);d.appendChild(ch)}
+  const ta=f.querySelector('textarea[data-f=note]');if(ta&&!ta.value.trim()){const d=document.createElement('details');d.className='qd';const lb=f.querySelector('label');d.innerHTML=`<summary>${lb?h(lb.innerText):'일상 기록'} <span class="sub">(선택)</span></summary>`;[...f.childNodes].forEach(n=>{if(n!==lb)d.appendChild(n)});if(lb)lb.remove();f.appendChild(d)}})}
+{const _ve=vEdit;vEdit=function(s){const r=_ve.apply(this,arguments);try{$$('#main .it').forEach(c=>{if(c.querySelector('.qk')||c.querySelector('[data-act=phIt]'))slimMain(c)});slimHw($('#es_hw'));slimMemo($('#es_memo'))}catch(e){errLog&&errLog(e,'slim')}return r}}
+document.addEventListener('pointerdown',e=>{try{const b=e.target.closest&&e.target.closest('.hwi');if(!b||e.target.closest('[data-act=hwT]'))return;const it=objOf(b.children[1]||b);if(it)HWO.add(it)}catch(_){}},true);
+Object.assign(PRO_ACT,{
+  itDot(b){const c=b.closest('.it'),m=c&&c.querySelector('.itmn');if(m)m.classList.toggle('on')},
+  itMore(b){const c=b.closest('.it'),m=c&&c.querySelector('.itmore');if(m){m.classList.toggle('on');b.textContent=m.classList.contains('on')?'접기':'⋯ 더보기'}},
+  hwT(b){const it=R[+b.dataset.o];if(!it)return;if(HWO.has(it))HWO.delete(it);else HWO.add(it);render()}});
+{const st=document.createElement('style');st.textContent='.itdot{font-size:18px;line-height:1;padding:4px 12px}.itmn{display:none;gap:6px;flex-wrap:wrap;margin-top:8px;padding:8px;background:#f2f5f6;border-radius:12px}.itmn.on{display:flex}.itmore{display:none;gap:6px;flex-wrap:wrap;margin-top:6px}.itmore.on{display:flex}.it .qk{flex-wrap:nowrap;align-items:flex-start}.it .qk>.sub{width:40px;flex:none;padding-top:9px}.it .qk>.chips{flex:1}.kgr{align-items:center!important}.kgr>.sub{padding-top:0!important}.kgr input{text-align:center;font-weight:700}.kgr .mini{padding:8px 10px}.it .qk .chips .mini.chip{background:#f2f5f6}.qd>summary{cursor:pointer;font-size:13px;color:var(--m);margin:6px 0;font-weight:600}.qd[open]>summary{margin-bottom:6px}.hwi{border-top:1px solid var(--ln);padding-top:8px;margin-top:8px}';document.head.appendChild(st)}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
