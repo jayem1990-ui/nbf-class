@@ -1219,7 +1219,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-24z',NEWS=[
+const NEWS_V='2026-12-25a',NEWS=[
+ ['🧹 화면 간소화','수업 탭은 수업에 필요한 것만 · 다음 예약 없는 회원·이번 달 숫자·올 것 같은 회원·6개월 추이는 회원 탭 위에 접어 둠 · 운동+루틴은 📚 한 탭 · 최근 수업 5건만'],
  ['➕ 새 운동 바로 넣기','운동 탭 ‘신규 운동 대기열’에서 이름만 적고 넣기 · 부위를 고르면 운동DB로 바로, 비워 두면 대기열에 남겨 두고 나중에 정리'],
  ['🎨 센터 앱과 같은 디자인','초록 색감 · 둥근 카드 · 탭 제목 크게 · 📊 이번 달 숫자(수업·출석률·이번 주·관리 누락) · 🎯 오늘 할 일만 보기'],
  ['🏠 수업 홈','맨 위에 오늘 요약 · 자주 쓰는 버튼 8개(빨간 숫자 = 할 것) · 👉 오늘 먼저 할 일 · 버튼은 ✎ 버튼 바꾸기로 순서·종류 변경'],
@@ -3229,6 +3230,32 @@ PRO_ACT.hmTd=function(b){D.ui.hmTd=!D.ui.hmTd;setTimeout(()=>{const s=b.querySel
   R.slice(5).forEach(x=>x.style.display='none');R[4].insertAdjacentHTML('afterend',`<button class="btn s o w" style="margin-top:8px" data-act="exqAll">나머지 ${R.length-5}개 펼치기 ▾</button>`)}catch(e){}return r}}
 PRO_ACT.exqAll=function(){D.ui.exqAll=1;render()};
 {const st=document.createElement('style');st.textContent='.exqc>.row{border-top:1px solid var(--ln);padding-top:8px}.exqc>.row>.grow{flex-basis:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.exqc>.row>select{flex:1;width:auto;min-width:0}.hmtd summary{list-style:none;cursor:pointer}.hmtd summary::-webkit-details-marker{display:none}.hmtd .hmn{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--r);color:#fff;font-size:12px;line-height:20px;text-align:center}';document.head.appendChild(st)}
+
+// AX: 수업 탭 = 지금 할 일만 · 관리 카드는 회원 탭 위 접기 · 운동+루틴 한 탭
+const MOVE=[['nxn','📅 다음 수업 안 잡은 회원',()=>nxNoneCard(),()=>{const n=nxNoneList().length;return n?n+'명':''}],
+  ['kpi','📊 이번 달 숫자',()=>kpiCard(),()=>''],
+  ['lk','🔮 오늘',()=>likelyCard(),()=>''],
+  ['tr','📈 최근 6개월 추이',()=>trendCard(),()=>'']];
+const mvTtl=c=>(((c.tagName==='H3'?c:(c.querySelector('.nm,summary,h3')||c)).innerText)||'').split('\n')[0].trim();
+{const _vc=vCls;vCls=function(){const r=_vc.apply(this,arguments);try{if(D.ui.sid)return r;const M=$('#main'),C=[...M.children];
+  C.forEach(c=>{const t=mvTtl(c);if(MOVE.some(x=>t.startsWith(x[1])))c.remove()});
+  const hh=[...M.children].find(c=>c.tagName==='H3'&&mvTtl(c)==='최근 수업'),lc=hh&&hh.nextElementSibling;
+  if(lc&&!D.ui.recAll){const L=[...lc.querySelectorAll(':scope>.li')];if(L.length>5){L.slice(5).forEach(x=>x.remove());lc.insertAdjacentHTML('beforeend',`<button class="btn s o w" style="margin-top:8px" data-act="recAll">최근 수업 ${L.length}건 모두 보기 ▾</button>`)}}}catch(e){}return r}}
+PRO_ACT.recAll=function(){D.ui.recAll=1;render()};
+{const _vm=vMem;vMem=function(){const r=_vm.apply(this,arguments);try{if(mem(D.ui.mview))return r;const M=$('#main'),hd=M.firstElementChild,mf=D.ui.mfo||{};
+  const html=MOVE.map(([k,t,f,cnt])=>{let body='';try{body=f()||''}catch(e){}if(!body)return '';const n=cnt();return `<details class="card mfold" data-mf="${k}"${mf[k]?' open':''}><summary data-act="mfT" data-k="${k}"><span class="nm">${t.startsWith('🔮')?'🔮 오늘 올 것 같은 회원':t}</span>${n?` <b class="mfn">${n}</b>`:''}<span class="sub mfo">${mf[k]?'접기':'펼치기'}</span></summary>${body}</details>`}).join('');
+  if(hd&&html)hd.insertAdjacentHTML('afterend',html)}catch(e){}return r}}
+PRO_ACT.mfT=function(b){D.ui.mfo=D.ui.mfo||{};const k=b.dataset.k;D.ui.mfo[k]=!D.ui.mfo[k];setTimeout(()=>{const s=b.querySelector('.mfo');if(s)s.textContent=D.ui.mfo[k]?'접기':'펼치기'},0)};
+// 홈 버튼·할 일에서 옮긴 칸으로 바로 가기
+{const _g=hmGo;hmGo=function(t){const x=MOVE.find(x=>t.startsWith(x[1])||x[1].startsWith(t));if(!x)return _g.apply(this,arguments);D.ui.mfo=D.ui.mfo||{};D.ui.mfo[x[0]]=true;D.ui.tab='mem';D.ui.mview='';D.ui.sid='';render();
+  setTimeout(()=>{const el=document.querySelector(`[data-mf="${x[0]}"]`);if(!el)return;const hd=document.querySelector('header');scrollTo({top:el.getBoundingClientRect().top+scrollY-(hd?hd.offsetHeight:0)-8,behavior:'smooth'});el.style.transition='box-shadow .3s';el.style.boxShadow='0 0 0 3px #2f8f5b';setTimeout(()=>{el.style.boxShadow=''},1500)},60)}}
+// 📚 운동·루틴 한 탭
+{const _nv=nav;nav=function(){const r=_nv.apply(this,arguments);try{const N=$('#nav'),ex=N.querySelector('[data-t=ex]'),rt=N.querySelector('[data-t=rt]');if(ex&&rt){ex.remove();const lib=D.ui.tab==='ex'||D.ui.tab==='rt';rt.dataset.t=lib?D.ui.tab:(D.ui.libLast||'ex');rt.className=lib?'on':'';rt.innerHTML='<i>📚</i>운동·루틴'}}catch(e){}return r}}
+const libSeg=()=>`<div class="seg"><button class="${D.ui.tab==='ex'?'on':''}" data-act="libSw" data-t="ex">🔎 운동</button><button class="${D.ui.tab==='rt'?'on':''}" data-act="libSw" data-t="rt">📋 루틴</button></div>`;
+{const _ve=vEx;vEx=function(){D.ui.libLast='ex';const r=_ve.apply(this,arguments);try{$('#main').insertAdjacentHTML('afterbegin',libSeg())}catch(e){}return r}}
+{const _vr=vRt;vRt=function(){D.ui.libLast='rt';const r=_vr.apply(this,arguments);try{$('#main').insertAdjacentHTML('afterbegin',libSeg())}catch(e){}return r}}
+PRO_ACT.libSw=function(b){D.ui.tab=b.dataset.t;render();scrollTo(0,0)};
+{const st=document.createElement('style');st.textContent='.mfold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px}.mfold>summary::-webkit-details-marker{display:none}.mfold>summary .mfo{margin-left:auto}.mfold>summary::before{content:"▸";color:var(--m)}.mfold[open]>summary::before{content:"▾"}.mfold[open]>summary{margin-bottom:8px}.mfold .card{box-shadow:none;border:0;padding:0;margin:0}.mfold .card>.nm:first-child{display:none}.mfn{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--r);color:#fff;font-size:12px;line-height:20px;text-align:center}.seg{display:flex;gap:4px;background:#e2e7ea;border-radius:14px;padding:4px;margin-bottom:12px}.seg button{flex:1;border:0;background:transparent;border-radius:10px;padding:10px 0;font:inherit;font-weight:700;color:var(--m);cursor:pointer}.seg button.on{background:#fff;color:var(--b);box-shadow:var(--sh)}';document.head.appendChild(st)}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
