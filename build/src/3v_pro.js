@@ -469,7 +469,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-24w',NEWS=[
+const NEWS_V='2026-12-24x',NEWS=[
+ ['🏠 수업 홈','맨 위에 오늘 요약 · 자주 쓰는 버튼 8개(빨간 숫자 = 할 것) · 👉 오늘 먼저 할 일 · 버튼은 ✎ 버튼 바꾸기로 순서·종류 변경'],
  ['🗂 오래된 사진은 드라이브에만','구글 드라이브에 올라간 사진 중 90일 지난 건 기기에서 비워 가볍게 · 열면 그때 드라이브에서 받아 와요 · 기간은 운영 도구 💾 저장 공간 점검에서'],
  ['⏸ 홀딩은 센터 앱에서','센터 앱에서 등록한 홀딩을 읽어 ⏸ 홀딩 중으로 표시해요 (결석·예약 알림 꺼짐 · 복귀 연락 문구는 그대로) · 등록·종료·만기 연장은 센터 앱'],
  ['💬 내일 수업 리마인드','📋 오늘 수업 아래 ‘내일 수업’에 회원별 [💬 안내] → 문구 복사하면 ✔ 보냄 표시 (취소 제외 · 캘린더 일정 포함)'],
@@ -2370,3 +2371,61 @@ setTimeout(()=>phArchive(),25000);
 {const _sh=storHtml;storHtml=function(){const k=phKeep(),n=Object.keys(phArc()).length;return _sh.apply(this,arguments)+`<div class="card" style="margin-top:8px"><div class="nm" style="font-size:14px">🗂 기기에 사진 남길 기간</div><div class="sub">구글 드라이브에 올라간 사진 중 이 기간이 지난 건 기기에서 비워요. 열면 그때 드라이브에서 받아 와요.${n?` · 지금까지 ${n}장 비움`:''}</div><div class="chips" style="margin-top:6px">${[[30,'30일'],[90,'90일'],[180,'180일'],[0,'전부 남기기']].map(([v,t])=>`<button class="chip ${k===v?'on':''}" data-act="phKeepSet" data-v="${v}">${t}</button>`).join('')}</div>${photoOn()?`<button class="btn s o" style="margin-top:8px" data-act="phArcNow">지금 정리하기</button>`:'<div class="bx y" style="margin-top:6px">PC·핸드폰 연동(구글 드라이브)이 켜져 있어야 비울 수 있어요.</div>'}</div>`}}
 PRO_ACT.phKeepSet=function(b){D.cfg=D.cfg||{};D.cfg.phKeep=+b.dataset.v;save();PRO_ACT.toolO({dataset:{k:'stor'}})};
 PRO_ACT.phArcNow=async function(b){b.disabled=true;b.textContent='정리 중…';const n=await phArchive(true);toast(n?`사진 ${n}장을 기기에서 비웠어요 (드라이브엔 그대로)`:'비울 사진이 없어요');PRO_ACT.toolO({dataset:{k:'stor'}})};
+
+// AT: 🏠 수업 홈 (요약 · 자주 쓰는 버튼 8개 · 오늘 먼저 할 일)
+const HMB={
+  start:['▶️','수업 시작',()=>hmGo('수업 시작')],
+  rec:['✏️','운동 기록',()=>{const L=missRec();hmGo(L.length?'✏ 기록 안 한 수업':'✏ 운동 기록')}],
+  cal:['📅','일정',()=>PRO_ACT_T('cal')],
+  mem:['👤','회원',()=>PRO_ACT_T('mem')],
+  msg:['💬','메시지',()=>hmPick('msg')],
+  four:['📸','운동 리포트',()=>hmPick('four')],
+  mon:['📈','변화 리포트',()=>hmPick('mon')],
+  ba:['↔️','전후 사진',()=>hmPick('ba')],
+  rmd:['🔔','내일 안내',()=>hmGo('💬 내일 수업')],
+  nxn:['🗓','예약 없는 회원',()=>hmGo('📅 다음 수업 안 잡은 회원')],
+  blog:['📝','사례 글',()=>hmPick('blog')],
+  newm:['🙋','회원 등록',()=>{PRO_ACT_T('mem');setTimeout(()=>{const b=document.querySelector('#main [data-act=memNew]');if(b)b.click()},50)}],
+  rt:['📋','루틴',()=>PRO_ACT_T('rt')],
+  ex:['🔎','운동 찾기',()=>PRO_ACT_T('ex')],
+  set:['⚙️','설정',()=>PRO_ACT_T('set')]};
+const HMB_DEF=['start','rec','cal','mem','msg','four','mon','ba'];
+const hmList=()=>{const L=((D.cfg||{}).hmBtn||HMB_DEF).filter(k=>HMB[k]);return L.length?L:HMB_DEF};
+function PRO_ACT_T(t){D.ui.tab=t;D.ui.sid='';if(t==='mem')D.ui.mview='';render();scrollTo(0,0)}
+function hmBadge(k){try{if(k==='rec')return missRec().length;if(k==='rmd'||k==='msg'){const L=dayLessons(dAdd(today(),1)).filter(r=>r.st!=='cancel');return L.filter(r=>!RMD()[attKey(r.d,r.start,r.m.id)]).length}if(k==='nxn')return nxNoneList().length}catch(e){}return 0}
+function hmGo(t){const M=$('#main');if(!M)return;const el=[...M.children].find(c=>((((c.tagName==='H3'?c:(c.querySelector('.nm,summary,h3')||c)).innerText)||'').trim()).startsWith(t));
+  if(!el){toast(t.replace(/^[^가-힣]+/,'')+': 지금은 할 것이 없어요');return}const hd=document.querySelector('header');scrollTo({top:el.getBoundingClientRect().top+scrollY-(hd?hd.offsetHeight:0)-8,behavior:'smooth'});
+  el.style.transition='box-shadow .3s';el.style.boxShadow='0 0 0 3px #2f8f5b';setTimeout(()=>{el.style.boxShadow=''},1500);if(t==='수업 시작'){const s=el.querySelector('select');if(s)setTimeout(()=>s.focus(),400)}}
+function homeCard(){if(!D.members.length)return '';const t=today(),L=calOn()?dayLessons(t):[],dn=L.filter(r=>r.st==='done').length,ns=L.filter(r=>r.st==='noshow').length,cc=L.filter(r=>r.st==='cancel').length,left=L.length-dn-ns-cc;
+  const nToday=D.sessions.filter(s=>s.date===t&&mem(s.mid)).length,g=num((D.cfg||{}).goalWeek),wk=D.sessions.filter(s=>s.date>=wkStart()&&s.date<=t&&mem(s.mid)).length;
+  const big=L.length?`오늘 수업 ${L.length-cc}건`:`오늘 기록 ${nToday}건`,sub=[L.length?`완료 ${dn}`+(ns?` · 노쇼 ${ns}`:'')+(left>0?` · 남음 ${left}`:'')+(cc?` · 취소 ${cc}`:''):'',`이번 주 ${wk}${g?'/'+g:''}회${g&&wk>=g?' ✅':''}`].filter(Boolean).join(' · ');
+  const btn=hmList().map(k=>{const [ic,nm]=HMB[k],n=hmBadge(k);return `<button class="hmb" data-act="hmB" data-k="${k}"><span class="hmi">${ic}</span><span>${nm}</span>${n?`<b class="hmn">${n>99?'99+':n}</b>`:''}</button>`}).join('');
+  const td=[];try{const mr=missRec().length;if(mr)td.push(['✏ 기록 안 한 수업',`✏️ 기록 안 한 수업 ${mr}건`]);
+    const pend=L.filter(r=>r.st==='booked'&&r.start&&r.start<hhmm()).length;if(pend)td.push(['📋 오늘 수업',`📋 출결 체크 안 한 수업 ${pend}건`]);
+    const rm=dayLessons(dAdd(t,1)).filter(r=>r.st!=='cancel'),rs=rm.filter(r=>RMD()[attKey(r.d,r.start,r.m.id)]).length;if(rm.length&&rs<rm.length)td.push(['💬 내일 수업',`💬 내일 수업 안내 ${rs}/${rm.length}`]);
+    const nn=nxNoneList().length;if(nn)td.push(['📅 다음 수업 안 잡은 회원',`🗓 다음 예약 없는 회원 ${nn}명`]);
+    const al=alerts().length;if(al)td.push(['@mem',`🔔 회원 탭 확인할 것 ${al}건`])}catch(e){}
+  return `<div class="card hmc"><div class="nm" style="font-size:20px">🏠 ${big}</div><div class="sub">${sub}</div><div class="hmg">${btn}</div><div style="text-align:right;margin-top:6px"><button class="mini" data-act="hmEdit">✎ 버튼 바꾸기</button></div>
+   ${td.length?`<div class="bx y" style="margin-top:8px"><b>👉 오늘 먼저 할 일</b>${td.map(([k,x])=>`<div class="hmt" data-act="hmT" data-k="${h(k)}">${x} <span class="sub">›</span></div>`).join('')}</div>`:`<div class="bx g" style="margin-top:8px">✅ 지금 밀린 일 없어요</div>`}</div>`}
+{const _q=quickRec;quickRec=function(){return homeCard()+_q.apply(this,arguments)}}
+CLS_ORD.splice(1,0,'🏠 오늘');CLS_ORD.splice(CLS_ORD.indexOf('📋 오늘 수업')+1,0,'💬 내일 수업');
+// 회원 고르기 (메시지 · 리포트 · 전후 사진 · 사례 글)
+let HMP='';const HMPT={msg:'💬 메시지',four:'📸 운동 리포트',mon:'📈 변화 리포트',ba:'↔️ 전후 사진',blog:'📝 사례 글'};
+function hmMems(){const t=today(),seen=new Set(),out=[];try{(calOn()?dayLessons(t):[]).forEach(r=>{if(r.m&&!seen.has(r.m.id)){seen.add(r.m.id);out.push([r.m,'오늘'])}})}catch(e){}
+  D.sessions.filter(s=>s.date===t).forEach(s=>{const m=mem(s.mid);if(m&&!seen.has(m.id)){seen.add(m.id);out.push([m,'오늘'])}});
+  D.sessions.slice().sort((a,b)=>-chrono(a,b)).forEach(s=>{const m=mem(s.mid);if(m&&!seen.has(m.id)&&!isLost(m)){seen.add(m.id);out.push([m,md(s.date)])}});
+  D.members.forEach(m=>{if(!seen.has(m.id)&&!isLost(m)){seen.add(m.id);out.push([m,''])}});return out}
+function hmPick(k){HMP=k;openM(HMPT[k]+' · 회원 고르기',()=>{const L=hmMems();return `<div class="note">오늘 수업한 회원이 먼저 나와요.</div><div class="chips" style="margin-top:6px">${L.map(([m,w])=>`<button class="chip" data-act="hmP" data-id="${m.id}">${h(m.name)}${w?` <span class="sub">${w}</span>`:''}</button>`).join('')}</div>`})}
+Object.assign(PRO_ACT,{
+  hmB(b){const x=HMB[b.dataset.k];if(x)x[2]()},
+  hmT(b){const k=b.dataset.k;if(k==='@mem'){PRO_ACT_T('mem');return}hmGo(k)},
+  hmP(b){const m=mem(b.dataset.id);if(!m)return;const s=sessOf(m.id)[0];closeM();
+    if(HMP==='msg'){msgModal(m,s);return}
+    if(HMP==='four'){if(!s){toast('아직 수업 기록이 없어요');return}PRO_ACT.fourO({dataset:{id:m.id,sid:s.id}});return}
+    const a={mon:'monImg',ba:'baQuick',blog:'blogOpen'}[HMP];if(a&&A[a])A[a]({dataset:{id:m.id}});else if(a&&PRO_ACT[a])PRO_ACT[a]({dataset:{id:m.id}})},
+  hmEdit(){HMP=hmList().slice();openM('✎ 홈 버튼 바꾸기',()=>`<div class="note">자주 쓰는 것을 누르세요. 누른 순서대로 놓이고 최대 8개예요.</div><div class="hmg" style="margin-top:8px">${Object.keys(HMB).map(k=>{const i=HMP.indexOf(k);return `<button class="hmb ${i>=0?'on':''}" data-act="hmE" data-k="${k}"><span class="hmi">${HMB[k][0]}</span><span>${HMB[k][1]}</span>${i>=0?`<b class="hmn">${i+1}</b>`:''}</button>`}).join('')}</div>
+    <div class="row" style="margin-top:12px"><button class="btn o" data-act="hmE0">처음대로</button><div class="grow"></div><button class="btn" data-act="hmES">저장</button></div>`)},
+  hmE(b){const k=b.dataset.k,i=HMP.indexOf(k);if(i>=0)HMP.splice(i,1);else{if(HMP.length>=8){toast('최대 8개예요. 하나를 먼저 빼 주세요');return}HMP.push(k)}render()},
+  hmE0(){HMP=HMB_DEF.slice();render()},
+  hmES(){if(!HMP.length){toast('하나 이상 골라 주세요');return}D.cfg=D.cfg||{};D.cfg.hmBtn=HMP.slice();save();closeM();render();toast('홈 버튼을 바꿨어요')}});
+{const st=document.createElement('style');st.textContent=`.hmg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.hmb{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 2px 10px;border:1px solid var(--ln);border-radius:14px;background:var(--c);color:var(--t);font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:76px}.hmb:active{transform:scale(.96)}.hmb.on{background:var(--g);color:#fff;border-color:var(--g)}.hmi{font-size:26px;line-height:1}.hmn{position:absolute;top:4px;right:6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--r);color:#fff;font-size:12px;line-height:20px}.hmt{padding:8px 2px;border-top:1px dashed rgba(0,0,0,.12);cursor:pointer;font-weight:600}.hmt:first-of-type{border-top:0}@media(min-width:700px){.hmg{grid-template-columns:repeat(8,1fr)}}`;document.head.appendChild(st)}
