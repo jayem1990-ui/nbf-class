@@ -466,7 +466,9 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-25t',NEWS=[
+const NEWS_V='2026-12-25v',NEWS=[
+ ['📋 루틴 구간도 타일로','루틴을 고르면 웜업·본운동·쿨다운·홈과제가 타일로 나와요 · 누른 구간만 아래에 보여서 길게 내리지 않아도 돼요'],
+ ['📅 일정: 요일을 누르면 그날 목록','주간 표의 요일 칸(월 21 등)을 누르면 그날 수업만 큰 목록으로 · 이름 옆 ✔ 출석·✏ 수업·⋯ · 다시 누르거나 ✕로 닫기 · 표는 그대로'],
  ['👤 회원 상세·⚙ 설정도 그림 타일','회원 상세: 남은 횟수 링 요약 + 타일(수업 기록·기본 정보·체형·루틴 추천·출석 달력…) — 설정: 항목 타일을 누르면 그 칸만 열려요 · 맨 아래 [전체 펼쳐 보기]로 예전 화면'],
  ['📝 수업 탭 정리','홈 그림칸 + 오늘 수업만 남기고, 먼저 할 일·내일 수업·오늘 마무리·최근 수업은 그림 타일로 · 오늘 수업은 한 줄(이름 옆 ✔ 출석·✏ 수업, 나머지는 ⋯) · 새 기능 안내는 설정으로'],
  ['📋 루틴 탭도 타일로','운동 탭처럼 루틴 아이콘 타일을 눌러 고르기 · 새 루틴·사용 순위·편집·복제는 위 타일 — 회원 탭 타일 순서도 바꿨어요'],
@@ -2791,7 +2793,12 @@ function rtViz(){const M=$('#main');if(!M||M.querySelector('.rgrid'))return;cons
   if(!rts.length)return;const all=D.ui.rtAll||names.length<=12;let L=all?names:names.slice(0,12);if(!all&&cur&&!L.some(x=>x.n===cur)){const c=names.find(x=>x.n===cur);if(c)L=L.slice(0,11).concat(c)}
   const d=document.createElement('div');d.innerHTML=`<div class="ptiles rgrid">${L.map(x=>{const r=rts.find(y=>y.name===x.n);if(!r)return '';const n=(r.items||[]).filter(i=>i.s!=='홈과제').length;const tag=(x.n.match(/^\[([^\]]+)\]/)||[])[1]||'',nm=x.n.replace(/^\[[^\]]+\]\s*/,'')||x.n;
     return `<button class="ptile rtl${x.n===cur?' on':''}" data-act="rtPick" data-n="${h(x.n)}"><span class="mti">${rIco(x.n)}</span>${x.t?'<b class="mtbd" style="background:#e08a00">🎯</b>':''}<span class="rtn">${h(nm)}</span><span class="ptc">${tag?h(tag)+' · ':''}${n}종목</span></button>`}).join('')}</div>${names.length>12?`<button class="btn s o w" style="margin:0 0 12px" data-act="rtAllT">${all?'접기':`루틴 ${names.length}개 모두 보기`}</button>`:''}`;
-  row.after(d);if(uc&&on==='use')row.after(uc);M.appendChild(top)}
+  row.after(d);if(uc&&on==='use')row.after(uc);
+  // 4) 웜업·본운동·쿨다운·홈과제 → 구간 타일 (누른 구간만 아래에)
+  const secs=[...M.querySelectorAll(':scope>.sec')].filter(x=>x.nextElementSibling&&x.nextElementSibling.classList.contains('card'));if(secs.length>1){const anchor=secs[0].previousElementSibling;
+    const defs=secs.map(x=>{const t=(x.querySelector('span')||x).childNodes[0].textContent.trim(),mm=t.match(/^(\S+)\s+(.+)$/)||[0,'📋',t],n=((x.textContent.match(/(\d+)종목/)||[])[1])||'';x.style.display='none';const c=x.nextElementSibling;return {k:mm[2],i:mm[1],l:mm[2],b:n,bc:'#0f766e',els:[c],def:mm[2]==='본운동'}});
+    if(!defs.some(d=>d.def))defs[0].def=1;if(anchor)tilePanels(M,defs,'rsk',anchor,'rst')}
+  M.appendChild(top)}
 PRO_ACT.rttile=function(b){const k=b.dataset.k;D.ui.rtk=D.ui.rtk===k?'':k;render()};
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{if(!(D.cfg&&D.cfg.libList)){if(D.ui.tab==='ex')exViz();else if(D.ui.tab==='rt')rtViz()}}catch(e){errLog&&errLog(e,'libViz')}return r}}
 Object.assign(PRO_ACT,{extile(b){const k=b.dataset.k;D.ui.exk=D.ui.exk===k?'':k;render()},
@@ -2862,3 +2869,21 @@ function setViz(){if(D.ui.tab!=='set')return;const M=$('#main');if(!M||M.querySe
   if(g&&!(D.ui.stk))g.insertAdjacentHTML('afterend','<div class="empty sthint" style="padding:14px 0">👆 필요한 항목을 누르면 아래에 열려요</div>');const fb=M.querySelector('[data-act=fullT]');if(fb)M.appendChild(fb.parentElement)}
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{memDViz();setViz()}catch(e){errLog&&errLog(e,'dsViz')}return r}}
 {const st=document.createElement('style');st.textContent=`details.mpanx>summary{display:none}.mdhero{display:flex;align-items:center;gap:14px;padding:14px}.mdhero .mring{flex:none;width:72px;height:72px}.mdhero .mring>div{width:57px;height:57px}.mdhero .mring b{font-size:22px}`;document.head.appendChild(st)}
+
+// BQ: 일정 탭 — 요일 머리칸을 누르면 그날 수업만 큰 목록으로 (이름 옆 ✔ 출석 · ✏ 수업 · ⋯) · 주간 표는 그대로
+function rowCompact(blk){const rows=blk.querySelectorAll(':scope>.row');if(rows.length<2)return;const top=rows[0],sub=rows[1];top.style.flexWrap='nowrap';top.style.gap='6px';const nm=top.querySelector('b');if(nm)nm.style.cssText+=';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0';
+  sub.querySelectorAll('[data-act=attSet][data-s=done],[data-act=rec],[data-act=open]').forEach(b=>{if(b.dataset.s==='done')b.textContent='✔ 출석';b.style.cssText+=';flex:none;padding:8px 10px';top.appendChild(b)});
+  if(sub.querySelector('button')){const mb=document.createElement('button');mb.className='mini';mb.type='button';mb.textContent='⋯';mb.style.flex='none';mb.setAttribute('aria-label','노쇼·취소·다음 수업');sub.style.display='none';mb.onclick=e=>{e.stopPropagation();sub.style.display=sub.style.display==='none'?'flex':'none'};top.appendChild(mb)}else sub.style.display='none'}
+function calDayViz(){if(D.ui.tab!=='cal'||(D.cfg&&D.cfg.calDayOff))return;const M=$('#main');if(!M||M.querySelector('.cdp,[data-act=calDayT]'))return;const wk=D.ui.calW;if(!wk)return;
+  const grid=[...M.children].find(e=>!e.className&&e.querySelector('div')&&/^월/.test((e.textContent||'').trim()));if(!grid)return;
+  const cells=[...grid.children].slice(0,9).filter(c=>/^[월화수목금토일]\s*\d/.test(c.textContent.trim()));if(cells.length!==7)return;const sel=D.ui.calD&&D.ui.calD>=wk&&D.ui.calD<=dAdd(wk,6)?D.ui.calD:'';
+  cells.forEach((c,i)=>{const d=dAdd(wk,i);c.dataset.act='calDayT';c.dataset.d=d;c.style.cursor='pointer';if(d===sel)c.style.boxShadow='inset 0 -4px 0 #e08a00'});
+  const note=[...M.children].find(e=>e.classList.contains('sub')&&/빈 칸을 누르면/.test(e.textContent));if(note&&!sel)note.insertAdjacentHTML('beforeend',' · <b>요일을 누르면 그날 목록</b>');if(!sel)return;
+  const L=dayLessons(sel);ATTR=L;const isT=sel===today(),dn=L.filter(r=>r.st==='done').length,wd='일월화수목금토'[new Date(sel+'T00:00:00').getDay()];
+  const p=document.createElement('div');p.className='card cdp';p.style.border='2px solid #e08a00';p.innerHTML=`<div class="row" style="align-items:center"><div class="nm grow">📋 ${md(sel)}(${wd}) 수업 <span class="sub">${L.length}건${L.length?' · 출석 '+dn:''}</span></div><button class="mini" data-act="calDayT" data-d="${sel}">✕ 닫기</button></div>`+
+    (L.length?L.map((r,i)=>{const st=ATT_ST[r.st]||ATT_ST.booked,ss=sameDay(r.m.id,sel)[0];const rb=r.st==='cancel'||r.st==='noshow'?'':isT?`<button class="btn s ${r.rec?'o':''}" style="${r.rec?'':'background:#2f8f5b;color:#fff'}" data-act="rec" data-id="${r.m.id}">${r.rec?'✏ 기록':'✏ 수업'}</button>`:ss?`<button class="btn s o" data-act="open" data-id="${ss.id}">✏ 기록</button>`:'';
+      return `<div style="border-top:1px solid var(--ln);padding:9px 0;margin-top:8px;${r.st==='cancel'?'opacity:.5':''}"><div class="row" style="align-items:center"><span class="tag" style="background:#53707f;color:#fff">${h(r.start)}</span><b style="font-size:16px">${h(r.m.name)}</b><span class="grow"></span>${r.st!=='booked'?`<span class="tag ${st[1]}">${st[0]}</span>`:''}</div><div class="row" style="margin-top:6px;gap:5px;flex-wrap:wrap">${attBtns(r,i,'t')}${rb}${r.st==='cancel'?'':`<button class="btn s o" data-act="attNx" data-id="${r.m.id}" data-sc="t" data-i="${i}">📅 다음 수업</button>`}</div></div>`}).join(''):'<div class="note">이 날은 잡힌 수업이 없어요. 아래 표의 빈 칸을 누르면 예약을 추가할 수 있어요.</div>');
+  grid.before(p);[...p.children].slice(1).forEach(rowCompact)}
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{calDayViz()}catch(e){errLog&&errLog(e,'calDay')}return r}}
+{const _vc=vCal;vCal=function(){const r=_vc.apply(this,arguments);try{calDayViz()}catch(e){errLog&&errLog(e,'calDay')}return r}}
+PRO_ACT.calDayT=function(b){const d=b.dataset.d;D.ui.calD=D.ui.calD===d?'':d;render();if(D.ui.calD)scrollTo({top:0,behavior:'smooth'})};
