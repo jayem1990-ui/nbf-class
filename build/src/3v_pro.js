@@ -466,7 +466,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-25q',NEWS=[
+const NEWS_V='2026-12-25r',NEWS=[
+ ['📚 운동·루틴 탭 그림형','운동: 부위 아이콘을 눌러 고르기 · 새 운동·대기열/많이 한 운동/즐겨찾기/운동 추가는 위 타일 · 필터는 접힘 — 루틴: 루틴 카드를 눌러 고르기'],
  ['👥 회원 탭 그림형','위: 아이콘 타일(예약 없음·챙길 것·재등록 근거…)을 누르면 그 칸만 아래에 펼쳐져요 · 회원은 남은 횟수 링 카드로 · ✏로 바로 기록 · 오른쪽 위 ☰로 예전 목록형 전환'],
  ['🧹 수업 기록 화면 정리','REPS 한 줄(8·10·12·15·−1·+1) · 자주 낸 과제·좋았던 점·회원이 한 말·맨 아래 버튼은 접힘 · 사진 안내 축소 — 기능은 그대로'],
  ['🎤 말로 버튼 위치','메모 칸 오른쪽에 있던 🎤를 아래 📷 촬영 바로 옆으로 옮겼어요'],
@@ -2751,3 +2752,41 @@ PRO_ACT.mViz=function(){D.cfg=D.cfg||{};D.cfg.memList=!D.cfg.memList;save();rend
 .mring{width:64px;height:64px;border-radius:50%;display:grid;place-items:center}.mring>div{width:50px;height:50px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .mring b{font-size:19px}.mring i{font-style:normal;font-size:9.5px;color:var(--m,#6b7280);margin-top:2px}
 .mtb{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:0;background:#e6f4f1;color:var(--b);font-size:16px;cursor:pointer}`;document.head.appendChild(st)}
+
+// BN: 운동·루틴 탭 그림형 — 운동: 부위 아이콘 타일로 고르기 · 대기열/TOP은 타일 속으로 · 루틴: 루틴 카드로 고르기
+const PICO=[[/상체 세트|어깨·팔/,'🔗'],[/하체 세트/,'🦿'],[/볼 릴리즈/,'🎾'],[/스트레칭/,'🧘'],[/하체전면/,'🦵'],[/하체후면/,'🍑'],[/하체 세트/,'🦿'],[/가슴/,'🏋️'],[/^등$|^등[·\s]/,'🚣'],[/어깨·팔|상체 세트/,'🔗'],[/어깨/,'🤸'],[/팔/,'💪'],[/코어/,'🔥'],[/기능/,'⚙️'],[/트라이/,'3️⃣'],[/자이언트/,'4️⃣'],[/체형평가|평가/,'📐']];
+const pLab=p=>{const m=p.match(/^(.*?)\s*세트\((.*)\)$/);if(m&&/상체|하체/.test(m[1]))return m[2].replace(/\s*\d종$/,'')===m[2]?m[2]+' 세트':m[1]+' 세트';return p.replace(/\(.*\)/,'')};
+const pIco=p=>{const x=PICO.find(a=>a[0].test(p));return x?x[1]:'🏷'};
+const RICO=[[/재활/,'🩹'],[/교정/,'📐'],[/안정/,'🧱'],[/통증/,'🌿'],[/하체/,'🦵'],[/상체/,'💪'],[/전신|서킷/,'🔥'],[/초보|입문|기초/,'🌱'],[/스트레칭|릴리즈/,'🧘']];
+const rIco=n=>{const x=RICO.find(a=>a[0].test(n));return x?x[1]:'📋'};
+function exViz(){const M=$('#main'),u=D.ui.ex=D.ui.ex||{};if(!M||M.querySelector('.ptiles'))return;const seg=M.querySelector(':scope>.seg'),fc=M.querySelector('[data-inp=exq]');if(!fc)return;const fcard=fc.closest('.card');
+  // 1) 대기열·TOP → 타일 패널
+  const qc=M.querySelector(':scope>.exqc')||[...M.children].find(e=>/신규 운동 대기열/.test((e.querySelector('.nm')||{}).textContent||''));const uc=[...M.children].find(e=>e!==qc&&e!==fcard&&/많이 한 본운동/.test(e.textContent.slice(0,60)));
+  const on=D.ui.exk||'',qn=queue().length;const row=document.createElement('div');row.className='mtiles';
+  row.innerHTML=`<button class="mtile${on==='q'?' on':''}" data-act="extile" data-k="q"><span class="mti">➕</span>${qn?`<b class="mtbd">${qn}</b>`:''}<span class="mtl">새 운동·대기열</span></button><button class="mtile${on==='use'?' on':''}" data-act="extile" data-k="use"><span class="mti">📊</span><span class="mtl">많이 한 운동</span></button><button class="mtile${u.fav?' on':''}" data-act="exT" data-k="fav"><span class="mti">⭐</span><span class="mtl">즐겨찾기만</span></button><button class="mtile" data-act="exNew"><span class="mti">✍️</span><span class="mtl">운동 추가</span></button>`;
+  (seg||M.firstElementChild).after(row);let an=row;[[qc,'q'],[uc,'use']].forEach(([el,k])=>{if(!el)return;el.style.display=on===k?'':'none';if(el.matches('details'))el.open=true;an.after(el);an=el});
+  // 2) 부위 타일
+  const parts=DB().lists.parts.filter(p=>p!=='기타(직접입력)'),cnt={};DB().ex.forEach(e=>{cnt[e.p]=(cnt[e.p]||0)+1});
+  const pg=document.createElement('div');pg.className='ptiles';pg.innerHTML=parts.map(p=>`<button class="ptile${u.p===p?' on':''}" data-act="exPart" data-p="${h(p)}"><span class="mti">${pIco(p)}</span><span class="ptl">${h(pLab(p))}</span><span class="ptc">${cnt[p]||0}</span></button>`).join('');
+  fcard.after(pg);
+  // 3) 필터는 접기 (검색칸만 남김)
+  const gr=fcard.querySelector(':scope>.grid'),ch=fcard.querySelector(':scope>.chips');if(gr){const ps=gr.querySelector('select[data-k=p]');if(ps)ps.style.display='none';const w=document.createElement('div');gr.before(w);w.appendChild(gr);if(ch){ch.querySelectorAll('[data-act=exNew],[data-k=fav]').forEach(b=>b.style.display='none');w.appendChild(ch)}
+    const act=[u.e,u.t,D.ui.mid&&mem(D.ui.mid)?mem(D.ui.mid).name:'',u.safe?'주의 빼기':''].filter(Boolean);foldBox(w,'exflt',`🎚 필터 더보기 <span class="sub">${act.length?h(act.join(' · ')):'기구 · 체형 태그 · 회원'}</span>`)}
+  // 4) 아무것도 안 골랐으면 목록 대신 안내
+  const el=$('#exl');if(el&&!u.q&&!u.p&&!u.e&&!u.t&&!u.fav&&!u.safe&&!u.all&&DB().ex.length>30)el.innerHTML=`<div class="empty" style="padding:18px 0">👆 부위를 누르거나 이름으로 검색하세요<br><button class="btn s o" style="margin-top:10px" data-act="exAll">전체 ${DB().ex.length}개 모두 보기</button></div>`}
+function rtViz(){const M=$('#main');if(!M||M.querySelector('.rgrid'))return;const sel=M.querySelector('select[data-chg=selRt]');if(!sel)return;const rts=DB().routines;if(!rts.length)return;const top=sel.closest('.card');
+  const names=[...sel.options].map(o=>({n:o.value,t:o.textContent.startsWith('🎯')}));sel.parentElement.style.display='none';const g=sel.closest('.grid');if(g)g.style.gridTemplateColumns='1fr';
+  const cur=D.ui.rt,all=D.ui.rtAll||names.length<=6;let L=all?names:names.slice(0,6);if(!all&&cur&&!L.some(x=>x.n===cur)){const c=names.find(x=>x.n===cur);if(c)L=L.slice(0,5).concat(c)}
+  const d=document.createElement('div');d.innerHTML=`<div class="rgrid">${L.map(x=>{const r=rts.find(y=>y.name===x.n);if(!r)return '';const n=(r.items||[]).filter(i=>i.s!=='홈과제').length;let min='';try{min=' · 약 '+estMin(r.items)+'분'}catch(e){}
+    return `<button class="rtile${x.n===cur?' on':''}" data-act="rtPick" data-n="${h(x.n)}"><span class="mti">${rIco(x.n)}</span><span class="rtn">${x.t?'🎯 ':''}${h(x.n)}</span><span class="rts">${n}종목${min}</span></button>`}).join('')}</div>${names.length>6?`<button class="btn s o w" style="margin:8px 0 12px" data-act="rtAllT">${all?'접기':`루틴 ${names.length}개 모두 보기`}</button>`:''}`;
+  top.after(d)}
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{if(!(D.cfg&&D.cfg.libList)){if(D.ui.tab==='ex')exViz();else if(D.ui.tab==='rt')rtViz()}}catch(e){errLog&&errLog(e,'libViz')}return r}}
+Object.assign(PRO_ACT,{extile(b){const k=b.dataset.k;D.ui.exk=D.ui.exk===k?'':k;render()},
+  exPart(b){const u=D.ui.ex=D.ui.ex||{},p=b.dataset.p;u.p=u.p===p?'':p;render();setTimeout(()=>{const el=$('#exl'),hd=document.querySelector('header');if(el&&u.p)scrollTo({top:el.getBoundingClientRect().top+scrollY-(hd?hd.offsetHeight:0)-70,behavior:'smooth'})},50)},
+  exAll(){(D.ui.ex=D.ui.ex||{}).all=1;render()},rtPick(b){D.ui.rt=b.dataset.n;render()},rtAllT(){D.ui.rtAll=!D.ui.rtAll;render()}});
+{const st=document.createElement('style');st.textContent=`.ptiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}
+.ptile{position:relative;border:0;background:#fff;border-radius:16px;padding:11px 2px 8px;box-shadow:var(--sh,0 1px 3px rgba(0,0,0,.08));font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--t,#1f2937);min-width:0}
+.ptile.on{background:var(--b);color:#fff}.ptl{font-size:11.5px;font-weight:700;letter-spacing:-.4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}.ptc{font-size:10.5px;opacity:.6}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}@media(min-width:700px){.rgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.ptiles{grid-template-columns:repeat(6,1fr)}}
+.rtile{border:0;background:#fff;border-radius:16px;padding:12px 10px;box-shadow:var(--sh,0 1px 3px rgba(0,0,0,.08));font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;color:var(--t,#1f2937);min-width:0}
+.rtile.on{background:var(--b);color:#fff}.rtn{font-weight:800;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.rts{font-size:11.5px;opacity:.7}`;document.head.appendChild(st)}
