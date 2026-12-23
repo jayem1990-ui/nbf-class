@@ -469,7 +469,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-25i',NEWS=[
+const NEWS_V='2026-12-25j',NEWS=[
+ ['📟 태블릿 2단 화면','가로가 넓은 화면(태블릿 가로·PC)에서 회원 상세는 왼쪽에 회원 목록, 수업 기록은 왼쪽에 오늘 수업 목록과 지난 수업 기록이 함께 보여요 · 핸드폰은 그대로'],
  ['🔁 재등록 근거 카드','남은 횟수 3회 이하 회원은 회원 탭 위·회원 요약에 운동 성과(불편감 점수·무게 변화·출석률·과제)가 자동으로 · 📋 상담 요약 복사'],
  ['☁ 영상 드라이브 보관','남길 영상만 [☁ 드라이브]로 올리면 태블릿 등 다른 기기에서 [☁ 받기]로 볼 수 있어요 · 처음 한 번 연동 스크립트 업데이트 필요(PC)'],
  ['✔ 자동 출석','오늘부터 캘린더 수업에 수업 기록이 있으면 자동으로 ✔ 출석 · 노쇼·취소만 누르면 돼요 · 출석률이 쌓여요'],
@@ -2706,3 +2707,24 @@ MOVE.splice(1,0,['rr','🔁 재등록 근거',()=>rrBox(),()=>{const n=rrList().
 {const _md=vMemD;vMemD=function(m){const r=_md.apply(this,arguments);try{if((D.ui.msub||'sum')!=='sum'||!rrList().includes(m))return r;const M=$('#main'),first=M.querySelector('.card');const html=`<div class="card" style="border:2px solid #f2d79b;background:#fffaf0"><div class="nm">🔁 재등록 근거</div>${rrCard(m)}</div>`;if(first)first.insertAdjacentHTML('beforebegin',html);else M.insertAdjacentHTML('afterbegin',html)}catch(e){}return r}}
 PRO_ACT.rrCopy=function(b){const m=mem(b.dataset.id);if(!m)return;const t=rrConsult(m);try{navigator.clipboard.writeText(t).then(()=>toast('상담 요약을 복사했어요'),()=>{prompt('복사해 주세요',t)})}catch(e){prompt('복사해 주세요',t)}};
 {const st=document.createElement('style');st.textContent='.rrc{border-top:1px solid var(--ln);padding:10px 0 4px;margin-top:8px}.rrc:first-of-type{border-top:0}';document.head.appendChild(st)}
+
+// BJ: 📱→📟 태블릿 2단 화면 (가로 900px 이상) — 회원 상세: 왼쪽 회원 목록 · 수업 기록: 왼쪽 지난 수업 + 오늘 수업 목록
+const isWide=()=>innerWidth>=900&&D.ui.wide!==0;
+function sideMem(){const cur=D.ui.mview,q=(D.ui.sideQ||'').trim();const L=D.members.filter(m=>!isLost(m)&&(!q||m.name.includes(q)));
+  return `<div class="nm">👥 회원</div><input id="sideQ" placeholder="이름 찾기" value="${h(q)}" style="margin:6px 0">${L.map(m=>{const r=remOf(m);return `<div class="sli${m.id===cur?' on':''}" data-act="memOpen" data-id="${m.id}"><span class="grow">${h(m.name)}</span>${r!=null?`<span class="sub">${r}회</span>`:''}</div>`}).join('')}`}
+function sideSess(s){const m=mem(s.mid),a=sessAsc(s.mid),i=a.findIndex(x=>x.id===s.id),pv=i>0?a[i-1]:(i<0?a[a.length-1]:null);
+  const tl=dayLessons(s.date||today());let o=`<div class="nm">📅 ${md(s.date||today())} 수업</div>${tl.length?tl.map(r=>{const ss=sameDay(r.m.id,s.date||today())[0];return `<div class="sli${r.m.id===s.mid?' on':''}" ${ss?`data-act="open" data-id="${ss.id}"`:`data-act="memOpen" data-id="${r.m.id}"`}><span class="grow">${h(r.start)} ${h(r.m.name)}</span><span class="sub">${r.st==='done'?'✔':r.st==='noshow'?'노쇼':r.st==='cancel'?'취소':ss?'기록':''}</span></div>`}).join(''):'<div class="sub">캘린더 수업 없음</div>'}`;
+  if(pv){o+=`<div class="nm" style="margin-top:14px">⏪ 지난 수업 ${md(pv.date)}</div><div class="sub">${h(pv.routine||'')}${pv.pre?` · 불편감 ${h(pv.pre)}→${h(pv.post||'-')}`:''}</div>`+
+    (pv.items||[]).filter(it=>it.n).map(it=>`<div class="spv"><b>${h(it.n)}</b> <span class="sub">${[it.kg?it.kg+'kg':'',it.reps?it.reps+'회':'',it.t||'',it.set?it.set+'세트':''].filter(Boolean).join(' · ')}</span>${it.memo?`<div class="sub">${h(it.memo)}</div>`:''}</div>`).join('')+(pv.note?`<div class="note">📝 ${h(pv.note)}</div>`:'')}
+  else o+=`<div class="note" style="margin-top:14px">${h(m?m.name:'')} 회원의 첫 수업이에요.</div>`;return o}
+function sideApply(){const M=$('#main');document.body.classList.remove('two');const old=$('#side');if(old)old.remove();if(!isWide())return;let html='';
+  if(D.ui.tab==='mem'&&mem(D.ui.mview))html=sideMem();else if(D.ui.tab==='cls'&&D.ui.sid&&curS())html=sideSess(curS());if(!html)return;
+  document.body.classList.add('two');const a=document.createElement('aside');a.id='side';a.className='card';a.innerHTML=html;M.prepend(a);
+  const sq=$('#sideQ');if(sq)sq.oninput=()=>{D.ui.sideQ=sq.value;const p=sq.selectionStart;sideApply();const n=$('#sideQ');if(n){n.focus();n.setSelectionRange(p,p)}};
+  const on=a.querySelector('.sli.on');if(on&&on.scrollIntoView)try{on.scrollIntoView({block:'nearest'})}catch(e){}}
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{sideApply()}catch(e){}return r}}
+{let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{try{sideApply()}catch(e){}},200)})}
+{const st=document.createElement('style');st.textContent=`@media(min-width:900px){body.two main{max-width:1180px;display:grid;grid-template-columns:290px minmax(0,1fr);column-gap:14px;align-items:start}
+body.two main>*{grid-column:2}body.two main>#side{grid-column:1;grid-row:1/span 400;position:sticky;top:8px;max-height:calc(100vh - 110px);overflow:auto;margin:0}
+#side .sli{display:flex;gap:6px;padding:9px 8px;border-radius:10px;cursor:pointer;font-size:14px}#side .sli:hover{background:#f1f5f4}#side .sli.on{background:#e6f4f1;font-weight:700;color:var(--b)}
+#side .spv{padding:6px 2px;border-bottom:1px solid var(--ln);font-size:13px}}`;document.head.appendChild(st)}
