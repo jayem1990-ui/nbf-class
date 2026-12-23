@@ -466,7 +466,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-25l',NEWS=[
+const NEWS_V='2026-12-25m',NEWS=[
+ ['📷 웜업·쿨다운도 사진','웜업·쿨다운 운동 카드에도 📷 촬영 버튼 · RIR 입력은 뺐어요 (예전 기록의 RIR은 그대로 보관)'],
  ['🔁 지난 수업 3개 중 골라 시작','회원 이름 → 오늘 운동 기록 창에서 최근 수업 3개(날짜·루틴·주요 운동)가 보여요 · 골라서 그대로 시작'],
  ['🧹 내부 정리','센터 앱으로 옮긴 기능(상담·매출·가격·지출)의 남은 코드 42개를 정리했어요 · 화면·기능은 그대로'],
  ['📟 태블릿 2단 화면','가로가 넓은 화면(태블릿 가로·PC)에서 회원 상세는 왼쪽에 회원 목록, 수업 기록은 왼쪽에 오늘 수업 목록과 지난 수업 기록이 함께 보여요 · 핸드폰은 그대로'],
@@ -1985,6 +1986,7 @@ const phnCnt=(s,n)=>{const M=s.phn||{};return (s.ph||[]).filter(id=>M[id]===n).l
 {const _ic=itCard;itCard=function(s,m,it,ix){let r=_ic.apply(this,arguments);try{
   const sw='<button class="mini" data-act="swap"';const k=r.indexOf(sw);if(k>0)r=r.slice(0,k)+`<button class="mini" data-act="addAt" data-i="${ix}">＋아래</button>`+r.slice(k);
   if(it.sec==='본운동'&&it.n){const q='<button class="mini" data-act="plO"',j=r.indexOf(q),c=phnCnt(s,it.n);if(j>0)r=r.slice(0,j)+`<button class="mini" data-act="voice" data-o="${ref(it)}" data-f="memo" style="background:#e6f1ff">🎤 말로</button><button class="mini" data-act="phIt" data-i="${ix}" style="background:#e6f1ff">📷 촬영${c?' '+c:''}</button>`+r.slice(j)}
+  if(it.sec!=='본운동'&&it.sec!=='홈과제'&&it.n){const q='<div class="row" style="margin-top:8px"><span class="sub">완료</span>',j=r.indexOf(q),c=phnCnt(s,it.n);if(j>0)r=r.slice(0,j)+`<div class="row" style="margin-top:8px;gap:6px"><button class="mini" data-act="phIt" data-i="${ix}" style="background:#e6f1ff">📷 촬영${c?' '+c:''}</button></div>`+r.slice(j)}
   const nx=s.items[ix+1];if(!nx||nx.sec!==it.sec)r+=`<button class="btn s o w" data-act="add" data-sec="${h(it.sec)}" style="margin:-2px 0 12px">+ ${h(it.sec)} 추가</button>`}catch(e){}return r}}
 PRO_ACT.addAt=function(b){const s=curS(),i=+b.dataset.i,it=s&&s.items[i];if(!it)return;picker(it.sec,(p,n)=>{s.items.splice(i+1,0,newItem(it.sec,p,n));toast(it.n+' 아래에 넣었어요.')})};
 PRO_ACT.phIt=function(b){const s=curS(),it=s&&s.items[+b.dataset.i];if(!it)return;if((s.ph||[]).length>=12)return toast('사진은 수업당 12장까지예요.');PHIT={sid:s.id,n:it.n,before:(s.ph||[]).slice()};A.phAdd({dataset:{t:'s:'+s.id,cam:'1'}})};
@@ -2689,3 +2691,7 @@ function sideApply(){const M=$('#main');document.body.classList.remove('two');co
 body.two main>*{grid-column:2}body.two main>#side{grid-column:1;grid-row:1/span 400;position:sticky;top:8px;max-height:calc(100vh - 110px);overflow:auto;margin:0}
 #side .sli{display:flex;gap:6px;padding:9px 8px;border-radius:10px;cursor:pointer;font-size:14px}#side .sli:hover{background:#f1f5f4}#side .sli.on{background:#e6f4f1;font-weight:700;color:var(--b)}
 #side .spv{padding:6px 2px;border-bottom:1px solid var(--ln);font-size:13px}}`;document.head.appendChild(st)}
+
+// BK: 접힌 웜업·쿨다운 카드에도 📷 (펼치지 않고 바로 촬영)
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{const s=D.ui.tab==='cls'&&curS();if(s)$$('#main .it [data-act=wxT]').forEach(t=>{const c=t.closest('.it'),ix=+t.dataset.i,it=s.items[ix];if(!c||!it||!it.n||it.sec==='본운동'||it.sec==='홈과제'||c.querySelector('[data-act=phIt]'))return;
+  const ch=t.parentElement.querySelector('.chips');if(!ch)return;const n=phnCnt(s,it.n);ch.insertAdjacentHTML('afterbegin',`<button class="chip" data-act="phIt" data-i="${ix}" style="background:#e6f1ff">📷${n?' '+n:''}</button>`)})}catch(e){}return r}}
