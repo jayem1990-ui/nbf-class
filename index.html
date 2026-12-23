@@ -1212,7 +1212,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-25m',NEWS=[
+const NEWS_V='2026-12-25n',NEWS=[
+ ['＋운동 버튼 다시 꺼냄','본운동 카드 위쪽 ⋯ 옆에 [＋운동] · 누르면 그 운동 바로 아래에 새 운동이 들어가요'],
  ['📷 웜업·쿨다운도 사진','웜업·쿨다운 운동 카드에도 📷 촬영 버튼 · RIR 입력은 뺐어요 (예전 기록의 RIR은 그대로 보관)'],
  ['🔁 지난 수업 3개 중 골라 시작','회원 이름 → 오늘 운동 기록 창에서 최근 수업 3개(날짜·루틴·주요 운동)가 보여요 · 골라서 그대로 시작'],
  ['🧹 내부 정리','센터 앱으로 옮긴 기능(상담·매출·가격·지출)의 남은 코드 42개를 정리했어요 · 화면·기능은 그대로'],
@@ -3283,7 +3284,7 @@ const HWO=new WeakSet();
 const objOf=el=>{const x=el&&el.querySelector('[data-o]');return x?R[+x.dataset.o]:null};
 function slimMain(c){if(c.dataset.slim)return;c.dataset.slim=1;const hd=c.firstElementChild;if(!hd||!hd.querySelector('[data-act=wxT]'))return;
   // 1) 머리 버튼 → ⋯ 메뉴
-  const hb=[...hd.querySelectorAll(':scope>button')];if(hb.length){const mn=document.createElement('div');mn.className='itmn';hb.forEach(b=>mn.appendChild(b));hd.insertAdjacentHTML('beforeend','<button class="mini itdot" data-act="itDot" aria-label="메뉴">⋯</button>');hd.after(mn)}
+  const hb=[...hd.querySelectorAll(':scope>button')].filter(b=>b.dataset.act!=='addAt');if(hb.length){const mn=document.createElement('div');mn.className='itmn';hb.forEach(b=>mn.appendChild(b));hd.insertAdjacentHTML('beforeend','<button class="mini itdot" data-act="itDot" aria-label="메뉴">⋯</button>');hd.after(mn)}{const ad=hd.querySelector(':scope>[data-act=addAt]');if(ad){ad.textContent='＋운동';ad.style.cssText='background:#e6f4f1;color:var(--b);font-weight:700';hd.insertBefore(ad,hd.querySelector('.itdot'))}}
   const q=s=>c.querySelector(s),row=f=>{const b=q(`.qk [data-act=pick][data-f="${f}"]`);return b?b.closest('.qk'):null};
   const rSet=row('set'),rReps=row('reps'),rRir=row('rir'),inp=q(':scope>.inp'),kgI=inp&&inp.querySelector('[data-f=kg]'),rpI=inp&&inp.querySelector('[data-f=reps]');
   const stepRow=[...c.querySelectorAll(':scope>.row')].find(r=>r.querySelector('[data-act=step]'));
