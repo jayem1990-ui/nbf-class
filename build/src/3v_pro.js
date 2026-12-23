@@ -466,7 +466,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-25s',NEWS=[
+const NEWS_V='2026-12-25t',NEWS=[
+ ['👤 회원 상세·⚙ 설정도 그림 타일','회원 상세: 남은 횟수 링 요약 + 타일(수업 기록·기본 정보·체형·루틴 추천·출석 달력…) — 설정: 항목 타일을 누르면 그 칸만 열려요 · 맨 아래 [전체 펼쳐 보기]로 예전 화면'],
  ['📝 수업 탭 정리','홈 그림칸 + 오늘 수업만 남기고, 먼저 할 일·내일 수업·오늘 마무리·최근 수업은 그림 타일로 · 오늘 수업은 한 줄(이름 옆 ✔ 출석·✏ 수업, 나머지는 ⋯) · 새 기능 안내는 설정으로'],
  ['📋 루틴 탭도 타일로','운동 탭처럼 루틴 아이콘 타일을 눌러 고르기 · 새 루틴·사용 순위·편집·복제는 위 타일 — 회원 탭 타일 순서도 바꿨어요'],
  ['📚 운동·루틴 탭 그림형','운동: 부위 아이콘을 눌러 고르기 · 새 운동·대기열/많이 한 운동/즐겨찾기/운동 추가는 위 타일 · 필터는 접힘 — 루틴: 루틴 카드를 눌러 고르기'],
@@ -2829,3 +2830,35 @@ PRO_ACT.cltile=function(b){const k=b.dataset.k;D.ui.clk=D.ui.clk===k?'':k;render
 // 수업 탭: 간단히 보기 ↔ 전체 펼쳐 보기
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{if(D.ui.tab==='cls'&&!D.ui.sid){const M=$('#main');if(M&&!M.querySelector('[data-act=clsFullT]'))M.insertAdjacentHTML('beforeend',`<div style="text-align:center;margin:14px 0 4px"><button class="mini" data-act="clsFullT">${D.cfg&&D.cfg.clsFull?'▦ 간단히 보기 (그림 타일)':'▤ 전체 펼쳐 보기 (예전 화면)'}</button></div>`)}}catch(e){}return r}}
 PRO_ACT.clsFullT=function(){D.cfg=D.cfg||{};D.cfg.clsFull=!D.cfg.clsFull;save();render();scrollTo(0,0)};
+
+// BP: 회원 상세·설정도 그림 타일 — 위: 요약(링)·자주 쓰는 버튼 그대로 · 아래: 타일을 누르면 그 칸만 펼침
+const vTtl=c=>((((c.tagName==='H3'?c:(c.querySelector('.nm,summary,h3,label')||c)).innerText)||c.innerText||'').trim());
+function tilePanels(M,defs,stKey,after,cls){const on0=D.ui[stKey];const L=defs.filter(d=>d.els.length);if(!L.length)return null;let on=on0==null?(L.find(d=>d.def)||{}).k||'':on0;if(on&&!L.some(d=>d.k===on))on='';
+  const grid=document.createElement('div');grid.className='mtiles '+(cls||'');grid.innerHTML=L.map(d=>`<button class="mtile${on===d.k?' on':''}" data-act="tpT" data-s="${stKey}" data-k="${d.k}"><span class="mti">${d.i}</span>${d.b?`<b class="mtbd"${d.bc?` style="background:${d.bc}"`:''}>${h(String(d.b))}</b>`:''}<span class="mtl">${d.l}</span></button>`).join('');
+  after.after(grid);let an=grid;L.forEach(d=>d.els.forEach(el=>{el.style.display=on===d.k?'':'none';if(el.matches('details')){el.open=true;el.classList.add('mpanx')}an.after(el);an=el}));return grid}
+PRO_ACT.tpT=function(b){const s=b.dataset.s,k=b.dataset.k;const cur=D.ui[s]==null?b.classList.contains('on')?k:'':D.ui[s];D.ui[s]=cur===k?'':k;const y=scrollY;render();scrollTo(0,y)};
+const fullBtn=(M,key,lab)=>{if(M.querySelector(`[data-act=fullT][data-k=${key}]`))return;M.insertAdjacentHTML('beforeend',`<div style="text-align:center;margin:14px 0 4px"><button class="mini" data-act="fullT" data-k="${key}">${D.cfg&&D.cfg[key]?'▦ 간단히 보기 (그림 타일)':'▤ 전체 펼쳐 보기 (예전 화면)'}</button></div>`)};
+PRO_ACT.fullT=function(b){D.cfg=D.cfg||{};const k=b.dataset.k;D.cfg[k]=!D.cfg[k];save();render();scrollTo(0,0)};
+function memDViz(){const m=D.ui.tab==='mem'&&mem(D.ui.mview);if(!m||(D.ui.msub||'sum')!=='sum')return;const M=$('#main');if(!M||M.querySelector('.mdt'))return;fullBtn(M,'memDFull');if(D.cfg&&D.cfg.memDFull)return;
+  const kids=[...M.children].filter(e=>e.id!=='side'&&!e.querySelector(':scope>[data-act=fullT]')),st=t=>kids.find(c=>vTtl(c).startsWith(t)),subt=M.querySelector(':scope>.subt');if(!subt)return;
+  // 1) 요약 카드: 남은 횟수 링 + 숫자
+  const stats=subt.nextElementSibling;if(stats&&!stats.className&&/진행/.test(stats.textContent)){const hero=document.createElement('div');hero.className='card mdhero';hero.innerHTML=`${mRing(m)}<div class="grow" style="min-width:0"><div style="font-weight:800;font-size:18px">${h(m.name)} <span class="sub">${h(m.goal||'')}</span></div></div>`;stats.before(hero);hero.lastElementChild.appendChild(stats);[...stats.children].forEach(c=>{if(/남은/.test(c.textContent))c.style.display='none'});stats.style.marginTop='6px'}
+  // 2) 타일
+  const pair=t=>{const hd=st(t);if(!hd)return [];const nx=hd.nextElementSibling;return nx&&nx.classList.contains('card')?[hd,nx]:[hd]};
+  const info=kids.find(c=>c.classList.contains('card')&&c.textContent.trim().startsWith('성함')),hold=kids.find(c=>!c.className&&c.textContent.trim().startsWith('⏸')),del=kids.find(c=>c.tagName==='BUTTON'&&/회원 삭제/.test(c.textContent));
+  const tag=kids.find(c=>c.classList.contains('card')&&c.textContent.trim().startsWith('체형 태그'));const one=t=>{const e=st(t);return e?[e]:[]};const n=sessAsc(m.id).length,bn=(t,re)=>{const e=st(t);const x=e&&vTtl(e).match(re);return x?x[1]:''};
+  const defs=[{k:'hist',i:'🕘',l:'수업 기록',b:n||'',bc:'#0f766e',els:pair('수업 기록'),def:1},{k:'info',i:'👤',l:'기본 정보',els:[hold,info,del].filter(Boolean)},{k:'tag',i:'🏷',l:'체형·주의',els:tag?[tag]:[]},{k:'rt',i:'🎯',l:'루틴 추천',els:pair('🎯 루틴 추천')},
+    {k:'cal',i:'🗓',l:'출석 달력',els:one('🗓 출석 달력')},{k:'memo',i:'📝',l:'수업 메모',b:bn('📝 이번 달 수업 메모',/(\d+)회/),bc:'#6b7280',els:one('📝 이번 달 수업 메모')},{k:'rom',i:'📐',l:'가동범위',els:one('📐 가동범위')},{k:'pain',i:'📈',l:'일상 통증',els:one('📈 일상 통증')},
+    {k:'bdg',i:'🏅',l:'배지',b:bn('🏅 배지',/(\d+)개/),bc:'#e08a00',els:one('🏅 배지')},{k:'more',i:'💬',l:'소통·취향',els:[M.querySelector(':scope>details.kbx')].filter(Boolean)}];
+  const used=new Set();defs.forEach(d=>d.els.forEach(e=>used.add(e)));let anchor=null;kids.forEach(c=>{if(!used.has(c)&&c.tagName!=='BUTTON')anchor=c});const fb=M.querySelector('[data-act=fullT]');
+  const g=tilePanels(M,defs,'mdk',anchor||subt,'mdt');if(g&&fb)M.appendChild(fb.parentElement)}
+const SETT=[['news','🆕','새 기능',/^🆕|^💡/],['tool','🧰','운영 도구',/^🧰/],['sync','☁️','기기 연동',/^PC·핸드폰 연동/],['bak','💾','백업·복원',/^백업/],['ctr','🏢','센터 앱',/^🏢/],['view','🔆','보기 편의',/^🔆/],['alm','🔕','알림',/^🔕/],
+  ['goal','🎯','목표·문구',/^주간 수업 목표|^취소 규정|^⚡/],['db','📚','운동DB',/^운동DB/],['pin','🔒','앱 잠금',/^🔒/],['grad','🎓','시트 졸업',/^🎓/],['help','📖','사용 안내',/^📖|^구글시트와 다른 점/],['wipe','🗑','전체 삭제',/^전체 삭제/]];
+function setViz(){if(D.ui.tab!=='set')return;const M=$('#main');if(!M||M.querySelector('.stt'))return;fullBtn(M,'setFull');if(D.cfg&&D.cfg.setFull)return;
+  const kids=[...M.children].filter(e=>!e.querySelector(':scope>[data-act=fullT]'));const taken=new Set();const sn=M.querySelector(':scope>.setnews');
+  const defs=SETT.map(([k,i,l,re])=>{let els=kids.filter(c=>!taken.has(c)&&c.tagName!=='H3'&&re.test(vTtl(c)));if(k==='news'&&sn)els=[sn];els.forEach(e=>taken.add(e));let b='';if(k==='grad'){const x=(els[0]&&els[0].textContent.match(/(\d+)가지가 남았/))||[];b=x[1]||''}if(k==='sync')b=typeof syncOn==='function'&&syncOn()?'✓':'';
+    return {k,i,l,els,b,bc:k==='sync'?'#0f766e':k==='grad'?'#e08a00':''}});
+  kids.forEach(c=>{if(c.tagName==='H3')c.style.display='none'});const top=document.createElement('div');M.prepend(top);const g=tilePanels(M,defs,'stk',top,'stt');
+  if(g&&!(D.ui.stk))g.insertAdjacentHTML('afterend','<div class="empty sthint" style="padding:14px 0">👆 필요한 항목을 누르면 아래에 열려요</div>');const fb=M.querySelector('[data-act=fullT]');if(fb)M.appendChild(fb.parentElement)}
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{memDViz();setViz()}catch(e){errLog&&errLog(e,'dsViz')}return r}}
+{const st=document.createElement('style');st.textContent=`details.mpanx>summary{display:none}.mdhero{display:flex;align-items:center;gap:14px;padding:14px}.mdhero .mring{flex:none;width:72px;height:72px}.mdhero .mring>div{width:57px;height:57px}.mdhero .mring b{font-size:22px}`;document.head.appendChild(st)}
