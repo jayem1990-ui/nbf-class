@@ -1220,7 +1220,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-25h',NEWS=[
+const NEWS_V='2026-12-25i',NEWS=[
+ ['🔁 재등록 근거 카드','남은 횟수 3회 이하 회원은 회원 탭 위·회원 요약에 운동 성과(불편감 점수·무게 변화·출석률·과제)가 자동으로 · 📋 상담 요약 복사'],
  ['☁ 영상 드라이브 보관','남길 영상만 [☁ 드라이브]로 올리면 태블릿 등 다른 기기에서 [☁ 받기]로 볼 수 있어요 · 처음 한 번 연동 스크립트 업데이트 필요(PC)'],
  ['✔ 자동 출석','오늘부터 캘린더 수업에 수업 기록이 있으면 자동으로 ✔ 출석 · 노쇼·취소만 누르면 돼요 · 출석률이 쌓여요'],
  ['📦 대기열 정리 도우미','운동 탭 신규 운동 대기열: 슈퍼세트(A+B)는 세트 부위를 추천해 한 번에 넣기 · 오타·비슷한 이름은 ≈ 합치기'],
@@ -3436,6 +3437,26 @@ Object.assign(PRO_ACT,{
     try{const parts=[];for(let i=0;i<x.up;i++){b.textContent=`☁ 받는 중 ${i+1}/${x.up}`;const r=await api({action:'phvget',id,i});if(!r||!r.ok||!r.data)throw new Error('fail');const bin=atob(r.data),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);parts.push(u)}
       await IDB.put(id,new Blob(parts,{type:x.t||'video/mp4'}));toast('영상을 받았어요')}catch(e){toast('영상 받기에 실패했어요')}VBUSY='';render()}});
 {const _vd=PRO_ACT.vidDel;PRO_ACT.vidDel=async function(b){const [s,x]=vidFind(b.dataset.sid,b.dataset.i);const up=x&&x.up,id=x&&x.id;const before=s?(s.vid||[]).length:0;await _vd.apply(this,arguments);try{if(up&&s&&(s.vid||[]).length<before)api({action:'phvdel',id}).catch(()=>{})}catch(e){}}}
+
+// BI: 🔁 재등록 근거 카드 — 잔여 3회 이하 회원에게 운동 성과 근거를 한 장으로 (결제·만기 안내는 센터 앱)
+const remOf=m=>{const c=cm(m);if(c&&c.rem!=null)return +c.rem;const r=remain(m);return r==null?null:+r};
+function attRate(m,from){const A=attL();let dn=0,ns=0;Object.keys(A).forEach(k=>{const p=k.split('|');if(p[2]!==m.id||(from&&p[0]<from))return;if(A[k]==='done')dn++;else if(A[k]==='noshow')ns++});return dn+ns?{r:Math.round(dn*100/(dn+ns)),dn,ns}:null}
+function rrList(){return D.members.filter(m=>{if(isLost(m)||isHold(m))return false;const r=remOf(m);return r!=null&&r<=3&&r>=0&&sessAsc(m.id).length>=4}).sort((a,b)=>remOf(a)-remOf(b))}
+function rrFacts(m){const R=report(m);if(!R.n)return null;const from=dAdd(today(),-90),at=attRate(m,R.from>from?R.from:from),f=[];
+  f.push(`${R.weeks}주간 ${R.n}회 운동${R.d30?` (최근 30일 ${R.d30}회)`:''}`);
+  if(R.p0!=null&&R.p1!=null&&R.pd>0)f.push(`불편감 점수 ${fmt(R.p0,1)} → ${fmt(R.p1,1)}`);
+  (R.top||[]).filter(t=>t.k0!=null&&t.k1!=null&&t.k1>t.k0).slice(0,3).forEach(t=>f.push(`${t.n} ${fmt(t.k0,1)}kg → ${fmt(t.k1,1)}kg`));
+  if(R.imp&&R.imp.length)f.push(`재평가 ${R.imp.length}개 항목 개선`);if(at)f.push(`출석률 ${at.r}% (출석 ${at.dn}${at.ns?' · 노쇼 '+at.ns:''})`);if(R.hw!=null)f.push(`홈 과제 수행률 ${pct(R.hw)}`);
+  return {R,f,at}}
+function rrConsult(m){const x=rrFacts(m);if(!x)return '';const nm=m.name.split(/[,·]/)[0];return `[${nm} 회원님 운동 기록 정리]\n${x.f.map(t=>'· '+t).join('\n')}\n\n다음 목표: ${m.goal?m.goal+' 이어가기':'지금 흐름 유지하며 한 단계 올리기'}\n※ 기록 기준 수치이며 개인차가 있어요.`}
+function rrCard(m){const x=rrFacts(m);if(!x)return '';const r=remOf(m);return `<div class="rrc"><div class="row"><div class="grow"><b>${h(m.name)}</b> <span class="bdg ${r<=1?'r':'y'}" style="margin:0">남은 ${r}회</span></div></div><ul style="margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.7">${x.f.slice(0,5).map(t=>`<li>${h(t)}</li>`).join('')}</ul>
+  <div class="row" style="margin-top:6px;gap:6px"><button class="mini" data-act="rrCopy" data-id="${m.id}">📋 상담 요약 복사</button><button class="mini" data-act="rrRep" data-id="${m.id}">📈 성과 리포트</button><button class="mini" data-act="repImg" data-id="${m.id}">📷 카톡 이미지</button><button class="mini" data-act="planOpen" data-id="${m.id}">🗺 다음 12주</button></div></div>`}
+function rrBox(){const L=rrList();if(!L.length)return '';return `<div class="card"><div class="nm">🔁 재등록 근거</div><div class="sub">남은 횟수 3회 이하 · 상담 때 보여 줄 운동 성과예요 (결제·만기 안내는 센터 앱)</div>${L.map(rrCard).join('')}</div>`}
+MOVE.splice(1,0,['rr','🔁 재등록 근거',()=>rrBox(),()=>{const n=rrList().length;return n?n+'명':''}]);
+// 회원 요약 맨 위에도 (해당 회원만)
+{const _md=vMemD;vMemD=function(m){const r=_md.apply(this,arguments);try{if((D.ui.msub||'sum')!=='sum'||!rrList().includes(m))return r;const M=$('#main'),first=M.querySelector('.card');const html=`<div class="card" style="border:2px solid #f2d79b;background:#fffaf0"><div class="nm">🔁 재등록 근거</div>${rrCard(m)}</div>`;if(first)first.insertAdjacentHTML('beforebegin',html);else M.insertAdjacentHTML('afterbegin',html)}catch(e){}return r}}
+PRO_ACT.rrCopy=function(b){const m=mem(b.dataset.id);if(!m)return;const t=rrConsult(m);try{navigator.clipboard.writeText(t).then(()=>toast('상담 요약을 복사했어요'),()=>{prompt('복사해 주세요',t)})}catch(e){prompt('복사해 주세요',t)}};
+{const st=document.createElement('style');st.textContent='.rrc{border-top:1px solid var(--ln);padding:10px 0 4px;margin-top:8px}.rrc:first-of-type{border-top:0}';document.head.appendChild(st)}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
