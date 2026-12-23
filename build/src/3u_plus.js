@@ -41,10 +41,6 @@ function riskList(){const R=[];D.members.forEach(m=>{const ss=sessAsc(m.id);if(s
 function riskCard(){const L=riskList();if(!L.length)return '';
   return `<div class="card"><div class="nm">🧭 이번 주 챙길 회원 <span class="sub">${L.length}명 · 신호 종합</span></div>${L.slice(0,5).map(x=>`<div class="li" style="cursor:default;flex-wrap:wrap"><div class="grow" data-act="memOpen" data-id="${x.m.id}" style="cursor:pointer"><div class="nm">${h(x.m.name)} <span class="tag ${x.sc>=5?'r':'y'}">${x.sc>=5?'우선':'확인'}</span></div><div class="sub">${x.rs.map(h).join(' · ')}</div></div><button class="mini" data-act="absMsg" data-id="${x.m.id}">안부 문구</button></div>`).join('')}<div class="note">방문 간격·최근 4주 횟수·통증·홈 과제·남은 횟수를 합산한 참고 점수예요. 먼저 연락해 이유를 물어보세요.</div></div>`}
 // ===== 3) 신규 상담 · 체험수업 노트 =====
-let C3={name:'',src:'',goal:'',pain:'',exp:'',freq:'',concern:'',memo:''};
-const CONSULT_Q=['통증·불편한 부위와 언제부터인지 (일상에서 불편한 동작)','수술·부상 이력, 복용 중인 약, 임신·만성질환 여부 → 있으면 의료진 소견 확인','운동 경력과 해 본 운동, 지금까지 그만둔 이유','목표와 기한 (언제까지 어떤 모습이면 만족하는지)','일주일에 몇 번, 어느 요일·시간이 가능한지','운동 외 생활: 수면·직업 자세·식사 패턴','센터를 알게 된 경로, 비교 중인 곳이 있는지'];
-
-const REJ=[['가격이 부담돼요','회원님 상황에서 꼭 필요한 부분이 무엇인지 먼저 정리해 드릴게요. 횟수·주 방문 빈도를 조정한 안도 가능해서, 부담되는 금액대를 알려 주시면 맞는 방법을 같이 찾아볼게요.'],['시간이 안 맞아요','가능한 요일·시간대를 알려 주시면 그에 맞춰 일정을 잡아 볼게요. 처음엔 주 1~2회로 시작해도 충분해요.'],['조금 더 고민해 볼게요','네, 충분히 고민해 보세요. 궁금한 점이 생기면 편하게 연락 주세요. 오늘 체험에서 확인한 점은 정리해서 보내 드릴게요.'],['다른 곳도 알아보는 중이에요','좋아요, 비교해 보시는 게 맞아요. 저희는 자세·움직임 평가를 바탕으로 개인별 계획을 세우는 점이 다르니, 비교하실 때 이 부분을 한 번 확인해 보세요.'],['혼자 해 볼게요','좋은 선택이에요. 오늘 알려 드린 동작은 집에서 꾸준히 해 보시고, 막히는 부분이 있으면 언제든 물어보세요.'],['통증 때문에 걱정돼요','통증이 계속되거나 심해지면 병원 진료를 먼저 권해요. 운동은 의료진 소견 범위 안에서, 편한 강도로 천천히 시작해요.']];
 
 // ===== 4) 측정값 추이 =====
 const MTR=[[9,'체중','kg',0],[10,'체지방률','%',-1],[11,'골격근량','kg',1],[12,'허리둘레','cm',-1]];

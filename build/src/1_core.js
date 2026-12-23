@@ -71,7 +71,6 @@ function autoTags(m){const f=cf(m),g=k=>f[k]||'',ab=(k,n)=>g(k)!==''&&g(k)!==n,b
 let TC={};
 const tg=m=>{if(!m)return {b:[],c:[],ab:[],ac:[]};if(TC[m.id])return TC[m.id];const a=autoTags(m);return TC[m.id]={ab:a.b,ac:a.c,b:uniq(a.b.concat(m.body||[])),c:uniq(a.c.concat(m.caut||[]))}};
 const hits=(e,m)=>e&&m&&!(m.okEx||[]).includes(e.n)?(e.x||[]).filter(x=>tg(m).c.includes(x)):[];
-const hitsRaw=(e,m)=>e&&m?(e.x||[]).filter(x=>tg(m).c.includes(x)):[];
 const fits=(e,m)=>e&&m?(e.t||[]).filter(x=>tg(m).b.includes(x)):[];
 const parqN=m=>['p0','p1','p2','p3'].filter(k=>cf(m)[k]==='예').length;
 

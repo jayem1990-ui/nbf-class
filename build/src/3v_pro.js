@@ -245,9 +245,6 @@ Object.assign(PRO_ACT,{
   alGo(e){closeM();D.ui.tab='mem';D.ui.mview=e.dataset.id;D.ui.msub=e.dataset.s;D.ui.sid='';render();scrollTo(0,0)}});
 function totRem(m){const r=remain(m);if(r==null)return '';return r<0?`<span style="color:#c0392b">남은 ${r}회 — 누적 횟수로 넣어 주세요</span>`:`<span class="sub">→ 남은 ${r}회</span>`}
 /* 상담카드: 칸 버튼으로 나눠 보기 + 요약 */
-const CSL=[['sum','요약'],['q','문진'],['h','과거력'],['b','체형'],['m','동작'],['r','추천']];
-
-const cSecOf=m=>(D.ui.cs||{})[m.id]||(Object.values(cf(m)).some(x=>x)?'sum':'q');
 
 
 /* 수업 기록 화면: 바로가기 줄 */
@@ -469,7 +466,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-25j',NEWS=[
+const NEWS_V='2026-12-25k',NEWS=[
+ ['🧹 내부 정리','센터 앱으로 옮긴 기능(상담·매출·가격·지출)의 남은 코드 42개를 정리했어요 · 화면·기능은 그대로'],
  ['📟 태블릿 2단 화면','가로가 넓은 화면(태블릿 가로·PC)에서 회원 상세는 왼쪽에 회원 목록, 수업 기록은 왼쪽에 오늘 수업 목록과 지난 수업 기록이 함께 보여요 · 핸드폰은 그대로'],
  ['🔁 재등록 근거 카드','남은 횟수 3회 이하 회원은 회원 탭 위·회원 요약에 운동 성과(불편감 점수·무게 변화·출석률·과제)가 자동으로 · 📋 상담 요약 복사'],
  ['☁ 영상 드라이브 보관','남길 영상만 [☁ 드라이브]로 올리면 태블릿 등 다른 기기에서 [☁ 받기]로 볼 수 있어요 · 처음 한 번 연동 스크립트 업데이트 필요(PC)'],
@@ -705,23 +703,12 @@ PRO_ACT.placeOpen=function(b){const x=ideaList()[+b.dataset.i];if(!x)return;MSG=
 
 // ===== 🆕 상담·체험 → 등록 전환 관리 (D.fav.__leads 에 저장: 기존 동기화·백업에 그대로 포함) =====
 const LEADS=()=>(D.fav=D.fav||{},Array.isArray(D.fav.__leads)?D.fav.__leads:(D.fav.__leads=[]));
-const LEADW=['가격','시간·일정','거리','더 생각해 보기','가족과 상의','다른 곳 비교','건강 문제','연락 안 됨'];
-const leadOpen=l=>l.st!=='등록'&&l.st!=='종료';
-
-
-
-
-let LH=null;
 
 
 
 
 
 // 체험 예약일 · 보류 이유별 대응 문구
-const REJMAP={'가격':0,'시간·일정':1,'더 생각해 보기':2,'가족과 상의':2,'다른 곳 비교':3,'건강 문제':5};
-const rejFor=l=>uniq((l.why||[]).map(w=>REJMAP[w]).filter(x=>x!=null)).map(i=>REJ[i]);
-
-const goalN=()=>Math.max(1,num((D.cfg||{}).goalNew)||5);
 // 신규 회원 체크리스트 (등록 후 14일): 관리 누락 방지
 function newCheck(m){const c=[m.created,(sessAsc(m.id)[0]||{}).date].filter(Boolean).sort()[0];if(!c||daysSince(c)>14)return '';const a=sessAsc(m.id),it=[['상담카드',Object.values(cf(m)).some(v=>v)],['등록 횟수',num(m.total)>0||!!cm(m)],['유입 경로',!!m.src],['첫 수업 기록',a.length>0],['첫 주 안부',!!m.w1||(m.calls||[]).some(x=>x.t==='안부')]];
   const left=it.filter(x=>!x[1]).length;if(!left)return '';return `<div class="bx y" style="margin-bottom:8px">🆕 신규 회원 체크 (${it.length-left}/${it.length}) ${it.map(([t,ok])=>`<span style="margin-right:8px;${ok?'opacity:.5;text-decoration:line-through':''}">${ok?'✔':'☐'} ${t}</span>`).join('')}</div>`}
@@ -903,8 +890,6 @@ const appSess=d=>D.sessions.filter(s=>s.src!=='sheet'&&daysSince(s.date)>=0&&day
   A.push([nt===0,nt?`등록 횟수가 빈 회원 ${nt}명`:'모든 회원 등록 횟수 입력됨','🔔 알림 ‘등록 횟수 빈 회원’ → 한꺼번에 넣기']);
   A.push([od===0&&fu===0,(od||fu)?`날짜 확인 필요 ${od}건${fu?` · 미래 날짜 수업 ${fu}건`:''}`:'수업 날짜 이상 없음','🔔 알림 ‘날짜 확인’에서 고치기']);
   return A}}
-function gradLeft(){const g=gradData(),A=gradAuto(),st=g.start,dd=st?Math.floor((Date.now()-new Date(st+'T00:00:00'))/864e5):null;return A.filter(x=>!x[0]).length+(dd!=null&&dd>=14?0:1)+GRAD_MAN.filter(x=>!g.chk[x[0]]).length}
-function gradLine(){const n=gradLeft(),tot=gradAuto().length+1+GRAD_MAN.length;const sk=appStreak();return `<div class="sub" style="margin-top:4px;cursor:pointer" data-act="gradGo">🎓 시트 졸업 ${tot-n}/${tot}${gradDday()}${n?' · 남은 '+n+'개 (눌러서 보기)':' ✅ 졸업 가능'}${sk>=2?` · 앱 기록 ${sk}일 연속 🔥`:''}</div>`}
 PRO_ACT.gradGo=function(){D.ui.tab='set';render();setTimeout(()=>{const e=[...document.querySelectorAll('.nm')].find(x=>x.textContent.includes('구글 시트 졸업 점검'));if(e)e.scrollIntoView({block:'start'})},50)};
 function futAlert(o){const L=futSess();if(L.length)o.push(['y',`📅 미래 날짜로 저장된 수업 ${L.length}건 · ${L.slice(0,3).map(s=>(mem(s.mid)||{}).name+' '+md(s.date)).join(', ')} → 날짜 확인 (눌러서 고치기)`,'','fut:'])}
 // 💾 백업 파일 점검: 복원하지 않고 파일만 열어서 회원·수업·사진 수가 지금과 같은지 확인
@@ -927,8 +912,6 @@ function todayDone(){const L=D.sessions.filter(s=>s.date===today()&&mem(s.mid)&&
   return `<div class="card"><div class="nm">🧾 오늘 수업 마무리 <span class="sub">${L.length}건 · ${bad.length?'빠진 기록 '+bad.length+'건':'✅ 모두 채움'}</span></div>${bad.map(x=>`<div class="li" data-act="open" data-id="${x.s.id}"><div class="grow"><div class="nm" style="font-size:14px">${h(mem(x.s.mid).name)}</div><div class="sub">${h(x.miss.slice(0,3).join(' · '))}${x.miss.length>3?' 외 '+(x.miss.length-3):''}</div></div><span class="sub">›</span></div>`).join('')}${bad.length?'<div class="note">퇴근 전에 한 번만 채우면 리포트·재등록 상담 숫자가 정확해져요.</div>':''}</div>`}
 
 // 🎓 앱 입력 연속일 + 졸업 D-day
-function appStreak(){const ds=new Set(D.sessions.filter(s=>s.src!=='sheet').map(s=>s.date));let n=0,d=today();if(!ds.has(d))d=addDays(d,-1);for(let i=0;i<60;i++){if(ds.has(d)){n++;d=addDays(d,-1)}else{const p=addDays(d,-1);if(ds.has(p)&&new Date(d).getDay()===0){d=p;continue}break}}return n}
-function gradDday(){const st=gradData().start;if(!st)return '';const left=14-Math.floor(daysSince(st));return left>0?` · 졸업까지 D-${left}`:''}
 // ☁ 동기화 성공 시각 기록 → 2일 넘게 실패하면 알림 (폰 분실 대비)
 {const _s=setSync;setSync=function(m){try{if(String(m).startsWith('☁ 동기화됨'))localStorage.setItem('nbfc_lastsync',String(Date.now()))}catch(e){}return _s.apply(this,arguments)}}
 function syncAlert(o){try{if(!syncOn())return;const t=+localStorage.getItem('nbfc_lastsync')||0;if(!t){localStorage.setItem('nbfc_lastsync',String(Date.now()));return}const d=Math.floor((Date.now()-t)/864e5);if(d>=2)o.push(['r',`☁ 드라이브 동기화가 ${d}일째 안 됐어요 → 인터넷 연결 확인 후 설정 → PC·핸드폰 연동에서 [지금 동기화]`,''])}catch(e){}}
@@ -942,8 +925,6 @@ const PCH=['블로그','인스타','플레이스','당근'];
 const POSTS=()=>{D.fav=D.fav||{};return D.fav.__posts=D.fav.__posts||[]};
 const postBtn=(ch,t)=>`<button class="btn o w" style="margin-top:8px" data-act="postLog" data-ch="${ch}" data-t="${h(String(t||'').slice(0,40))}">✅ ${ch}에 올렸어요 (기록)</button>`;
 PRO_ACT.postLog=function(b){POSTS().push({date:today(),ch:b.dataset.ch,t:b.dataset.t||''});save();closeM();render();toast(b.dataset.ch+' 올린 글을 기록했어요 👍')};
-const lastPost=()=>{const a=POSTS();return a.length?a.map(x=>x.date).sort().pop():null};
-function postAlert(o){const l=lastPost(),d=l?Math.floor(daysSince(l)):null;if(d==null||d>=7)o.push(['y',d==null?'📣 올린 글 기록이 아직 없어요 → 주제 추천에서 글 하나 올리고 [올렸어요] 누르기':`📣 마지막 홍보 글 ${d}일 전 → 이번 주 1개 올리기 (눌러서 주제)`,'','post:'])}
 
 function postOpen(){const I=ideaList();openM('📣 이번 주 홍보 글',()=>`<div class="note">하나만 골라 올리고 [올렸어요]를 눌러 주세요. 주 1개면 충분해요.</div>${I.slice(0,5).map((x,i)=>`<div class="card" style="margin-top:8px"><div class="nm" style="font-size:14px">${h(x.t)}</div><div class="sub">${h(x.w)}</div>${x.t.startsWith('회원 사례')?'':`<button class="mini" data-act="placeOpen" data-i="${i}">📍 플레이스</button> <button class="mini" data-act="carrotOpen" data-i="${i}">🥕 당근</button>`}</div>`).join('')}<div class="fld" style="margin-top:10px"><label>앱 밖에서 직접 올렸다면</label><div class="chips">${PCH.map(c=>`<button class="chip" data-act="postLog" data-ch="${c}">+ ${c}</button>`).join('')}</div></div>`)}
 (()=>{const f=PRO_ACT.alGrp;PRO_ACT.alGrp=function(e){const k=e&&e.dataset&&e.dataset.k||'';if(k==='post:')return postOpen();return f.apply(this,arguments)}})();
@@ -1051,7 +1032,6 @@ Object.assign(PRO_ACT,{
 
 
 // 🎯 재등록률 목표 설정 (기본 70%)
-const goalRR=()=>Math.min(100,Math.max(1,num((D.cfg||{}).goalRR)||70));
 
 // 🧪 체험 당일 체크리스트
 const TRC=['건강 문진(PAR-Q)·통증·수술 이력','개인정보·사진 동의','자세·움직임 평가','체험 운동 3~4개 (통증 없는 범위)','결과 설명 + 12주 진행 단계','등록 안내·가격 (부담 주지 않기)','다음 연락일 정하기'];
@@ -1118,7 +1098,6 @@ const SEAS={1:['새해 운동 시작, 첫 4주는 이렇게','다이어트'],2:[
 
 
 // #️⃣ 해시태그 세트 (운영 도구)
-const HTAG={'공통':'#서산PT #서산헬스 #예천동PT #예천동헬스 #서산퍼스널트레이닝 #뉴트럴바디핏','체형교정':'#서산체형교정 #거북목 #라운드숄더 #골반틀어짐 #자세교정운동','통증·재활':'#서산재활운동 #허리통증운동 #무릎통증운동 #어깨통증운동 #재활PT','다이어트':'#서산다이어트 #서산다이어트PT #식단관리 #체지방감량','근력':'#서산근력운동 #근성장 #바디프로필준비 #웨이트트레이닝'};
 
 // ⏸ 홀딩 끝난 뒤 7일 넘게 수업 없음 → 복귀 확인
 function holdBackAlert(m,o){const c=cm(m),L=(c&&c.hd)?c.hd.filter(x=>x.e&&x.e<today()).map(x=>({from:x.s,end:x.e})):(m.hold||[]);if(!L.length||isLost(m))return;const x=L[L.length-1],end=x.end||x.sent;if(!end)return;if(sessAsc(m.id).some(s=>s.date>x.from))return;const d=daysSince(end);if(d>=7&&d<=45&&!(m.calls||[]).some(c=>c.date>end))o.push(['y',`⏸ ${m.name} · 홀딩 뒤 ${Math.floor(d)}일째 아직 복귀 전 → 일정 다시 여쭤보기`,m.id])}
@@ -1134,7 +1113,6 @@ function memSumBar(){const act=D.members.filter(m=>!isLost(m)&&(lastD(m)??99)<=3
   return `<div style="display:flex;gap:4px;margin-bottom:8px">${[[act,'활동 중'],[nw,'신규 30일'],[due,'만기 임박'],[hd,'홀딩'],[lo,'재등록 안 함']].map(([v,l])=>`<div style="flex:1;background:#fff;border-radius:8px;padding:6px 2px;text-align:center"><div style="font-weight:800">${v}</div><div style="font-size:11px;color:#888">${l}</div></div>`).join('')}</div>`}
 
 // 🔴 오늘 꼭 할 일 3개 (목표 바): 빨간 알림 먼저
-function top3Line(){const al=alerts(),r=al.filter(a=>a[0]==='r'),L=(r.length?r:al).slice(0,3);if(!L.length)return '';return `<div style="margin-top:8px;border-top:1px dashed #ddd;padding-top:6px"><div class="sub"><b>${r.length?'🔴 오늘 꼭':'📌 오늘 할 일'}</b> ${al.length>3?`<span style="color:#999">(전체 ${al.length}건)</span>`:''}</div>${L.map(a=>`<div class="sub" style="margin-top:3px;cursor:pointer" ${a[3]?`data-act="alGrp" data-k="${a[3]}"`:a[2]?`data-act="memOpen" data-id="${a[2]}"`:''}>• ${h(String(a[1]).slice(0,60))}${String(a[1]).length>60?'…':''}</div>`).join('')}</div>`}
 
 // 💬 회원 메시지 창에 상황별 문구 바로가기
 {const _mm=msgModal;msgModal=function(m,s){_mm.apply(this,arguments);if(!m||!MODAL)return;const f0=MODAL.f,ex=()=>`<div class="card"><div class="nm" style="font-size:14px">상황별 문구 더 보기</div><div class="chips" style="margin-top:6px"><button class="chip" data-act="absMsg" data-id="${m.id}">😴 안부</button><button class="chip" data-act="nosMsg" data-id="${m.id}">❌ 일정 조율</button><button class="chip" data-act="satAsk" data-id="${m.id}">🙂 만족도 묻기</button><button class="chip" data-act="rrMsg" data-id="${m.id}">🔁 재등록 안내</button><button class="chip" data-act="refAskOpen" data-id="${m.id}">🎁 소개 부탁</button>${isHold(m)?`<button class="chip" data-act="holdMsg" data-id="${m.id}">⏸ 복귀 연락</button>`:''}${m.bd?`<button class="chip" data-act="bdO" data-id="${m.id}">🎂 생일 축하</button>`:''}</div></div>`;MODAL.f=()=>f0()+ex();$('#mb').innerHTML=MODAL.f();hydrate()}}
@@ -1301,7 +1279,6 @@ function exTopHtml(){const c={},mm={};D.sessions.forEach(s=>{const d=daysSince(s
   return L.length?`<div class="note">최근 4주 수업에 들어간 횟수예요. 장비 점검·운동DB 정리·콘텐츠 주제에 참고하세요.</div>`+L.map(([n,k],i)=>`<div class="li" style="cursor:default"><div class="grow"><div style="font-size:14px">${i+1}. ${h(n)}</div><div class="sub">${k}번 · 회원 ${mm[n].size}명</div></div></div>`).join(''):'<div class="empty">최근 4주 기록이 없어요.</div>'}
 
 // ✍ 블로그 제목 만들기 (지역 + 고민)
-const BT_SYM=['거북목','라운드숄더','허리 불편','무릎 불편','골반 틀어짐','어깨 불편','뱃살','체력 저하'];
 
 
 
@@ -1362,7 +1339,6 @@ function dayText(){const t=today(),B=bookOn(t),lk=likelyToday().filter(x=>!B.som
 {const _lt=likelyToday;likelyToday=function(){const B=new Set(bookOn(today()).map(x=>x.m.id));return _lt.apply(this,arguments).filter(x=>!B.has(x.m.id))}}
 
 // ===== Batch J: 매출·영업 =====
-const won=n=>(Math.round(n)||0).toLocaleString()+'원';
 const manw=n=>{n=Math.round(n||0);return n>=10000?(Math.round(n/1000)/10).toLocaleString()+'만원':n.toLocaleString()+'원'};
 // 💰 결제 기록 (회원별)
 const payOf=m=>m.pay||[];
@@ -1437,9 +1413,6 @@ function reqAlert(m,o){(m.req||[]).filter(x=>!x.done&&daysSince(x.date)>=3).forE
 
 // ===== Batch L: 운영·연락 =====
 // 🔓 오픈·마감 체크 (매일 새로)
-const OCDEF={o:['조명·환기·냉난방','기구 정리·소독','수건·물·소모품','오늘 예약 확인','음악·스피커'],c:['기구 제자리·소독','바닥 정리','창문·냉난방 끄기','내일 예약 확인','문단속']};
-const OC=()=>{D.fav=D.fav||{};const x=D.fav.__oc;if(!x||x.date!==today())D.fav.__oc={date:today(),o:[],c:[]};return D.fav.__oc};
-const ocList=k=>{const t=String((D.cfg||{})['oc_'+k]||'').trim();return t?t.split(/[,\n]/).map(x=>x.trim()).filter(Boolean):OCDEF[k]};
 
 
 
@@ -1500,7 +1473,6 @@ const allLbl=()=>uniq([].concat(...D.members.filter(m=>!isLost(m)).map(m=>m.lbl|
 {const _mb=memBar;memBar=function(){const o=_mb.apply(this,arguments),L=allLbl(),f=D.ui.mf||'';if(!L.length)return o;const i=o.lastIndexOf('</div>');return o.slice(0,i)+`<div class="chips" style="margin-top:6px">${L.map(l=>`<button class="chip ${f==='l:'+l?'on':''}" data-act="mFil" data-v="l:${h(l)}">🏷 ${h(l)}</button>`).join('')}</div>`+o.slice(i)}}
 
 // 📊 분석 (월간 숫자, 이번 달 화면에서만)
-const act60=()=>D.members.filter(m=>!isLost(m)&&(lastD(m)??999)<=60);
 
 
 
@@ -1730,7 +1702,6 @@ PRO_ACT.memMerge=function(b){const a=mem(b.dataset.a),c=mem(b.dataset.b);if(!a||
 {const _pl=pkList;pkList=function(){const q=(PK.q||'').replace(/\s/g,'');if(!q||!/^[ㄱ-ㅎ]+$/.test(q))return _pl.apply(this,arguments);const s=curS(),m=s?mem(s.mid):mem(D.ui.mid);
   const r=DB().ex.filter(e=>(!PK.p||e.p===PK.p)&&choOf(e.n).replace(/\s/g,'').includes(q));return `<div class="note">초성 ‘${h(q)}’ ${r.length}개</div><div class="card">${r.slice(0,60).map(e=>{const ht=m?hits(e,m):[];return `<div class="li" data-act="pk" data-k="${h(e.p+'|'+e.n)}"><div class="grow"><span class="nm">${h(e.n)}</span> <span class="sub">${h(e.p)}</span>${ht.length?' <span class="tag r">🚫 주의</span>':''}</div></div>`}).join('')||'<div class="note">없어요.</div>'}</div>`}}
 // 📝 첫 상담 질문
-const CONSQ=['오늘 오신 가장 큰 이유','지금 불편한 부위 · 통증 점수(0~10) · 언제 심해지나요','수술·골절·디스크 진단 이력 (언제·어디)','지금 치료·복용 중인 약 · 병원 소견','혈압·당뇨·심장 등 만성질환 · 임신 여부','운동 경력 (무엇을·얼마나·언제까지)','하루 일과 · 앉아 있는 시간 · 직업','잠 · 식사 패턴 (배달·외식·편의점 빈도)','3개월 뒤 되고 싶은 모습 (숫자로)','운동 가능한 요일·시간','예산 · 주 몇 회 생각하시는지','전에 운동을 그만둔 이유'];
 const CONS=()=>{D.ui.cons=D.ui.cons||{};return D.ui.cons};
 
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.cq!=null){CONS()[t.dataset.cq]=t.value;save()}});
@@ -1752,7 +1723,6 @@ PRO_ACT.holAll=function(){const t=today();let n=0;Object.keys(KHOL).forEach(d=>{
 // ⏱ 시간당 매출
 
 // 🕐 이번 주 빈 시간
-const hhOf=t=>{const m=String(t||'').match(/(\d{1,2})/);return m?+m[1]:null};
 
 
 
@@ -1849,21 +1819,13 @@ function tipCard(){if(D.ui.tipD===today()||!NEWS.length)return '';const d=Math.f
 PRO_ACT.tipOff=function(){D.ui.tipD=today();save();render()};
 {const _nc=nxCard;nxCard=function(){const o=_nc.apply(this,arguments);try{return o+tipCard()}catch(e){return o}}}
 // 💸 지출
-const smw=n=>n<0?'-'+manw(-n):manw(n);
-const EXPC=['월세','관리비·공과금','장비·소모품','광고·마케팅','인건비','기타'];
-const EXPS=()=>{D.fav=D.fav||{};return D.fav.__exp=Array.isArray(D.fav.__exp)?D.fav.__exp:[]};
-const expMon=k=>EXPS().filter(x=>(x.d||'').slice(0,7)===k);
-
-const expRe=()=>{$('#mb').innerHTML=toolHtml();hydrate()};
 
 // 📢 공지 일괄
-const BT={all:'활동 회원',tm:'내일 예약',wk:'이번 주 예약',hold:'홀딩 포함 전체'};
 
 
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='bulkTx'){D.ui.bulkT=t.value;save();const a=t.parentNode.querySelector('a[href^="sms:"]');if(a)a.href=a.href.split('?')[0]+'?body='+encodeURIComponent(t.value)}});
 Object.assign(PRO_ACT,{bulkT(b){TOOL.bt=b.dataset.v;$('#mb').innerHTML=toolHtml()},});
 // 📋 이용 규정
-const RULE0=`[${CENTER} PT&헬스 서산점 이용 안내]\n\n1. 수업 변경·취소\n· 수업 (  )시간 전까지 연락 주시면 차감 없이 변경돼요.\n· 그 이후 취소나 연락 없는 불참은 1회 차감돼요.\n\n2. 늦게 오실 때\n· 다음 수업 때문에 수업은 정해진 시간에 마쳐요.\n\n3. 홀딩(일시 정지)\n· 등록 기간 중 (  )회, 최대 (  )주까지 가능해요. 부상·출장 등은 말씀 주세요.\n\n4. 양도\n· (가능/불가) · 남은 횟수 기준 · 수수료 (  )\n\n5. 환불\n· 관련 법령과 소비자분쟁해결기준에 따라 (이용한 횟수·위약금 기준)으로 계산해요.\n\n6. 건강\n· 수술·질환·임신 등 변화가 있으면 꼭 먼저 알려 주세요. 필요하면 의료진 소견을 부탁드려요.`;
 
 // 🗓 이달 운영 달력
 
@@ -1949,9 +1911,6 @@ function mcloseCard(){const dd=+today().slice(8,10);if(dd<25)return '';const d=M
 
 
 // 🏷 가격표
-const PRICES=()=>{D.fav=D.fav||{};return D.fav.__price=Array.isArray(D.fav.__price)?D.fav.__price:[]};
-const prTxt=()=>PRICES().map(x=>[x.n,x.p,x.m].filter(v=>v!=null).join(' | ')).join('\n');
-const perW=x=>{const n=String(x.n).match(/(\d+)\s*회/),p=parseInt(String(x.p).replace(/[^\d]/g,''));return n&&p?Math.round(p/+n[1]):null};
 
 
 // ⭐ 후기 카드
@@ -1974,7 +1933,6 @@ function privList(){return D.members.filter(m=>isLost(m)&&(m.phone||m.memo)&&((l
 function privHtml(){const L=privList();return `<div class="note">그만둔 지(마지막 수업) 1년 넘은 회원 ${L.length}명의 <b>전화번호·고정 메모</b>를 지워요. 이름·수업 기록·통계는 남아요. 보관 기간은 센터 개인정보 처리 방침에 맞춰 주세요.</div>${L.length?`<div class="card">${L.slice(0,30).map(m=>kv(h(m.name),`마지막 수업 ${lastD(m)}일 전${m.phone?' · 번호 있음':''}`)).join('')}</div><button class="btn w" data-act="privGo">${L.length}명 번호·메모 지우기</button>`:'<div class="bx g">✅ 정리할 회원이 없어요.</div>'}`}
 PRO_ACT.privGo=function(){const L=privList();if(!confirm(`${L.length}명의 전화번호·고정 메모를 지울까요? 되돌릴 수 없어요.`))return;L.forEach(m=>{m.phone='';m.memo=''});save();render();PRO_ACT.toolO({dataset:{k:'priv'}});toast('지웠어요.')};
 // 📄 동의 안내문
-const AGREE0=`[개인정보·사진 활용 안내]\n${CENTER} PT&헬스 서산점은 수업을 위해 아래 정보를 받아요.\n\n1. 받는 정보: 이름·연락처·나이·운동 목적·통증/수술 이력·체성분·자세 사진\n2. 쓰는 곳: 운동 계획·수업 기록·일정 연락 (다른 곳에 주지 않아요)\n3. 보관: 등록 기간 동안, 끝난 뒤 (  )년 보관 후 지워요\n4. 사진: 자세 비교·수업 리포트용이에요. 홍보(블로그·인스타)에는 따로 동의하신 경우에만, 얼굴·이름을 가려서 써요\n5. 동의하지 않으셔도 수업은 받을 수 있어요 (사진 리포트는 제외)\n\n□ 개인정보 수집·이용에 동의해요\n□ 수업 기록용 사진 촬영에 동의해요\n□ 홍보용 사진·후기 활용에 동의해요 (선택)`;
 
 // 📈 다음 달 예상 · 📞 이달 연락
 
@@ -2191,7 +2149,6 @@ const attL=()=>{D.fav=D.fav||{};return D.fav.__att=(D.fav.__att&&typeof D.fav.__
 const attKey=(d,st,mid)=>d+'|'+st+'|'+mid;
 const attX=()=>{D.fav=D.fav||{};return D.fav.__attX=(D.fav.__attX&&typeof D.fav.__attX==='object'&&!Array.isArray(D.fav.__attX))?D.fav.__attX:{}};
 const cMem=cid=>D.members.find(m=>m.cid===cid)||null;
-const cName=cid=>{const m=cMem(cid);if(m)return m.name;const x=(CC.mem||[]).find(y=>y.cid===cid);return x?x.name:'?'};
 function attFind(d,start,m){if(!m||!m.cid||!CC.ls)return null;const L=CC.ls.filter(l=>l.date===d&&l.cids.includes(m.cid));return L.find(l=>l.start===start)||(L.length===1?L[0]:null)}
 // 그날 수업 목록: 구글 캘린더(회원) + 앱 예약 + 센터 앱 수업
 function dayLessons(d){const rows=[];try{calDay(d,wkMon(d)).out.forEach(o=>{if(o.m)rows.push({d,start:hm(o.s),len:Math.round((o.e-o.s)/6e4)||lessonLen(),m:o.m,src:o.k})})}catch(e){}

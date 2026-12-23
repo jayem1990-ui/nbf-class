@@ -1,5 +1,4 @@
 /* ---------- 운영 도구: 재등록 대상 · 확인할 것 · 월간 숫자 · 빠른 기록 ---------- */
-const curMon=()=>D.ui.mon||today().slice(0,7);
 const shiftMon=(k,d)=>{const p=k.split('-').map(Number),t=new Date(p[0],p[1]-1+d,1);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')};
 let _T0=0,_T0at=0;const daysSince=d=>{const n=Date.now();if(n-_T0at>6e4){_T0=+new Date(today());_T0at=n}return (_T0-new Date(d))/864e5};
 // 시트에 없는 추가 알림: 상담카드 비어 있음 · 홈 과제 3연속 안 함 · 수업 후 통증 3연속 상승
