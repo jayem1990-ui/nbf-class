@@ -469,7 +469,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-25g',NEWS=[
+const NEWS_V='2026-12-25h',NEWS=[
+ ['☁ 영상 드라이브 보관','남길 영상만 [☁ 드라이브]로 올리면 태블릿 등 다른 기기에서 [☁ 받기]로 볼 수 있어요 · 처음 한 번 연동 스크립트 업데이트 필요(PC)'],
  ['✔ 자동 출석','오늘부터 캘린더 수업에 수업 기록이 있으면 자동으로 ✔ 출석 · 노쇼·취소만 누르면 돼요 · 출석률이 쌓여요'],
  ['📦 대기열 정리 도우미','운동 탭 신규 운동 대기열: 슈퍼세트(A+B)는 세트 부위를 추천해 한 번에 넣기 · 오타·비슷한 이름은 ≈ 합치기'],
  ['🔍 카메라 줌','앱 카메라에서 두 손가락으로 벌리거나 아래 1x·2x·3x 버튼으로 줌 · 폰이 지원하면 카메라 자체 줌'],
@@ -2662,3 +2663,25 @@ function setGuess(n){const parts=String(n).split(/\s*[+&]\s*/).filter(x=>x.trim(
     if(row.style.display!=='none'&&!row.querySelector('[data-act=exMg]'))row.insertAdjacentHTML('beforeend',`<div class="sub" style="flex-basis:100%">📦 슈퍼세트로 보여요 → <b>${h(g)}</b> 추천 (부위 칸에 미리 골라 뒀어요)</div>`)});
   if(n)c.querySelector('.exqf').insertAdjacentHTML('afterend',`<button class="btn s w" style="margin-top:8px" data-act="exSetAll">📦 슈퍼세트 ${n}개 추천 부위로 한 번에 넣기</button>`)}catch(e){}return r}}
 PRO_ACT.exSetAll=function(){const L=queue().map(q=>[q.n,setGuess(q.n)]).filter(x=>x[1]);if(!L.length)return;if(!confirm(`슈퍼세트 ${L.length}개를 추천 부위로 운동DB에 넣을까요?\n(넣은 뒤 운동 탭에서 부위를 바꿀 수 있어요)`))return;L.forEach(([n,p])=>exQAddTo(n,p));dirty();save();render();toast(`${L.length}개를 운동DB에 넣었어요`)};
+
+// BH: ☁ 고른 영상만 구글 드라이브에 올리기 · 다른 기기에서 받기 (스크립트 v4 필요, 4MB씩 나눠 올림)
+const VCH=4*1024*1024;let VBUSY='';
+const b64Of=bl=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(bl)});
+const vidFind=(sid,i)=>{const s=D.sessions.find(x=>x.id===sid);return [s,s&&(s.vid||[])[+i]]};
+function vidCloud(s,x,i){if(!syncOn())return '';if(VBUSY===x.id)return `<span class="sub">☁ 올리는 중…</span>`;if(x.up)return `<span class="sub">☁ 드라이브에 있음</span>`;return `<button class="mini" data-act="vidUp" data-sid="${s.id}" data-i="${i}">☁ 드라이브</button>`}
+{const _vb=vidBox;vidBox=function(s){let r=_vb.apply(this,arguments);try{(s.vid||[]).forEach((x,i)=>{r=r.replace(new RegExp(`(<button class="mini d" data-act="vidDel" data-sid="${s.id}" data-i="${i}">)`),vidCloud(s,x,i)+'$1')});
+  r=r.replace('영상은 용량이 커서 구글 드라이브로 올리지 않아요. 남길 영상은 [📤 보내기·저장]으로 회원 카톡이나 휴대폰 갤러리에 저장해 주세요.',syncOn()?'영상은 자동으로 올라가지 않아요. 남길 영상만 [☁ 드라이브]를 누르면 다른 기기에서도 볼 수 있어요 (와이파이 권장).':'영상은 이 기기에만 있어요. 남길 영상은 [📤 보내기·저장]으로 카톡·갤러리에 저장해 주세요.')}catch(e){}return r}}
+// 이 기기에 없는 영상: 받기 버튼
+{const _hv=hydrateV;hydrateV=function(){_hv.apply(this,arguments);try{$$('video[data-vid]').forEach(v=>{if(v.dataset.chk)return;v.dataset.chk=1;const id=v.dataset.vid;IDB.get(id).then(b=>{if(b)return;let x=null,sid='';D.sessions.some(s=>(s.vid||[]).some(y=>{if(y.id===id){x=y;sid=s.id;return true}}));
+  v.style.display='none';v.insertAdjacentHTML('afterend',x&&x.up?`<button class="btn o w" data-act="vidDown" data-sid="${sid}" data-id="${id}">☁ 드라이브에서 영상 받기 (${x.mb||'?'}MB)</button>`:`<div class="bx">이 영상은 찍은 기기에만 있어요.</div>`)}).catch(()=>{})})}catch(e){}}}
+Object.assign(PRO_ACT,{
+  async vidUp(b){const [s,x]=vidFind(b.dataset.sid,b.dataset.i);if(!x||VBUSY)return;
+    if(!(SY.v>=4)){openM('☁ 영상 드라이브 보관',()=>`<div class="note">영상을 드라이브에 올리려면 연동 스크립트를 <b>한 번만</b> 새 버전으로 바꿔야 해요. (PC에서 5분 · 주소와 연결 코드는 그대로)</div><div class="card"><ol style="margin:0;padding-left:18px;line-height:1.9"><li>수업노트 ⚙️ 설정 → <b>PC·핸드폰 연동</b> → <b>[스크립트 다시 복사]</b></li><li>PC에서 script.google.com → 수업노트 프로젝트 열기 → 코드 전체 지우고 붙여넣기 → 저장</li><li><b>배포 → 배포 관리</b> → 연필(수정) → 버전 <b>새 버전</b> → 배포</li><li>수업노트에서 <b>[지금 동기화]</b> → 다시 ☁ 누르기</li></ol></div><div class="sub">센터 앱이 읽는 부분은 그대로라 센터 앱은 영향 없어요.</div>`);return}
+    const bl=await IDB.get(x.id);if(!bl){toast('이 기기에 영상 파일이 없어요');return}const n=Math.ceil(bl.size/VCH);VBUSY=x.id;render();
+    try{for(let i=0;i<n;i++){setSync(`☁ 영상 올리는 중 ${i+1}/${n}`);const d=await b64Of(bl.slice(i*VCH,(i+1)*VCH));const r=await api({action:'phvput',id:x.id,i,data:d});if(!r||!r.ok)throw new Error((r&&r.error)||'fail')}
+      x.up=n;x.mb=Math.round(bl.size/1048576*10)/10;x.t=bl.type||x.t;dirty();save();setSync('☁ 동기화됨 '+hhmm());toast(`☁ 영상을 드라이브에 올렸어요 (${x.mb}MB)`)}
+    catch(e){setSync('⚠ 영상 올리기 실패');toast('영상 올리기에 실패했어요. 와이파이에서 다시 눌러 주세요')}VBUSY='';render()},
+  async vidDown(b){const id=b.dataset.id;let x=null;D.sessions.some(s=>(s.vid||[]).some(y=>{if(y.id===id){x=y;return true}}));if(!x||!x.up||VBUSY)return;VBUSY=id;b.disabled=true;
+    try{const parts=[];for(let i=0;i<x.up;i++){b.textContent=`☁ 받는 중 ${i+1}/${x.up}`;const r=await api({action:'phvget',id,i});if(!r||!r.ok||!r.data)throw new Error('fail');const bin=atob(r.data),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);parts.push(u)}
+      await IDB.put(id,new Blob(parts,{type:x.t||'video/mp4'}));toast('영상을 받았어요')}catch(e){toast('영상 받기에 실패했어요')}VBUSY='';render()}});
+{const _vd=PRO_ACT.vidDel;PRO_ACT.vidDel=async function(b){const [s,x]=vidFind(b.dataset.sid,b.dataset.i);const up=x&&x.up,id=x&&x.id;const before=s?(s.vid||[]).length:0;await _vd.apply(this,arguments);try{if(up&&s&&(s.vid||[]).length<before)api({action:'phvdel',id}).catch(()=>{})}catch(e){}}}

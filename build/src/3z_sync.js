@@ -54,10 +54,10 @@ async function photoSync(){if(!photoOn())return;if(phBusy){phAgain=true;return}p
 const b64e=o=>'NBC1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=t=>{try{let x=String(t).replace(/[\s\u200B-\u200D\uFEFF\u00A0]/g,'');const m=x.match(/NBC1[.·]?([A-Za-z0-9+\/_=-]+)/i);x=(m?m[1]:x).replace(/-/g,'+').replace(/_/g,'/').replace(/=+$/,'');while(x.length%4)x+='=';return JSON.parse(decodeURIComponent(escape(atob(x))))}catch(e){return null}};
 const newToken=()=>{const a=new Uint8Array(24);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('')};
-const scriptText=tk=>`// 뉴바핏 수업노트 연동 스크립트 v3 (내 구글 드라이브에 데이터 파일 2개와 사진 폴더 1개를 저장하고, 내 기본 구글 캘린더의 일정을 읽고 수업노트 예약만 쓰고 지웁니다)
+const scriptText=tk=>`// 뉴바핏 수업노트 연동 스크립트 v4 (내 구글 드라이브에 데이터 파일 2개와 사진 폴더 1개를 저장하고, 내 기본 구글 캘린더의 일정을 읽고 수업노트 예약만 쓰고 지웁니다)
 const TOKEN = ${JSON.stringify(tk)};
 const FILES = { data: 'nbf-class-data.json', db: 'nbf-class-db.json' };
-const VERSION = 3;
+const VERSION = 4;
 const CAL_TAG = '[수업노트]';
 const PHOTO_FOLDER = 'nbf-class-photos';
 function getFile_(k) {
@@ -74,6 +74,7 @@ function folder_() {
   return it.hasNext() ? it.next() : DriveApp.createFolder(PHOTO_FOLDER);
 }
 function okId_(id) { return /^p_[a-z0-9]{6,40}$/.test(String(id)); }
+function okV_(id) { return /^v_[a-z0-9]{6,40}$/.test(String(id)); }
 function photo_(req) {
   const dir = folder_();
   if (req.action === 'phput') {
@@ -91,6 +92,28 @@ function photo_(req) {
     if (!it.hasNext()) return out_({ ok: true, data: null });
     const b = it.next().getBlob();
     return out_({ ok: true, data: 'data:' + b.getContentType() + ';base64,' + Utilities.base64Encode(b.getBytes()) });
+  }
+  if (req.action === 'phvput') {
+    if (!okV_(req.id) || !(req.i >= 0 && req.i < 200)) return out_({ ok: false, error: 'bad id' });
+    const nm = req.id + '.part' + req.i, old = dir.getFilesByName(nm);
+    while (old.hasNext()) old.next().setTrashed(true);
+    dir.createFile(Utilities.newBlob(Utilities.base64Decode(String(req.data)), 'application/octet-stream', nm));
+    return out_({ ok: true });
+  }
+  if (req.action === 'phvget') {
+    if (!okV_(req.id) || !(req.i >= 0 && req.i < 200)) return out_({ ok: false, error: 'bad id' });
+    const it = dir.getFilesByName(req.id + '.part' + req.i);
+    if (!it.hasNext()) return out_({ ok: true, data: null });
+    return out_({ ok: true, data: Utilities.base64Encode(it.next().getBlob().getBytes()) });
+  }
+  if (req.action === 'phvdel') {
+    if (!okV_(req.id)) return out_({ ok: false, error: 'bad id' });
+    for (let i = 0; i < 200; i++) {
+      const it = dir.getFilesByName(req.id + '.part' + i);
+      if (!it.hasNext()) break;
+      while (it.hasNext()) it.next().setTrashed(true);
+    }
+    return out_({ ok: true });
   }
   if (req.action === 'phdel') {
     (req.ids || []).forEach(function (id) {
