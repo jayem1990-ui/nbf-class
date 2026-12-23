@@ -86,7 +86,7 @@ const PRO_ACT={
     if(f==='kg'){const base=v!==''?+v:(ls&&num(ls.kg)>0?num(ls.kg):(d>0?0:0));nv=Math.max(0,Math.round((base+d)*2)/2)}
     else if(f==='reps'){const base=v!==''?+v:(ls&&num(ls.reps)>0?num(ls.reps):10);nv=Math.max(1,base+d)}
     else{const base=v!==''?+v:0;nv=Math.min(6,Math.max(1,base+d))}
-    it[f]=String(nv);dirty();const el=document.querySelector(`#main [data-o="${ref(it)}"][data-f="${f}"]`);if(el)el.value=String(nv);const cc=$('#calc'+ix);if(cc)cc.innerHTML=calcText(s,it);save()},
+    it[f]=String(nv);dirty();const el=document.querySelector(`#main [data-o="${ref(it)}"][data-f="${f}"]`);if(el)el.value=String(nv);const cc=$('#calc'+ix);if(cc)cc.innerHTML=calcText(s,it);const tb=$('#tot .big');if(tb)tb.textContent=fmt(sessVol(s),0);try{const card=b.closest('.it');if(card)card.querySelectorAll(`.qk [data-act=pick][data-f="${f}"]`).forEach(c=>c.classList.toggle('on',c.dataset.v===String(nv)))}catch(e){}save()},
   monImg(b){const m=mem(b.dataset.id);if(!m)return;if(!sessAsc(m.id).length){toast('수업 기록이 있어야 만들 수 있어요.');return}G={mid:m.id,sum:false,ph:false,wk:'',mon:today().slice(0,7),a:null,b:null};showImg()},
   gMon(b){if(!G||!G.mon)return;G.mon=shiftMon(G.mon,+b.dataset.d);showImg()},
   voice(b){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('이 브라우저는 음성 입력이 안 돼요. 키보드의 🎤 마이크 버튼을 써 주세요.');return}
@@ -466,7 +466,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-25o',NEWS=[
+const NEWS_V='2026-12-25p',NEWS=[
+ ['🧹 수업 기록 화면 정리','REPS 한 줄(8·10·12·15·−1·+1) · 자주 낸 과제·좋았던 점·회원이 한 말·맨 아래 버튼은 접힘 · 사진 안내 축소 — 기능은 그대로'],
  ['🎤 말로 버튼 위치','메모 칸 오른쪽에 있던 🎤를 아래 📷 촬영 바로 옆으로 옮겼어요'],
  ['＋운동 버튼 다시 꺼냄','본운동 카드 위쪽 ⋯ 옆에 [＋운동] · 누르면 그 운동 바로 아래에 새 운동이 들어가요'],
  ['📷 웜업·쿨다운도 사진','웜업·쿨다운 운동 카드에도 📷 촬영 버튼 · RIR 입력은 뺐어요 (예전 기록의 RIR은 그대로 보관)'],
@@ -2697,3 +2698,18 @@ body.two main>*{grid-column:2}body.two main>#side{grid-column:1;grid-row:1/span 
 // BK: 접힌 웜업·쿨다운 카드에도 📷 (펼치지 않고 바로 촬영)
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{const s=D.ui.tab==='cls'&&curS();if(s)$$('#main .it [data-act=wxT]').forEach(t=>{const c=t.closest('.it'),ix=+t.dataset.i,it=s.items[ix];if(!c||!it||!it.n||it.sec==='본운동'||it.sec==='홈과제'||c.querySelector('[data-act=phIt]'))return;
   const ch=t.parentElement.querySelector('.chips');if(!ch)return;const n=phnCnt(s,it.n);ch.insertAdjacentHTML('afterbegin',`<button class="chip" data-act="phIt" data-i="${ix}" style="background:#e6f1ff">📷${n?' '+n:''}</button>`)})}catch(e){}return r}}
+
+// BL: 수업 기록 화면 정리 2차 — 과제 추천·메모·사진 안내·맨 아래 버튼을 접어서 길이 줄이기 (기능은 그대로)
+function foldBox(el,key,label){if(!el||el.closest('details.fb'))return;const d=document.createElement('details');d.className='qd fb';d.dataset.fb=key;if((D.ui.fbo||{})[key])d.open=true;d.innerHTML=`<summary>${label}</summary>`;el.before(d);d.appendChild(el);
+  d.addEventListener('toggle',()=>{D.ui.fbo=D.ui.fbo||{};D.ui.fbo[key]=d.open?1:0})}
+function slim2(s){const M=$('#main');if(!M)return;
+  // 3) 자주 낸 과제 접기
+  M.querySelectorAll('label').forEach(l=>{if(l.textContent.startsWith('자주 낸 과제')){const box=l.parentElement,n=box.querySelectorAll('[data-act=hwFavAdd]').length;l.style.display='none';foldBox(box,'hwfav',`⭐ 자주 낸 과제 ${n}개 <span class="sub">누르면 바로 추가</span>`)}});
+  // 4) 메모: 비어 있는 '오늘 좋았던 점'·'회원이 한 말'은 접기
+  const g=M.querySelector('textarea[data-f=good]');if(g&&!String(s.good||'').trim()){const f=g.closest('.fld');if(f){const lb=f.querySelector(':scope>label');if(lb)lb.style.display='none';foldBox(f,'good','😊 오늘 좋았던 점 <span class="sub">(선택 · 수업 정리 메시지에 들어가요)</span>')}}
+  const sy=M.querySelector('input[data-f=say]');if(sy&&!String(s.say||'').trim()){const f=sy.closest('.fld');if(f){const lb=f.querySelector(':scope>label');if(lb)lb.style.display='none';foldBox(f,'say','💬 회원이 한 말 <span class="sub">(선택 · 좋은 변화·소감)</span>');const d=f.closest('details');if(d){d.classList.add('card');d.style.padding='10px 14px'}}}
+  // 5) 사진 안내 줄이기
+  const ph=$('#es_ph'),pc=ph&&ph.nextElementSibling;if(pc){const n=pc.querySelector(':scope>.note');if(n&&n.textContent.startsWith('자세·동작 사진을'))n.style.display='none';pc.querySelectorAll(':scope>.sub').forEach(x=>{if(x.textContent.includes('BEFORE'))x.style.display='none'})}
+  // 6) 맨 아래 버튼 묶기
+  const mv=M.querySelector('[data-act=sessMv]'),bx=mv&&mv.parentElement;if(bx&&!bx.dataset.s2){bx.dataset.s2=1;bx.querySelectorAll('br').forEach(x=>x.remove());bx.style.cssText='display:flex;flex-direction:column;gap:6px;margin-top:8px';bx.querySelectorAll('button').forEach(b=>{b.className='btn s o w'});foldBox(bx,'smore','⋯ 이 수업으로 더 하기 <span class="sub">(루틴 저장 · 복사 · 옮기기)</span>');const d=bx.closest('details');if(d){d.style.cssText='text-align:center;margin:10px 0 4px'}}}
+{const _ve=vEdit;vEdit=function(s){const r=_ve.apply(this,arguments);try{slim2(s)}catch(e){errLog&&errLog(e,'slim2')}return r}}
