@@ -1213,7 +1213,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-25v',NEWS=[
+const NEWS_V='2026-12-25w',NEWS=[
+ ['🔧 정기 점검: 누르기 쉽게','통증 점수 0~10 버튼을 두 줄로 크게 · 일정 ‹ › 버튼 넓게 · 회원 상세 탭 6개(요약·상담카드·성과·재평가·영양·운동별)가 한 줄에 다 보이게 · 잘린 부위 이름 수정'],
  ['📋 루틴 구간도 타일로','루틴을 고르면 웜업·본운동·쿨다운·홈과제가 타일로 나와요 · 누른 구간만 아래에 보여서 길게 내리지 않아도 돼요'],
  ['📅 일정: 요일을 누르면 그날 목록','주간 표의 요일 칸(월 21 등)을 누르면 그날 수업만 큰 목록으로 · 이름 옆 ✔ 출석·✏ 수업·⋯ · 다시 누르거나 ✕로 닫기 · 표는 그대로'],
  ['👤 회원 상세·⚙ 설정도 그림 타일','회원 상세: 남은 횟수 링 요약 + 타일(수업 기록·기본 정보·체형·루틴 추천·출석 달력…) — 설정: 항목 타일을 누르면 그 칸만 열려요 · 맨 아래 [전체 펼쳐 보기]로 예전 화면'],
@@ -3507,7 +3508,7 @@ PRO_ACT.mViz=function(){D.cfg=D.cfg||{};D.cfg.memList=!D.cfg.memList;save();rend
 
 // BN: 운동·루틴 탭 그림형 — 운동: 부위 아이콘 타일로 고르기 · 대기열/TOP은 타일 속으로 · 루틴: 루틴 카드로 고르기
 const PICO=[[/상체 세트|어깨·팔/,'🔗'],[/하체 세트/,'🦿'],[/볼 릴리즈/,'🎾'],[/스트레칭/,'🧘'],[/하체전면/,'🦵'],[/하체후면/,'🍑'],[/하체 세트/,'🦿'],[/가슴/,'🏋️'],[/^등$|^등[·\s]/,'🚣'],[/어깨·팔|상체 세트/,'🔗'],[/어깨/,'🤸'],[/팔/,'💪'],[/코어/,'🔥'],[/기능/,'⚙️'],[/트라이/,'3️⃣'],[/자이언트/,'4️⃣'],[/체형평가|평가/,'📐']];
-const pLab=p=>{const m=p.match(/^(.*?)\s*세트\((.*)\)$/);if(m&&/상체|하체/.test(m[1]))return m[2].replace(/\s*\d종$/,'')===m[2]?m[2]+' 세트':m[1]+' 세트';return p.replace(/\(.*\)/,'')};
+const pLab=p=>{const m=p.match(/^(.*?)\s*세트\((.*)\)$/);if(m&&/상체|하체/.test(m[1])){const x=m[2].replace(/\s*\d종$/,'');if(x!==m[2])return m[1]+' 세트';return x.length>5?x:x+' 세트'}return p.replace(/\(.*\)/,'')};
 const pIco=p=>{const x=PICO.find(a=>a[0].test(p));return x?x[1]:'🏷'};
 const RICO=[[/재활/,'🩹'],[/교정/,'📐'],[/안정/,'🧱'],[/통증/,'🌿'],[/하체/,'🦵'],[/상체/,'💪'],[/전신|서킷/,'🔥'],[/초보|입문|기초/,'🌱'],[/스트레칭|릴리즈/,'🧘']];
 const rIco=n=>{const x=RICO.find(a=>a[0].test(n));return x?x[1]:'📋'};
@@ -3634,6 +3635,13 @@ function calDayViz(){if(D.ui.tab!=='cal'||(D.cfg&&D.cfg.calDayOff))return;const 
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{calDayViz()}catch(e){errLog&&errLog(e,'calDay')}return r}}
 {const _vc=vCal;vCal=function(){const r=_vc.apply(this,arguments);try{calDayViz()}catch(e){errLog&&errLog(e,'calDay')}return r}}
 PRO_ACT.calDayT=function(b){const d=b.dataset.d;D.ui.calD=D.ui.calD===d?'':d;render();if(D.ui.calD)scrollTo({top:0,behavior:'smooth'})};
+
+// BR(정기 점검 12/24): 좁은 버튼·화면 밖으로 밀린 탭 손보기
+const MSUBT={sum:['🏠','요약'],card:['📋','상담카드'],rep:['📈','성과'],rev:['🔁','재평가'],nut:['🍚','영양'],log:['📊','운동별']};
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{const s=$('#main>.subt');if(s&&!s.dataset.t){s.dataset.t=1;const bs=[...s.querySelectorAll(':scope>button[data-act=msub]')];if(bs.length&&bs.every(b=>MSUBT[b.dataset.v])){s.classList.add('subtt');bs.forEach(b=>{const x=MSUBT[b.dataset.v];b.innerHTML=`<span style="font-size:19px;line-height:1">${x[0]}</span><span>${x[1]}</span>`})}}}catch(e){}return r}}
+{const st=document.createElement('style');st.textContent=`.subt.subtt{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;overflow:visible}.subt.subtt>button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 6px;font-size:11px;font-weight:700;letter-spacing:-.4px;border-radius:14px;white-space:nowrap;min-width:0}
+[data-act=calW]{min-width:44px}
+@media(max-width:699px){.nrs{display:grid!important;grid-template-columns:repeat(6,1fr)!important;gap:6px!important}.nrs>button{min-height:40px;font-size:15px}}`;document.head.appendChild(st)}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
