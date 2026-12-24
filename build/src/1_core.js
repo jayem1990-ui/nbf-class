@@ -102,7 +102,7 @@ function hint(s,it){const L=logOf(s.mid),si=sessAsc(s.mid).findIndex(x=>x.id===s
     if(!o.last&&k!==''&&(kgNum(r.i)==null||kgNum(r.i)>0))o.last=r;if(kgNum(r.i)>0){o.rec=r.rec;break}}
   return o}
 // 대체 후보: 같은 부위 · 세트(+) 제외 · 주의에 안 걸리는 것 · 운동DB 순서대로 3개
-function alts(p,n,m){if(!m)return[];return DB().ex.filter(x=>x.p===p&&x.n!==n&&!x.n.includes('+')&&!hits(x,m).length).slice(0,3)}
+function alts(p,n,m){if(!m)return[];return DB().ex.filter(x=>x.p===p&&x.n!==n&&!x.n.includes('+')&&!hits(x,m).length).slice(0,4)}
 // 예상 시간: 웜업·쿨다운 종목당 1.5분 + 본운동 세트당 2분(연속 세트는 종목당 +1분), 5분 단위
 function estMin(items){let t=0;items.forEach(i=>{if(i.s==='웜업'||i.s==='쿨다운')t+=1.5;else if(i.s==='본운동')t+=(num(i.set)||0)*(2+(i.n.match(/\+/g)||[]).length)});return Math.round(t/5)*5}
 const presc=i=>[i.set?i.set+'세트':'',i.reps?i.reps+'회':'',(i.sec||i.t)?(String(i.sec||i.t).replace(/s$/,''))+'초':''].filter(Boolean).join(' × ');

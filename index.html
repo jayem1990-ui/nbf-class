@@ -252,7 +252,7 @@ function hint(s,it){const L=logOf(s.mid),si=sessAsc(s.mid).findIndex(x=>x.id===s
     if(!o.last&&k!==''&&(kgNum(r.i)==null||kgNum(r.i)>0))o.last=r;if(kgNum(r.i)>0){o.rec=r.rec;break}}
   return o}
 // 대체 후보: 같은 부위 · 세트(+) 제외 · 주의에 안 걸리는 것 · 운동DB 순서대로 3개
-function alts(p,n,m){if(!m)return[];return DB().ex.filter(x=>x.p===p&&x.n!==n&&!x.n.includes('+')&&!hits(x,m).length).slice(0,3)}
+function alts(p,n,m){if(!m)return[];return DB().ex.filter(x=>x.p===p&&x.n!==n&&!x.n.includes('+')&&!hits(x,m).length).slice(0,4)}
 // 예상 시간: 웜업·쿨다운 종목당 1.5분 + 본운동 세트당 2분(연속 세트는 종목당 +1분), 5분 단위
 function estMin(items){let t=0;items.forEach(i=>{if(i.s==='웜업'||i.s==='쿨다운')t+=1.5;else if(i.s==='본운동')t+=(num(i.set)||0)*(2+(i.n.match(/\+/g)||[]).length)});return Math.round(t/5)*5}
 const presc=i=>[i.set?i.set+'세트':'',i.reps?i.reps+'회':'',(i.sec||i.t)?(String(i.sec||i.t).replace(/s$/,''))+'초':''].filter(Boolean).join(' × ');
@@ -1215,7 +1215,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26g',NEWS=[
+const NEWS_V='2026-12-26h',NEWS=[
+ ['🧰 도구 버튼 한 줄로','촬영·말로·큐·기록·비슷한 운동·원판·영상이 접기 없이 한 줄에 · 좌우 버튼은 뺐어요 · 주의 운동의 대체 후보는 4개까지 · 볼륨은 운동 이름 바로 아래로 · 세트 체크 동그라미 줄은 없앴어요(세트 수는 SET 줄에 표시)'],
  ['👥 2인 수업은 KG 두 칸','2인 회원은 KG 칸이 사람별로 두 개(±버튼은 마지막에 누른 칸에 적용) · 웜업·쿨다운도 지난 값 자동 채우기 · REPS 칩 3·5·8·10·12·15'],
  ['↩ 지난 값 자동 채우기 + 지난 기록 크게','오늘 수업의 본운동은 지난 수업의 무게·횟수·세트가 자동으로 채워져요(바꾸고 싶으면 그대로 고치면 돼요) · 지난 기록과 📝 지난 메모가 큰 칸으로 · 볼륨 글씨도 크게'],
  ['🔧 마무리 체크 이동 고침','빠진 항목(KG·REPS)을 누르면 홈 과제가 아니라 그 운동 카드로 바로 가요'],
@@ -3666,7 +3667,7 @@ const MSUBT={sum:['🏠','요약'],card:['📋','상담카드'],rep:['📈','성
 // BT: 접혀 있던 🗣 코칭 큐를 📷 촬영 · 🎤 말로 줄의 버튼으로 (한 줄 절약 · 누르면 아래에 펼침)
 const CUEO={};
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{document.querySelectorAll('#main .card.it').forEach((c,n)=>{const ph=[...c.querySelectorAll('button[data-act=phIt]')].find(b=>/촬영/.test(b.textContent)),d=c.querySelector(':scope>details.cueb');if(!ph||!d||c.querySelector('.cuebt'))return;const row=ph.parentElement,last=row.querySelector('button[data-act=voice]')||ph,k=(D.ui.sid||'')+'|'+(ph.dataset.i||n),sm=d.querySelector('summary'),bt=document.createElement('button');bt.type='button';bt.className='mini cuebt';bt.textContent=row.querySelectorAll('button').length>2?'🗣':'🗣 큐';bt.setAttribute('aria-label','코칭 큐');if(row.querySelectorAll('button').length>2){row.style.gap='4px';bt.style.padding='0 9px'}
-  const set=o=>{d.open=o;d.style.display=o?'':'none';bt.style.background=o?'var(--b)':'';bt.style.color=o?'#fff':''};if(sm)sm.style.display='none';set(!!CUEO[k]);bt.onclick=e=>{e.stopPropagation();CUEO[k]=!CUEO[k];set(CUEO[k])};last.after(bt)})}catch(e){}return r}}
+  const set=o=>{d.open=o;d.style.display=o?'':'none';if(bt.classList.contains('tlb'))bt.classList.toggle('on',o);else{bt.style.background=o?'var(--b)':'';bt.style.color=o?'#fff':''}};if(sm)sm.style.display='none';set(!!CUEO[k]);bt.onclick=e=>{e.stopPropagation();CUEO[k]=!CUEO[k];set(CUEO[k])};last.after(bt)})}catch(e){}return r}}
 
 // BU: 세트·횟수 ±1 을 누르면 칩을 다시 그려서 지금 값이 항상 보이게 (5세트·15회를 넘겨도)
 {const _st=PRO_ACT.step;PRO_ACT.step=function(b){const f=b.dataset.f,y=scrollY;const r=_st.apply(this,arguments);if(f==='set'||f==='reps'){try{render();scrollTo(0,y)}catch(e){}}return r}}
@@ -3714,6 +3715,23 @@ function autoLastSub(){const s=D.ui.tab==='cls'&&D.ui.sid?curS():null;if(!s||s.d
   todo.forEach(it=>{for(let j=prev.length-1;j>=0;j--){const L=prev[j].items.find(x=>x.n===it.n&&x.sec!=='본운동'&&x.sec!=='홈과제'&&(!e(x.set)||!e(x.t)||!e(x.reps)));if(!L)continue;['set','t','reps','int'].forEach(f=>{if(e(it[f])&&!e(L[f]))it[f]=String(L[f])});it.af=1;ch++;break}});if(ch){try{dirty()}catch(x){}try{save()}catch(x){}}}
 {const _rd=render;render=function(){try{autoLastSub()}catch(e){}const r=_rd.apply(this,arguments);try{if(D.ui.tab==='cls'&&D.ui.sid)document.querySelectorAll('#main .card.it').forEach(duoKg)}catch(e){}return r}}
 {const st=document.createElement('style');st.textContent=`.kgr.duo{flex-wrap:nowrap;gap:5px}.kgr.duo .dkg{width:66px;flex:1 1 66px;min-width:0;text-align:center;padding-left:4px;padding-right:4px;font-weight:700}.kgr.duo .dkg.act{border-color:var(--b);box-shadow:0 0 0 2px rgba(15,118,110,.18)}.kgr.duo .dkg::placeholder{font-size:11px;font-weight:400}.kgr.duo>button{flex:none;padding-left:8px;padding-right:8px}`;document.head.appendChild(st)}
+
+// CA: 본운동 도구 줄 — 접기 없이 한 줄 타일 (촬영·말로·큐·기록·비슷한 운동·원판·영상) · 좌우는 뺌
+const TLB=[[/촬영/,'📷','촬영'],[/말로/,'🎤','말로'],[/^🗣/,'🗣','큐'],[/기록/,'📈','기록'],[/비슷한/,'🔄','비슷한'],[/원판/,'🏋','원판·웜업'],[/영상/,'🎬','영상']];
+function toolLine(c){const mo=c.querySelector(':scope>.itmore');if(!mo||c.dataset.tl)return;const tr=[...c.querySelectorAll(':scope>.row')].find(r=>[...r.querySelectorAll('button[data-act=phIt]')].some(b=>/촬영/.test(b.textContent)));if(!tr)return;c.dataset.tl=1;
+  const all=[...tr.querySelectorAll(':scope>button'),...mo.querySelectorAll('button')],used=new Set(),g=document.createElement('div');g.className='tline';
+  TLB.forEach(([re,ic,lb])=>{const b=all.find(x=>!used.has(x)&&re.test(x.textContent.trim()));if(!b)return;used.add(b);const on=b.classList.contains('on');b.className='tlb'+(on?' on':'')+(b.classList.contains('cuebt')?' cuebt':'');b.style.cssText='';b.innerHTML=`<span class="ti">${ic}</span><span class="tt">${lb}</span>`;g.appendChild(b)});
+  const tag=[...tr.children].find(e=>e.tagName!=='BUTTON'&&/최고/.test(e.textContent));tr.after(g);if(tag){const cc=c.querySelector(':scope>.calc');if(cc){tag.style.marginLeft='6px';cc.after(tag);tag.style.display='inline-block';tag.style.marginTop='4px'}}
+  tr.style.display='none';mo.style.display='none'}
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{if(D.ui.tab==='cls'&&D.ui.sid)document.querySelectorAll('#main .card.it').forEach(toolLine)}catch(e){}return r}}
+{const st=document.createElement('style');st.textContent=`.tline{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}.tline .tlb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 5px;border:1px solid var(--ln);background:#fff;border-radius:12px;font:inherit;color:var(--t);cursor:pointer;min-width:0}.tline .ti{font-size:18px;line-height:1}.tline .tt{font-size:10.5px;font-weight:700;letter-spacing:-.6px;white-space:nowrap}.tline .tlb.on{background:var(--b);color:#fff;border-color:var(--b)}`;document.head.appendChild(st)}
+
+// CB: 볼륨 + 세트 체크를 운동 이름 바로 아래 한 줄로 (대체 후보 줄 자리) — 아래쪽 두 줄이 사라져 스크롤이 줄어요
+{const _ct=calcText;calcText=function(){let r=_ct.apply(this,arguments);try{r=String(r).replace('Volume ','볼륨 ').replace('1RM(추정)','1RM').replace(/\s*<span class="sub">\([^)]*\)<\/span>/,'')}catch(e){}return r}}
+function topLine(c){if(c.querySelector(':scope>.vsrow'))return;const rs=c.querySelector(':scope>.qk.setr');if(!rs||!c.querySelector(':scope>.kgr'))return;const calc=c.querySelector(':scope>.calc'),sc=[...c.querySelectorAll(':scope>.row')].find(r=>r.querySelector('[data-act=sdTap]'));if(!calc&&!sc)return;
+  const v=document.createElement('div');v.className='vsrow';if(sc)sc.style.display=(D.cfg&&D.cfg.setChk)?'':'none';if(!calc)return;if(calc){calc.style.margin='0';v.appendChild(calc)}rs.before(v)}
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{if(D.ui.tab==='cls'&&D.ui.sid)document.querySelectorAll('#main .card.it').forEach(topLine)}catch(e){}return r}}
+{const st=document.createElement('style');st.textContent=`.vsrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 2px;padding:7px 10px;border-radius:12px;background:#f3f7f6}.vsrow .calc{margin-left:auto!important;text-align:right}.vsrow .scr button{min-width:30px}`;document.head.appendChild(st)}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
