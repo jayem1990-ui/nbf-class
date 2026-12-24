@@ -466,7 +466,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-25w',NEWS=[
+const NEWS_V='2026-12-25x',NEWS=[
+ ['📅 캘린더 이름 인식 보완','캘린더 제목에 성을 빼고 적어도 수업으로 잡혀요 · 예: 제목 “길동,영희” = 회원 “홍길동,김영희” · 1인은 제목이 이름과 똑같을 때만'],
  ['🔧 정기 점검: 누르기 쉽게','통증 점수 0~10 버튼을 두 줄로 크게 · 일정 ‹ › 버튼 넓게 · 회원 상세 탭 6개(요약·상담카드·성과·재평가·영양·운동별)가 한 줄에 다 보이게 · 잘린 부위 이름 수정'],
  ['📋 루틴 구간도 타일로','루틴을 고르면 웜업·본운동·쿨다운·홈과제가 타일로 나와요 · 누른 구간만 아래에 보여서 길게 내리지 않아도 돼요'],
  ['📅 일정: 요일을 누르면 그날 목록','주간 표의 요일 칸(월 21 등)을 누르면 그날 수업만 큰 목록으로 · 이름 옆 ✔ 출석·✏ 수업·⋯ · 다시 누르거나 ✕로 닫기 · 표는 그대로'],
@@ -2101,7 +2102,11 @@ const wkMon=d=>{const x=new Date(d+'T12:00:00'),w=(x.getDay()+6)%7;x.setDate(x.g
 const dAdd=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return iso(x)};
 const hm=t=>{const x=new Date(t);return String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0')};
 const lessonLen=()=>+(D.cfg.lessonMin||50);
-function calMatch(t){const T=String(t||'').replace(/\s+/g,'');let best=null;D.members.forEach(m=>{const n=String(m.name||'').replace(/\s+/g,'');if(n.length>=2&&T.includes(n)&&(!best||n.length>best.name.replace(/\s+/g,'').length))best=m});return best}
+function calMatch(t){const T=String(t||'').replace(/\s+/g,'');let best=null;D.members.forEach(m=>{const n=String(m.name||'').replace(/\s+/g,'');if(n.length>=2&&T.includes(n)&&(!best||n.length>best.name.replace(/\s+/g,'').length))best=m});if(best)return best;
+  // 성을 빼고 적은 제목도 인식: 2인 수업 '길동,영희' = 회원 '홍길동,김영희' (모든 사람이 다 들어 있을 때만) · 1인은 제목이 이름(성 뺀 것)과 똑같고 겹치는 회원이 없을 때만
+  const SEP=/[,·&\/+]/,part=x=>T.includes(x)||(x.length>=3&&T.includes(x.slice(1)));let sc=0;D.members.forEach(m=>{if(isLost(m))return;const ps=String(m.name||'').replace(/\s+/g,'').split(SEP).filter(x=>x.length>=2);if(ps.length<2||!ps.every(part))return;const v=ps.join('').length;if(v>sc){sc=v;best=m}});if(best)return best;
+  const K=T.replace(/[^가-힣]/g,'');if(K.length>=2){const c=D.members.filter(m=>{if(isLost(m))return false;const n=String(m.name||'').replace(/\s+/g,'');return !SEP.test(n)&&n.length>=3&&n.slice(1)===K});if(c.length===1)return c[0]}
+  return null}
 async function calFetch(wk,force){if(!calOn()||calBusy)return;const c=cevG()[wk];if(!force&&c&&Date.now()-c.at<120000)return;calBusy=true;
   try{const a=new Date(wk+'T00:00:00').getTime(),b=a+7*864e5;const r=await api({action:'calget',from:a,to:b});if(r.ok){CALERR='';const old=JSON.stringify((cevG()[wk]||{}).ev||null);cevG()[wk]={at:Date.now(),ev:r.ev||[]};const ks=Object.keys(cevG()).sort();while(ks.length>8)delete cevG()[ks.shift()];lsSet(CALK,cevG());if(D.ui.tab==='cal'||(D.ui.tab==='cls'&&!D.ui.sid&&!MODAL&&old!==JSON.stringify(r.ev||[])))render()}else if(r.error==='unknown action'){SY.v=2;syncSave();if(D.ui.tab==='cal')render()}}
   catch(e){CALERR=navigator.onLine===false?'off':'perm';if(D.ui.tab==='cal')render()}calBusy=false}
