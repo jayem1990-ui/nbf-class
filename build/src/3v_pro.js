@@ -252,7 +252,8 @@ function totRem(m){const r=remain(m);if(r==null)return '';return r<0?`<span styl
 /* 웜업·쿨다운·홈과제도 한 번 터치 입력 */
 const qkL=(it,f,arr,lab,show)=>{const cur=String(it[f]==null?'':it[f]),L=arr.map(String),all=cur&&!L.includes(cur)?L.concat(cur):L;show=show||(x=>x);
   return `<div class="row qk"><span class="sub">${lab}</span><div class="chips">${all.map(x=>`<button class="chip ${cur===x?'on':''}" data-act="pick" data-o="${ref(it)}" data-f="${f}" data-v="${h(x)}">${h(show(x))}</button>`).join('')}</div></div>`};
-const qkSub=(it,int)=>qkL(it,'set',[1,2,3,4,5],'SET')+qkL(it,'t',['30s','45s','60s','90s','120s'],'시간',x=>/^\d+s$/.test(x)?x.replace('s','초'):x)+qkL(it,'reps',[5,8,10,12,15,20],'횟수')+(int?qkL(it,'int',['약','중','강'],'강도'):'');
+const qkSetS=it=>{const r=qkL(it,'set',qkSets(it),'SET'),o=ref(it),bt=d=>`<button class="mini chip" data-act="subStep" data-o="${o}" data-d="${d}">${d<0?'−1':'+1'}</button>`;return r.replace('class="row qk"','class="row qk setr"').replace(/<\/div><\/div>$/,bt(-1)+bt(1)+'</div></div>')};
+const qkSub=(it,int)=>qkSetS(it)+qkL(it,'t',['30s','45s','60s','90s','120s'],'시간',x=>/^\d+s$/.test(x)?x.replace('s','초'):x)+qkL(it,'reps',[5,8,10,12,15,20],'횟수')+(int?qkL(it,'int',['약','중','강'],'강도'):'');
 /* 화면 → 카톡용 이미지 (재평가 비교·영양·운동별 기록) */
 const SCRT={rev:'재평가 비교',nut:'영양 · 식단 가이드',log:'운동별 기록 · 주간요약'};
 function scrBlocks(root){const B=[],SKIP='button,.noprint,.subt,#ctabs,#ejump,script,style,.chips,details:not([open])>*:not(summary),summary,[data-act="scrImg"]';
@@ -466,7 +467,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26a',NEWS=[
+const NEWS_V='2026-12-26b',NEWS=[
+ ['🔢 웜업·쿨다운 세트도 −1·+1','웜업·쿨다운·과제의 SET 줄도 1~5 옆에 −1·+1 · 5세트를 넘겨도 지금 값이 보여요'],
  ['🔢 세트는 1~5 + −1·+1','SET 칩을 1~5로 줄이고 옆에 −1·+1 (최대 20세트) · 5세트·15회를 넘겨도 지금 값이 칩으로 보여요'],
  ['🗣 코칭 큐는 촬영·말로 옆 버튼','접혀 있던 코칭 큐 줄을 없애고 📷 촬영 · 🎤 말로 옆 [🗣 큐] 버튼으로 옮겼어요 · 누르면 아래에 펼쳐져요'],
  ['🎤 웜업도 촬영·말로 나란히','웜업·쿨다운 카드를 펼치면 📷 촬영 옆에 🎤 말로가 붙어 있어요'],
@@ -2915,3 +2917,6 @@ const CUEO={};
 // BU: 세트·횟수 ±1 을 누르면 칩을 다시 그려서 지금 값이 항상 보이게 (5세트·15회를 넘겨도)
 {const _st=PRO_ACT.step;PRO_ACT.step=function(b){const f=b.dataset.f,y=scrollY;const r=_st.apply(this,arguments);if(f==='set'||f==='reps'){try{render();scrollTo(0,y)}catch(e){}}return r}}
 {const st=document.createElement('style');st.textContent='.qk.setr .chips{flex-wrap:nowrap;gap:4px;flex:1;min-width:0}.qk.setr .chips>button{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;text-align:center}';document.head.appendChild(st)}
+
+// BV: 웜업·쿨다운·과제 SET 줄도 1~5 + −1·+1
+PRO_ACT.subStep=function(b){const o=R[b.dataset.o];if(!o)return;const v=String(o.set==null?'':o.set).trim();if(v!==''&&!/^\d+$/.test(v)){toast('숫자가 아닌 값이 들어 있어 직접 고쳐 주세요.');return}const y=scrollY;o.set=String(Math.min(20,Math.max(1,(v===''?0:+v)+(+b.dataset.d))));try{dirty()}catch(e){}render();scrollTo(0,y);try{save()}catch(e){}};
