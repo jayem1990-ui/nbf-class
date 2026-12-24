@@ -1213,7 +1213,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-25y',NEWS=[
+const NEWS_V='2026-12-25z',NEWS=[
+ ['🗣 코칭 큐는 촬영·말로 옆 버튼','접혀 있던 코칭 큐 줄을 없애고 📷 촬영 · 🎤 말로 옆 [🗣 큐] 버튼으로 옮겼어요 · 누르면 아래에 펼쳐져요'],
  ['🎤 웜업도 촬영·말로 나란히','웜업·쿨다운 카드를 펼치면 📷 촬영 옆에 🎤 말로가 붙어 있어요'],
  ['📅 캘린더 이름 인식 보완','캘린더 제목에 성을 빼고 적어도 수업으로 잡혀요 · 예: 제목 “길동,영희” = 회원 “홍길동,김영희” · 1인은 제목이 이름과 똑같을 때만'],
  ['🔧 정기 점검: 누르기 쉽게','통증 점수 0~10 버튼을 두 줄로 크게 · 일정 ‹ › 버튼 넓게 · 회원 상세 탭 6개(요약·상담카드·성과·재평가·영양·운동별)가 한 줄에 다 보이게 · 잘린 부위 이름 수정'],
@@ -3651,6 +3652,11 @@ const MSUBT={sum:['🏠','요약'],card:['📋','상담카드'],rep:['📈','성
 
 // BS: 웜업·쿨다운 카드도 📷 촬영 옆에 🎤 말로 (위아래로 나뉘지 않게)
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{document.querySelectorAll('#main .card.it').forEach(c=>{const ph=[...c.querySelectorAll('button[data-act=phIt]')].find(b=>/촬영/.test(b.textContent)),v=c.querySelector('button[data-act=voice]');if(!ph||!v||v.parentElement===ph.parentElement)return;const old=v.parentElement;ph.after(v);ph.parentElement.style.alignItems='center';if(old&&old!==c&&!old.children.length&&!old.textContent.trim())old.style.display='none'})}catch(e){}return r}}
+
+// BT: 접혀 있던 🗣 코칭 큐를 📷 촬영 · 🎤 말로 줄의 버튼으로 (한 줄 절약 · 누르면 아래에 펼침)
+const CUEO={};
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{document.querySelectorAll('#main .card.it').forEach((c,n)=>{const ph=[...c.querySelectorAll('button[data-act=phIt]')].find(b=>/촬영/.test(b.textContent)),d=c.querySelector(':scope>details.cueb');if(!ph||!d||c.querySelector('.cuebt'))return;const row=ph.parentElement,last=row.querySelector('button[data-act=voice]')||ph,k=(D.ui.sid||'')+'|'+(ph.dataset.i||n),sm=d.querySelector('summary'),bt=document.createElement('button');bt.type='button';bt.className='mini cuebt';bt.textContent=row.querySelectorAll('button').length>2?'🗣':'🗣 큐';bt.setAttribute('aria-label','코칭 큐');if(row.querySelectorAll('button').length>2){row.style.gap='4px';bt.style.padding='0 9px'}
+  const set=o=>{d.open=o;d.style.display=o?'':'none';bt.style.background=o?'var(--b)':'';bt.style.color=o?'#fff':''};if(sm)sm.style.display='none';set(!!CUEO[k]);bt.onclick=e=>{e.stopPropagation();CUEO[k]=!CUEO[k];set(CUEO[k])};last.after(bt)})}catch(e){}return r}}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
