@@ -467,7 +467,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26b',NEWS=[
+const NEWS_V='2026-12-26c',NEWS=[
+ ['＋운동 → 새 운동으로 바로 이동','운동을 넣으면 화면이 방금 넣은 운동으로 가요(주황 테두리) · SET 칩은 1·2·3 + −1·+1로 짧게 (넘긴 값은 칩으로 표시)'],
  ['🔢 웜업·쿨다운 세트도 −1·+1','웜업·쿨다운·과제의 SET 줄도 1~5 옆에 −1·+1 · 5세트를 넘겨도 지금 값이 보여요'],
  ['🔢 세트는 1~5 + −1·+1','SET 칩을 1~5로 줄이고 옆에 −1·+1 (최대 20세트) · 5세트·15회를 넘겨도 지금 값이 칩으로 보여요'],
  ['🗣 코칭 큐는 촬영·말로 옆 버튼','접혀 있던 코칭 큐 줄을 없애고 📷 촬영 · 🎤 말로 옆 [🗣 큐] 버튼으로 옮겼어요 · 누르면 아래에 펼쳐져요'],
@@ -2920,3 +2921,7 @@ const CUEO={};
 
 // BV: 웜업·쿨다운·과제 SET 줄도 1~5 + −1·+1
 PRO_ACT.subStep=function(b){const o=R[b.dataset.o];if(!o)return;const v=String(o.set==null?'':o.set).trim();if(v!==''&&!/^\d+$/.test(v)){toast('숫자가 아닌 값이 들어 있어 직접 고쳐 주세요.');return}const y=scrollY;o.set=String(Math.min(20,Math.max(1,(v===''?0:+v)+(+b.dataset.d))));try{dirty()}catch(e){}render();scrollTo(0,y);try{save()}catch(e){}};
+
+// BW: ＋운동으로 넣으면 화면이 새로 넣은 운동으로 이동 (위 운동에 머물지 않게) · 잠깐 테두리 표시
+function goItem(ix){const go=()=>{const t=document.querySelector(`#main .card.it [data-act=wxT][data-i="${ix}"]`),c=t&&t.closest('.card.it');if(!c)return;const y=c.getBoundingClientRect().top+scrollY-110;scrollTo({top:Math.max(0,y),behavior:'auto'});c.style.transition='box-shadow .3s';c.style.boxShadow='0 0 0 3px #e08a00';setTimeout(()=>{c.style.boxShadow=''},1600)};setTimeout(go,60);setTimeout(go,350)}
+PRO_ACT.addAt=function(b){const s=curS(),i=+b.dataset.i,it=s&&s.items[i];if(!it)return;picker(it.sec,(p,n)=>{s.items.splice(i+1,0,newItem(it.sec,p,n));toast('＋ '+n+' — '+it.n+' 아래에 넣었어요.');goItem(i+1)})};
