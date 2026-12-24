@@ -615,7 +615,7 @@ function drawWeeks(c,y,m){const Wk=weekly(m),L=Wk.slice(-5),mx=Math.max(1,...L.m
 // 빠른 입력: SET·REPS·RIR을 한 번 터치로 (설정에서 끌 수 있음)
 const qkOn=()=>!(D.cfg&&D.cfg.slowInput);
 const qkChips=(it,f,arr,lab)=>`<div class="row qk"><span class="sub">${lab}</span><div class="chips">${arr.map(x=>`<button class="chip ${String(it[f]==null?'':it[f])===String(x)?'on':''}" data-act="pick" data-o="${ref(it)}" data-f="${f}" data-v="${x}">${x}</button>`).join('')}</div></div>`;
-const qkReps=it=>{const L=[8,10,12,15],v=parseInt(it.reps,10);if(!(v>0)||L.includes(v)||String(it.reps)!==String(v))return L;const far=L.slice().sort((a,b)=>Math.abs(b-v)-Math.abs(a-v))[0];return L.filter(x=>x!==far).concat(v).sort((a,b)=>a-b)};
+const qkReps=it=>{const L=[3,5,8,10,12,15],v=parseInt(it.reps,10);if(!(v>0)||L.includes(v)||String(it.reps)!==String(v))return L;const far=L.slice().sort((a,b)=>Math.abs(b-v)-Math.abs(a-v))[0];return L.filter(x=>x!==far).concat(v).sort((a,b)=>a-b)};
 const qkSets=it=>{const L=[1,2,3],v=parseInt(it.set,10);return v>3&&String(it.set)===String(v)?[1,2,3,v]:L};
 const qkRows=it=>qkChips(it,'set',qkSets(it),'SET')+qkChips(it,'reps',qkReps(it),'REPS');
 
@@ -1215,7 +1215,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26f',NEWS=[
+const NEWS_V='2026-12-26g',NEWS=[
+ ['👥 2인 수업은 KG 두 칸','2인 회원은 KG 칸이 사람별로 두 개(±버튼은 마지막에 누른 칸에 적용) · 웜업·쿨다운도 지난 값 자동 채우기 · REPS 칩 3·5·8·10·12·15'],
  ['↩ 지난 값 자동 채우기 + 지난 기록 크게','오늘 수업의 본운동은 지난 수업의 무게·횟수·세트가 자동으로 채워져요(바꾸고 싶으면 그대로 고치면 돼요) · 지난 기록과 📝 지난 메모가 큰 칸으로 · 볼륨 글씨도 크게'],
  ['🔧 마무리 체크 이동 고침','빠진 항목(KG·REPS)을 누르면 홈 과제가 아니라 그 운동 카드로 바로 가요'],
  ['🔎 빠진 칸을 정확히 알려 줘요','저장 전 확인에서 KG가 비었는지 REPS가 비었는지 따로 표시 · KG 칸의 회색 글씨는 “지난 23”처럼 지난 값임을 표시(입력된 값 아님)'],
@@ -3321,6 +3322,7 @@ function slimMain(c){if(c.dataset.slim)return;c.dataset.slim=1;const hd=c.firstE
     if(rpI){const w=rpI.closest('.inp>div');if(w)w.style.display='none'}if(inp&&![...inp.children].some(x=>x.style.display!=='none'&&x.querySelector('input,select')))inp.style.display='none';
     kr.after(rReps);if(rRir)rReps.after(rRir)}
   // 3) 세트 −1 · +1 은 SET 줄 옆으로 (횟수와 같은 모양)
+  if(rReps)rReps.classList.add('setr');
   if(stepRow){const p=stepRow.querySelector('[data-act=step][data-f=set]');if(p&&rSet){rSet.classList.add('setr');const rc=rSet.querySelector('.chips')||rSet,m1=p.cloneNode(true);m1.dataset.d='-1';m1.textContent='−1';p.textContent='+1';[m1,p].forEach(b=>{b.classList.add('chip');rc.appendChild(b)})}else if(p)p.remove();
     if(!stepRow.querySelector('button'))stepRow.remove()}
   // 4) 도구 버튼: 자주 쓰는 3개만, 나머지는 더보기
@@ -3693,6 +3695,25 @@ function lastBox(c){if(c.querySelector(':scope>.lastbx'))return;const kr=c.query
 {const st=document.createElement('style');st.textContent=`.it .calc.calcb{font-size:14px;font-weight:700;color:var(--t);margin-top:8px}.it .calc.calcb .sub{font-weight:400}
 .lastbx{margin-top:8px;padding:9px 11px;border-radius:12px;background:#f3f7f6;border:1px solid var(--ln)}.lastbx .lbl{font-size:11px;color:var(--m);font-weight:700;display:block}.lastbx .lv{font-size:17px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lastbx .lm{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fff6dc;border:1px solid #f0dc9a;font-size:14.5px;line-height:1.45;color:#4a3b00;white-space:pre-wrap}`;document.head.appendChild(st)}
+
+// BZ: 2인 수업은 KG 두 칸(사람별) · 웜업·쿨다운도 지난 값 자동 채우기
+const duoNames=m=>{const ps=String((m&&m.name)||'').split(/[,·&\/+]/).map(x=>x.trim()).filter(Boolean);return ps.length>=2?ps.slice(0,2).map(n=>n.length>=3?n.slice(1):n):null};
+const kgSplit=v=>{const k=String(v==null?'':v).trim();if(k==='')return ['',''];const i=k.indexOf('/');return i<0?[k,'']:[k.slice(0,i).trim(),k.slice(i+1).trim()]};
+const DUOA={};
+function duoKg(c){const kr=c.querySelector(':scope>.kgr');if(!kr||kr.classList.contains('duo'))return;const s=curS(),m=s&&mem(s.mid),nm=duoNames(m);if(!nm)return;const kgI=kr.querySelector('input[data-f=kg]');if(!kgI)return;const it=R[kgI.dataset.o];if(!it)return;
+  const cur=kgSplit(it.kg);if(/[^0-9.\s]/.test(cur[0])||/[^0-9.\s]/.test(cur[1]))return;const hn=hint(s,it).last,lp=hn?kgSplit(hn.i.kg):['',''],ix=kgI.dataset.i,key=s.id+'|'+ix;kr.classList.add('duo');kgI.style.display='none';
+  const mk=j=>{const e=document.createElement('input');e.type='text';e.inputMode='decimal';e.className='dkg';e.value=cur[j];e.placeholder=nm[j]+(lp[j]?' '+lp[j]:'');e.setAttribute('aria-label',nm[j]+' 무게');e.dataset.j=j;if((DUOA[key]||0)===j)e.classList.add('act');
+    e.onfocus=()=>{DUOA[key]=j;kr.querySelectorAll('.dkg').forEach(x=>x.classList.toggle('act',x===e))};
+    e.oninput=()=>{const a=kr.querySelector('.dkg[data-j="0"]').value.trim(),b=kr.querySelector('.dkg[data-j="1"]').value.trim();it.kg=b===''?a:a+'/'+b;kgI.value=it.kg;const cc=document.getElementById('calc'+ix);if(cc)cc.innerHTML=calcText(s,it);const tb=$('#tot .big');if(tb)tb.textContent=fmt(sessVol(s),0)};
+    e.onchange=()=>{try{dirty()}catch(x){}try{save()}catch(x){}};return e};
+  const a=mk(0),b=mk(1);kgI.after(a,b);const lb=kr.querySelector(':scope>.sub');if(lb){lb.innerHTML='KG<br><span style="font-size:9.5px;letter-spacing:-.5px;white-space:nowrap">'+h(nm[0])+'·'+h(nm[1])+'</span>';lb.style.lineHeight='1.15'}}
+{const _st=PRO_ACT.step;PRO_ACT.step=function(b){const kr=b.dataset.f==='kg'&&b.closest('.kgr.duo');if(!kr)return _st.apply(this,arguments);const s=curS(),key=s.id+'|'+b.dataset.i,j=DUOA[key]||0,e=kr.querySelector(`.dkg[data-j="${j}"]`);if(!e)return;const v=e.value.trim();if(v!==''&&!/^\d+(\.\d+)?$/.test(v)){toast('숫자가 아닌 값이 들어 있어 직접 고쳐 주세요.');return}
+  let base=v!==''?+v:0;if(v===''){const m=e.placeholder.match(/([\d.]+)\s*$/);if(m)base=+m[1]}e.value=String(Math.max(0,Math.round((base+(+b.dataset.d))*2)/2));e.oninput();e.onchange()}}
+function autoLastSub(){const s=D.ui.tab==='cls'&&D.ui.sid?curS():null;if(!s||s.date!==today()||(D.cfg&&D.cfg.noAutoLast))return;const e=v=>v==null||String(v).trim()==='';const todo=s.items.filter(it=>(it.sec==='웜업'||it.sec==='쿨다운')&&it.n&&!it.af&&e(it.set)&&e(it.t)&&e(it.reps));if(!todo.length)return;
+  const A=sessAsc(s.mid),si=A.findIndex(x=>x.id===s.id),prev=(si<0?A:A.slice(0,si)).filter(x=>x.date<=s.date);let ch=0;
+  todo.forEach(it=>{for(let j=prev.length-1;j>=0;j--){const L=prev[j].items.find(x=>x.n===it.n&&x.sec!=='본운동'&&x.sec!=='홈과제'&&(!e(x.set)||!e(x.t)||!e(x.reps)));if(!L)continue;['set','t','reps','int'].forEach(f=>{if(e(it[f])&&!e(L[f]))it[f]=String(L[f])});it.af=1;ch++;break}});if(ch){try{dirty()}catch(x){}try{save()}catch(x){}}}
+{const _rd=render;render=function(){try{autoLastSub()}catch(e){}const r=_rd.apply(this,arguments);try{if(D.ui.tab==='cls'&&D.ui.sid)document.querySelectorAll('#main .card.it').forEach(duoKg)}catch(e){}return r}}
+{const st=document.createElement('style');st.textContent=`.kgr.duo{flex-wrap:nowrap;gap:5px}.kgr.duo .dkg{width:66px;flex:1 1 66px;min-width:0;text-align:center;padding-left:4px;padding-right:4px;font-weight:700}.kgr.duo .dkg.act{border-color:var(--b);box-shadow:0 0 0 2px rgba(15,118,110,.18)}.kgr.duo .dkg::placeholder{font-size:11px;font-weight:400}.kgr.duo>button{flex:none;padding-left:8px;padding-right:8px}`;document.head.appendChild(st)}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
