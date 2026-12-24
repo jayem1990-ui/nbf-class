@@ -47,7 +47,7 @@ await pg.click('[data-act=doneAll][data-sec="웜업"]');ck('웜업 모두 ✔',a
 // 지난 값은 '기록'으로 안 잡힘 (복사만으로 증량 추천이 생기지 않음)
 ck('입력 전에는 오늘 기록으로 안 셈',await E(()=>{const s=__app.D.sessions.find(x=>x.id===__app.D.ui.sid);s.items[2].kg='';s.items[0].kg='';__app.render();return __app.logOf('b').filter(r=>r.s.id===s.id&&r.i.kg!=='').length===0}));
 // 이전 회귀: 새 회원 created, 메시지 목록
-await pg.click('nav [data-t=mem]');await pg.click('[data-act=memNew]');await pg.fill('#mb input[data-f=name]','신규테스트');await pg.click('[data-act=memSave]');
+await pg.click('nav [data-t=mem]');await pg.click('[data-act=memNew]');await pg.fill('#main input[data-f=name]','신규테스트');await pg.keyboard.press('Tab');
 ck('신규 회원 created 기록',await E(()=>__app.D.members.find(m=>m.name==='신규테스트').created===new Date().toISOString().slice(0,10)));
 await pg.screenshot({path:'s13_a.png'});await pg.click('nav [data-t=cls]');await E(()=>{__app.D.ui.sid='';__app.render()});await pg.screenshot({path:'s13_home.png',fullPage:true});
 console.log('errors',errs,'fails',fails);await b.close()})();

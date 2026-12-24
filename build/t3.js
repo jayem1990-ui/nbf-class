@@ -6,7 +6,7 @@ const E=f=>pg.evaluate(f);
 ck('공개 파일에 운동DB 없음',await E(()=>__app.DB().ex.length===0)&&/운동DB가 아직 없어요/.test(await pg.innerText('#main')));
 await pg.click('nav [data-t=set]');await pg.setInputFiles('#impf','/tmp/claude-0/s/518675832593/scratchpad/db.json');await pg.waitForTimeout(300);ck('운동DB 파일 불러오기',await E(()=>__app.DB().ex.length===303&&__app.DB().routines.length===32));
 // 회원 등록 (가짜 표본)
-await pg.click('nav [data-t=mem]');await pg.click('[data-act=memNew]');await pg.fill('#mb input[data-f=name]','테스트회원');await pg.fill('#mb input[data-f=total]','24');await pg.fill('#mb input[data-f=age]','40');await pg.click('[data-act=memSave]');
+await pg.click('nav [data-t=mem]');await pg.click('[data-act=memNew]');await pg.fill('#main input[data-f=name]','테스트회원');await pg.keyboard.press('Tab');await pg.evaluate(()=>{const m=__app.D.members[__app.D.members.length-1];m.total='24';m.age='40';__app.render()});
 ck('회원 등록→상담카드',await E(()=>__app.D.members.length===1&&__app.D.ui.msub==='card'));
 // 상담카드 입력 → 자동 태그
 await E(()=>{const D=__app.D;(D.ui.cs=D.ui.cs||{})[D.members[0].id]='all';__app.render()}); // 칸 버튼으로 나뉜 상담카드를 한 번에 펼침

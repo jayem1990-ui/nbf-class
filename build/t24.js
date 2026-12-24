@@ -6,7 +6,7 @@ await pg.click('nav [data-t=set]');await pg.setInputFiles('#impf','/tmp/claude-0
 await pg.click('nav [data-t=cls]');let T=await pg.innerText('#main');
 ck('새 사용자: 시작 가이드 1/5',/시작 가이드\s*1\/5/.test(T)&&/2\. 회원 등록하기/.test(T));
 await pg.click('[data-act=gGo][data-t=mem]');await pg.waitForTimeout(300);
-ck('회원 등록 버튼 → 회원 탭 + 등록 창',await E(()=>__app.D.ui.tab==='mem')&&(await pg.innerText('#mb')).length>20,(await pg.innerText('#mb')).slice(0,40));
+ck('회원 등록 버튼 → 회원 탭 + 바로 상담카드',await E(()=>__app.D.ui.tab==='mem'&&__app.D.ui.msub==='card')&&/PAR-Q/.test(await pg.innerText('#main')));await E(()=>{__app.D.ui.mview='';__app.render()});
 await E(()=>{const D=__app.D;document.querySelector('#modal').classList.remove('on');D.members.push({id:'a',name:'김철수',goal:'',memo:'',body:[],caut:[],age:'',rhr:'',total:'10',created:'2025-01-01'});D.ui.tab='cls';__app.render()});
 T=await pg.innerText('#main');ck('회원 등록하면 2/5',/시작 가이드\s*2\/5/.test(T)&&/3\. 첫 수업 기록/.test(T));
 await E(()=>{const D=__app.D;D.sessions.push({id:'s1',mid:'a',date:'2026-12-01',ct:1,routine:'',purpose:'',cond:'',rpe:'',pre:'',post:'',note:'',hwd:'',hwf:'',ph:[],hw:[],items:[]});__app.render()});

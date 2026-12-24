@@ -90,7 +90,7 @@ const A={
   copyM(b){copy(MSG[+b.dataset.i][1],'메시지를 복사했어요.')},copyT(){copy(COPY)},print(){window.print()},
   hoS(b){const s=D.sessions.find(x=>x.id===b.dataset.id),m=mem(s.mid),items=s.items.concat((s.hw||[]).map(x=>Object.assign({sec:'홈과제'},x))),H=handout((m?m.name+' 회원님 · ':'')+(s.routine||'오늘의 운동'),items,estMin(s.items.map(i=>({s:i.sec,n:i.n,set:i.set}))));COPY=H.txt;openM('🧾 회원 전달용',H.html)},
   hoR(){const r=DB().routines.find(x=>x.name===D.ui.rt),H=handout(r.name,r.items,estMin(r.items));COPY=H.txt;openM('🧾 회원 전달용',H.html)},
-  memNew(){const m={id:uid(),name:'',goal:'',memo:'',body:[],caut:[],age:'',rhr:'',total:''};openM('회원 등록',()=>`<div class="card">${fld('성함',inp(m,'name'))}${fld('운동목적',sel(m,'goal',GOALS,'선택',{nore:1}))}${fld('등록 횟수',inp(m,'total',{im:'numeric',ph:'예: 24'}))}${fld('나이',inp(m,'age',{im:'numeric'}))}${fld('메모',txa(m,'memo'))}</div><button class="btn w" data-act="memSave">등록</button><div class="note">등록한 뒤 상담카드를 채우면 체형 태그·주의 대상이 자동으로 잡혀요.</div>`);A._nm=m},
+  memNew(){const m={id:uid(),name:'',goal:'',memo:'',body:[],caut:[],age:'',rhr:'',total:'',created:today(),_new:1,card:{date:today(),f:{}}};D.members.push(m);D.ui.tab='mem';D.ui.mview=m.id;D.ui.msub='card';D.ui.mid=m.id;render();scrollTo(0,0);setTimeout(()=>{const i=document.querySelector('#main input[data-f=name]');if(i){i.placeholder='성함을 먼저 적어 주세요';i.focus()}},60)},
   memSave(){const m=A._nm;if(!m.name.trim()){toast('성함을 적어 주세요.');return}m.name=m.name.trim();m.created=today();D.members.push(m);D.ui.mview=m.id;D.ui.msub='card';D.ui.mid=m.id;closeM();render()},
   memOpen(b){D.ui.tab='mem';D.ui.mview=b.dataset.id;D.ui.msub=D.ui.msub||'sum';D.ui.sid='';render();scrollTo(0,0)},
   memBack(){D.ui.mview='';render()},msub(b){D.ui.msub=b.dataset.v;render();scrollTo(0,0)},
@@ -170,6 +170,10 @@ function migrate(){D.sessions.forEach(s=>{s.ct=s.ct||0;s.ph=s.ph||[];s.hw=(s.hw|
   D.members.forEach(m=>{m.body=m.body||[];m.caut=m.caut||[];if(Array.isArray(m.reval))m.reval=null;if(m.card&&!m.card.f)m.card.f={}});
   D.cfg=Object.assign({pin:'',syncToken:''},D.cfg||{})}
 migrate();
+/* 「+ 회원 등록」은 바로 상담카드로: 아무것도 안 적고 나가면 지우고, 이름만 비었으면 임시 이름을 붙여요 */
+function newClean(){const used=m=>m.name.trim()||m.goal||m.total||m.age||m.memo||Object.values((m.card||{}).f||{}).some(Boolean)||D.sessions.some(s=>s.mid===m.id);
+  D.members.filter(m=>m._new&&!(D.ui.tab==='mem'&&m.id===D.ui.mview)).forEach(m=>{if(!used(m)){D.members.splice(D.members.indexOf(m),1);return}if(!m.name.trim())m.name='이름 없음 '+String(m.created||'').slice(5);delete m._new})}
+{const _r=render;render=function(){try{newClean()}catch(e){}return _r.apply(this,arguments)}}
 window.__app={get D(){return D},render,DB,parseDb,parseRt,hint,estMin,rtRank,rtScore,autoTags,tg,report,revCmp,msgs,vol,rm1s,rm1r,logOf,weekly,handout,alts,measRow,strength,recoEx,queue,startSess,IDB,SY,pull,push,scriptText,dataJson,photoSync,remain,A};
 /* 잠금 · 10분 미사용 시 자동 잠금 */
 const LOCK_MS=600000;
