@@ -1215,7 +1215,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26e',NEWS=[
+const NEWS_V='2026-12-26f',NEWS=[
+ ['↩ 지난 값 자동 채우기 + 지난 기록 크게','오늘 수업의 본운동은 지난 수업의 무게·횟수·세트가 자동으로 채워져요(바꾸고 싶으면 그대로 고치면 돼요) · 지난 기록과 📝 지난 메모가 큰 칸으로 · 볼륨 글씨도 크게'],
  ['🔧 마무리 체크 이동 고침','빠진 항목(KG·REPS)을 누르면 홈 과제가 아니라 그 운동 카드로 바로 가요'],
  ['🔎 빠진 칸을 정확히 알려 줘요','저장 전 확인에서 KG가 비었는지 REPS가 비었는지 따로 표시 · KG 칸의 회색 글씨는 “지난 23”처럼 지난 값임을 표시(입력된 값 아님)'],
  ['＋운동 → 새 운동으로 바로 이동','운동을 넣으면 화면이 방금 넣은 운동으로 가요(주황 테두리) · SET 칩은 1·2·3 + −1·+1로 짧게 (넘긴 값은 칩으로 표시)'],
@@ -3675,6 +3676,23 @@ PRO_ACT.subStep=function(b){const o=R[b.dataset.o];if(!o)return;const v=String(o
 // BW: ＋운동으로 넣으면 화면이 새로 넣은 운동으로 이동 (위 운동에 머물지 않게) · 잠깐 테두리 표시
 function goItem(ix){const go=()=>{const t=document.querySelector(`#main .card.it [data-act=wxT][data-i="${ix}"]`),c=t&&t.closest('.card.it');if(!c)return;const y=c.getBoundingClientRect().top+scrollY-110;scrollTo({top:Math.max(0,y),behavior:'auto'});c.style.transition='box-shadow .3s';c.style.boxShadow='0 0 0 3px #e08a00';setTimeout(()=>{c.style.boxShadow=''},1600)};setTimeout(go,60);setTimeout(go,350)}
 PRO_ACT.addAt=function(b){const s=curS(),i=+b.dataset.i,it=s&&s.items[i];if(!it)return;picker(it.sec,(p,n)=>{s.items.splice(i+1,0,newItem(it.sec,p,n));toast('＋ '+n+' — '+it.n+' 아래에 넣었어요.');goItem(i+1)})};
+
+// BY: 지난 수업 값 자동 채우기 (오늘 수업 · 본운동 · 비어 있을 때 한 번만) + 지난 기록·지난 메모를 크게 한 칸으로
+function autoLast(){const s=D.ui.tab==='cls'&&D.ui.sid?curS():null;if(!s||s.date!==today()||(D.cfg&&D.cfg.noAutoLast))return;let ch=0;
+  s.items.forEach(it=>{if(it.sec!=='본운동'||!it.n||it.af)return;const e=v=>v==null||String(v).trim()==='';if(!e(it.kg)||!e(it.reps))return;const hn=hint(s,it).last;if(!hn)return;const L=hn.i;
+    it.kg=String(L.kg);if(!e(L.reps))it.reps=String(L.reps);if(e(it.set)&&!e(L.set))it.set=String(L.set);it.af=1;ch++});if(ch){try{dirty()}catch(e){}try{save()}catch(e){}}}
+function lastBox(c){if(c.querySelector(':scope>.lastbx'))return;const kr=c.querySelector(':scope>.kgr');if(!kr)return;const s=curS();if(!s)return;const o=kr.querySelector('[data-o]'),it=o&&R[o.dataset.o];if(!it)return;
+  const kids=[...c.children],calc=kids.find(e=>e.classList.contains('calc')),hist=kids.find(e=>e.classList.contains('sub')&&/^\s*📜/.test(e.textContent)),fill=kids.find(e=>e.querySelector(':scope>[data-act=fillLast]')),memo=kids.find(e=>e.classList.contains('sub')&&/^\s*📝 지난 메모/.test(e.textContent)),hn=hint(s,it).last;
+  if(calc)calc.classList.add('calcb');if(!hn&&!memo)return;const bx=document.createElement('div');bx.className='lastbx';let o1='';
+  if(hn){const L=hn.i,e=v=>v==null||String(v).trim()==='';o1=`<div class="row" style="align-items:center;gap:8px;flex-wrap:nowrap"><div class="grow" style="min-width:0"><div class="lbl">↩ 지난 수업 ${md(hn.s.date)}</div><div class="lv">${h(L.kg)}kg${e(L.reps)?'':' × '+h(L.reps)+'회'}${e(L.set)?'':' × '+h(L.set)+'세트'}</div></div></div>`}
+  bx.innerHTML=o1;if(fill){const b=fill.querySelector('[data-act=fillLast]');if(b&&hn){b.textContent='↺ 채우기';b.className='btn s o';b.style.flex='none';bx.querySelector('.row').appendChild(b)}fill.style.display='none'}
+  if(memo){const t=memo.textContent.replace(/^\s*📝 지난 메모\s*/,'').replace(/^\(([^)]*)\):\s*/,(m,d)=>{bx.dataset.md=d;return ''});const mm=document.createElement('div');mm.className='lm';mm.innerHTML=`<span class="lbl">📝 지난 메모${bx.dataset.md?' '+h(bx.dataset.md):''}</span>${h(t)}`;bx.appendChild(mm);memo.style.display='none'}
+  if(hist){if((hist.textContent.match(/\d+\/\d+/g)||[]).length>1){hist.style.marginTop='6px';bx.appendChild(hist)}else hist.style.display='none'}
+  (calc||kids.find(e=>e.classList.contains('qk')&&e.querySelector('[data-f=reps]'))||kr).after(bx)}
+{const _rd=render;render=function(){try{autoLast()}catch(e){}const r=_rd.apply(this,arguments);try{if(D.ui.tab==='cls'&&D.ui.sid)document.querySelectorAll('#main .card.it').forEach(lastBox)}catch(e){}return r}}
+{const st=document.createElement('style');st.textContent=`.it .calc.calcb{font-size:14px;font-weight:700;color:var(--t);margin-top:8px}.it .calc.calcb .sub{font-weight:400}
+.lastbx{margin-top:8px;padding:9px 11px;border-radius:12px;background:#f3f7f6;border:1px solid var(--ln)}.lastbx .lbl{font-size:11px;color:var(--m);font-weight:700;display:block}.lastbx .lv{font-size:17px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lastbx .lm{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fff6dc;border:1px solid #f0dc9a;font-size:14.5px;line-height:1.45;color:#4a3b00;white-space:pre-wrap}`;document.head.appendChild(st)}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
