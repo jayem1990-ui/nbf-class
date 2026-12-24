@@ -466,7 +466,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-25x',NEWS=[
+const NEWS_V='2026-12-25y',NEWS=[
+ ['🎤 웜업도 촬영·말로 나란히','웜업·쿨다운 카드를 펼치면 📷 촬영 옆에 🎤 말로가 붙어 있어요'],
  ['📅 캘린더 이름 인식 보완','캘린더 제목에 성을 빼고 적어도 수업으로 잡혀요 · 예: 제목 “길동,영희” = 회원 “홍길동,김영희” · 1인은 제목이 이름과 똑같을 때만'],
  ['🔧 정기 점검: 누르기 쉽게','통증 점수 0~10 버튼을 두 줄로 크게 · 일정 ‹ › 버튼 넓게 · 회원 상세 탭 6개(요약·상담카드·성과·재평가·영양·운동별)가 한 줄에 다 보이게 · 잘린 부위 이름 수정'],
  ['📋 루틴 구간도 타일로','루틴을 고르면 웜업·본운동·쿨다운·홈과제가 타일로 나와요 · 누른 구간만 아래에 보여서 길게 내리지 않아도 돼요'],
@@ -2900,3 +2901,6 @@ const MSUBT={sum:['🏠','요약'],card:['📋','상담카드'],rep:['📈','성
 {const st=document.createElement('style');st.textContent=`.subt.subtt{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;overflow:visible}.subt.subtt>button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 6px;font-size:11px;font-weight:700;letter-spacing:-.4px;border-radius:14px;white-space:nowrap;min-width:0}
 [data-act=calW]{min-width:44px}
 @media(max-width:699px){.nrs{display:grid!important;grid-template-columns:repeat(6,1fr)!important;gap:6px!important}.nrs>button{min-height:40px;font-size:15px}}`;document.head.appendChild(st)}
+
+// BS: 웜업·쿨다운 카드도 📷 촬영 옆에 🎤 말로 (위아래로 나뉘지 않게)
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{document.querySelectorAll('#main .card.it').forEach(c=>{const ph=[...c.querySelectorAll('button[data-act=phIt]')].find(b=>/촬영/.test(b.textContent)),v=c.querySelector('button[data-act=voice]');if(!ph||!v||v.parentElement===ph.parentElement)return;const old=v.parentElement;ph.after(v);ph.parentElement.style.alignItems='center';if(old&&old!==c&&!old.children.length&&!old.textContent.trim())old.style.display='none'})}catch(e){}return r}}
