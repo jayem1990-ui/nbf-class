@@ -85,7 +85,7 @@ const PRO_ACT={
     if(v!==''&&!/^\d+(\.\d+)?$/.test(v)){toast('숫자가 아닌 값이 들어 있어 직접 고쳐 주세요.');return}
     if(f==='kg'){const base=v!==''?+v:(ls&&num(ls.kg)>0?num(ls.kg):(d>0?0:0));nv=Math.max(0,Math.round((base+d)*2)/2)}
     else if(f==='reps'){const base=v!==''?+v:(ls&&num(ls.reps)>0?num(ls.reps):10);nv=Math.max(1,base+d)}
-    else{const base=v!==''?+v:0;nv=Math.min(6,Math.max(1,base+d))}
+    else{const base=v!==''?+v:0;nv=Math.min(20,Math.max(1,base+d))}
     it[f]=String(nv);dirty();const el=document.querySelector(`#main [data-o="${ref(it)}"][data-f="${f}"]`);if(el)el.value=String(nv);const cc=$('#calc'+ix);if(cc)cc.innerHTML=calcText(s,it);const tb=$('#tot .big');if(tb)tb.textContent=fmt(sessVol(s),0);try{const card=b.closest('.it');if(card)card.querySelectorAll(`.qk [data-act=pick][data-f="${f}"]`).forEach(c=>c.classList.toggle('on',c.dataset.v===String(nv)))}catch(e){}save()},
   monImg(b){const m=mem(b.dataset.id);if(!m)return;if(!sessAsc(m.id).length){toast('수업 기록이 있어야 만들 수 있어요.');return}G={mid:m.id,sum:false,ph:false,wk:'',mon:today().slice(0,7),a:null,b:null};showImg()},
   gMon(b){if(!G||!G.mon)return;G.mon=shiftMon(G.mon,+b.dataset.d);showImg()},
@@ -466,7 +466,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-25z',NEWS=[
+const NEWS_V='2026-12-26a',NEWS=[
+ ['🔢 세트는 1~5 + −1·+1','SET 칩을 1~5로 줄이고 옆에 −1·+1 (최대 20세트) · 5세트·15회를 넘겨도 지금 값이 칩으로 보여요'],
  ['🗣 코칭 큐는 촬영·말로 옆 버튼','접혀 있던 코칭 큐 줄을 없애고 📷 촬영 · 🎤 말로 옆 [🗣 큐] 버튼으로 옮겼어요 · 누르면 아래에 펼쳐져요'],
  ['🎤 웜업도 촬영·말로 나란히','웜업·쿨다운 카드를 펼치면 📷 촬영 옆에 🎤 말로가 붙어 있어요'],
  ['📅 캘린더 이름 인식 보완','캘린더 제목에 성을 빼고 적어도 수업으로 잡혀요 · 예: 제목 “길동,영희” = 회원 “홍길동,김영희” · 1인은 제목이 이름과 똑같을 때만'],
@@ -2565,8 +2566,8 @@ function slimMain(c){if(c.dataset.slim)return;c.dataset.slim=1;const hd=c.firstE
     if(stepRow){const rc=rReps.querySelector('.chips')||rReps;stepRow.querySelectorAll('[data-act=step][data-f=reps]').forEach(b=>{b.classList.add('chip');rc.appendChild(b)})}
     if(rpI){const w=rpI.closest('.inp>div');if(w)w.style.display='none'}if(inp&&![...inp.children].some(x=>x.style.display!=='none'&&x.querySelector('input,select')))inp.style.display='none';
     kr.after(rReps);if(rRir)rReps.after(rRir)}
-  // 3) 세트 +1✔ 은 세트 체크 줄로
-  const sc=[...c.querySelectorAll(':scope>.row')].find(r=>r.querySelector('[data-act=sdTap]'));if(stepRow){const p=stepRow.querySelector('[data-act=step][data-f=set]');if(p&&sc)sc.appendChild(p);
+  // 3) 세트 −1 · +1 은 SET 줄 옆으로 (횟수와 같은 모양)
+  if(stepRow){const p=stepRow.querySelector('[data-act=step][data-f=set]');if(p&&rSet){rSet.classList.add('setr');const rc=rSet.querySelector('.chips')||rSet,m1=p.cloneNode(true);m1.dataset.d='-1';m1.textContent='−1';p.textContent='+1';[m1,p].forEach(b=>{b.classList.add('chip');rc.appendChild(b)})}else if(p)p.remove();
     if(!stepRow.querySelector('button'))stepRow.remove()}
   // 4) 도구 버튼: 자주 쓰는 3개만, 나머지는 더보기
   const tr=[...c.querySelectorAll(':scope>.row')].find(r=>r.querySelector('[data-act=phIt],[data-act=exH]'));const mi=c.querySelector(':scope>div>input[data-f=memo]'),vb=tr&&tr.querySelector('[data-act=voice]');if(vb){const ph=tr.querySelector('[data-act=phIt]');vb.textContent='🎤 말로';if(ph)ph.after(vb)}
@@ -2910,3 +2911,7 @@ const MSUBT={sum:['🏠','요약'],card:['📋','상담카드'],rep:['📈','성
 const CUEO={};
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{document.querySelectorAll('#main .card.it').forEach((c,n)=>{const ph=[...c.querySelectorAll('button[data-act=phIt]')].find(b=>/촬영/.test(b.textContent)),d=c.querySelector(':scope>details.cueb');if(!ph||!d||c.querySelector('.cuebt'))return;const row=ph.parentElement,last=row.querySelector('button[data-act=voice]')||ph,k=(D.ui.sid||'')+'|'+(ph.dataset.i||n),sm=d.querySelector('summary'),bt=document.createElement('button');bt.type='button';bt.className='mini cuebt';bt.textContent=row.querySelectorAll('button').length>2?'🗣':'🗣 큐';bt.setAttribute('aria-label','코칭 큐');if(row.querySelectorAll('button').length>2){row.style.gap='4px';bt.style.padding='0 9px'}
   const set=o=>{d.open=o;d.style.display=o?'':'none';bt.style.background=o?'var(--b)':'';bt.style.color=o?'#fff':''};if(sm)sm.style.display='none';set(!!CUEO[k]);bt.onclick=e=>{e.stopPropagation();CUEO[k]=!CUEO[k];set(CUEO[k])};last.after(bt)})}catch(e){}return r}}
+
+// BU: 세트·횟수 ±1 을 누르면 칩을 다시 그려서 지금 값이 항상 보이게 (5세트·15회를 넘겨도)
+{const _st=PRO_ACT.step;PRO_ACT.step=function(b){const f=b.dataset.f,y=scrollY;const r=_st.apply(this,arguments);if(f==='set'||f==='reps'){try{render();scrollTo(0,y)}catch(e){}}return r}}
+{const st=document.createElement('style');st.textContent='.qk.setr .chips{flex-wrap:nowrap;gap:4px;flex:1;min-width:0}.qk.setr .chips>button{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;text-align:center}';document.head.appendChild(st)}
