@@ -64,7 +64,7 @@ function drawMon(c,y,m,k){const S=sessAsc(m.id).filter(s=>s.date.slice(0,7)===k)
   return y+20}
 let CKD='';
 function missingOf(s){const o=[];if(!s.items.length)return o;
-  s.items.forEach(i=>{if(i.sec==='본운동'&&i.n&&(String(i.kg||'').trim()===''||i.reps===''||i.reps==null))o.push('본운동 KG·REPS 비어 있음: '+i.n)});
+  s.items.forEach(i=>{if(i.sec!=='본운동'||!i.n)return;const nk=String(i.kg==null?'':i.kg).trim()==='',nr=i.reps===''||i.reps==null;if(nk||nr)o.push('본운동 '+(nk&&nr?'KG·REPS':nk?'KG(무게)':'REPS(횟수)')+' 비어 있음: '+i.n)});
   if(s.pre===''||s.pre==null)o.push('수업 전 통증(NRS)');if(s.post===''||s.post==null)o.push('수업 후 통증(NRS)');
   const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix>0&&(a[ix-1].hw||[]).length&&!s.hwd)o.push('지난 홈 과제 수행 여부');
   if(!s.good)o.push('😊 오늘 좋았던 점');if(!(s.hw||[]).filter(x=>x.n).length)o.push('이번 홈 과제');return o}
@@ -467,7 +467,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26c',NEWS=[
+const NEWS_V='2026-12-26d',NEWS=[
+ ['🔎 빠진 칸을 정확히 알려 줘요','저장 전 확인에서 KG가 비었는지 REPS가 비었는지 따로 표시 · KG 칸의 회색 글씨는 “지난 23”처럼 지난 값임을 표시(입력된 값 아님)'],
  ['＋운동 → 새 운동으로 바로 이동','운동을 넣으면 화면이 방금 넣은 운동으로 가요(주황 테두리) · SET 칩은 1·2·3 + −1·+1로 짧게 (넘긴 값은 칩으로 표시)'],
  ['🔢 웜업·쿨다운 세트도 −1·+1','웜업·쿨다운·과제의 SET 줄도 1~5 옆에 −1·+1 · 5세트를 넘겨도 지금 값이 보여요'],
  ['🔢 세트는 1~5 + −1·+1','SET 칩을 1~5로 줄이고 옆에 −1·+1 (최대 20세트) · 5세트·15회를 넘겨도 지금 값이 칩으로 보여요'],
