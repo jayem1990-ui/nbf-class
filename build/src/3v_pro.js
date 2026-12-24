@@ -467,7 +467,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26d',NEWS=[
+const NEWS_V='2026-12-26e',NEWS=[
+ ['🔧 마무리 체크 이동 고침','빠진 항목(KG·REPS)을 누르면 홈 과제가 아니라 그 운동 카드로 바로 가요'],
  ['🔎 빠진 칸을 정확히 알려 줘요','저장 전 확인에서 KG가 비었는지 REPS가 비었는지 따로 표시 · KG 칸의 회색 글씨는 “지난 23”처럼 지난 값임을 표시(입력된 값 아님)'],
  ['＋운동 → 새 운동으로 바로 이동','운동을 넣으면 화면이 방금 넣은 운동으로 가요(주황 테두리) · SET 칩은 1·2·3 + −1·+1로 짧게 (넘긴 값은 칩으로 표시)'],
  ['🔢 웜업·쿨다운 세트도 −1·+1','웜업·쿨다운·과제의 SET 줄도 1~5 옆에 −1·+1 · 5세트를 넘겨도 지금 값이 보여요'],
@@ -1212,7 +1213,7 @@ PRO_ACT.streakMsg=function(b){const m=mem(b.dataset.id);if(!m)return;const n=str
 
 
 // 🧾 지난 7일 빠진 기록
-const missCore=s=>missingOf(s).filter(x=>/KG|NRS/.test(x));
+const missCore=s=>missingOf(s).filter(x=>/KG|REPS|NRS/.test(x));
 function missWeek(){return D.sessions.filter(s=>{const d=daysSince(s.date);return d>=1&&d<=7&&mem(s.mid)&&s.items.length&&missCore(s).length})}
 function missAlert(o){const L=missWeek();if(L.length)o.push(['y',`🧾 지난 7일 수업 중 무게·통증 기록 빠짐 ${L.length}건 · ${[...new Set(L.map(s=>mem(s.mid).name))].slice(0,3).join(', ')} — 눌러서 채우기`,null,'miss:'])}
 function missOpen(){const L=missWeek();openM('🧾 지난 7일 빠진 기록 '+L.length+'건',()=>L.length?L.map(s=>`<div class="li" data-act="open" data-id="${s.id}"><div class="grow"><div class="nm" style="font-size:14px">${h(mem(s.mid).name)} <span class="sub">${md(s.date)}</span></div><div class="sub">${h(missCore(s).slice(0,3).join(' · '))}${missCore(s).length>3?' 외 '+(missCore(s).length-3):''}</div></div><span class="sub">›</span></div>`).join('')+'<div class="note">무게·횟수와 통증 점수(NRS)는 성과 리포트·재등록 상담의 근거가 돼요.</div>':'<div class="empty">모두 채웠어요 👍</div>')}
@@ -2287,7 +2288,7 @@ PRO_ACT.camSys=function(){const c=CAM;camStop();closeM();if(c){PHIT=c.P;PHT=c.T}
 
 // 마무리 체크 항목을 누르면 그 칸으로 이동
 function ckJump(s,x){let el=null;const q=(o,f)=>{const i=R.indexOf(o);return i<0?null:document.querySelector(`[data-o="${i}"][data-f="${f}"]`)};
-  if(x.startsWith('본운동 KG·REPS')){const n=x.split(': ').slice(1).join(': '),it=s.items.find(i=>i.sec==='본운동'&&i.n===n&&(String(i.kg||'').trim()===''||i.reps===''||i.reps==null));if(it){if(WXC.has(it)){WXC.delete(it);render()}WXO.add(it);el=(String(it.kg||'').trim()===''?q(it,'kg'):null)||q(it,'reps')||q(it,'kg');if(!el){const i=R.indexOf(it);el=i<0?null:document.querySelector(`[data-o="${i}"]`)}}if(!el)el=document.getElementById('es_1')}
+  if(/^본운동 .*비어 있음: /.test(x)){const n=x.split(': ').slice(1).join(': '),it=s.items.find(i=>i.sec==='본운동'&&i.n===n&&(String(i.kg||'').trim()===''||i.reps===''||i.reps==null));if(it){if(WXC.has(it)){WXC.delete(it);render()}WXO.add(it);el=(String(it.kg||'').trim()===''?q(it,'kg'):null)||q(it,'reps')||q(it,'kg');if(!el){const i=R.indexOf(it);el=i<0?null:document.querySelector(`[data-o="${i}"]`)}}if(!el)el=document.getElementById('es_1')}
   else if(x.includes('수업 전 통증'))el=q(s,'pre')||document.getElementById('es_pain');
   else if(x.includes('수업 후 통증'))el=q(s,'post')||document.getElementById('es_pain');
   else if(x.includes('좋았던 점'))el=document.querySelector('textarea[data-f="good"]')||document.getElementById('es_memo');
