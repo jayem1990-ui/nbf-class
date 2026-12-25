@@ -467,7 +467,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26m',NEWS=[
+const NEWS_V='2026-12-26n',NEWS=[
+ ['📇 회원 정보는 수업노트가 원본','회원 상세 → 👤 기본 정보에 연락처·상태(진행중·휴면·종료)·라카·홀딩 등록 칸 · 센터 앱에 있던 값은 한 번 옮겨 와요(설정 → 센터 앱 → 지금 가져오기) · 2주 넘게 안 온 회원은 😴 복귀 연락 알림'],
  ['🙋 새 회원: 저장하면 요약 화면','[+ 회원 등록]을 누르면 상담카드가 바로 열리고, [✔ 저장하고 요약 화면으로]를 누르면 요약(링 카드·타일)으로 가요'],
  ['🎤 웜업 말로 입력 고침','웜업·쿨다운에서 🎤 말로를 눌러 말한 내용이 메모 칸에 바로 보여요 · 듣는 중에는 버튼이 빨갛게'],
  ['🔍 지난 기록 글씨 크게 + 웜업·쿨다운에도','지난 기록이 “12월 21일 2/5×15×3”처럼 날짜가 풀려서 크게 보여요 · 웜업·쿨다운 카드에도 지난 3번 기록(세트·시간·횟수)'],
@@ -3024,3 +3025,60 @@ PRO_ACT.voice=function(b){const SR=window.SpeechRecognition||window.webkitSpeech
 // CF: 새 회원 상담카드에 [저장하고 요약 화면으로] — 등록은 상담카드에서 바로, 저장하면 요약(링 카드·타일)으로
 PRO_ACT.newDone=function(b){const m=mem(b.dataset.id);if(!m)return;if(!String(m.name||'').trim()){toast('성함을 먼저 적어 주세요.');const i=document.querySelector('#main input[data-f=name]');if(i)i.focus();return}m.name=m.name.trim();delete m._new;D.ui.msub='sum';try{dirty()}catch(e){}save();render();scrollTo(0,0);toast(m.name+' 회원을 등록했어요.')};
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{if(D.ui.tab==='mem'&&D.ui.mview&&D.ui.msub==='card'){const m=mem(D.ui.mview),M=$('#main');if(m&&m._new&&M&&!M.querySelector('[data-act=newDone]')){const mk=()=>{const d=document.createElement('div');d.style.margin='10px 0';d.innerHTML=`<button class="btn w" data-act="newDone" data-id="${m.id}">✔ 저장하고 요약 화면으로</button>`;return d};const st=M.querySelector(':scope>.subt');if(st)st.after(mk());M.appendChild(mk())}}}catch(e){}return r}}
+
+// CG: 수업노트가 회원 원본 — 연락처·상태·라카·홀딩을 여기서 입력 (센터앱은 읽기만)
+//   members[] 필드: id · name · phone · status('진행중'|'휴면'|'종료') · locker · holds[{id,s,e,why}] · cid(센터앱 회원 id)
+const MSTAT=['진행중','휴면','종료'];
+const mStat=m=>MSTAT.includes(m&&m.status)?m.status:(m&&isLost(m)?'종료':'진행중');
+const holdsOf=m=>Array.isArray(m&&m.holds)?m.holds:null;
+holdOf=function(m){if(!m)return null;const t=today(),H=holdsOf(m),sent=id=>(D.fav.__holdSent||{})[m.id+'|'+id];
+  if(H){const x=H.find(x=>x.s&&x.s<=t&&(!x.e||x.e>=t));return x?{id:x.id,from:x.s,to:x.e,why:x.why?[x.why]:[],memo:'',own:1,sent:sent(x.id)}:null}
+  const c=cm(m);if(c&&c.hd){const x=c.hd.find(x=>x.s<=t&&(!x.e||x.e>=t));return x?{id:x.id,from:x.s,to:x.e,why:x.why?[x.why]:[],memo:'',cen:1,sent:sent(x.id)}:null}
+  const L=m.hold;if(!L||!L.length)return null;const h0=L[L.length-1];if(h0.end)return null;if(sessAsc(m.id).some(s=>s.date>h0.from))return null;return h0};
+// 센터앱에 있던 값을 한 번만 옮겨 오기 (비어 있는 칸만 채움 · 이후로는 수업노트가 원본)
+function cImport(M0){let n=0;(M0||[]).forEach(c=>{const m=D.members.find(x=>x.cid&&x.cid===c.id);if(!m)return;let ch=0;const e=v=>v==null||String(v).trim()==='';
+  if(e(m.phone)&&!e(c.phone)){m.phone=String(c.phone).replace(/[^\d-]/g,'');ch=1}if(e(m.locker)&&!e(c.locker)){m.locker=String(c.locker);ch=1}
+  if(!MSTAT.includes(m.status)&&MSTAT.includes(c.status)){m.status=c.status;ch=1}
+  if(!Array.isArray(m.holds)){m.holds=(Array.isArray(c.holds)?c.holds:[]).filter(x=>x&&x.s).map(x=>({id:String(x.id||uid()),s:String(x.s),e:String(x.e||''),why:String(x.why||'')}));ch=1}
+  if(ch)n++});if(n){try{dirty()}catch(e){}save()}return n}
+{const _f=window.fetch;window.fetch=function(u,o){const p=_f.apply(this,arguments);try{if(typeof CC!=='undefined'&&CC.u&&u===CC.u&&o&&/"action":"get"/.test(String(o.body||'')))return p.then(r=>{try{r.clone().json().then(j=>{if(j&&j.ok&&j.data&&Array.isArray(j.data.members)){const n=cImport(j.data.members);if(n){render();toast('센터 앱에 있던 연락처·상태·라카·홀딩을 '+n+'명 옮겨 왔어요.')}}}).catch(()=>{})}catch(e){}return r})}catch(e){}return p}}
+// 입력 칸 (👤 기본 정보)
+function ownBox(m){const H=(holdsOf(m)||[]).slice().sort((a,b)=>String(b.s).localeCompare(String(a.s))),t=today(),st=mStat(m);
+  const hl=H.map(x=>{const on=x.s<=t&&(!x.e||x.e>=t),fu=x.s>t;return `<div class="row" style="align-items:center;gap:6px;padding:7px 0;border-top:1px solid var(--ln)"><span class="tag ${on?'y':fu?'':'g'}">${on?'홀딩 중':fu?'예정':'끝남'}</span><span class="grow" style="min-width:0">${mdK(x.s)} ~ ${x.e?mdK(x.e):'미정'}${x.why?' · '+h(x.why):''}</span>${on?`<button class="mini" data-act="hdEnd" data-id="${m.id}" data-h="${h(x.id)}">오늘 끝</button>`:''}<button class="mini d" data-act="hdDel" data-id="${m.id}" data-h="${h(x.id)}">✕</button></div>`}).join('');
+  return `<div class="card ownbx"><div class="nm" style="font-size:14px;margin-bottom:6px">📇 연락처·상태·라카·홀딩 <span class="sub">수업노트가 원본 · 센터 앱은 읽기만</span></div>
+   <div class="grid g2">${fld('연락처',`<input type="tel" inputmode="tel" data-own="phone" data-id="${m.id}" value="${h(m.phone||'')}" placeholder="010-1234-5678">`)}${fld('라카',`<input type="text" data-own="locker" data-id="${m.id}" value="${h(m.locker||'')}" placeholder="예: 12">`)}</div>
+   <div class="fld" style="margin-top:8px"><label>상태</label><div class="chips">${MSTAT.map(s=>`<button class="chip ${st===s?'on':''}" data-act="mStatSet" data-id="${m.id}" data-v="${s}">${s}</button>`).join('')}</div></div>
+   <div class="row" style="align-items:center;margin-top:10px"><div class="nm grow" style="font-size:14px">⏸ 홀딩</div><button class="btn s o" data-act="hdNew" data-id="${m.id}">＋ 홀딩 등록</button></div>${hl||'<div class="note">등록된 홀딩이 없어요.</div>'}</div>`}
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.own)return;const m=mem(t.dataset.id);if(!m)return;const f=t.dataset.own;m[f]=f==='phone'?t.value.replace(/[^\d-]/g,''):t.value.trim();t.value=m[f];try{dirty()}catch(x){}save()});
+let HDN=null;
+const HDWHY=['여행','부상·통증','병원·수술','바쁨','개인 사정'];
+Object.assign(PRO_ACT,{
+  mStatSet(b){const m=mem(b.dataset.id);if(!m)return;m.status=b.dataset.v;try{dirty()}catch(e){}save();render()},
+  hdNew(b){const m=mem(b.dataset.id);if(!m)return;HDN={id:m.id,s:today(),e:addDays(today(),14),why:''};PRO_ACT.hdForm()},
+  hdForm(){const m=mem(HDN&&HDN.id);if(!m)return;openM('⏸ 홀딩 등록 · '+m.name,()=>`<div class="note">쉬는 기간을 적어 두면 결석·빈도 알림이 꺼지고, 끝나는 날 복귀 연락 알림이 떠요. 만기 연장 계산은 센터 앱이 이 기간을 읽어서 해요.</div>
+    <div class="grid g2" style="margin-top:8px">${fld('시작일',`<input type="date" id="hdS" value="${HDN.s}">`)}${fld('끝나는 날',`<input type="date" id="hdE" value="${HDN.e}">`)}</div>
+    <div class="chips" style="margin-top:6px">${[[7,'1주'],[14,'2주'],[30,'1개월'],[60,'2개월']].map(([v,t])=>`<button class="chip" data-act="hdLen" data-v="${v}">${t}</button>`).join('')}</div>
+    <div class="fld" style="margin-top:8px"><label>사유</label><div class="chips">${HDWHY.map(w=>`<button class="chip ${HDN.why===w?'on':''}" data-act="hdWhy" data-v="${w}">${w}</button>`).join('')}</div><input id="hdW" type="text" value="${h(HDN.why)}" placeholder="직접 적기" style="margin-top:6px"></div>
+    <button class="btn w" style="margin-top:10px" data-act="hdSave">저장</button>`)},
+  hdKeep(){const g=id=>($('#'+id)||{}).value;if(g('hdS'))HDN.s=g('hdS');if(g('hdE')!=null)HDN.e=g('hdE')||HDN.e;if(g('hdW')!=null)HDN.why=g('hdW')},
+  hdLen(b){PRO_ACT.hdKeep();HDN.e=addDays(HDN.s,+b.dataset.v);render()},
+  hdWhy(b){PRO_ACT.hdKeep();HDN.why=b.dataset.v;render()},
+  hdSave(){PRO_ACT.hdKeep();const m=mem(HDN&&HDN.id);if(!m)return;if(!HDN.s||!HDN.e){toast('시작일과 끝나는 날을 적어 주세요.');return}if(HDN.e<HDN.s){toast('끝나는 날이 시작일보다 빨라요.');return}
+    if(!Array.isArray(m.holds))m.holds=[];m.holds.push({id:uid(),s:HDN.s,e:HDN.e,why:String(HDN.why||'').trim()});try{addCall(m,'안부','홀딩 '+(HDN.why||''))}catch(e){}try{dirty()}catch(e){}save();closeM();render();toast(m.name+' 회원 홀딩을 등록했어요.')},
+  hdEnd(b){const m=mem(b.dataset.id),x=(holdsOf(m)||[]).find(x=>x.id===b.dataset.h);if(!x)return;x.e=today();try{dirty()}catch(e){}save();render();toast('오늘로 홀딩을 끝냈어요.')},
+  hdDel(b){const m=mem(b.dataset.id),H=holdsOf(m);if(!H)return;const i=H.findIndex(x=>x.id===b.dataset.h);if(i<0||!confirm('이 홀딩 기록을 지울까요?'))return;H.splice(i,1);try{dirty()}catch(e){}save();render()},
+  holdEnd(b){const m=mem(b.dataset.id),x=holdOf(m);if(!x)return;const H=holdsOf(m),o=H&&H.find(y=>y.id===x.id);if(o)o.e=today();else if(x.cen){toast('이 홀딩은 센터 앱에서 온 기록이에요. 설정 → 센터 앱에서 한 번 [지금 가져오기]를 누르면 여기로 옮겨져요.');return}else x.end=today();try{dirty()}catch(e){}save();render();toast('홀딩을 끝냈어요')},
+  holdSent(b){const m=mem(b.dataset.id),x=holdOf(m);if(!x)return;if(x.own||x.cen){D.fav.__holdSent=D.fav.__holdSent||{};D.fav.__holdSent[m.id+'|'+x.id]=today()}else x.sent=today();try{addCall(m,'안부','복귀 연락')}catch(e){}save();closeM();render();toast('기록했어요')}});
+holdBox=function(m){const x=holdOf(m);if(!x)return '';const due=x.to&&x.to<=today(),why=(x.why||[]).join(', ');
+  return `<div class="bx ${due?'y':''}" style="margin-bottom:8px">⏸ 홀딩 중 (${mdK(x.from)} ~ ${x.to?mdK(x.to):'미정'})${why?' · '+h(why):''}${/병원|수술|부상/.test(why)?'<br>복귀 전 의료진 소견(운동 가능 여부·주의 동작)을 확인해 주세요.':''}<div class="sub" style="margin-top:4px">홀딩 중에는 결석·빈도 알림이 뜨지 않아요.</div><div style="margin-top:6px"><button class="mini" data-act="holdMsg" data-id="${m.id}">💬 복귀 연락 문구</button> <button class="mini" data-act="holdEnd" data-id="${m.id}">오늘 끝</button></div></div>`};
+// 기본 정보 칸(성함 폼) 바로 위에 넣기
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{if(D.ui.tab==='mem'&&D.ui.mview&&(D.ui.msub||'sum')==='sum'){const m=mem(D.ui.mview),M=$('#main');if(m&&M&&!M.querySelector('.ownbx')){const fc=[...M.children].find(e=>e.classList.contains('card')&&/^\s*성함/.test(e.textContent));if(fc){const d=document.createElement('div');d.innerHTML=ownBox(m);const bx=d.firstElementChild;bx.style.display=fc.style.display;fc.before(bx)}}}}catch(e){}return r}}
+
+// CH: 오래 안 온 회원 복귀 연락 (진행중 · 홀딩 아님 · 14~90일 안 옴 · 잡힌 수업 없음) — 회원 연락은 수업노트 담당
+function backMsg(m,d){const nm=String(m.name||'').split(/[,·]/)[0];return `${nm} 회원님, 안녕하세요! 뉴트럴바디핏입니다 🙂\n마지막 수업 이후 ${d>=28?'한 달 가까이':'2주 넘게'} 못 뵈어서 안부 여쭤요. 그동안 몸 상태는 어떠셨어요?\n다시 오실 때는 지금 컨디션에 맞춰 가볍게 시작할게요.\n편하신 요일·시간 알려 주시면 일정 잡아 드릴게요!`}
+function backDue(m){if(mStat(m)!=='진행중'||isHold(m)||isLost(m))return 0;const d=lastD(m);if(d==null||d<14||d>90)return 0;if(m.backSent&&daysSince(m.backSent)<14)return 0;try{if(nextOf(m,Date.now()))return 0}catch(e){}return d}
+{const _ma=moreAlerts;moreAlerts=function(m,o){const r=_ma.apply(this,arguments);try{const d=backDue(m);if(d)o.push(['y',`😴 ${m.name} · ${d}일째 안 오셨어요 → 복귀 연락 (눌러서 문구)`,m.id,'back:'+m.id])}catch(e){}return r}}
+{const _g=PRO_ACT.alGrp;PRO_ACT.alGrp=function(e){const k=e&&e.dataset&&e.dataset.k||'';if(!k.startsWith('back:'))return _g.apply(this,arguments);const m=mem(k.slice(5));if(!m)return;MSG=[['복귀 연락',backMsg(m,lastD(m)||14)]];openM('😴 복귀 연락 · '+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">복귀 연락</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><button class="btn w" data-act="backSent" data-id="${m.id}">보냈어요 (2주 동안 알림 끔)</button>`)}}
+PRO_ACT.backSent=function(b){const m=mem(b.dataset.id);if(!m)return;m.backSent=today();try{addCall(m,'안부','복귀 연락')}catch(e){}try{dirty()}catch(e){}save();closeM();render();toast('기록했어요')};
+// 연락처는 010-1234-5678 모양으로 정리
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.own!=='phone')return;const m=mem(t.dataset.id);if(!m)return;const d=String(m.phone||'').replace(/\D/g,'');if(d.length===11){m.phone=d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7);t.value=m.phone;save()}else if(d.length===10){m.phone=d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6);t.value=m.phone;save()}});
