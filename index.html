@@ -1215,7 +1215,10 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26t',NEWS=[
+const NEWS_V='2026-12-26u',NEWS=[
+ ['⏭ 수업 탭에 다음 수업 준비 칸','곧 올 회원의 주의할 점·지난 운동과 무게·남은 횟수를 한 칸에 · [수업 시작]으로 바로 기록 · 제목 줄을 누르면 접혀요'],
+ ['📋 일정 탭 하루 목록 접기','「○월 ○일 수업」 줄을 누르면 접히고 다시 누르면 펴져요 · 접어 두면 다음에 열어도 접혀 있고, 오늘은 다음 수업만 한 줄로 보여요'],
+ ['🔗 센터 앱 연결을 버튼 하나로','한 앱 주소에서 쓰면 코드 복사 없이 설정 → 센터 앱 → 바로 연결하기 · 이름이 같은 회원은 회원 카드의 [센터 앱과 잇기]로 바로 이어져요'],
  ['🔑 회원 탭에 라카·홀딩·복귀 연락·정보 확인·횟수 축하','센터 앱에 있던 회원 관리 기능을 옮겨 왔어요 · 라카는 1~50번 그림에서 눌러 배정·비우기 · 정보 확인은 연락처·라카·남은 횟수를 여쭤보고 확인 날짜를 남겨요'],
  ['💰 회원 화면에서 바로 결제로','한 앱 주소(수업·회원 / 매출·결제)로 열면 회원 카드에 💰 결제 버튼이 보여요 · 누르면 센터 앱의 그 회원 결제 창이 열려요'],
  ['📋 수업·일정 탭도 핵심이 위로','수업 탭: 오늘 수업 → 바로가기 → 할 일 순서 · 기록 안 한 수업과 알림도 그림 버튼으로 · 일정 탭: 열면 오늘 수업 목록이 표 위에 바로 보여요 (요일을 누르면 다른 날)'],
@@ -3957,6 +3960,42 @@ Object.assign(PRO_ACT,{
 {const _ci=cImport;cImport=function(M0){const n=_ci.apply(this,arguments);let k=0;(M0||[]).forEach(c=>{const d=c&&c.ck&&String(c.ck.d||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return;const m=D.members.find(x=>x.cid&&x.cid===c.id);if(m&&!m.chkAt){m.chkAt=d;k++}});if(k&&!n){try{dirty()}catch(e){}save()}return Math.max(n,k)}}
 {const _mv=memViz;memViz=function(){const r=_mv.apply(this,arguments);const g=D.ui.tab==='mem'&&!mem(D.ui.mview)&&document.querySelector('#main>.mtiles');if(g&&!g.querySelector('[data-act=hubO]')){g.classList.add('sum6','mdt6');g.insertAdjacentHTML('beforeend',Object.keys(HUB).map(k=>{let b='';try{b=HUB[k][2]()}catch(e){}return `<button class="mtile" data-act="hubO" data-k="${k}"><span class="mti">${HUB[k][0]}</span>${b?`<b class="mtbd">${b}</b>`:''}<span class="mtl">${HUB[k][1]}</span></button>`}).join(''))}return r}}
 {const st=document.createElement('style');st.textContent='@media(max-width:700px){.mdt6{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px}.mdt6 .mtile{min-height:56px;padding:7px 2px}.mdt6 .mti{font-size:20px}}.lkg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}@media(min-width:700px){.lkg{grid-template-columns:repeat(10,minmax(0,1fr))}}.lkc{border:1px solid var(--ln);background:#fff;border-radius:10px;min-height:52px;padding:4px 2px;font:inherit;color:inherit;overflow:hidden}.lkc b{display:block;font-size:14px;color:#8a959b}.lkc span{display:block;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lkc.u{background:#e3f3f0}.lkc.u b{color:#0f766e}.lkc.bad{background:#fdecea;border-color:#e24840}.lkc.on{outline:3px solid #0f766e}';document.head.appendChild(st)}
+
+// CP: 한 앱(one.html) 안에서 — 센터 앱 연결은 버튼 하나로 · 이름 같은 회원은 회원 카드에서 바로 잇기 · 아래 메뉴가 가려지면 떠 있는 버튼을 내려요
+const ctrKey=()=>{if(!inOne())return null;try{const o=JSON.parse(localStorage.getItem('nbf_sync')||'null');return o&&/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(o.url||'')&&o.token?o:null}catch(e){return null}};
+{const _ch=centerHTML;centerHTML=function(){const r=_ch.apply(this,arguments);if(cOn()||!ctrKey())return r;
+  return `<div class="card"><div class="nm">🏢 센터 앱 연결 <span class="sub">읽기만 해요</span></div><div class="note">이 기기의 매출·결제가 이미 연결돼 있어요. 코드를 복사하지 않아도 버튼 하나로 이어져요.</div><button class="btn w" data-act="cQuick">🔗 바로 연결하기</button><details style="margin-top:10px"><summary class="sub">코드를 직접 붙여넣기</summary>${r}</details></div>`}}
+const linkCand=m=>{if(!m||m.cid||!cHas())return null;const L=CC.mem.filter(x=>cNorm(x.name)===cNorm(m.name)&&!D.members.some(y=>y.cid===x.cid));return L.length===1&&D.members.filter(y=>cNorm(y.name)===cNorm(m.name)).length===1?L[0]:null};
+Object.assign(PRO_ACT,{
+  async cQuick(b){const o=ctrKey();if(!o)return;if(b)b.disabled=true;toast('센터 앱에 연결하는 중…');CC={u:o.url,t:o.token};const ok=await cPull(true);if(!ok){CC={};cSave();render();toast('바로 연결하지 못했어요. 아래 「코드를 직접 붙여넣기」로 해 주세요.');return}cSave();render();
+    const n=D.members.filter(m=>!m.cid).length;toast(n?`연결됐어요. 아직 안 이어진 회원 ${n}명을 확인해 주세요.`:'센터 앱과 연결됐어요.');if(n)A.cPair()},
+  linkOne(b){const m=mem(b.dataset.id),x=linkCand(m);if(!m||!x)return;if(!confirm(`센터 앱의 ${x.name} 회원(${x.st||'상태 없음'} · 남은 ${x.rem}회)과 같은 분인가요?\n이으면 남은 횟수를 센터 앱 기준으로 보여 줘요.`))return;m.cid=x.cid;try{dirty()}catch(e){}save();render();cPull(true);toast(m.name+' 회원을 센터 앱과 이었어요.')}});
+{const _hl=heroLine;heroLine=function(m){const x=linkCand(m);return _hl.apply(this,arguments)+(x?`<button class="btn s o" style="margin-top:8px;margin-left:6px" data-act="linkOne" data-id="${m.id}">🔗 센터 앱과 잇기</button>`:'')}}
+const noNav=()=>{try{const n=$('#nav');document.body.classList.toggle('nonav',!!n&&getComputedStyle(n).display==='none')}catch(e){}};
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);noNav();return r}}
+if(inOne()){[300,1000,2500].forEach(t=>setTimeout(noNav,t));document.addEventListener('visibilitychange',noNav)}
+{const st=document.createElement('style');st.textContent='body.nonav #toast{bottom:20px}body.nonav #rest,body.nonav #undo,body.nonav>button[aria-label="맨 위로"]{bottom:14px!important}';document.head.appendChild(st)}
+
+// CQ: 일정 탭 하루 목록 — 제목 줄을 누르면 접히고 다시 누르면 펴져요 (접은 상태는 이 기기에 기억 · 요일을 직접 누르면 펴서 보여 줘요)
+function cdpFold(){if(D.ui.tab!=='cal')return;const p=document.querySelector('#main .cdp');if(!p||p.dataset.f)return;p.dataset.f=1;const top=p.firstElementChild,x=top&&top.querySelector('[data-act=calDayT]');if(!x)return;const sel=x.dataset.d,fold=!!(D.cfg&&D.cfg.cdpFold)&&D.ui.cdpX!==sel;
+  const ar=document.createElement('span');ar.className='mini';ar.textContent=fold?'▼ 펴기':'▲ 접기';x.replaceWith(ar);
+  top.dataset.act='cdpT';top.dataset.d=sel;top.setAttribute('role','button');top.setAttribute('aria-expanded',String(!fold));top.style.cursor='pointer';
+  if(fold){[...p.children].slice(1).forEach(e=>{e.style.display='none'});p.style.padding='10px 14px';if(sel===today()){const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'),q=dayLessons(sel).find(r=>r.st==='booked'&&r.start>=hm),s=top.querySelector('.sub');if(q&&s)s.insertAdjacentHTML('beforeend',` · 다음 ${h(q.start)} ${h(q.m.name)}`)}}}
+PRO_ACT.cdpT=function(b){D.cfg=D.cfg||{};const sel=b.dataset.d,fold=!!D.cfg.cdpFold&&D.ui.cdpX!==sel;D.cfg.cdpFold=!fold;D.ui.cdpX='';save();render()};
+{const _c=PRO_ACT.calDayT;PRO_ACT.calDayT=function(b){D.ui.cdpX=b.dataset.d;return _c.apply(this,arguments)}}
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{cdpFold()}catch(e){errLog&&errLog(e,'cdpFold')}return r}}
+
+// CR: 수업 탭 — 다음 수업 준비 한 칸 (지난 운동·무게 · 주의 · 남은 횟수 · 바로 시작). 제목 줄을 누르면 접혀요. 돈 관련 일은 한 앱 안에서 센터 앱 결제로 넘겨요
+const nxtRow=()=>{if(!calOn())return null;const n=new Date(),now=n.getHours()*60+n.getMinutes();return dayLessons(today()).filter(r=>{if(r.st==='cancel'||r.st==='noshow'||r.rec)return false;const p=String(r.start||'').split(':');return p.length===2&&(+p[0])*60+(+p[1])+50>now}).sort((a,b)=>String(a.start).localeCompare(String(b.start)))[0]||null};
+const exLn1=i=>{const sp=[i.kg?String(i.kg).replace(/\s*kg$/i,'')+'kg':'',i.reps?i.reps+'회':i.t||'',i.set?i.set+'세트':''].filter(Boolean).join(' · ');return `<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h(i.n)}</span><b style="flex:none">${h(sp||'-')}</b></div>`};
+function nxtPrep(){const r=nxtRow();if(!r)return '';const m=r.m,L=sessAsc(m.id).filter(s=>s.date<today()),has=x=>(x.items||[]).some(i=>i.sec==='본운동'&&i.n),s=L.slice().reverse().find(has)||L[L.length-1],rm=remOf(m),fold=!!(D.cfg&&D.cfg.nxFold),ca=tg(m).c.slice(0,3);
+  const main=s?(s.items||[]).filter(i=>i.sec==='본운동'&&i.n):[],it=main.slice(0,4),low=rm!=null&&rm<=2,np=s&&String(s.note||'').replace(/\(날짜 추정\)/g,'').trim();
+  return `<div class="card nxc"><div class="row" style="align-items:center;cursor:pointer;flex-wrap:nowrap" data-act="nxtFold" role="button" aria-expanded="${!fold}"><div class="nm grow" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">⏭ 다음 ${h(r.start)} ${h(m.name)}</div>${rm==null?'':`<span class="tag" style="flex:none;${low?'background:#fdecea;color:#c0392b':''}">남은 ${rm}회</span>`}<span class="mini" style="flex:none">${fold?'▼ 펴기':'▲ 접기'}</span></div>${fold?'':`
+   ${ca.length?`<div style="margin-top:8px;color:#c0392b;font-weight:700;font-size:14px">🚫 주의 · ${ca.map(h).join(' · ')}</div>`:''}
+   ${s?`<div class="sub" style="margin-top:8px">지난 수업 ${md(s.date)}${s.routine?' · '+h(s.routine):''}</div>${it.length?`<div style="font-size:14px;margin-top:2px">${it.map(exLn1).join('')}</div>${main.length>4?`<div class="sub">외 ${main.length-4}가지</div>`:''}`:''}${np?`<div class="sub" style="margin-top:4px">📝 ${h(np.slice(0,80))}</div>`:''}`:'<div class="sub" style="margin-top:8px">첫 수업이에요. 통증·수술 이력을 먼저 여쭤보세요.</div>'}
+   <div class="row" style="margin-top:10px;gap:6px"><button class="btn s grow" data-act="rec" data-id="${m.id}">✏ 수업 시작</button><button class="btn s o" data-act="brief" data-id="${m.id}">⚡ 브리핑</button>${low&&inOne()?`<button class="btn s o" data-act="goPay" data-id="${m.id}">💰 결제</button>`:''}</div>`}</div>`}
+PRO_ACT.nxtFold=function(){D.cfg=D.cfg||{};D.cfg.nxFold=!D.cfg.nxFold;save();render()};
+{const _cv=clsViz;clsViz=function(){const r=_cv.apply(this,arguments);try{if(D.ui.tab==='cls'&&!D.ui.sid&&!(D.cfg&&D.cfg.clsFull)){const M=$('#main'),hm=M&&M.querySelector(':scope>.hmc');if(hm&&!M.querySelector('.nxc')){const x=nxtPrep();if(x)hm.insertAdjacentHTML('beforebegin',x)}}}catch(e){errLog&&errLog(e,'nxtPrep')}return r}}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
