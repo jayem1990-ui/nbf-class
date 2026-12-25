@@ -467,7 +467,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26p',NEWS=[
+const NEWS_V='2026-12-26q',NEWS=[
+ ['👤 회원 화면 순서 정리','회원 카드(남은 횟수·연락처·상태·메모)와 그림 버튼을 맨 위로 · 기본 정보가 바로 열려요 · 챙길 것·운동 추천도 그림 버튼으로 · 상담카드·성과·재평가·영양·운동별 탭도 같은 방식 (예전 화면은 맨 아래 「전체 펼쳐 보기」)'],
  ['🧪 체험 (횟수 제외) 버튼','수업 기록 맨 위 회차 옆 · 누르면 등록 횟수에서 빠지고 센터 앱도 차감하지 않아요 · 다시 누르면 되돌아가요 · 센터 앱에서 결제를 넣은 새 회원은 짝 맞추기 없이 자동으로 이어져요'],
  ['🗂 수업 탭 「월 마감」 줄 없앰','눌러도 빈 창만 뜨던 줄이에요 · 지출·월 정리는 센터 앱에서 해요'],
  ['📇 회원 정보는 수업노트가 원본','회원 상세 → 👤 기본 정보에 연락처·상태(진행중·휴면·종료)·라카·홀딩 등록 칸 · 센터 앱에 있던 값은 한 번 옮겨 와요(설정 → 센터 앱 → 지금 가져오기) · 2주 넘게 안 온 회원은 😴 복귀 연락 알림'],
@@ -3103,3 +3104,56 @@ PRO_ACT.trialSet=function(b){const s=D.sessions.find(x=>x.id===b.dataset.id);if(
 // CK: 센터 앱에서 「결제 넣기」로 이은 새 회원(nbid)은 짝 맞추기 없이 자동 연결
 function cAutoLink(M0){let n=0;(M0||[]).forEach(c=>{if(!c||!c.nbid)return;const m=mem(c.nbid);if(!m||m.cid||D.members.some(x=>x.cid===c.id))return;m.cid=c.id;n++});return n}
 {const _ci=cImport;cImport=function(M0){const l=cAutoLink(M0),n=_ci.apply(this,arguments);if(l&&!n){try{dirty()}catch(e){}save()}return Math.max(l,n)}}
+
+// CL: 회원 화면 새 순서 — 탭 → 회원 카드(이름·남은 횟수·연락처·메모) → 그림 타일 → 고른 칸. 모든 하위 탭 공통
+memDViz=function(){};
+const MSEC={card:[['q','📝','문진',/^문진/],['h','🏥','과거력',/^과거력/],['b','🧍','체형분석',/^체형분석/],['m','🤸','동작 검사',/^동작 검사/],['e','✏️','기타',/^기타/],['p','📷','상담 사진',/상담 사진/],['a','🎯','분석·추천',/자동 분석|^루틴 추천/]],
+  rep:[['s','📈','요약',/^$/],['g','📉','통증·볼륨',/^통증 변화|^회당 운동량/],['w','🏋','중량 변화',/^주요 운동/],['n','🎯','좋아진 점·목표',/좋아진 항목|다음 목표/],['x','📤','보내기·저장',/^$/]],
+  rev:[['s','🔁','비교·입력',/^재평가 비교/],['p','😣','통증·운동',/^통증 · 운동/],['b','🧍','체형·동작',/^체형 · 동작/],['m','📐','측정 수치',/^측정 수치/],['g','🎯','과제·목표',/다음 사이클|^목표 지표/],['o','📷','메모·사진',/^종합 메모|사진 비교/]],
+  nut:[['s','🍚','영양 설계',/영양 설계/],['c','🏪','편의점',/편의점/],['d','🍽','배달·외식',/배달·외식/],['f','📸','식단 피드백',/식단 사진/]],
+  log:[['s','📊','주간 요약',/^주간요약/],['b','💪','부위별 세트',/^부위별/],['x','🏋','운동별 기록',/^운동별 기록/]]};
+function heroLine(m){const a=[];const tl=String(m.phone||'').trim();a.push(tl?`<a href="tel:${h(tl.replace(/[^\d+]/g,''))}" style="color:inherit;font-weight:700">📱 ${h(tl)}</a>`:'📱 연락처 없음');a.push(isHold(m)?'⏸ 홀딩 중':h(mStat(m)));if(String(m.locker||'').trim())a.push('🔑 '+h(m.locker));
+  return `<div class="sub hrl" style="margin-top:6px">${a.join(' · ')}</div>${String(m.memo||'').trim()?`<div class="hrm">📌 ${h(m.memo)}</div>`:''}`}
+function heroMini(m){const n=sessAsc(m.id).length,l=lastD(m);return `<div class="card mdhero noprint">${mRing(m)}<div class="grow" style="min-width:0"><div style="font-weight:800;font-size:18px">${h(m.name)} <span class="sub">${h(m.goal||'')}</span></div><div class="sub" style="margin-top:4px">진행 ${n}회${l!=null?' · 마지막 수업 '+(l===0?'오늘':l+'일 전'):''}</div>${heroLine(m)}</div></div>`}
+let MDM='';
+function mdLay(){const m=D.ui.tab==='mem'&&mem(D.ui.mview);if(!m)return;const M=$('#main'),sub=D.ui.msub||'sum';if(!M||M.querySelector('.mdt'))return;const subt=M.querySelector(':scope>.subt');if(!subt)return;fullBtn(M,'memDFull');const fb=M.querySelector('[data-act=fullT]').parentElement;if(D.cfg&&D.cfg.memDFull)return;
+  if(MDM!==m.id){if(MDM)['mdk','mdk_card','mdk_rep','mdk_rev','mdk_nut','mdk_log'].forEach(k=>delete D.ui[k]);else if(!D.ui.mdk)delete D.ui.mdk;MDM=m.id}
+  if(sub==='sum')mdSum(m,M,subt);else mdSec(m,M,subt,sub);M.appendChild(fb)}
+function mdSum(m,M,subt){const kids=[...M.children].filter(e=>e.id!=='side'&&!e.querySelector(':scope>[data-act=fullT]')),st=t=>kids.find(c=>vTtl(c).startsWith(t)),one=t=>{const e=st(t);return e?[e]:[]},pair=t=>{const hd=st(t);if(!hd)return [];const nx=hd.nextElementSibling;return nx&&nx.classList.contains('card')?[hd,nx]:[hd]};
+  // 회원 카드
+  const stats=subt.nextElementSibling;let hero=null;if(stats&&!stats.className&&/진행/.test(stats.textContent)){hero=document.createElement('div');hero.className='card mdhero';hero.innerHTML=`${mRing(m)}<div class="grow" style="min-width:0"><div style="font-weight:800;font-size:18px">${h(m.name)} <span class="sub">${h(m.goal||'')}</span></div></div>`;stats.before(hero);const w=hero.lastElementChild;w.appendChild(stats);[...stats.children].forEach(c=>{if(/남은/.test(c.textContent))c.style.display='none'});stats.style.marginTop='6px'}
+  else{const d=document.createElement('div');d.innerHTML=heroMini(m);hero=d.firstElementChild;subt.after(hero)}
+  if(!hero.querySelector('.hrl'))hero.lastElementChild.insertAdjacentHTML('beforeend',heroLine(m));
+  // 기본 정보: 한 카드에 이름·연락처·목적·횟수·라카·상태·메모 → 홀딩 → 관리
+  const info=kids.find(c=>c.classList.contains('card')&&c.textContent.trim().startsWith('성함')),own=M.querySelector(':scope>.ownbx'),pin=kids.find(c=>c.classList.contains('fld')&&/고정 메모/.test(vTtl(c))),del=kids.find(c=>c.tagName==='BUTTON'&&/회원 삭제/.test(c.textContent)),holdOld=kids.find(c=>!c.className&&c.textContent.trim().startsWith('⏸')),holdOn=kids.find(c=>c.classList.contains('bx')&&/^⏸ 홀딩 중/.test(c.textContent.trim()));
+  const infoEls=[];if(info){const g=info.querySelector('.grid'),F=t=>[...g.children].find(c=>c.textContent.trim().startsWith(t)),A=document.createElement('div');A.className='card mdinfo';A.innerHTML='<div class="nm" style="font-size:15px;margin-bottom:8px">👤 기본 정보</div>';
+    if(own&&g){const og=own.querySelector('.grid'),ph=og&&og.children[0],lk=og&&og.children[1],stf=[...own.children].find(c=>c.classList.contains('fld'));const nm=F('성함'),go=F('운동목적'),to=F('등록 횟수'),pr=F('진행');if(nm&&ph)nm.after(ph);if(to&&lk)to.after(lk);if(pr)pr.remove();A.appendChild(g);if(stf)A.appendChild(stf);if(og)og.remove();const t=own.querySelector('.nm');if(t&&/연락처/.test(t.textContent))t.remove();const hr=own.querySelector('.row');if(hr)hr.style.marginTop='0'}
+    else if(g)A.appendChild(g);
+    const me=[...info.children].reverse().find(c=>c.classList.contains('fld')&&/^메모/.test(c.textContent.trim()));if(me){const l=me.querySelector('label');if(l)l.innerHTML='📌 고정 메모 <span class="sub">(수업 화면·브리핑 맨 위에 늘 보여요)</span>';me.style.marginTop='8px';A.appendChild(me);if(pin)pin.remove()}
+    info.before(A);info.insertAdjacentHTML('afterbegin','<div class="nm" style="font-size:15px;margin-bottom:4px">🗂 관리 <span class="sub">단계 · 재평가 · 연락 · 유입 경로</span></div>');infoEls.push(A);if(own)infoEls.push(own);if(holdOld)infoEls.push(holdOld);infoEls.push(info);if(del)infoEls.push(del)}
+  const key=[...M.children].find(e=>e!==hero&&!e.className&&e.querySelector('[data-act=phoneSet],[data-act=nxO]')||e!==hero&&/^☆|^★/.test((e.textContent||'').trim())&&e.tagName==='DIV');if(key)key.classList.add('mdkey');
+  const tag=kids.find(c=>c.classList.contains('card')&&c.textContent.trim().startsWith('체형 태그')),n=sessAsc(m.id).length,bn=(t,re)=>{const e=st(t);const x=e&&vTtl(e).match(re);return x?x[1]:''};
+  const todoC=kids.find(c=>c.classList.contains('card')&&/^📌.*챙길 것/.test(vTtl(c))),tn=todoC?+((vTtl(todoC).match(/(\d+)건/)||[])[1]||0):0,bxs=kids.filter(c=>c.classList.contains('bx')&&c.isConnected&&c!==holdOn);
+  const defs=[{k:'info',i:'👤',l:'기본 정보',els:infoEls,def:1},{k:'todo',i:'📌',l:'챙길 것',b:tn||'',bc:'#c0392b',els:[todoC].concat(bxs).filter(Boolean)},{k:'hist',i:'🕘',l:'수업 기록',b:n||'',bc:'#0f766e',els:pair('수업 기록')},{k:'tag',i:'🏷',l:'체형·주의',els:tag?[tag]:[]},{k:'rt',i:'🎯',l:'운동 추천',els:pair('🎯 루틴 추천').concat(pair('추천 운동'))},
+    {k:'cal',i:'🗓',l:'출석 달력',els:one('🗓 출석 달력')},{k:'memo',i:'📝',l:'수업 메모',b:bn('📝 이번 달 수업 메모',/(\d+)회/),bc:'#6b7280',els:one('📝 이번 달 수업 메모')},{k:'rom',i:'📐',l:'가동범위',els:one('📐 가동범위')},{k:'pain',i:'📈',l:'일상 통증',els:one('📈 일상 통증')},
+    {k:'bdg',i:'🏅',l:'배지',b:bn('🏅 배지',/(\d+)개/),bc:'#e08a00',els:one('🏅 배지')},{k:'more',i:'💬',l:'소통·취향',els:[M.querySelector(':scope>details.kbx')].filter(Boolean)}];
+  let an=hero;if(key){hero.after(key);an=key}if(holdOn){an.after(holdOn);an=holdOn}tilePanels(M,defs,'mdk',an,'mdt sum6')}
+function mdSec(m,M,subt,sub){const T=MSEC[sub];if(!T)return;let an=subt;const nd=subt.nextElementSibling;if(nd&&nd.querySelector&&nd.querySelector(':scope>[data-act=newDone]'))an=nd;
+  const kids=[...M.children].slice([...M.children].indexOf(an)+1).filter(e=>e.id!=='side'&&!e.querySelector(':scope>[data-act=fullT],:scope>[data-act=newDone]'));
+  if(!m._new){const d=document.createElement('div');d.innerHTML=heroMini(m);const x=d.firstElementChild;an.after(x);an=x}
+  const G={};T.forEach(t=>G[t[0]]=[]);let cur=T[0][0];const isH=e=>e.tagName==='H3'||e.classList.contains('sec');
+  kids.forEach(e=>{if(sub==='card'&&(e.id==='cwarn'||(e.classList.contains('card')&&vTtl(e).startsWith('성함')))){an.after(e);an=e;return}
+    if(e.dataset&&e.dataset.act==='scrImg'||e.classList.contains('note')&&e.classList.contains('noprint'))return;if(sub==='rep'&&e.tagName==='BUTTON'){G.x.push(e);return}
+    if(isH(e)||(sub==='nut'||sub==='rev')&&e.classList.contains('card')&&e.querySelector('.nm')){const x=vTtl(e),t=T.find(t=>t[3].source!=='^$'&&t[3].test(x));if(t)cur=t[0];else if(sub==='nut')cur=T[0][0]}G[cur].push(e)});
+  const defs=T.map((t,i)=>({k:t[0],i:t[1],l:t[2],els:G[t[0]],def:i===0})).filter(d=>d.els.length);
+  if(sub==='card')defs.forEach((d,i)=>{const nx=defs[i+1];if(!nx)return;const b=document.createElement('button');b.className='btn o w';b.style.margin='10px 0';b.dataset.act='mdNext';b.dataset.k=nx.k;b.textContent=`다음: ${nx.i} ${nx.l} ›`;M.appendChild(b);d.els.push(b)});
+  tilePanels(M,defs,'mdk_'+sub,an,'mdt')}
+PRO_ACT.mdNext=function(b){D.ui.mdk_card=b.dataset.k;render();const g=document.querySelector('.mdt');if(g)scrollTo(0,Math.max(0,g.getBoundingClientRect().top+scrollY-110))};
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{mdLay()}catch(e){errLog&&errLog(e,'mdLay')}return r}}
+// 이미지 저장·인쇄는 접힌 칸까지 모두 담기
+function mdShowAll(f){const H=[...document.querySelectorAll('#main>.mdt~*')].filter(e=>e.style.display==='none');H.forEach(e=>e.style.display='');const back=()=>H.forEach(e=>e.style.display='none');if(!f)return back;try{return f()}finally{back()}}
+{const _s=PRO_ACT.scrImg;PRO_ACT.scrImg=function(){const a=arguments,t=this;return mdShowAll(()=>_s.apply(t,a))}}
+{let bk=null;addEventListener('beforeprint',()=>{bk=mdShowAll()});addEventListener('afterprint',()=>{if(bk)bk();bk=null})}
+{const st=document.createElement('style');st.textContent='.mdhero .hrm{margin-top:6px;font-size:13px;font-weight:700;color:#7a5200;background:#fff4dd;border-radius:8px;padding:5px 9px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:64px;overflow:auto}.mdkey{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:6px;scrollbar-width:none}.mdkey>*{flex:none}.mdkey::-webkit-scrollbar{display:none}.mdinfo textarea{min-height:64px}';document.head.appendChild(st)}
+// 요약 탭 타일은 6칸 2줄로 작게 — 기본 정보가 첫 화면에 바로 보이게
+{const st=document.createElement('style');st.textContent='@media(max-width:700px){.mdt.sum6{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px}.mdt.sum6 .mtile{padding:7px 1px;min-height:54px;border-radius:13px}.mdt.sum6 .mti{font-size:20px}.mdt.sum6 .mtl{font-size:10.5px;letter-spacing:-.5px;white-space:nowrap}.mdt.sum6 .mtbd{top:1px;right:1px;font-size:10px}}';document.head.appendChild(st)}
