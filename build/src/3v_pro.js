@@ -467,7 +467,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26v',NEWS=[
+const NEWS_V='2026-12-26w',NEWS=[
+ ['⏱ 수업 중 버튼 가림 줄이기','휴식 버튼은 운동을 기록하는 구간에서만 작은 동그라미로 · 통증 점수를 가리지 않아요 · 다음 수업 칸에 「📌 다음 수업에 할 것」 메모도 보여요 · 센터 앱과 이어진 회원의 횟수는 보기만(매출에서 고쳐요)'],
  ['⚙ 설정을 한 화면으로','한 앱 주소에서 더보기 → 설정 하나로 · 함께 쓰는 설정(연동·백업·잠금) / 수업 / 매출로 나눠 보여요 · 매출 칸을 누르면 그 설정으로 바로 가요'],
  ['⏭ 수업 탭에 다음 수업 준비 칸','곧 올 회원의 주의할 점·지난 운동과 무게·남은 횟수를 한 칸에 · [수업 시작]으로 바로 기록 · 제목 줄을 누르면 접혀요'],
  ['📋 일정 탭 하루 목록 접기','「○월 ○일 수업」 줄을 누르면 접히고 다시 누르면 펴져요 · 접어 두면 다음에 열어도 접혀 있고, 오늘은 다음 수업만 한 줄로 보여요'],
@@ -3242,9 +3243,9 @@ PRO_ACT.cdpT=function(b){D.cfg=D.cfg||{};const sel=b.dataset.d,fold=!!D.cfg.cdpF
 const nxtRow=()=>{if(!calOn())return null;const n=new Date(),now=n.getHours()*60+n.getMinutes();return dayLessons(today()).filter(r=>{if(r.st==='cancel'||r.st==='noshow'||r.rec)return false;const p=String(r.start||'').split(':');return p.length===2&&(+p[0])*60+(+p[1])+50>now}).sort((a,b)=>String(a.start).localeCompare(String(b.start)))[0]||null};
 const exLn1=i=>{const sp=[i.kg?String(i.kg).replace(/\s*kg$/i,'')+'kg':'',i.reps?i.reps+'회':i.t||'',i.set?i.set+'세트':''].filter(Boolean).join(' · ');return `<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h(i.n)}</span><b style="flex:none">${h(sp||'-')}</b></div>`};
 function nxtPrep(){const r=nxtRow();if(!r)return '';const m=r.m,L=sessAsc(m.id).filter(s=>s.date<today()),has=x=>(x.items||[]).some(i=>i.sec==='본운동'&&i.n),s=L.slice().reverse().find(has)||L[L.length-1],rm=remOf(m),fold=!!(D.cfg&&D.cfg.nxFold),ca=tg(m).c.slice(0,3);
-  const main=s?(s.items||[]).filter(i=>i.sec==='본운동'&&i.n):[],it=main.slice(0,4),low=rm!=null&&rm<=2,np=s&&String(s.note||'').replace(/\(날짜 추정\)/g,'').trim();
+  const main=s?(s.items||[]).filter(i=>i.sec==='본운동'&&i.n):[],it=main.slice(0,4),low=rm!=null&&rm<=2,tn=L.length?String(L[L.length-1].tnx||'').trim():'',np=s&&String(s.note||'').replace(/\(날짜 추정\)/g,'').trim();
   return `<div class="card nxc"><div class="row" style="align-items:center;cursor:pointer;flex-wrap:nowrap" data-act="nxtFold" role="button" aria-expanded="${!fold}"><div class="nm grow" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">⏭ 다음 ${h(r.start)} ${h(m.name)}</div>${rm==null?'':`<span class="tag" style="flex:none;${low?'background:#fdecea;color:#c0392b':''}">남은 ${rm}회</span>`}<span class="mini" style="flex:none">${fold?'▼ 펴기':'▲ 접기'}</span></div>${fold?'':`
-   ${ca.length?`<div style="margin-top:8px;color:#c0392b;font-weight:700;font-size:14px">🚫 주의 · ${ca.map(h).join(' · ')}</div>`:''}
+   ${ca.length?`<div style="margin-top:8px;color:#c0392b;font-weight:700;font-size:14px">🚫 주의 · ${ca.map(h).join(' · ')}</div>`:''}${tn?`<div style="margin-top:8px;background:#fff7e0;border-radius:10px;padding:8px 10px;font-size:14px;font-weight:700">📌 ${h(tn.slice(0,120))}</div>`:''}
    ${s?`<div class="sub" style="margin-top:8px">지난 수업 ${md(s.date)}${s.routine?' · '+h(s.routine):''}</div>${it.length?`<div style="font-size:14px;margin-top:2px">${it.map(exLn1).join('')}</div>${main.length>4?`<div class="sub">외 ${main.length-4}가지</div>`:''}`:''}${np?`<div class="sub" style="margin-top:4px">📝 ${h(np.slice(0,80))}</div>`:''}`:'<div class="sub" style="margin-top:8px">첫 수업이에요. 통증·수술 이력을 먼저 여쭤보세요.</div>'}
    <div class="row" style="margin-top:10px;gap:6px"><button class="btn s grow" data-act="rec" data-id="${m.id}">✏ 수업 시작</button><button class="btn s o" data-act="brief" data-id="${m.id}">⚡ 브리핑</button>${low&&inOne()?`<button class="btn s o" data-act="goPay" data-id="${m.id}">💰 결제</button>`:''}</div>`}</div>`}
 PRO_ACT.nxtFold=function(){D.cfg=D.cfg||{};D.cfg.nxFold=!D.cfg.nxFold;save();render()};
@@ -3263,3 +3264,15 @@ PRO_ACT.setCtr=function(b){if(inOne())parent.postMessage({nbf:1,go:'ctr',act:'se
 addEventListener('message',e=>{try{const d=e.data;if(!inOne()||e.origin!==location.origin||e.source!==window.parent||!d||d.nbf!==1||d.go!=='cls')return;const t=(/^tab:(cls|cal|mem|ex|rt|set)$/.exec(String(d.act||''))||[])[1];if(!t)return;closeM();D.ui.tab=t;if(t==='cls')D.ui.sid='';if(t==='mem')D.ui.mview='';render();scrollTo(0,0)}catch(x){errLog&&errLog(x,'oneTab')}});
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{setMerge()}catch(e){errLog&&errLog(e,'setMerge')}return r}}
 {const st=document.createElement('style');st.textContent='.sethd{grid-column:1/-1;font-size:13px;font-weight:800;color:#53707f;padding:8px 2px 0}.sethd:first-child{padding-top:0}';document.head.appendChild(st)}
+
+// CT: 수업 기록 화면 — 휴식 버튼은 운동 구간(웜업~쿨다운)에서만 작은 동그라미로, 시간이 가는 동안은 늘 보여요. ⬆는 위쪽 이동 줄이 있어 기록 화면에서는 숨겨요
+function restZone(){const e=$('#rest');if(!e||!(D.ui.tab==='cls'&&D.ui.sid)||MODAL)return;const a=document.getElementById('es_0'),z=document.getElementById('es_memo');let on=true;if(a&&z){const H=innerHeight;on=a.getBoundingClientRect().top<H*.75&&z.getBoundingClientRect().top>H*.35}
+  const run=!!REST.end||e.classList.contains('open');e.style.display=on||run?'flex':'none';const b=e.querySelector('.rp');if(b&&!REST.end&&b.textContent!=='⏱'){b.textContent='⏱';b.setAttribute('aria-label','휴식 시간 재기')}}
+{let q=0;addEventListener('scroll',()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{restZone()}catch(e){}})},{passive:true})}
+{const _rs=restShow;restShow=function(){const r=_rs.apply(this,arguments);try{restZone()}catch(e){}return r}}
+{const _rt=restTick;restTick=function(){const r=_rt.apply(this,arguments);try{restZone()}catch(e){}return r}}
+// 센터 앱과 이어진 회원: 등록 횟수는 여기서 고쳐도 쓰이지 않으니 센터 앱 값을 보기만 (저장된 값은 그대로 둬요)
+function totRo(){if(D.ui.tab!=='mem')return;const m=mem(D.ui.mview),c=m&&cm(m),i=c&&document.querySelector('#main [data-f=total]'),f=i&&i.closest('.fld');if(!f||f.dataset.ro)return;f.dataset.ro=1;const p=(c.passes||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
+  f.innerHTML=`<label>남은 횟수 <span class="sub">🔒 매출에서 관리</span></label><div style="border:1px dashed var(--ln);border-radius:12px;padding:8px 12px;min-height:44px;background:#f6f8f8;line-height:1.35"><b>${h(String(c.rem))}회</b>${p?`<div class="sub">최근 결제 ${p.date?md(p.date)+' · ':''}${h(String(p.count))}회</div>`:''}</div>`}
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{document.body.classList.toggle('insess',D.ui.tab==='cls'&&!!D.ui.sid);totRo();restZone()}catch(e){errLog&&errLog(e,'totRo')}return r}}
+{const st=document.createElement('style');st.textContent='.mini.chip{justify-content:center}#rest:not(.run) .rp{width:44px;height:44px;padding:0;font-size:20px;opacity:.92}body.insess>button[aria-label="맨 위로"]{display:none!important}';document.head.appendChild(st)}
