@@ -467,7 +467,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26u',NEWS=[
+const NEWS_V='2026-12-26v',NEWS=[
+ ['⚙ 설정을 한 화면으로','한 앱 주소에서 더보기 → 설정 하나로 · 함께 쓰는 설정(연동·백업·잠금) / 수업 / 매출로 나눠 보여요 · 매출 칸을 누르면 그 설정으로 바로 가요'],
  ['⏭ 수업 탭에 다음 수업 준비 칸','곧 올 회원의 주의할 점·지난 운동과 무게·남은 횟수를 한 칸에 · [수업 시작]으로 바로 기록 · 제목 줄을 누르면 접혀요'],
  ['📋 일정 탭 하루 목록 접기','「○월 ○일 수업」 줄을 누르면 접히고 다시 누르면 펴져요 · 접어 두면 다음에 열어도 접혀 있고, 오늘은 다음 수업만 한 줄로 보여요'],
  ['🔗 센터 앱 연결을 버튼 하나로','한 앱 주소에서 쓰면 코드 복사 없이 설정 → 센터 앱 → 바로 연결하기 · 이름이 같은 회원은 회원 카드의 [센터 앱과 잇기]로 바로 이어져요'],
@@ -3248,3 +3249,17 @@ function nxtPrep(){const r=nxtRow();if(!r)return '';const m=r.m,L=sessAsc(m.id).
    <div class="row" style="margin-top:10px;gap:6px"><button class="btn s grow" data-act="rec" data-id="${m.id}">✏ 수업 시작</button><button class="btn s o" data-act="brief" data-id="${m.id}">⚡ 브리핑</button>${low&&inOne()?`<button class="btn s o" data-act="goPay" data-id="${m.id}">💰 결제</button>`:''}</div>`}</div>`}
 PRO_ACT.nxtFold=function(){D.cfg=D.cfg||{};D.cfg.nxFold=!D.cfg.nxFold;save();render()};
 {const _cv=clsViz;clsViz=function(){const r=_cv.apply(this,arguments);try{if(D.ui.tab==='cls'&&!D.ui.sid&&!(D.cfg&&D.cfg.clsFull)){const M=$('#main'),hm=M&&M.querySelector(':scope>.hmc');if(hm&&!M.querySelector('.nxc')){const x=nxtPrep();if(x)hm.insertAdjacentHTML('beforebegin',x)}}}catch(e){errLog&&errLog(e,'nxtPrep')}return r}}
+
+// CS: 한 앱 설정 — 함께 쓰는 설정 · 수업 · 매출을 한 화면에. 매출 칸은 센터 앱의 그 설정으로 바로 가요 (껍데기 one.html 이 parent.NBF_SET=1 로 준비됐다고 알려 줄 때만)
+const SET_ALL=['sync','bak','pin','ctr'],SET_CTR=[['goal','🎯','목표·운영'],['price','📦','상품·가격'],['txt','💬','문자 문구'],['cal','📅','매출 캘린더'],['sin','📥','시트 가져오기'],['sout','📤','시트 내보내기'],['stat','📊','데이터 현황'],['ver','🔄','앱 버전']],SET_MORE={sync:['sync','☁️ 매출 쪽 기기 연동 열기'],bak:['bak','💾 매출 쪽 백업 열기'],pin:['goal','🔒 매출 쪽 잠금(PIN) 열기'],ctr:['nb','📓 매출 → 수업노트 연결 열기']};
+const oneSet=()=>{try{return inOne()&&window.parent.NBF_SET===1}catch(e){return false}};
+function setMerge(){if(D.ui.tab!=='set'||!oneSet()||(D.cfg&&D.cfg.setFull))return;const M=$('#main'),g=M&&M.querySelector('.stt');if(!g||g.dataset.one)return;g.dataset.one=1;
+  const T=[...g.children],hd=t=>{const e=document.createElement('div');e.className='sethd';e.textContent=t;return e},k=b=>b.dataset.k;
+  const a=T.filter(b=>SET_ALL.includes(k(b))).sort((x,y)=>SET_ALL.indexOf(k(x))-SET_ALL.indexOf(k(y))),c=T.filter(b=>!SET_ALL.includes(k(b)));
+  const cb=a.find(b=>k(b)==='ctr');if(cb){const l=cb.querySelector('.mtl');if(l)l.textContent='두 앱 연결'}
+  g.append(hd('🔗 함께 쓰는 설정'),...a,hd('📓 수업 설정'),...c,hd('💰 매출 설정'));g.insertAdjacentHTML('beforeend',SET_CTR.map(x=>`<button class="mtile" data-act="setCtr" data-k="${x[0]}"><span class="mti">${x[1]}</span><span class="mtl">${x[2]}</span></button>`).join(''));
+  const on=D.ui.stk,mo=SET_MORE[on];if(mo&&a.some(b=>k(b)===on)){const w=document.createElement('div');w.style.margin='0 0 10px';w.innerHTML=`<button class="btn o w" data-act="setCtr" data-k="${mo[0]}">${mo[1]} ›</button>`;let p=g.nextElementSibling;while(p&&p.style.display==='none')p=p.nextElementSibling;(p||g).after(w)}}
+PRO_ACT.setCtr=function(b){if(inOne())parent.postMessage({nbf:1,go:'ctr',act:'set:'+b.dataset.k},location.origin)};
+addEventListener('message',e=>{try{const d=e.data;if(!inOne()||e.origin!==location.origin||e.source!==window.parent||!d||d.nbf!==1||d.go!=='cls')return;const t=(/^tab:(cls|cal|mem|ex|rt|set)$/.exec(String(d.act||''))||[])[1];if(!t)return;closeM();D.ui.tab=t;if(t==='cls')D.ui.sid='';if(t==='mem')D.ui.mview='';render();scrollTo(0,0)}catch(x){errLog&&errLog(x,'oneTab')}});
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{setMerge()}catch(e){errLog&&errLog(e,'setMerge')}return r}}
+{const st=document.createElement('style');st.textContent='.sethd{grid-column:1/-1;font-size:13px;font-weight:800;color:#53707f;padding:8px 2px 0}.sethd:first-child{padding-top:0}';document.head.appendChild(st)}
