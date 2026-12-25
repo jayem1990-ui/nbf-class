@@ -467,7 +467,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26o',NEWS=[
+const NEWS_V='2026-12-26p',NEWS=[
+ ['🧪 체험 (횟수 제외) 버튼','수업 기록 맨 위 회차 옆 · 누르면 등록 횟수에서 빠지고 센터 앱도 차감하지 않아요 · 다시 누르면 되돌아가요 · 센터 앱에서 결제를 넣은 새 회원은 짝 맞추기 없이 자동으로 이어져요'],
  ['🗂 수업 탭 「월 마감」 줄 없앰','눌러도 빈 창만 뜨던 줄이에요 · 지출·월 정리는 센터 앱에서 해요'],
  ['📇 회원 정보는 수업노트가 원본','회원 상세 → 👤 기본 정보에 연락처·상태(진행중·휴면·종료)·라카·홀딩 등록 칸 · 센터 앱에 있던 값은 한 번 옮겨 와요(설정 → 센터 앱 → 지금 가져오기) · 2주 넘게 안 온 회원은 😴 복귀 연락 알림'],
  ['🙋 새 회원: 저장하면 요약 화면','[+ 회원 등록]을 누르면 상담카드가 바로 열리고, [✔ 저장하고 요약 화면으로]를 누르면 요약(링 카드·타일)으로 가요'],
@@ -3086,3 +3087,19 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dat
 
 // CI: 월 마감(지출·정리)은 센터 앱 몫 — 수업 탭의 '월 마감' 줄을 없앤다 (눌러도 빈 창이 뜨던 문제)
 mcloseCard=function(){return ''};
+
+// CJ: 🧪 체험 (횟수 제외) — 수업 기록에 s.trial=1. 출결 표시(__att)는 기존 형식 그대로 'cancel'로 적어 센터 앱이 차감하지 않게 한다
+ATT_ST.trial=['🧪 체험','y'];
+const trialDay=(mid,d)=>{const L=sameDay(mid,d);return L.length>0&&L.every(s=>s.trial)};
+function trialAtt(s){const A=attL(),K=Object.keys(A).filter(k=>k.startsWith(s.date+'|')&&k.endsWith('|'+s.mid));
+  if(trialDay(s.mid,s.date)){K.forEach(k=>{if(A[k]==='done'){A[k]='cancel';s.trialK=(s.trialK||[]).filter(x=>x!==k).concat(k)}});try{dayLessons(s.date)}catch(e){}}
+  else{sameDay(s.mid,s.date).forEach(x=>{(x.trialK||[]).forEach(k=>{if(A[k]==='cancel')A[k]='done'});delete x.trialK})}}
+{const _dl=dayLessons;dayLessons=function(d){const rows=_dl.apply(this,arguments);try{let ch=false;rows.forEach(r=>{if(r.st==='noshow'||!r.rec||!trialDay(r.m.id,d))return;const k=attKey(r.d,r.start,r.m.id),A=attL();
+  if(A[k]!=='cancel'){A[k]='cancel';delete attX()[k];const s=sameDay(r.m.id,d)[0];s.trialK=(s.trialK||[]).filter(x=>x!==k).concat(k);ch=true}r.st='trial'});if(ch){dirty();save()}}catch(e){}return rows}}
+{const _cd=calDay;calDay=function(){const R=_cd.apply(this,arguments);try{const d=arguments[0];R.out.forEach(o=>{if(o.m&&o.st==='cancel'&&trialDay(o.m.id,d)){o.st='done';delete o.t2}})}catch(e){}return R}}
+{const _ab=attBtns;attBtns=function(r){return r.st==='trial'?'<span class="sub">횟수 제외 · 바꾸려면 수업 기록에서 🧪 체험을 눌러요</span>':_ab.apply(this,arguments)}}
+PRO_ACT.trialSet=function(b){const s=D.sessions.find(x=>x.id===b.dataset.id);if(!s)return;if(s.trial)delete s.trial;else s.trial=1;trialAtt(s);dirty();save();render();toast(s.trial?'체험 수업으로 바꿨어요. 등록 횟수에서 빠져요.':'일반 수업으로 되돌렸어요. 횟수 1회로 세요.')};
+{const _ve=vEdit;vEdit=function(s){const r=_ve.apply(this,arguments);try{const c=document.querySelector('#main .card .bdg');if(c&&!document.querySelector('#main [data-act=trialSet]'))c.insertAdjacentHTML('afterend',`<button class="chip ${s.trial?'on':''}" style="margin-right:6px" data-act="trialSet" data-id="${s.id}">🧪 체험 (횟수 제외)</button>`)}catch(e){}return r}}
+// CK: 센터 앱에서 「결제 넣기」로 이은 새 회원(nbid)은 짝 맞추기 없이 자동 연결
+function cAutoLink(M0){let n=0;(M0||[]).forEach(c=>{if(!c||!c.nbid)return;const m=mem(c.nbid);if(!m||m.cid||D.members.some(x=>x.cid===c.id))return;m.cid=c.id;n++});return n}
+{const _ci=cImport;cImport=function(M0){const l=cAutoLink(M0),n=_ci.apply(this,arguments);if(l&&!n){try{dirty()}catch(e){}save()}return Math.max(l,n)}}
