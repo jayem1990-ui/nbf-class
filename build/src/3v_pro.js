@@ -467,7 +467,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26n',NEWS=[
+const NEWS_V='2026-12-26o',NEWS=[
+ ['🗂 수업 탭 「월 마감」 줄 없앰','눌러도 빈 창만 뜨던 줄이에요 · 지출·월 정리는 센터 앱에서 해요'],
  ['📇 회원 정보는 수업노트가 원본','회원 상세 → 👤 기본 정보에 연락처·상태(진행중·휴면·종료)·라카·홀딩 등록 칸 · 센터 앱에 있던 값은 한 번 옮겨 와요(설정 → 센터 앱 → 지금 가져오기) · 2주 넘게 안 온 회원은 😴 복귀 연락 알림'],
  ['🙋 새 회원: 저장하면 요약 화면','[+ 회원 등록]을 누르면 상담카드가 바로 열리고, [✔ 저장하고 요약 화면으로]를 누르면 요약(링 카드·타일)으로 가요'],
  ['🎤 웜업 말로 입력 고침','웜업·쿨다운에서 🎤 말로를 눌러 말한 내용이 메모 칸에 바로 보여요 · 듣는 중에는 버튼이 빨갛게'],
@@ -3082,3 +3083,6 @@ function backDue(m){if(mStat(m)!=='진행중'||isHold(m)||isLost(m))return 0;con
 PRO_ACT.backSent=function(b){const m=mem(b.dataset.id);if(!m)return;m.backSent=today();try{addCall(m,'안부','복귀 연락')}catch(e){}try{dirty()}catch(e){}save();closeM();render();toast('기록했어요')};
 // 연락처는 010-1234-5678 모양으로 정리
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.own!=='phone')return;const m=mem(t.dataset.id);if(!m)return;const d=String(m.phone||'').replace(/\D/g,'');if(d.length===11){m.phone=d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7);t.value=m.phone;save()}else if(d.length===10){m.phone=d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6);t.value=m.phone;save()}});
+
+// CI: 월 마감(지출·정리)은 센터 앱 몫 — 수업 탭의 '월 마감' 줄을 없앤다 (눌러도 빈 창이 뜨던 문제)
+mcloseCard=function(){return ''};
