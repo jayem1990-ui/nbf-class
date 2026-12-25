@@ -1215,7 +1215,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26r',NEWS=[
+const NEWS_V='2026-12-26s',NEWS=[
+ ['💰 회원 화면에서 바로 결제로','한 앱 주소(수업·회원 / 매출·결제)로 열면 회원 카드에 💰 결제 버튼이 보여요 · 누르면 센터 앱의 그 회원 결제 창이 열려요'],
  ['📋 수업·일정 탭도 핵심이 위로','수업 탭: 오늘 수업 → 바로가기 → 할 일 순서 · 기록 안 한 수업과 알림도 그림 버튼으로 · 일정 탭: 열면 오늘 수업 목록이 표 위에 바로 보여요 (요일을 누르면 다른 날)'],
  ['👤 회원 화면 순서 정리','회원 카드(남은 횟수·연락처·상태·메모)와 그림 버튼을 맨 위로 · 기본 정보가 바로 열려요 · 챙길 것·운동 추천도 그림 버튼으로 · 상담카드·성과·재평가·영양·운동별 탭도 같은 방식 (예전 화면은 맨 아래 「전체 펼쳐 보기」)'],
  ['🧪 체험 (횟수 제외) 버튼','수업 기록 맨 위 회차 옆 · 누르면 등록 횟수에서 빠지고 센터 앱도 차감하지 않아요 · 다시 누르면 되돌아가요 · 센터 앱에서 결제를 넣은 새 회원은 짝 맞추기 없이 자동으로 이어져요'],
@@ -3913,6 +3914,16 @@ function mdShowAll(f){const H=[...document.querySelectorAll('#main>.mdt~*')].fil
 // CM: 일정 탭 — 이번 주를 열면 오늘 수업 목록이 표 위에 바로 (앱을 켤 때·날짜가 바뀔 때 한 번 · ✕ 닫기를 누르면 그날은 닫힌 채로) · 색 설명은 접기
 let CALAUTO='';
 {const _cv=calDayViz;calDayViz=function(){try{const t=today();if(D.ui.tab==='cal'&&D.ui.calW===wkMon(t)&&CALAUTO!==t){CALAUTO=t;if(!(D.ui.calD>t))D.ui.calD=t}}catch(e){}const r=_cv.apply(this,arguments);try{const M=$('#main'),l=M&&[...M.children].find(e=>e.classList.contains('sub')&&/진한색 = 회원 수업/.test(e.textContent));if(l&&!l.closest('details')){const d=document.createElement('details');d.style.marginTop='8px';d.innerHTML='<summary class="sub">🎨 색 설명</summary>';l.before(d);d.appendChild(l)}}catch(e){}return r}}
+
+// CN: 한 앱 껍데기(one.html) 안에서 센터앱과 오가기 — id만 주고받는다 {nbf:1,go,act,cid,nbid}
+const inOne=()=>{try{return window.parent!==window&&window.parent.location.origin===location.origin&&/\/one\.html$/.test(window.parent.location.pathname)}catch(e){return false}};
+PRO_ACT.goPay=function(b){const m=mem(b.dataset.id);if(!m||!inOne())return;parent.postMessage({nbf:1,go:'ctr',act:'pay',cid:m.cid||'',nbid:m.id},location.origin)};
+addEventListener('message',e=>{try{const d=e.data;if(!inOne()||e.origin!==location.origin||e.source!==window.parent||!d||d.nbf!==1||d.go!=='cls'||d.act!=='member')return;
+  const m=(d.nbid&&mem(String(d.nbid)))||(d.cid&&D.members.find(x=>x.cid===String(d.cid)));if(!m){toast('수업노트에서 이 회원을 찾지 못했어요. 설정 → 센터 앱 → 회원 짝 맞추기를 확인해 주세요.');return}
+  if(MODAL)closeM();D.ui.tab='mem';D.ui.mview=m.id;D.ui.msub='sum';delete D.ui.mdk;render();scrollTo(0,0)}catch(x){errLog&&errLog(x,'oneMsg')}});
+{const _hl=heroLine;heroLine=function(m){return _hl.apply(this,arguments)+(inOne()?`<button class="btn s" style="margin-top:8px" data-act="goPay" data-id="${m.id}">💰 결제</button>`:'')}}
+// 옮겨 오기는 회원마다 딱 한 번: 수업노트에서 지운 연락처·라카가 센터 앱 옛 값으로 되살아나지 않게
+{const _ci=cImport;cImport=function(M0){const L=(M0||[]).filter(c=>{const m=c&&D.members.find(x=>x.cid&&x.cid===c.id);return !(m&&m.cImp)});const n=_ci.call(this,L);let k=0;L.forEach(c=>{const m=c&&D.members.find(x=>x.cid&&x.cid===c.id);if(m&&!m.cImp){m.cImp=1;k++}});if(k&&!n){try{dirty()}catch(e){}save()}return n}}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
