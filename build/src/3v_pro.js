@@ -472,7 +472,9 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-28b',NEWS=[
+const NEWS_V='2026-12-28c',NEWS=[
+ ['😊 오늘 좋았던 점을 기록에서 찾아 줘요','「레그컬 18 → 23kg」처럼 오늘 좋아진 것이 버튼으로 나와요 · 누르면 수업 후 메시지와 이미지에 들어가요 · 떨어진 숫자는 안 나와요','2026-12-27'],
+ ['🗑 잘못 연 빈 수업이 안 남아요','아무것도 안 적고 나가면 지울지 물어봐요 · 예전에 남은 빈 수업은 홈 「먼저 할 일」에서 지워요 · 빈 수업이 회차로 세지 않게 돼요','2026-12-27'],
  ['🔎 잘못 적힌 것 같은 숫자를 찾아 줘요','무게가 갑자기 2배로 뛰거나 57세트처럼 이상한 숫자를 홈 「먼저 할 일」에서 알려 줘요 · 한 번 눌러 고치거나 [맞아요] · 확인 전에는 성과와 추천에서 빼요','2026-12-27'],
  ['🎯 추천대로 했으면 한 번만 누르면 적혀요','수업 기록에서 [마지막 세트 18회 했어요] 같은 버튼을 누르면 끝 · 두 번 연속 해내면 다음 무게로 올리라고 알려 줘요 · 무게가 그대로여도 횟수가 늘면 「오늘 해 줄 말」에 나와요','2026-12-27'],
  ['🎯 무게가 멈춘 운동, 다음 단계를 알려 줘요','같은 무게로 4번 이상 한 운동을 모아서 센터 기구의 다음 무게와 횟수를 추천해요 · 회원 탭 [🎯 올릴 때], ⚡브리핑, 수업 기록 화면에 나와요 · 어시스트 풀업은 숫자가 작아져야 좋아진 것으로 세요','2026-12-27'],
@@ -3598,7 +3600,7 @@ function finPain(s){const lp=lastPa(s);return `<div class="card finp"><div class
 Object.assign(PRO_ACT,{back(){const s=curS();if(!s||CKD===s.id){CKD='';leaveSess();return}if(!missingOf(s).length){leaveSess();return}CKD=s.id;FPRE=!nE(s.pre);const M0=missingOf(s),has=w=>M0.some(x=>x.includes(w)),pn=has('NRS'),ph=has('지난 홈 과제'),pg=has('좋았던 점');
     openM('✅ 마무리 체크',()=>{const all=missingOf(s),L=all.map((x,i)=>[x,i]).filter(([x])=>!(qUn(s).some(i=>x.endsWith(': '+i.n))||/NRS/.test(x)||/지난 홈 과제|좋았던 점/.test(x)));
       const a=sessAsc(s.mid),pv=a[a.findIndex(x=>x.id===s.id)-1];
-      return `${qFin(s)}${pn?finPain(s):''}${ph?`<div class="card"><div class="nm">🏠 지난 과제, 해 오셨나요?</div><div class="sub">${h(((pv&&pv.hw)||[]).map(x=>x.n).filter(Boolean).join(' · '))}</div>${pick(s,'hwd',HWD)}</div>`:''}${pg?`<div class="card"><div class="nm">😊 오늘 좋았던 점 <span class="sub">(선택)</span></div>${txChips(s,'good',GOODQ)}</div>`:''}${L.length?`<div class="note">빈 칸이 있어요. 누르면 그 칸으로 가요. 괜찮으면 그냥 닫으세요.</div><div class="card">${L.slice(0,10).map(([x,i])=>`<div class="bx y" data-act="ckGo" data-i="${i}" style="cursor:pointer"><div class="row"><span class="grow">${h(x)}</span><b>›</b></div></div>`).join('')}${L.length>10?`<div class="note">외 ${L.length-10}건</div>`:''}</div>`:''}<div class="finb"><button class="btn o" data-act="ckKeep" aria-label="수업 기록으로 돌아가기">‹ 돌아가기</button><button class="btn grow" data-act="backForce">${all.length?'이대로 닫기':'✔ 다 적었어요 · 닫기'}</button></div>`})},
+      return `${qFin(s)}${pn?finPain(s):''}${ph?`<div class="card"><div class="nm">🏠 지난 과제, 해 오셨나요?</div><div class="sub">${h(((pv&&pv.hw)||[]).map(x=>x.n).filter(Boolean).join(' · '))}</div>${pick(s,'hwd',HWD)}</div>`:''}${pg?`<div class="card"><div class="nm">😊 오늘 좋았던 점 <span class="sub">(선택)</span></div>${goodChips(s)}</div>`:''}${L.length?`<div class="note">빈 칸이 있어요. 누르면 그 칸으로 가요. 괜찮으면 그냥 닫으세요.</div><div class="card">${L.slice(0,10).map(([x,i])=>`<div class="bx y" data-act="ckGo" data-i="${i}" style="cursor:pointer"><div class="row"><span class="grow">${h(x)}</span><b>›</b></div></div>`).join('')}${L.length>10?`<div class="note">외 ${L.length-10}건</div>`:''}</div>`:''}<div class="finb"><button class="btn o" data-act="ckKeep" aria-label="수업 기록으로 돌아가기">‹ 돌아가기</button><button class="btn grow" data-act="backForce">${all.length?'이대로 닫기':'✔ 다 적었어요 · 닫기'}</button></div>`})},
   finNone(){const s=curS();if(!s)return;const on=painNone(s);s.pre=on?'':'0';if(on&&String(s.post)==='0')s.post='';if(!on)s.pa='';save();render()},
   finPa(){const s=curS();if(!s)return;s.pa=lastPa(s);save();render()}});
 {const st=document.createElement('style');st.textContent='.finp label{display:block;font-size:13px;font-weight:700}.finp .nrs button{min-height:42px}';document.head.appendChild(st)}
@@ -3906,3 +3908,26 @@ Object.assign(PRO_ACT,{oddO(){ODL=oddL();openM('🔎 숫자 확인',()=>{ODL=odd
   oddOk(b){const x=ODL[+b.dataset.q];if(!x)return;x.i.okn=1;oddDone('맞는 숫자로 둘게요')}});
 {const _hc=homeCard;homeCard=function(){let r=_hc.apply(this,arguments);try{const n=oddMap().size;if(n)r=hmAdd(r,`<div class="hmt" data-act="oddO">🔎 숫자 확인할 기록 ${n}개 <span class="sub">›</span></div>`)}catch(e){errLog&&errLog(e,'odd')}return r}}
 {const _dc=dataCheck;dataCheck=function(){const o=_dc.apply(this,arguments);try{oddL().forEach(x=>o.unshift(['🔎 이상한 숫자',`${x.mb.name} ${md(x.s.date)} ${x.i.n} ${x.i[x.f]} · ${x.why}`,x.mb.id]))}catch(e){}return o}}
+
+// DX: 빈 수업 막기 (잘못 열고 나간 수업이 1회로 세지 않게) + 오늘 기록에서 좋았던 점 뽑기
+const BLK0=Date.parse('2026-12-26T00:00:00+09:00');
+function blankS(s){if(!s||s.src||s.trial)return false;if(['note','good','tnx','say','cond','rpe','pre','post','pa','hwd','vid','bpo','bp','sent'].some(k=>Array.isArray(s[k])?s[k].length:!nE(s[k]))||(s.ph||[]).length)return false;
+  const I=(s.items||[]).filter(i=>i.n);if(!I.length)return !(s.hw||[]).some(x=>x.n);return (s.ct||0)>=BLK0&&!I.some(i=>i.ok||!nE(i.kg)||+i.sd>0||(i.sd&&i.sd.some&&i.sd.some(Boolean))||!nE(i.done)||!nE(i.memo)||!nE(i.rir)||!nE(i.L)||!nE(i.R)||(i.ph||[]).length)}
+const blankL=()=>D.sessions.filter(s=>s.date<today()&&mem(s.mid)&&blankS(s)).sort((a,b)=>a.date<b.date?1:-1);
+function blkDel(s){const a=TRASH();a.push({at:Date.now(),k:'s',s:JSON.parse(JSON.stringify(s)),nm:(mem(s.mid)||{}).name||''});trashSave(a);D.sessions=D.sessions.filter(x=>x!==s);for(const k in LC)delete LC[k];try{dirty()}catch(e){}save()}
+{const _bk=PRO_ACT.back;PRO_ACT.back=function(){const s=curS();if(!s||CKD===s.id)return _bk.apply(this,arguments);qSettle(s,1);if(!blankS(s))return _bk.apply(this,arguments);CKD=s.id;const nm=(mem(s.mid)||{}).name||'';
+  openM('아직 적은 게 없어요',()=>`<div class="bx y"><b>${h(nm)}</b> · ${md(s.date)} 수업에 적은 내용이 없어요.<div class="sub" style="margin-top:4px">수업을 안 했는데 남겨 두면 회차가 하나 밀려요.</div></div><button class="btn w" style="margin-top:10px" data-act="blkRm">잘못 열었어요 · 빈 수업 지우기</button><button class="btn o w" style="margin-top:8px" data-act="ckKeep">이어서 적기</button><button class="btn o w" style="margin-top:8px" data-act="backForce">수업은 했어요 · 나중에 적기</button>`)}}
+function blkHtml(){const L=blankL();return L.length?`<div class="sub" style="margin-bottom:8px">열기만 하고 적은 내용이 없는 수업이에요. 실제로 한 수업이면 [열어서 적기], 아니면 [지우기]를 누르세요. 지운 것은 이 기기의 「최근 삭제한 기록」에 30일 있어요.</div>${L.map(s=>`<div class="card"><div class="nm">${h(mem(s.mid).name)} <span class="sub">${md(s.date)} 수업 · ${noOf(s)}회차로 세는 중</span></div>${sameDay(s.mid,s.date).length>1?'<div class="sub" style="margin-top:4px">같은 날 다른 기록이 또 있어요</div>':''}<div class="row" style="gap:6px;margin-top:8px"><button class="btn s o grow" data-act="blkGo" data-id="${s.id}">열어서 적기</button><button class="btn s d grow" data-act="blkRm1" data-id="${s.id}">지우기</button></div></div>`).join('')}`:'<div class="bx g">빈 수업이 없어요 👍</div>'}
+Object.assign(PRO_ACT,{blkRm(){const s=curS();closeM();CKD='';if(!s||!blankS(s))return;const f=D.ui.from||'';blkDel(s);D.ui.sid='';D.ui.from='';if(f==='mem:'+s.mid){D.ui.tab='mem';D.ui.mview=s.mid}render();scrollTo(0,0);toast('빈 수업을 지웠어요')},
+  blkO(){openM('🗑 빈 수업',blkHtml)},blkGo(b){const s=D.sessions.find(x=>x.id===b.dataset.id);if(!s)return;closeM();D.ui.mid=s.mid;D.ui.sid=s.id;D.ui.tab='cls';render();scrollTo(0,0)},
+  blkRm1(b){const s=D.sessions.find(x=>x.id===b.dataset.id);if(!s||!blankS(s))return;blkDel(s);render();toast('빈 수업을 지웠어요')}});
+{const _hc=homeCard;homeCard=function(){let r=_hc.apply(this,arguments);try{const n=blankL().length;if(n)r=hmAdd(r,`<div class="hmt" data-act="blkO">🗑 빈 수업 ${n}개 <span class="sub">›</span></div>`)}catch(e){errLog&&errLog(e,'blk')}return r}}
+/* 좋아진 것만 (떨어진 숫자는 회원용 문구에 넣지 않음) */
+function goodAuto(s){const o=[],a=sessAsc(s.mid),si=a.findIndex(x=>x.id===s.id),L=logOf(s.mid),sn=new Set();
+  qMain(s).forEach(i=>{if(sn.has(i.n)||!qDone(s,i)||isOdd(i))return;sn.add(i.n);const k=kgNum(i),r=lrOf(i)||num(i.reps)||0,P=L.filter(x=>x.si<si&&x.i.n===i.n&&!isOdd(x.i)&&kgNum(x.i)!=null);if(!P.length||k==null)return;const p=P[P.length-1].i,pk=kgNum(p),up=isAst(i.n)?k<pk:k>pk;
+    if(up)o.push({n:i.n,w:3,t:isAst(i.n)?`${i.n} 도움 무게 ${fmt(pk)} → ${fmt(k)}kg`:`${i.n} ${fmt(pk)} → ${fmt(k)}kg`});
+    else if(k===pk&&r>0){const b=Math.max(...P.filter(x=>kgNum(x.i)===k).map(x=>lrOf(x.i)||num(x.i.reps)||0));if(b>0&&r>b)o.push({n:i.n,w:2,t:`${i.n} ${k>0?fmt(k)+'kg ':''}${fmt(b)} → ${fmt(r)}회`})}});
+  o.sort((x,y)=>y.w-x.w).splice(3);const c=num(s.pre),f=painSt(s.mid),l=painPv(s);if(c!=null&&f&&f.id!==s.id&&num(f.pre)>c&&(!l||num(l.pre)>=c))o.push({t:`불편감 ${fmt(num(f.pre))} → ${fmt(c)}점`});
+  if(si>=0&&(si+1)%10===0)o.push({t:`${si+1}번째 수업까지 꾸준히 오셨어요`});return o}
+function goodChips(s,pr){let A=[];try{A=goodAuto(s)}catch(e){errLog&&errLog(e,'good')}const N=new Set(A.map(x=>x.n)),B=pr?prOf(s).filter(p=>![...N].some(n=>n&&p.startsWith(n+' '))).map(p=>p+' 최고 기록!'):[],T=A.map(x=>x.t);
+  return (T.length?`<div class="sub" style="margin-top:6px">📈 오늘 기록에서 찾았어요</div>${txChips(s,'good',T)}`:'')+txChips(s,'good',B.concat(GOODQ))}
