@@ -1220,7 +1220,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26zy',NEWS=[
+const NEWS_V='2026-12-26zz',NEWS=[
+ ['✏ 고치기를 열면 지난 무게가 채워져 있어요','바뀐 숫자만 고치고 [다 적었어요]를 누르세요 · 두 분 수업·세트 운동에서 한 칸만 적어도 나머지 무게가 안 빠져요 · 펼친 운동은 이름을 누르면 접혀요','2026-12-26'],
  ['☑ 운동 고르기는 처음부터 여러 개','운동을 한 개든 여러 개든 누르고 맨 아래 [넣기]를 누르면 돼요 · 예전처럼 누르자마자 넣으려면 오른쪽 위 [한 개씩 바로 넣기]','2026-12-26'],
  ['⚖ 세트 운동 무게를 운동별로 적기','하이로우+미드로우 같은 세트는 운동마다 무게 칸과 [−] [＋]가 따로 나와요 · 숫자를 눌러 바로 적어도 돼요 · 두 분이 같이 하는 수업은 사람별로 나와요','2026-12-26'],
  ['✕ 촬영 화면에서 사진 빼기','겹쳐 보는 사진을 고르고 [✕ 빼기]를 누르면 여기서만 빼거나 지워요 · 잘못 찍었으면 [✕ 방금 사진 빼기]를 누르고 다시 찍으세요','2026-12-26'],
@@ -4134,7 +4135,7 @@ function newFrom(){let q=null;try{q=window.parent.NBF_NEW||null;window.parent.NB
 
 // CZ: 설정의 업데이트 내역(날짜별 · 늘 볼 수 있음)과 사용법. 센터 앱 것은 같은 주소의 news.json 을 읽어 함께 보여요 (없거나 못 읽으면 수업 쪽만)
 const HOW=[['매일 쓰는 것',[
-  ['수업 시작하고 기록하기',['수업 탭 → 오늘 수업에서 회원 옆 [✏ 수업]을 누르세요.','맨 위에서 오늘 불편한 정도(0~10)를 한 번 누르세요. 나중에 적어도 돼요.','운동마다 지난번 숫자가 보여요. 같으면 [✔ 지난번과 같음], 올렸으면 [＋2.5]를 누르세요. 다르면 [✏ 고치기]를 눌러 직접 적으세요.','세트 운동(하이로우+미드로우)은 운동마다 무게 칸이 따로 나와요. [−] [＋]를 누르거나 숫자를 눌러 적으세요.','운동을 더 넣을 때는 [＋ 추가] → 최근 운동 말풍선을 한 개나 여러 개 누르고 맨 아래 [넣기]를 누르세요.','누르지 않은 운동은 기록되지 않아요. 안 한 운동은 닫을 때 [안 했어요]를 누르면 빠져요.','다 했으면 위쪽 [닫기]를 누르고 수업 후 점수를 누르세요.','날짜·컨디션·강도·체중은 [⚙ 더 적기], 메모·과제·사진은 맨 아래 칸에 있어요. 예전 화면이 편하면 그 안의 [예전 화면으로]를 누르세요.']],
+  ['수업 시작하고 기록하기',['수업 탭 → 오늘 수업에서 회원 옆 [✏ 수업]을 누르세요.','맨 위에서 오늘 불편한 정도(0~10)를 한 번 누르세요. 나중에 적어도 돼요.','운동마다 지난번 숫자가 보여요. 같으면 [✔ 지난번과 같음], 올렸으면 [＋2.5]를 누르세요. 다르면 [✏ 고치기]를 누르세요. 지난 숫자가 채워져 있으니 바뀐 것만 고치면 돼요. 운동 이름을 누르면 접혀요.','세트 운동(하이로우+미드로우)은 운동마다 무게 칸이 따로 나와요. [−] [＋]를 누르거나 숫자를 눌러 적으세요.','운동을 더 넣을 때는 [＋ 추가] → 최근 운동 말풍선을 한 개나 여러 개 누르고 맨 아래 [넣기]를 누르세요.','누르지 않은 운동은 기록되지 않아요. 안 한 운동은 닫을 때 [안 했어요]를 누르면 빠져요.','다 했으면 위쪽 [닫기]를 누르고 수업 후 점수를 누르세요.','날짜·컨디션·강도·체중은 [⚙ 더 적기], 메모·과제·사진은 맨 아래 칸에 있어요. 예전 화면이 편하면 그 안의 [예전 화면으로]를 누르세요.']],
   ['출석 · 노쇼 · 취소 표시하기',['수업 탭이나 일정 탭의 오늘 수업에서 [✔ 출석]을 누르세요.','노쇼나 취소는 옆의 [⋯]를 누르면 나와요.']],
   ['예약 추가하기',['일정 탭의 주간 표에서 빈 칸을 누르세요.','회원과 시간을 고르고 저장하세요.']],
   ['다음 수업에 할 것 적어 두기',['수업 기록 화면 위의 [메모]를 누르세요.','「📌 다음 수업에 할 것」에 적으세요. 회원에게는 안 보여요.','다음 수업 전에 수업 탭의 「⏭ 다음 수업」 칸에 나와요.']],
@@ -4453,7 +4454,8 @@ Object.assign(PRO_ACT,{sgOk(b){const m=mem(b.dataset.id);if(!m)return;m.sgOk=tod
 // it.ok=1: 트레이너가 실제로 했다고 누른 운동. 지난 수업에서 복사된 세트·횟수만으로는 한 것으로 치지 않음
 let QN=null,FPRE=false;
 const nE=v=>v==null||String(v).trim()==='',qFast=()=>!(D.cfg&&D.cfg.sessOld);
-const qDone=(s,i)=>!!i.ok||!nE(i.kg)||+i.sd>0||(s.date!==today()&&(!nE(i.reps)||!nE(i.set)));
+const qPfOn=i=>!!i.pf&&['kg','reps','set'].some((f,j)=>String(i[f]==null?'':i[f])!==i.pf.f[j]);
+const qDone=(s,i)=>!!i.ok||(i.pf?qPfOn(i)||+i.sd>0:!nE(i.kg)||+i.sd>0||(s.date!==today()&&(!nE(i.reps)||!nE(i.set))));
 const qMain=s=>s.items.filter(i=>i.sec==='본운동'&&i.n),qUn=s=>qFast()&&s.date===today()?qMain(s).filter(i=>!qDone(s,i)):[];
 function qLast(s,it){const x=hint(s,it).last;if(x)return x;const L=logOf(s.mid),si=sessAsc(s.mid).findIndex(q=>q.id===s.id);for(let j=L.length-1;j>=0;j--)if(L[j].si<si&&L[j].i.n===it.n&&(!nE(L[j].i.reps)||!nE(L[j].i.set)))return L[j];return null}
 function qPlan(s,it){const x=qLast(s,it),l=x?x.i:{},g=f=>nE(it[f])?(nE(l[f])?'':String(l[f])):String(it[f]);return {kg:g('kg'),reps:g('reps'),set:g('set'),x}}
@@ -4461,17 +4463,20 @@ const qTxt=p=>[nE(p.kg)?'':h(p.kg)+(/\d$/.test(p.kg)?'kg':''),nE(p.reps)?'':h(p.
 const qNm=it=>h(it.n.replace(/\+/g,' + '));
 function qSync(s){const M=qMain(s);if(!QN||QN.sid!==s.id)QN={sid:s.id,cur:null,open:0,known:new Set(M),more:0,end:0,wu:{},sc:0,pa:0,skip:0};
   const nw=M.filter(i=>!QN.known.has(i));if(nw.length){const u=nw.filter(i=>!qDone(s,i));if(u.length&&nw.length<M.length){QN.cur=u[0];QN.open=0}nw.forEach(i=>QN.known.add(i))}
-  if(!M.includes(QN.cur)){QN.cur=null;QN.open=0}if(!QN.cur&&s.date===today())QN.cur=M.find(i=>!qDone(s,i))||null;
+  if(!M.includes(QN.cur)){QN.cur=null;QN.open=0}qSettle(s);if(nw.length)QN.none=0;if(!QN.cur&&!QN.none&&s.date===today())QN.cur=M.find(i=>!qDone(s,i))||null;
   if(QN.cur&&!qDone(s,QN.cur)&&!QN.open&&!qPlan(s,QN.cur).x)QN.open=1}
-function qGo(s,it){const M=qMain(s),k=M.indexOf(it),n=M.slice(k+1).concat(M.slice(0,k)).find(i=>!qDone(s,i))||null;QN.cur=n;QN.open=0}
-function qFill(s,it){const p=qPlan(s,it);['kg','reps','set'].forEach(f=>{if(nE(it[f])&&!nE(p[f]))it[f]=p[f]});it.ok=1}
+// [고치기]를 열면 지난 숫자를 칸에 미리 채움(it.pf). [다 적었어요]를 누르거나 숫자를 바꾸면 기록, 그대로 두고 나가면 원래대로 되돌림
+function qPre0(s,it){if(s.date!==today()||it.pf||qDone(s,it))return;const F=['kg','reps','set'],v=f=>it[f]==null?'':String(it[f]),o=F.map(v);qFill(s,it);delete it.ok;const f=F.map(v);if(o.join('|')!==f.join('|'))it.pf={o,f}}
+function qSettle(s,all){let n=0;s.items.forEach(i=>{if(!i.pf||(!all&&QN&&QN.cur===i&&QN.open))return;if(i.ok||qPfOn(i)||+i.sd>0)i.ok=1;else['kg','reps','set'].forEach((f,j)=>{i[f]=i.pf.o[j]});delete i.pf;n++});if(n){try{dirty()}catch(e){}save()}}
+function qGo(s,it){QN.none=0;const M=qMain(s),k=M.indexOf(it),n=M.slice(k+1).concat(M.slice(0,k)).find(i=>!qDone(s,i))||null;QN.cur=n;QN.open=0}
+function qFill(s,it){const p=qPlan(s,it);['kg','reps','set'].forEach(f=>{if(nE(it[f])&&!nE(p[f]))it[f]=p[f]});it.ok=1;delete it.pf}
 function qSave(){try{dirty()}catch(e){}save();render()}
 function qSee(){const e=$('#qcur');if(!e)return;const r=e.getBoundingClientRect(),hd=document.querySelector('header'),jb=$('#jmpb'),t=(hd?hd.offsetHeight:0)+(jb?jb.offsetHeight:0)+8;if(r.top<t||r.top>innerHeight-260)scrollTo({top:r.top+scrollY-t,behavior:'smooth'})}
 function qScore(s){const e=nE(s.pre),num11=(s.date===today()||QN.sc)&&(QN.sc||(e&&!QN.skip));
   if(num11)return `<div class="card" id="es_pain"><div class="row"><div class="nm grow">오늘 불편한 정도는?</div><span class="sub">0 없음 · 10 참기 어려움</span></div><div class="qn">${[...Array(11)].map((_,i)=>`<button class="${String(s.pre)===String(i)?'on':''}" data-act="qPre" data-v="${i}">${i}</button>`).join('')}<button class="sub" data-act="qPre" data-v="">${e?'나중에':'지우기'}</button></div></div>`;
   const lp=lastPa(s);return `<div class="card" id="es_pain" style="padding:10px 14px"><div class="row" style="align-items:center"><div class="grow">😊 수업 전 <b>${e?'안 적음':h(s.pre)+'점'}</b>${nE(s.post)?'':` → 후 <b>${h(s.post)}점</b>`}${s.pa?` <span class="sub">· ${h(s.pa.replace(/ \/ /g,'·'))}</span>`:''}</div><button class="mini" data-act="qSc">${e?'적기':'고치기'}</button></div>${QN.pa?`<div class="sub" style="margin-top:8px">어디가 불편한가요? (여러 개 가능)</div>${lp&&!s.pa?`<button class="chip" style="margin-top:6px" data-act="finPa">↩ 지난번과 같음 · ${h(lp.replace(/ \/ /g,'·'))}</button>`:''}${txChips(s,'pa',PAREA)}<button class="btn s o w" style="margin-top:8px" data-act="qPaOk">${s.pa?'✔ 됐어요':'건너뛰기'}</button>`:''}</div>`}
 function qCurCard(s,m,it,ix){const p=qPlan(s,it),dn=qDone(s,it),e=exOf(it.p,it.n),ht=hits(e,m),rc=hint(s,it).rec,lm=lastMemo(s,it.n),one=/^\d+(\.\d+)?$/.test(p.kg);
-  return `<div class="card qcur" id="qcur"><div class="row" style="align-items:center"><div class="grow"><span class="nm">${qNm(it)}</span> <span class="sub">${h(it.p)}</span></div><button class="mini" data-act="addAt" data-i="${ix}" style="background:#e6f4f1;color:var(--b);font-weight:700">＋운동</button></div>
+  return `<div class="card qcur" id="qcur"><div class="row" style="align-items:center"><button class="qfd grow" data-act="qFold" aria-label="${h(it.n)} 접기"><span class="nm">${qNm(it)}</span> <span class="sub">${h(it.p)} ▴</span></button><button class="mini" data-act="addAt" data-i="${ix}" style="background:#e6f4f1;color:var(--b);font-weight:700">＋운동</button></div>
    ${ht.length?`<div style="margin-top:6px"><span class="tag r">🚫 회원 주의 운동 · ${h(ht.join('·'))}</span></div>`:''}${rc==='통증'?'<div style="margin-top:6px"><span class="tag r">🟥 지난 수업에서 불편감이 올랐어요</span></div>':rc==='증량'?'<div style="margin-top:6px"><span class="tag g">🟩 무게를 올려 볼 만해요</span></div>':''}
    <div class="qv"><span class="sub">${dn?'오늘 기록':p.x?md(p.x.s.date)+' 기록':''}</span><b>${qTxt(p)}</b></div>${lm?`<div class="sub" style="margin-top:4px">📝 ${md(lm.s.date)} 메모: ${h(lm.i.memo)}</div>`:''}${it.memo?`<div class="sub" style="margin-top:4px">✏ ${h(it.memo)}</div>`:''}
    <button class="btn w qok" data-act="qSame" data-i="${ix}">${dn?'✔ 저장됨 · 다음 운동':'✔ 지난번과 같음'}</button>
@@ -4484,7 +4489,7 @@ function qView(s){const M=$('#main');if(!M||M.querySelector('#qmore'))return;qSy
   d.insertAdjacentHTML('beforeend','<button class="btn s o w" style="margin-top:8px" data-act="qOld" data-v="1">↩ 예전 화면으로</button>');d.addEventListener('toggle',()=>{if(QN)QN.more=d.open?1:0});
   const e1=$('#es_1'),pg=$('#prgb');if(e1&&pg)e1.after(pg);const fa=M.querySelector('[data-act=fillAll]');if(fa){fa.dataset.act='qAll';fa.textContent='모두 지난번과 같음';if(!qUn(s).length)fa.style.display='none'}
   if(e1){let el=e1.nextElementSibling;const cards=[];while(el&&el.id!=='es_2'){if(el.classList.contains('it'))cards.push(el);el=el.nextElementSibling}
-    s.items.map((it,ix)=>[it,ix]).filter(x=>x[0].sec==='본운동').forEach(([it,ix],k)=>{const c=cards[k];if(!c||!it.n)return;const cur=QN.cur===it;if(cur&&QN.open){c.id='qcur';c.classList.add('qcur');c.insertAdjacentHTML('beforeend',`<button class="btn w qok" data-act="qNext" data-i="${ix}">✔ 다 적었어요</button>`);return}
+    s.items.map((it,ix)=>[it,ix]).filter(x=>x[0].sec==='본운동').forEach(([it,ix],k)=>{const c=cards[k];if(!c||!it.n)return;const cur=QN.cur===it;if(cur&&QN.open){c.id='qcur';c.classList.add('qcur');const hd=c.querySelector('[data-act=wxT]');if(hd)hd.dataset.act='qFold';c.insertAdjacentHTML('beforeend',`<button class="btn w qok" data-act="qNext" data-i="${ix}">✔ 다 적었어요</button>`);return}
       const tail=c.querySelector(':scope>button[data-act=add]');if(tail)c.after(tail);c.style.display='none';c.insertAdjacentHTML('beforebegin',cur?qCurCard(s,m,it,ix):qRow(s,it,ix))})}
   ['es_0','es_2'].forEach((k,z)=>{const e=$('#'+k),sec=SECS[k.slice(3)],I=s.items.filter(i=>i.sec===sec&&i.n);if(!e||!I.length||!I.every(i=>i.done))return;const op=!!QN.wu[k],bt=e.querySelector('[data-act=doneAll]');if(bt){bt.dataset.act='qWu';bt.dataset.k=k;bt.textContent=op?'접기':'펴기'}const sb=e.querySelector('.sub');if(sb)sb.textContent=I.length+'종목 · ✅ 표시함';if(op)return;let el=e.nextElementSibling;while(el&&!/^es_/.test(el.id)){el.style.display='none';el=el.nextElementSibling}});
   const em=$('#es_memo'),sv=[...M.children].find(e=>e.classList.contains('row')&&e.querySelector('[data-act=delSess]'));if(em&&sv){const q=document.createElement('details');q.className='card qmore';q.id='qend';q.open=!!QN.end;const nh=(s.hw||[]).filter(x=>x.n).length,np=(s.ph||[]).length,L=[!nE(s.tnx)||!nE(s.note)||!nE(s.good)||!nE(s.say)?'메모 있음':'',nh?'과제 '+nh:'',np?'사진 '+np:''].filter(Boolean).join(' · ');q.innerHTML=`<summary>📝 메모 · 🏠 과제 · 📷 사진 ${L?`<span class="sub">${L}</span>`:''}</summary>`;em.before(q);let el=q.nextElementSibling;while(el&&el!==sv){const n=el.nextElementSibling;q.appendChild(el);el=n}q.addEventListener('toggle',()=>{if(QN)QN.end=q.open?1:0})}
@@ -4492,13 +4497,14 @@ function qView(s){const M=$('#main');if(!M||M.querySelector('#qmore'))return;qSy
 {const _ve=vEdit;vEdit=function(s){const r=_ve.apply(this,arguments);try{if(qFast())qView(s);else{const j=$('#jmpb');if(j)j.insertAdjacentHTML('afterend','<button class="btn s o w" style="margin-bottom:8px" data-act="qOld" data-v="">✨ 짧은 새 화면으로</button>')}}catch(e){errLog&&errLog(e,'quick')}return r}}
 function qFin(s){const U=qUn(s);if(!U.length)return '';return `<div class="card"><div class="row" style="align-items:center"><div class="nm grow">아직 안 누른 운동 ${U.length}개</div>${U.filter(i=>qPlan(s,i).x).length>1?'<button class="btn s" data-act="qAll">모두 했어요</button>':''}</div><div class="sub">했으면 지난번 숫자로 저장하고, 안 했으면 오늘 기록에서 빼요.</div>${U.map(i=>{const ix=s.items.indexOf(i),p=qPlan(s,i);return `<div style="padding:9px 0;border-top:1px solid var(--ln);margin-top:6px"><b>${qNm(i)}</b> <span class="sub">${p.x?qTxt(p):'처음 하는 운동'}</span><div class="row" style="gap:6px;margin-top:6px"><button class="btn s grow" data-act="${p.x?'qSame':'qPen'}" data-i="${ix}">${p.x?'✔ 했어요':'✏ 적기'}</button>${p.x?`<button class="btn s o" data-act="qPen" data-i="${ix}">✏ 고치기</button>`:''}<button class="btn s o grow" data-act="qDel" data-i="${ix}">안 했어요</button></div></div>`}).join('')}</div>`}
 {const _j=PRO_ACT.jmp;PRO_ACT.jmp=function(b){const e=document.getElementById(b.dataset.k),d=e&&e.closest('details');if(d&&!d.open)d.open=true;return _j.apply(this,arguments)}}
-{const _cj=ckJump;ckJump=function(s,x){if(qFast()&&QN){const mt=/^본운동 .*비어 있음: (.*)$/.exec(x);if(mt){const it=qMain(s).find(i=>i.n===mt[1]&&(nE(i.kg)||nE(i.reps)));if(it){QN.cur=it;QN.open=1;WXC.delete(it);render()}}else if(/수업 [전후] 통증|지난 홈 과제/.test(x)){QN.more=1;render()}else{QN.end=1;render()}}return _cj.apply(this,arguments)}}
+{const _cj=ckJump;ckJump=function(s,x){if(qFast()&&QN){const mt=/^본운동 .*비어 있음: (.*)$/.exec(x);if(mt){const it=qMain(s).find(i=>i.n===mt[1]&&(nE(i.kg)||nE(i.reps)));if(it){QN.none=0;QN.cur=it;QN.open=1;WXC.delete(it);render()}}else if(/수업 [전후] 통증|지난 홈 과제/.test(x)){QN.more=1;render()}else{QN.end=1;render()}}return _cj.apply(this,arguments)}}
 const qIt=b=>{const s=curS(),it=s&&s.items[+b.dataset.i];if(s&&(!QN||QN.sid!==s.id))qSync(s);return [s,it]};
 Object.assign(PRO_ACT,{
   qPre(b){const s=curS();if(!s)return;const v=b.dataset.v;QN.sc=0;if(v===''){s.pre='';QN.skip=1;QN.pa=0}else{s.pre=v;QN.pa=+v>0?1:0;if(v==='0'&&nE(s.post))s.pa=''}qSave()},
   qWu(b){QN.wu[b.dataset.k]=!QN.wu[b.dataset.k];render()},
   qSc(){QN.sc=1;QN.skip=0;render()},qPaOk(){QN.pa=0;render()},
-  qCur(b){const [s,it]=qIt(b);if(!it)return;QN.cur=it;QN.open=0;render();qSee()},qOpen(b){const [s,it]=qIt(b);if(!it)return;WXC.delete(it);QN.cur=it;QN.open=1;render();qSee()},
+  qFold(){if(!QN)return;QN.cur=null;QN.open=0;QN.none=1;render()},
+  qCur(b){const [s,it]=qIt(b);if(!it)return;QN.none=0;QN.cur=it;QN.open=0;render();qSee()},qOpen(b){const [s,it]=qIt(b);if(!it)return;WXC.delete(it);QN.none=0;qPre0(s,it);QN.cur=it;QN.open=1;try{dirty()}catch(e){}save();render();qSee()},
   qPen(b){CKD='';closeM();PRO_ACT.qOpen(b)},qDel(b){PRO_ACT.del(b);try{dirty()}catch(e){}save()},
   qSame(b){const [s,it]=qIt(b);if(!it)return;const nw=!qDone(s,it);if(nw){if(!qPlan(s,it).x){PRO_ACT.qOpen(b);return}qFill(s,it)}else it.ok=1;const c0=QN.cur;if(c0===it||!c0)qGo(s,it);qSave();if(!MODAL){qSee();if(nw&&!qUn(s).length)toast('본운동을 다 적었어요 👏')}},
   qStep(b){const [s,it]=qIt(b);if(!it)return;const p=qPlan(s,it);if(!/^\d+(\.\d+)?$/.test(p.kg))return;qFill(s,it);it.kg=String(Math.max(0,Math.round((+p.kg+ +b.dataset.d)*4)/4));QN.cur=it;qSave()},
@@ -4565,6 +4571,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 {const _ab=appBack;appBack=function(){if(pkLeft()&&pkAsk())return true;return _ab.apply(this,arguments)}}
 {const _g=PRO_ACT.pknGo;PRO_ACT.pknGo=function(){const L=pkLeft()?PK.sel.slice():[],n=(($('#pknN')||{}).value||'').trim();if(L.length&&n&&PK.cb){const cb=PK.cb,rev=PK.rev,put=k=>{const c=k.indexOf('|');cb(k.slice(0,c),k.slice(c+1))};PK.sel=[];
   if(!rev)L.forEach(put);const r=_g.apply(this,arguments);if(rev)L.reverse().forEach(put);try{dirty()}catch(e){}save();render();return r}return _g.apply(this,arguments)}}
+
+// DS: 수업을 닫을 때 미리 채운 숫자 정리
+{const _bk=PRO_ACT.back;PRO_ACT.back=function(){const s=curS();if(s)qSettle(s,1);return _bk.apply(this,arguments)}}
+{const st=document.createElement('style');st.textContent='.qfd{border:0;background:none;font:inherit;color:inherit;text-align:left;padding:8px 0;min-width:0;min-height:44px}';document.head.appendChild(st)}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
