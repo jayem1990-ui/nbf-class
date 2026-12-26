@@ -467,8 +467,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26z',NEWS=[
- ['💰 방금 등록한 회원도 바로 결제','새 회원을 등록하고 곧바로 [💰 결제]를 눌러도 회원 정보를 먼저 올린 다음 매출로 넘어가요'],
+const NEWS_V='2026-12-26za',NEWS=[
+ ['💰 방금 등록한 회원도 바로 결제','결제를 저장하고 돌아오면 남은 횟수와 만기일이 바로 바뀌어요 · 새 회원을 등록하고 곧바로 [💰 결제]를 눌러도 회원 정보를 먼저 올린 다음 매출로 넘어가요'],
  ['👤 회원 화면에 만기일·미수금','회원 맨 위 카드에 매출 쪽의 만기일과 미수금이 같이 보여요 · 고치는 건 옆의 [💰 결제]에서'],
  ['💾 백업 한 번으로 수업·매출 함께','설정 → 백업·복원 → [두 앱 함께 백업] 한 번이면 수업 기록·사진과 매출 기록이 파일 하나에 담겨요 · 되살리기도 한 번에 · 되살린 직후에는 [방금 복원 되돌리기]로 원래대로'],
  ['⏱ 수업 중 버튼 가림 줄이기','휴식 버튼은 운동을 기록하는 구간에서만 작은 동그라미로 · 통증 점수를 가리지 않아요 · 다음 수업 칸에 「📌 다음 수업에 할 것」 메모도 보여요 · 센터 앱과 이어진 회원의 횟수는 보기만(매출에서 고쳐요)'],
@@ -3322,11 +3322,11 @@ function ctrSum(m){let r='';try{r=localStorage.getItem('nbf_ctr_sum')||''}catch(
 function payIn(m){const x=ctrSum(m);if(!x)return '';const o=[],e=/^\d{4}-\d\d-\d\d$/.test(x.e||'')?x.e:'';
   if(e){const d=Math.round((new Date(e+'T00:00')-new Date(today()+'T00:00'))/864e5),y=Math.abs(d)>180&&e.slice(0,4)!==today().slice(0,4)?e.slice(2,4)+'년 ':'';o.push(`<span class="pyc ${d<0?'r':d<=14?'y':''}">📅 만기 ${y}${+e.slice(5,7)}/${+e.slice(8)} · ${d<0?-d+'일 지남':d?d+'일 남음':'오늘'}</span>`)}
   if(+x.u>0)o.push(`<span class="pyc r">미수 ${Math.round(+x.u).toLocaleString('ko-KR')}원</span>`);
-  const c=cm(m);if(o.length&&c&&x.r!=null&&+c.rem!==+x.r)o.push('<span class="sub">매출을 한 번 열면 최신으로 바뀌어요</span>');
+  const c=cm(m);if(o.length&&c&&x.r!=null&&+c.rem!==+x.r)o.push('<span class="sub">매출 쪽 최신 값을 확인하고 있어요</span>');
   return o.join('')}
 {const _hl=heroLine;heroLine=function(m){const t=_hl.apply(this,arguments),x=`<div class="pyl" data-id="${m.id}">${payIn(m)}</div>`,i=t.indexOf('<button');return i<0?t+x:t.slice(0,i)+x+t.slice(i)}}
 // 센터 앱이 새 값을 적으면 화면 전체를 다시 그리지 않고 그 줄만 바꿔요 (입력 중인 내용이 안 지워지게)
-addEventListener('storage',e=>{if(e.key!=='nbf_ctr_sum')return;try{document.querySelectorAll('.pyl').forEach(l=>{const m=mem(l.dataset.id);if(m)l.innerHTML=payIn(m)})}catch(x){}});
+addEventListener('storage',e=>{if(e.key!=='nbf_ctr_sum')return;try{const f=document.activeElement;if(!MODAL&&!(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName))&&D.ui.tab==='mem'&&D.ui.mview){render();return}document.querySelectorAll('.pyl').forEach(l=>{const m=mem(l.dataset.id);if(m)l.innerHTML=payIn(m)})}catch(x){}});
 // 회원 화면을 열면 센터 앱에 최신 값을 부탁해요 (껍데기가 NBF_SUM=1 로 받을 준비가 됐을 때만, 1분에 한 번)
 function sumAsk(){try{if(D.ui.tab!=='mem'||!D.ui.mview||!inOne()||window.parent.NBF_SUM!==1||Date.now()-sumAt<6e4)return;sumAt=Date.now();window.parent.postMessage({nbf:1,go:'ctr',act:'sum:get'},location.origin)}catch(e){}}
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);sumAsk();return r}}
@@ -3336,3 +3336,8 @@ function sumAsk(){try{if(D.ui.tab!=='mem'||!D.ui.mview||!inOne()||window.parent.
 {const _gp=PRO_ACT.goPay;let going=false;PRO_ACT.goPay=async function(b){const m=mem(b.dataset.id);if(!m||m.cid||!syncOn()||!dataDirty()&&!syncBusy)return _gp.apply(this,arguments);if(going)return;going=true;const v={dataset:{id:m.id}};
   try{toast('새 회원 정보를 올리고 있어요…');clearTimeout(syncTimer);const end=Date.now()+12000,nap=t=>new Promise(r=>setTimeout(r,t));while(Date.now()<end&&(syncBusy||dataDirty())){if(!syncBusy)await Promise.race([push(),nap(8000)]);if(PEND)return;if(!syncBusy&&dataDirty())break;await nap(150)}
     if(PEND)return;if(dataDirty()){toast('인터넷이 안 돼서 새 회원을 아직 못 올렸어요. 연결되면 다시 눌러 주세요.');return}_gp.call(this,v)}finally{going=false}}}
+
+// CX: 같은 기기의 센터 앱이 적어 둔 남은 횟수가 저장소에서 읽은 것보다 새로우면 그 값을 써요 (결제 직후 바로 반영). alone=1 은 아직 이어지지 않은 회원
+function sumRem(m,alone){try{const x=ctrSum(m);if(!x||x.r==null||isNaN(+x.r))return null;return alone||new Date(SUMC.at).getTime()>(CC.at||0)?+x.r:null}catch(e){return null}}
+// 매출 쪽 「새 회원은 회원 탭에서」 버튼 → 회원 등록 화면
+addEventListener('message',e=>{try{const d=e.data;if(!inOne()||e.origin!==location.origin||e.source!==window.parent||!d||d.nbf!==1||d.go!=='cls'||d.act!=='newmem')return;closeM();D.ui.tab='mem';D.ui.mview='';render();scrollTo(0,0);const b=[...document.querySelectorAll('#main button')].find(b=>/^\+?\s*회원 등록/.test(b.innerText.trim()));if(b)b.click()}catch(x){errLog&&errLog(x,'newmem')}});

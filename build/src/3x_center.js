@@ -8,7 +8,7 @@ const cSave=()=>{try{localStorage.setItem(CK,JSON.stringify(CC))}catch(e){}};
 const cOn=()=>!!(CC.u&&CC.t);
 const cHas=()=>cOn()&&Array.isArray(CC.mem);
 const cNorm=s=>String(s||'').replace(/\s+/g,'').toLowerCase();
-const cm=m=>(m&&m.cid&&cHas())?CC.mem.find(x=>x.cid===m.cid)||null:null;
+const cm=m=>{const c=(m&&m.cid&&cHas())?CC.mem.find(x=>x.cid===m.cid)||null:null;if(!c)return c;const r=sumRem(m);return r==null||r===+c.rem?c:Object.assign({},c,{rem:r})};
 function cDec(t){try{let x=String(t).replace(/[\s\u200B-\u200D\uFEFF\u00A0]/g,'');const k=x.match(/NBF1[.·]?([A-Za-z0-9+\/_=-]+)/i);x=(k?k[1]:x).replace(/-/g,'+').replace(/_/g,'/').replace(/=+$/,'');while(x.length%4)x+='=';return JSON.parse(decodeURIComponent(escape(atob(x))))}catch(e){return null}}
 // 센터 앱과 같은 계산식으로 남은 횟수를 구해요
 function cSnap(D0){const P=D0.passes||[],L=D0.lessons||[],M=D0.members||[];
