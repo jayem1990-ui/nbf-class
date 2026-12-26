@@ -470,7 +470,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26zn',NEWS=[
+const NEWS_V='2026-12-26zo',NEWS=[
+ ['불편감 점수를 수업 마치는 창에서 바로 눌러요','수업을 닫을 때 점수가 비어 있으면 그 창에서 전·후 점수와 부위를 바로 골라요 · 불편한 곳이 없으면 [😊 불편한 곳 없음] 한 번 · 지난 과제와 좋았던 점도 같은 창에서 · 점수마다 기준 설명도 붙였어요','2026-12-26'],
  ['그만두신 분이 소개해 준 것도 적을 수 있어요','회원 탭 → 🗂 자료·정리 → 🎁 소개에서 「✏ 그만두신 분·회원 아닌 분 이름 적기」를 고르면 이름을 직접 적어요 · 잘못 골랐으면 아래 「적은 내용 고치기」에서 되돌려요','2026-12-26'],
  ['회원 탭 그림칸을 둘로 나눴어요','위에는 「챙길 분」 칸만 보이고, 라카·홀딩·소개·글감·숫자는 [🗂 자료·정리]를 누르면 펴져요 · 한 번 펴 두면 그대로 있어요 · 재평가와 첫 4주 알림은 「챙길 것」과 겹치지 않게 한 곳에서만 보여요','2026-12-26'],
  ['「재등록 안 함」 이유, 메모만 적어도 저장돼요','이유 단추를 안 눌러도 메모를 보고 알맞은 이유를 넣어요 · 「군 입대·학업」 이유도 새로 생겼어요','2026-12-26'],
@@ -2333,6 +2334,7 @@ function ckJump(s,x){let el=null;const q=(o,f)=>{const i=R.indexOf(o);return i<0
   else if(x.includes('수업 전 통증'))el=q(s,'pre')||document.getElementById('es_pain');
   else if(x.includes('수업 후 통증'))el=q(s,'post')||document.getElementById('es_pain');
   else if(x.includes('좋았던 점'))el=document.querySelector('textarea[data-f="good"]')||document.getElementById('es_memo');
+  else if(x.includes('지난 홈 과제'))el=document.querySelector('#main [data-f="hwd"]')||document.getElementById('es_hw');
   else el=document.getElementById('es_hw');
   if(!el)return;const card=el.closest('.it,.card')||el,hd=document.querySelector('header'),jb=$('#jmpb'),off=(hd?hd.offsetHeight:0)+(jb?jb.offsetHeight:0)+12;
   scrollTo({top:card.getBoundingClientRect().top+scrollY-off,behavior:'smooth'});card.style.transition='box-shadow .3s';card.style.boxShadow='0 0 0 3px #f2b705';setTimeout(()=>{card.style.boxShadow=''},1800);
@@ -3527,3 +3529,17 @@ PRO_ACT.mFold=function(){const g=document.querySelector('#main>.mf2');D.ui.mFold
 {const _al=alerts;alerts=function(){const o=_al.apply(this,arguments);try{if(D.cfg&&D.cfg.memList)return o;const n4=new Set(new4L().map(x=>x.m.id));
   return o.filter(x=>{const t=x[1];if(/재평가 할 (차례|시점|때가 된)/.test(t))return false;if(/초반 이탈 위험/.test(t)&&n4.has(x[2]))return false;return true})}catch(e){return o}}}
 {const st=document.createElement('style');st.textContent='.mfbar{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0 0 12px;padding:8px 14px;border:0;border-radius:14px;background:#fff;box-shadow:var(--sh,0 1px 3px rgba(0,0,0,.08));font:inherit;color:var(--t,#1f2937);text-align:left;cursor:pointer}.mfbar b{flex:none;font-size:14px}.mfbar .sub{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mfbar i{flex:none;font-style:normal}';document.head.appendChild(st)}
+
+// DI: 마무리 창에서 불편감 점수·부위를 바로 누르기 + 점수 기준 설명
+const NRSG='0 없음 · 1~3 신경 쓰이는 정도 · 4~6 움직일 때 불편 · 7~9 많이 힘듦 · 10 참기 어려움';
+const lastPa=s=>{const a=sessAsc(s.mid),i=a.findIndex(x=>x.id===s.id);for(let j=i-1;j>=0;j--)if(a[j].pa)return a[j].pa;return ''};
+const painNone=s=>String(s.pre)==='0'&&String(s.post)==='0';
+const painTop=s=>`<button class="chip ${painNone(s)?'on':''}" data-act="finNone">😊 불편한 곳 없음 (0 → 0)</button><div class="sub" style="margin:6px 0 8px">${NRSG}</div>`;
+function finPain(s){const lp=lastPa(s);return `<div class="card finp"><div class="nm" style="margin-bottom:8px">오늘 불편감 점수</div>${painTop(s)}<label>수업 전</label>${nrs(s,'pre')}<label style="margin-top:10px">수업 후</label>${nrs(s,'post')}${painNone(s)?'':`<label style="margin-top:10px">어디가 불편했나요 <span class="sub">(여러 개 가능)</span></label>${lp&&!s.pa?`<button class="chip" style="margin-top:6px" data-act="finPa">↩ 지난번과 같음 · ${h(lp.replace(/ \/ /g,'·'))}</button>`:''}${txChips(s,'pa',PAREA)}`}</div>`}
+Object.assign(PRO_ACT,{back(){const s=curS();if(!s||CKD===s.id){CKD='';leaveSess();return}if(!missingOf(s).length){leaveSess();return}CKD=s.id;const M0=missingOf(s),has=w=>M0.some(x=>x.includes(w)),pn=has('NRS'),ph=has('지난 홈 과제'),pg=has('좋았던 점');
+    openM('✅ 마무리 체크',()=>{const all=missingOf(s),L=all.map((x,i)=>[x,i]).filter(([x])=>!(/NRS/.test(x)||/지난 홈 과제|좋았던 점/.test(x)));
+      const a=sessAsc(s.mid),pv=a[a.findIndex(x=>x.id===s.id)-1];
+      return `${pn?finPain(s):''}${ph?`<div class="card"><div class="nm">🏠 지난 과제, 해 오셨나요?</div><div class="sub">${h(((pv&&pv.hw)||[]).map(x=>x.n).filter(Boolean).join(' · '))}</div>${pick(s,'hwd',HWD)}</div>`:''}${pg?`<div class="card"><div class="nm">😊 오늘 좋았던 점 <span class="sub">(선택)</span></div>${txChips(s,'good',GOODQ)}</div>`:''}${L.length?`<div class="note">빈 칸이 있어요. 누르면 그 칸으로 가요. 괜찮으면 그냥 닫으세요.</div><div class="card">${L.slice(0,10).map(([x,i])=>`<div class="bx y" data-act="ckGo" data-i="${i}" style="cursor:pointer"><div class="row"><span class="grow">${h(x)}</span><b>›</b></div></div>`).join('')}${L.length>10?`<div class="note">외 ${L.length-10}건</div>`:''}</div>`:''}<button class="btn w" data-act="backForce">${all.length?'이대로 닫기':'✔ 다 적었어요 · 닫기'}</button><button class="btn o w" style="margin-top:8px" data-act="ckKeep">수업 기록으로 돌아가기</button>`})},
+  finNone(){const s=curS();if(!s)return;const on=painNone(s);s.pre=on?'':'0';s.post=on?'':'0';if(!on)s.pa='';save();render()},
+  finPa(){const s=curS();if(!s)return;s.pa=lastPa(s);save();render()}});
+{const st=document.createElement('style');st.textContent='.finp label{display:block;font-size:13px;font-weight:700}.finp .nrs button{min-height:42px}';document.head.appendChild(st)}
