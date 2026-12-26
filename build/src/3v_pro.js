@@ -470,7 +470,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26zl',NEWS=[
+const NEWS_V='2026-12-26zm',NEWS=[
+ ['회원 탭 그림칸을 둘로 나눴어요','위에는 「챙길 분」 칸만 보이고, 라카·홀딩·소개·글감·숫자는 [🗂 자료·정리]를 누르면 펴져요 · 한 번 펴 두면 그대로 있어요 · 재평가와 첫 4주 알림은 「챙길 것」과 겹치지 않게 한 곳에서만 보여요','2026-12-26'],
  ['「재등록 안 함」 이유, 메모만 적어도 저장돼요','이유 단추를 안 눌러도 메모를 보고 알맞은 이유를 넣어요 · 「군 입대·학업」 이유도 새로 생겼어요','2026-12-26'],
  ['📐 재평가할 때를 알려 줘요','남은 횟수가 5회 이하인 회원을 회원 탭 [📐 재평가]와 수업 홈 「먼저 할 일」에 띄워요 · 오늘 수업이 있는 분이 맨 위 · [시작]을 누르면 5분 순서, 처음과 지금 비교, 다음 8주 이야기까지 한 화면에','2026-12-26'],
  ['🌱 신규 첫 4주 챙기기','회원 탭 [🌱 첫 4주]에서 예약이 없거나 수업이 뜸한 신규 회원을 바로 보고 예약까지 잡아요','2026-12-26'],
@@ -3382,8 +3383,8 @@ const HOW=[['매일 쓰는 것',[
  ['센터 키우기',[
   ['재평가하고 다음 단계 이야기하기',['회원 탭 → [📐 재평가]를 누르세요. 오늘 수업이 있는 분이 맨 위예요.','[시작]을 누르고 화면의 5분 순서대로 하세요.','[✏ 오늘 재평가 적기]를 누르면 날짜가 들어간 재평가 화면이 열려요.']],
   ['신규 회원 첫 4주 챙기기',['회원 탭 → [🌱 첫 4주]를 누르세요.','빨간 글씨가 있는 분부터 [📅 예약]으로 다음 수업을 잡으세요.']],
-  ['소개해 준 분 적기',['회원 탭 → [🎁 소개]에서 누가 소개했는지 고르세요.','모르면 「회원이 아니거나 모름」을 고르면 목록에서 빠져요.']],
-  ['블로그·인스타 글감 뽑기',['회원 탭 → [✍️ 글감]에서 주제를 고르고 [복사]를 누르세요.','올린 뒤 [블로그에 올림]이나 [인스타에 올림]을 누르면 기록돼요.']]]],
+  ['소개해 준 분 적기',['회원 탭 → [🗂 자료·정리] → [🎁 소개]에서 누가 소개했는지 고르세요.','모르면 「회원이 아니거나 모름」을 고르면 목록에서 빠져요.']],
+  ['블로그·인스타 글감 뽑기',['회원 탭 → [🗂 자료·정리] → [✍️ 글감]에서 주제를 고르고 [복사]를 누르세요.','올린 뒤 [블로그에 올림]이나 [인스타에 올림]을 누르면 기록돼요.']]]],
  ['설정',[
   ['두 앱 함께 백업하기',['설정 → [백업·복원] → [💾 두 앱 함께 백업]을 누르세요.','휴대폰은 드라이브로 보내고, 컴퓨터는 저장하세요. 일주일에 한 번이면 충분해요.'],1],
   ['백업으로 되살리기',['설정 → [백업·복원] → [백업에서 복원]에서 파일을 고르세요.','개수를 확인하고 [확인]을 누르세요. 잘못했으면 앱을 닫기 전에 [↩ 방금 복원 되돌리기]를 누르세요.'],1],
@@ -3477,7 +3478,7 @@ function revAll(){const T=td2(),near=[],wait=[];hubAct().forEach(m=>{if(isHold(m
     const x={m,n,r,ld,t:T[m.id]||'',p:revPlanned(m)?m.revPlan:''};if(r!=null&&r<=5||x.p===today())near.push(x);else if(a.filter(s=>!ld||s.date>ld).length>=10)wait.push(x)});
   const so=(a,b)=>(!!b.t)-(!!a.t)||String(a.t).localeCompare(String(b.t))||(a.r??99)-(b.r??99);return{near:near.sort(so),wait:wait.sort(so)}}
 const revRow=x=>hubRow(x.m,pyl([x.t?[`오늘 ${x.t} 수업`,'g']:0,x.r==null?0:[x.r<=0?'횟수 다 씀':`${x.r}회 남음`,x.r<=2?'r':'y'],x.p&&x.p!==today()?[`${md(x.p)} 예정`]:0,[x.ld?`지난 재평가 ${md(x.ld)}`:'재평가 기록 없음']].filter(Boolean)),`<button class="btn s${x.t?'':' o'}" data-act="revGo" data-id="${x.m.id}">시작</button>`);
-function revHub(){const {near,wait}=revAll();return `<div class="sub" style="margin-bottom:8px">남은 횟수가 5회 이하인 회원이에요. 30일 안에 재평가한 분은 빼고 보여요.</div>${near.length?`<div class="card">${near.map(revRow).join('')}</div>`:'<div class="bx g">지금 재평가할 때가 된 회원이 없어요 👍</div>'}${wait.length?`<details class="card"><summary class="nm">10회 넘게 운동했는데 재평가가 없는 회원 ${wait.length}명</summary>${wait.map(revRow).join('')}</details>`:''}`}
+function revHub(){const {near,wait}=revAll();return `<div class="sub" style="margin-bottom:8px">남은 횟수가 5회 이하인 회원이에요. 10회 넘게 재평가가 없는 분은 아래에 따로 모았어요.</div>${near.length?`<div class="card">${near.map(revRow).join('')}</div>`:'<div class="bx g">지금 재평가할 때가 된 회원이 없어요 👍</div>'}${wait.length?`<details class="card"><summary class="nm">10회 넘게 운동했는데 재평가가 없는 회원 ${wait.length}명</summary>${wait.map(revRow).join('')}</details>`:''}`}
 function revFacts(m){const P=report(m),F=[];if(P.n)F.push(['함께한 시간',`${P.weeks||1}주 · ${P.n}회`]);if(P.p0!=null&&P.p1!=null)F.push(['불편감 점수(평균)',`${fmt(P.p0)} → ${fmt(P.p1)}`]);if(P.vp>0)F.push(['회당 운동량',`+${Math.round(P.vp*100)}%`]);(P.imp||[]).slice(0,3).forEach(x=>F.push([x.l,`${x.i} → ${x.v}`]));return{P,F}}
 function revGoHtml(m){const {P,F}=revFacts(m),C=revCmp(m),g=(P.imp||[])[0]?`「${P.imp[0].l}」 항목이 처음보다 좋아졌어요.`:P.p0!=null&&P.p1!=null&&P.p1<P.p0?`수업 때 적은 불편감 점수가 평균 ${fmt(P.p0)}에서 ${fmt(P.p1)}로 낮아졌어요.`:P.vp>0?`한 번에 하는 운동량이 처음보다 ${Math.round(P.vp*100)}% 늘었어요.`:`${P.weeks||1}주 동안 ${P.n}번 꾸준히 나오셨어요.`;
   const st=stgOf(m),i=st?STG2.indexOf(st.s):-1,nx=i>=0&&STG2[i+1]?`「${STG2[i+1]}」 단계로 넘어가 볼게요.`:C.pri[0]?`「${C.pri[0].l}」에 집중해 볼게요.`:m.goal?`「${m.goal}」 목표에 맞춰 한 단계 올려 볼게요.`:'오늘 확인한 부분에 집중해 볼게요.';
@@ -3512,3 +3513,15 @@ Object.assign(PRO_ACT,{revGo(b){const m=mem(b.dataset.id);if(m)openM('📐 재�
   refCall(b){const m=mem(b.dataset.id);if(!m)return;addCall(m,b.dataset.v);render();toast('기록했어요')}});
 {const _hc=homeCard;homeCard=function(){let r=_hc.apply(this,arguments);try{const N=revAll().near,t=N.filter(x=>x.t).length,w=new4L().filter(x=>x.W.some(y=>y[1]==='r')).length;if(N.length)r=hmAdd(r,`<div class="hmt" data-act="hubO" data-k="rev">📐 재평가할 때 ${N.length}명${t?` · 오늘 수업 ${t}명`:''} <span class="sub">›</span></div>`);if(w)r=hmAdd(r,`<div class="hmt" data-act="hubO" data-k="new4">🌱 첫 4주 챙길 분 ${w}명 <span class="sub">›</span></div>`)}catch(e){errLog&&errLog(e,'grow')}return r}}
 {const st=document.createElement('style');st.textContent='.pyc:not(.r):not(.y):not(.g){background:#eef2f3;color:#475569}.pyc.g{background:#e3f3ea;color:#166534}';document.head.appendChild(st)}
+
+// DH: 회원 탭 그림칸을 「챙길 분」과 「자료·정리」로 나눔 (뒤쪽은 접힘 · 편 상태를 기억)
+const MF2=['lock','hold','ref','idea','kpi','tr','fill'];
+{const _mv=memViz;memViz=function(){const r=_mv.apply(this,arguments);const g=D.ui.tab==='mem'&&!mem(D.ui.mview)&&document.querySelector('#main>.mtiles');if(!g||document.querySelector('#main>.mfbar'))return r;
+  const T=MF2.map(k=>g.querySelector(`.mtile[data-k="${k}"]`)).filter(Boolean);if(T.length<3)return r;const op=!!D.ui.mFold||T.some(t=>t.classList.contains('on'));
+  g.insertAdjacentHTML('afterend',`<button class="mfbar" data-act="mFold" aria-expanded="${op}"><b>🗂 자료·정리</b><span class="sub">${op?'':T.map(t=>t.querySelector('.mtl').textContent.replace('이번 달 숫자','숫자').replace('6개월 ','').replace('빈 정보 채우기','빈 정보')).join(' · ')}</span><i>${op?'▴':'▾'}</i></button><div class="mtiles sum6 mdt6 mf2"${op?'':' style="display:none"'}></div>`);
+  const g2=document.querySelector('#main>.mf2');T.forEach(t=>g2.appendChild(t));return r}}
+PRO_ACT.mFold=function(){const g=document.querySelector('#main>.mf2');D.ui.mFold=!(g&&g.style.display!=='none');if(!D.ui.mFold&&MF2.includes(D.ui.mtk)){D.ui.mfo=D.ui.mfo||{};D.ui.mfo[D.ui.mtk]=false;D.ui.mtk=''}save();render()};
+// 재평가·첫 4주는 그림칸이 맡으므로 「챙길 것」에서 같은 회원을 두 번 말하지 않음 (목록형으로 볼 때는 칸이 없어 그대로 둠)
+{const _al=alerts;alerts=function(){const o=_al.apply(this,arguments);try{if(D.cfg&&D.cfg.memList)return o;const n4=new Set(new4L().map(x=>x.m.id));
+  return o.filter(x=>{const t=x[1];if(/재평가 할 (차례|시점|때가 된)/.test(t))return false;if(/초반 이탈 위험/.test(t)&&n4.has(x[2]))return false;return true})}catch(e){return o}}}
+{const st=document.createElement('style');st.textContent='.mfbar{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0 0 12px;padding:8px 14px;border:0;border-radius:14px;background:#fff;box-shadow:var(--sh,0 1px 3px rgba(0,0,0,.08));font:inherit;color:var(--t,#1f2937);text-align:left;cursor:pointer}.mfbar b{flex:none;font-size:14px}.mfbar .sub{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mfbar i{flex:none;font-style:normal}';document.head.appendChild(st)}
