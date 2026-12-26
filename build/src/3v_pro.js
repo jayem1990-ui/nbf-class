@@ -467,7 +467,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26y',NEWS=[
+const NEWS_V='2026-12-26z',NEWS=[
+ ['💰 방금 등록한 회원도 바로 결제','새 회원을 등록하고 곧바로 [💰 결제]를 눌러도 회원 정보를 먼저 올린 다음 매출로 넘어가요'],
  ['👤 회원 화면에 만기일·미수금','회원 맨 위 카드에 매출 쪽의 만기일과 미수금이 같이 보여요 · 고치는 건 옆의 [💰 결제]에서'],
  ['💾 백업 한 번으로 수업·매출 함께','설정 → 백업·복원 → [두 앱 함께 백업] 한 번이면 수업 기록·사진과 매출 기록이 파일 하나에 담겨요 · 되살리기도 한 번에 · 되살린 직후에는 [방금 복원 되돌리기]로 원래대로'],
  ['⏱ 수업 중 버튼 가림 줄이기','휴식 버튼은 운동을 기록하는 구간에서만 작은 동그라미로 · 통증 점수를 가리지 않아요 · 다음 수업 칸에 「📌 다음 수업에 할 것」 메모도 보여요 · 센터 앱과 이어진 회원의 횟수는 보기만(매출에서 고쳐요)'],
@@ -3330,3 +3331,8 @@ addEventListener('storage',e=>{if(e.key!=='nbf_ctr_sum')return;try{document.quer
 function sumAsk(){try{if(D.ui.tab!=='mem'||!D.ui.mview||!inOne()||window.parent.NBF_SUM!==1||Date.now()-sumAt<6e4)return;sumAt=Date.now();window.parent.postMessage({nbf:1,go:'ctr',act:'sum:get'},location.origin)}catch(e){}}
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);sumAsk();return r}}
 {const st=document.createElement('style');st.textContent='.pyl{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.pyl:not(:empty){margin-top:7px}.pyc{font-size:12.5px;font-weight:700;border-radius:8px;padding:4px 8px;background:#eef2f3;color:#3c4a52;white-space:nowrap}.pyc.y{background:#fff4dd;color:#7a5200}.pyc.r{background:#fdecea;color:#b42318}';document.head.appendChild(st)}
+
+// CW: 아직 센터 앱과 이어지지 않은 회원의 결제 — 센터 앱은 연동 저장소에서 새 회원을 찾으니, 먼저 올린 다음 넘어가요
+{const _gp=PRO_ACT.goPay;let going=false;PRO_ACT.goPay=async function(b){const m=mem(b.dataset.id);if(!m||m.cid||!syncOn()||!dataDirty()&&!syncBusy)return _gp.apply(this,arguments);if(going)return;going=true;const v={dataset:{id:m.id}};
+  try{toast('새 회원 정보를 올리고 있어요…');clearTimeout(syncTimer);const end=Date.now()+12000,nap=t=>new Promise(r=>setTimeout(r,t));while(Date.now()<end&&(syncBusy||dataDirty())){if(!syncBusy)await Promise.race([push(),nap(8000)]);if(PEND)return;if(!syncBusy&&dataDirty())break;await nap(150)}
+    if(PEND)return;if(dataDirty()){toast('인터넷이 안 돼서 새 회원을 아직 못 올렸어요. 연결되면 다시 눌러 주세요.');return}_gp.call(this,v)}finally{going=false}}}
