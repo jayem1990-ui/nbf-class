@@ -16,22 +16,54 @@ const dbDirty=()=>D.db?(SY.dbhash?hsh(dbJson())!==SY.dbhash:true):false;
 function queuePush(){if(!syncOn())return;if(!dataDirty()&&!dbDirty())return;setSync('☁ 동기화 대기');clearTimeout(syncTimer);syncTimer=setTimeout(()=>push(),3000)}
 async function putKey(key,json,baseRev,force){return api({action:'put',key,baseRev,force:!!force,data:JSON.parse(json)})}
 async function push(force){if(!syncOn()||syncBusy)return;if(!force&&!dataDirty()&&!dbDirty())return;syncBusy=true;setSync('☁ 올리는 중…');let conflict=false;
-  try{if(force||dataDirty()){const j=dataJson(),r=await putKey('data',j,SY.rev,force);if(r.ok){SY.rev=r.rev;SY.hash=hsh(j)}else if(r.conflict)conflict=true;else throw r}
-    if(D.db&&(force||dbDirty())){const j=dbJson(),r=await putKey('db',j,SY.dbrev,force);if(r.ok){SY.dbrev=r.rev;SY.dbhash=hsh(j)}else if(r.conflict)conflict=true;else throw r}
+  try{if(force||dataDirty()){const j=dataJson(),r=await putKey('data',j,SY.rev,force);if(r.ok){SY.rev=r.rev;SY.hash=hsh(j);mgPut('data',r.rev,j)}else if(r.conflict)conflict=true;else throw r}
+    if(D.db&&(force||dbDirty())){const j=dbJson(),r=await putKey('db',j,SY.dbrev,force);if(r.ok){SY.dbrev=r.rev;SY.dbhash=hsh(j);mgPut('db',r.rev,j)}else if(r.conflict)conflict=true;else throw r}
     syncSave();if(!conflict){setSync('☁ 동기화됨 '+hhmm());setTimeout(photoSync,50)}}
   catch(e){setSync(e&&e.error==='auth'?'⚠ 토큰이 달라요':e&&e.error?'⚠ 동기화 오류':'⚠ 오프라인 — 연결되면 자동으로 올려요')}
   syncBusy=false;if(conflict)await pull()}
-function takeData(r){try{localStorage.setItem('nbfc_prev',dataJson())}catch(e){}D.members=r.data.members||[];D.sessions=r.data.sessions||[];D.fav=r.data.fav||{};migrate();SY.rev=r.rev;SY.hash=hsh(dataJson())}
-function takeDb(r){D.db=r.data;reindex();SY.dbrev=r.rev;SY.dbhash=hsh(dbJson())}
-async function pull(){if(!syncOn()||syncBusy||PEND)return;setSync('☁ 확인 중…');syncBusy=true;let again=false,changed=[];
+/* 받은·합친 내용은 버전 번호보다 먼저 저장 (그 사이 앱이 꺼져도 옛 내용이 올라가지 않게) */
+function mgKeep(){const w=()=>localStorage.setItem(LS,JSON.stringify(D));try{w()}catch(e){try{localStorage.removeItem('nbfc_prev');w()}catch(x){toast('저장 공간이 부족해요. 설정에서 백업 후 정리해 주세요.');throw x}}}
+function takeData(r){try{localStorage.setItem('nbfc_prev',dataJson())}catch(e){}D.members=r.data.members||[];D.sessions=r.data.sessions||[];D.fav=r.data.fav||{};migrate();mgKeep();SY.rev=r.rev;SY.hash=hsh(dataJson());mgPut('data',r.rev,dataJson())}
+function takeDb(r){D.db=r.data;reindex();mgKeep();SY.dbrev=r.rev;SY.dbhash=hsh(dbJson());mgPut('db',r.rev,dbJson())}
+/* 두 기기에서 따로 적은 것 합치기: 마지막으로 맞춘 내용(기준)과 견줘 바뀐 쪽을 고름. 기준은 이 기기 IndexedDB(nbf_base)에만 두고 밖으로 보내지 않음.
+   기준이 없거나 버전이 다르면 합치지 않고 예전처럼 물어봄. 양쪽이 같은 칸을 다르게 고친 것만 물어봄 */
+const mgDbp=()=>new Promise((ok,no)=>{const q=indexedDB.open('nbf_base',1);q.onupgradeneeded=()=>q.result.createObjectStore('b');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+let mgQ=Promise.resolve();
+function mgPut(k,rev,j){mgQ=mgQ.then(async()=>{const d=await mgDbp();await new Promise((ok,no)=>{const t=d.transaction('b','readwrite');t.objectStore('b').put({rev,j,u:hsh(SY.url)},k);t.oncomplete=ok;t.onerror=()=>no(t.error)});d.close()}).catch(()=>{});return mgQ}
+async function mgGet(k,rev){try{await mgQ;const d=await mgDbp(),v=await new Promise((ok,no)=>{const q=d.transaction('b').objectStore('b').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});d.close();return v&&v.rev===rev&&v.u===hsh(SY.url)?JSON.parse(v.j):null}catch(e){return null}}
+let mgSd='';function mgSeed(k,rev,j){const t=k+rev;if(mgSd.includes(t+'|'))return;mgSd+=t+'|';mgGet(k,rev).then(v=>{if(!v&&(k==='db'?!dbDirty()&&SY.dbrev:!dataDirty()&&SY.rev)===rev)mgPut(k,rev,j)})}
+let mgKt=0;['input','focusin'].forEach(k=>document.addEventListener(k,()=>{mgKt=Date.now()},true));
+function mgTyping(){const a=document.activeElement;return Date.now()-mgKt<8000&&!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.offsetParent)}
+const mgS=v=>v===undefined?'':JSON.stringify(v),mgO=v=>!!v&&typeof v==='object'&&!Array.isArray(v),mgKey=(e,db)=>mgO(e)?e.id!=null?'i'+e.id:db?e.p!=null&&e.n!=null?e.p+'|'+e.n:e.name!=null?'n'+e.name:null:null:null;
+// b 기준 · l 이 기기 · r 다른 기기 · x={db,pick,conf}
+function mg3(b,l,r,x,path){const B=mgS(b),L=mgS(l),R0=mgS(r);if(L===R0||R0===B)return l;if(L===B)return r;
+  if(mgO(l)&&mgO(r)){const o={},bb=mgO(b)?b:{};[...new Set([...Object.keys(l),...Object.keys(r)])].forEach(k=>{const v=mg3(bb[k],l[k],r[k],x,path.concat(k));if(v!==undefined)o[k]=v});return o}
+  if(Array.isArray(l)&&Array.isArray(r)){const bb=Array.isArray(b)?b:[],all=[...bb,...l,...r],uq=a=>new Set(a.map(e=>mgKey(e,x.db))).size===a.length;
+    if(all.length&&all.every(e=>mgKey(e,x.db)!=null)&&uq(l)&&uq(r)&&uq(bb)){const M=a=>new Map(a.map(e=>[mgKey(e,x.db),e])),mb=M(bb),ml=M(l),mr=M(r),o=[];
+      l.forEach(e=>{const k=mgKey(e,x.db);if(mr.has(k))o.push(mg3(mb.get(k),e,mr.get(k),x,path.concat(k)));else if(!mb.has(k)||mgS(mb.get(k))!==mgS(e))o.push(e)});
+      r.forEach((e,i)=>{const k=mgKey(e,x.db);if(ml.has(k)||(mb.has(k)&&mgS(mb.get(k))===mgS(e)))return;const pv=i?mgKey(r[i-1],x.db):null,at=pv==null?-1:o.findIndex(y=>mgKey(y,x.db)===pv);at<0?o.push(e):o.splice(at+1,0,e)});return o}
+    if(all.every(e=>!mgO(e)&&!Array.isArray(e))||path[0]==='fav'){const S=a=>new Set(a.map(mgS)),sb=S(bb),sl=S(l),sr=S(r);return l.filter(e=>!sb.has(mgS(e))||sr.has(mgS(e))).concat(r.filter(e=>!sb.has(mgS(e))&&!sl.has(mgS(e))))}}
+  if(l===undefined)return r;if(r===undefined)return l;if(path[0]!=='fav'&&!x.db)x.conf.push({path,l,r});return x.pick==='r'?r:l}
+function mgRun(base,r,pick){const x={conf:[],pick},l={members:D.members,sessions:D.sessions,fav:D.fav},o=mg3(base,l,{members:r.data.members||[],sessions:r.data.sessions||[],fav:r.data.fav||{}},x,[]);return {o,conf:x.conf}}
+function mgApply(o,r){try{localStorage.setItem('nbfc_prev',dataJson())}catch(e){}const put=(A,N)=>{const m=new Map(A.map(e=>[e.id,e]));return N.map(n=>{const e=m.get(n.id);if(!e||e===n)return n;Object.keys(e).forEach(k=>{if(!(k in n))delete e[k]});return Object.assign(e,n)})};
+  D.members=put(D.members,o.members);D.sessions=put(D.sessions,o.sessions);D.fav=o.fav;migrate();mgKeep();mgPut('data',r.rev,JSON.stringify(r.data));SY.rev=r.rev;SY.hash='merged'}
+async function mgTry(r){const base=await mgGet('data',SY.rev);if(!base||!r.data||!Array.isArray(r.data.members)||!Array.isArray(r.data.sessions))return null;const m=mgRun(base,r,'l');if(m.conf.length){MGB=base;return m.conf}mgApply(m.o,r);return 'ok'}
+let MGB=null;
+async function mgDb(r){const base=await mgGet('db',SY.dbrev);if(!base||!r.data)return false;const o=mg3(base,D.db,r.data,{db:1,conf:[],pick:'l'},[]);D.db=o;reindex();mgKeep();mgPut('db',r.rev,JSON.stringify(r.data));SY.dbrev=r.rev;SY.dbhash='merged';return true}
+const MGL={items:'운동 기록',hw:'홈 과제',ph:'사진',note:'메모',pre:'수업 전 점수',post:'수업 후 점수',pa:'불편한 부위',date:'날짜',good:'좋았던 점',say:'회원이 한 말',tnx:'다음 수업 메모',name:'이름',phone:'연락처',status:'상태',locker:'라카',holds:'홀딩',goal:'목표',memo:'메모',card:'상담카드',cond:'컨디션',rpe:'강도',wt:'체중'};
+function mgTx(v){if(v==null||v==='')return '비어 있음';if(Array.isArray(v))return v.length?v.map(e=>mgO(e)&&e.n?h(e.n)+(e.kg?' '+h(e.kg)+'kg':'')+(e.reps?'×'+h(e.reps):''):'').filter(Boolean).join(', ')||v.length+'개':'비어 있음';if(mgO(v))return Object.keys(v).length+'칸';return h(String(v).slice(0,80))}
+function mgDlg(r,conf){setSync('⚠ 골라 주세요');const seen=new Set(),rows=[];conf.forEach(c=>{const id=String(c.path[1]||'').slice(1),ss=c.path[0]==='sessions'&&D.sessions.find(s=>s.id===id),m=ss?mem(ss.mid):mem(id),k=c.path[2];rows.push(`<div style="padding:10px 0;border-top:1px solid var(--ln)"><b>${h(m?m.name:'회원')}${ss?' · '+md(ss.date)+' 수업':''}</b> <span class="sub">${MGL[k]||'기타'}</span><div class="sub" style="margin-top:4px">📍 이 기기: ${mgTx(c.l)}</div><div class="sub">📱 다른 기기: ${mgTx(c.r)}</div></div>`)});
+  openM('같은 칸을 다르게 적었어요',()=>`<div class="card"><div class="note" style="font-size:14px">두 기기에서 따로 적은 나머지는 자동으로 합쳐요. 아래 ${conf.length}곳만 양쪽이 달라서, 어느 것을 쓸지 골라 주세요.</div>${rows.slice(0,12).join('')}${rows.length>12?`<div class="sub">그 밖에 ${rows.length-12}곳</div>`:''}</div><button class="btn w" data-act="mgPick" data-v="l">이 기기에 적은 것 쓰기</button><button class="btn o w" style="margin-top:8px" data-act="mgPick" data-v="r">다른 기기에 적은 것 쓰기</button>`)}
+async function pull(){if(!syncOn()||syncBusy||PEND)return;if(mgTyping()&&dataDirty()){clearTimeout(syncTimer);syncTimer=setTimeout(()=>pull(),4000);setSync('☁ 동기화 대기');return}setSync('☁ 확인 중…');syncBusy=true;let again=false,changed=[];
   try{const r=await api({action:'get',have:{data:SY.rev,db:SY.dbrev}});if(!r.ok){setSync('⚠ '+(r.error==='auth'?'토큰이 달라요':'동기화 오류'));syncBusy=false;return}
     const d=r.data,b=r.db;SY.v=r.v||1;
-    if(b.rev===0||b.rev===SY.dbrev){if(dbDirty())again=true}
+    if(b.rev===0||b.rev===SY.dbrev){if(dbDirty())again=true;else if(D.db)mgSeed('db',SY.dbrev,dbJson())}
     else if(!dbDirty()||!D.db){takeDb(b);changed.push('운동DB·루틴')}
+    else if(await mgDb(b)){changed.push('운동DB·루틴 합침');again=true}
     else if(confirm('다른 기기에서 운동DB·루틴이 바뀌었어요.\n\n[확인] 다른 기기 내용 받기\n[취소] 이 기기 내용으로 덮어쓰기')){takeDb(b);changed.push('운동DB·루틴')}else{SY.dbrev=b.rev;again=true}
-    if(d.rev===0||d.rev===SY.rev){if(dataDirty())again=true}
+    if(d.rev===0||d.rev===SY.rev){if(dataDirty())again=true;else mgSeed('data',SY.rev,dataJson())}
     else if(!dataDirty()){takeData(d);changed.push(`회원 ${D.members.length}명 · 수업 ${D.sessions.length}회`)}
-    else{PEND=d;syncBusy=false;syncSave();if(changed.length)render();conflictDlg(d);return}
+    else{const mg=await mgTry(d);if(mg==='ok'){again=true;changed.push('두 기기에서 적은 것을 합쳤어요')}else{PEND=d;syncBusy=false;syncSave();if(changed.length)render();(mg?mgDlg:conflictDlg)(d,mg);return}}
     syncSave();syncBusy=false;if(changed.length){D.ui.sid=D.sessions.some(s=>s.id===D.ui.sid)?D.ui.sid:'';render();toast('다른 기기의 최신 내용을 받았어요 → '+changed.join(' / '))}
     if(again)await push();else setSync('☁ 동기화됨 '+hhmm());photoSync()}
   catch(e){syncBusy=false;setSync('⚠ 오프라인 — 연결되면 자동으로 올려요')}}
@@ -198,11 +230,13 @@ const SYNC_ACT={
     try{const r=await api({action:'ping'});if(!r.ok){SY.url='';D.cfg.syncToken=hadTok;res.textContent=r.error==='auth'?'토큰이 달라요. 스크립트를 다시 복사해 붙여넣고 새로 배포했는지 확인하세요.':'연결에 실패했어요.';return}
       SY.v=r.v||1;syncSave();save();toast('연결됐어요. 동기화를 시작합니다.');render();await pull()}
     catch(e){SY.url='';res.textContent='연결에 실패했어요. 주소가 맞는지, 배포 때 “모든 사용자”를 골랐는지 확인하세요.'}},
-  syncNow(){clearTimeout(syncTimer);pull().then(()=>{if(MODAL==null&&D.ui.tab==='set')render()})},
+  syncNow(){clearTimeout(syncTimer);PEND=null;pull().then(()=>{if(MODAL==null&&D.ui.tab==='set')render()})},
   syncCode(){copy(b64e({u:SY.url,t:SY.token}),'연결 코드를 복사했어요. 다른 기기 설정의 “연결 코드”에 붙여넣으세요.')},
   syncOff(){if(!confirm('연동을 해제할까요? 이 기기의 기록은 그대로 남고, 드라이브의 데이터 파일도 그대로 있어요.'))return;SY.url='';SY.token='';SY.rev=0;SY.hash='';SY.dbrev=0;SY.dbhash='';SY.v=0;syncSave();lsSet(PHK,{});lsSet(PDK,[]);setSync('');render()},
   syncTake(){const r=PEND;PEND=null;closeM();if(r){takeData(r);syncSave();D.ui.sid='';render();setSync('☁ 동기화됨 '+hhmm());toast('다른 기기 내용을 받았어요.')}},
+  goSync(){closeM();D.ui.tab='set';D.ui.stk='sync';render();const e=$('#sy_code');if(e)e.scrollIntoView({block:'center'})},
+  mgPick(b){const r=PEND,B=MGB;PEND=null;MGB=null;closeM();if(!r||!B)return;mgApply(mgRun(B,r,b.dataset.v).o,r);syncSave();save();D.ui.sid=D.sessions.some(s=>s.id===D.ui.sid)?D.ui.sid:'';render();toast('고른 내용으로 합쳤어요.');push()},
   syncForce(){const r=PEND;PEND=null;closeM();if(r){SY.rev=r.rev;syncSave();push(true)}}
 };
-document.addEventListener('visibilitychange',()=>{if(!syncOn())return;if(document.visibilityState==='visible')pull();else{clearTimeout(syncTimer);push()}});
+document.addEventListener('visibilitychange',()=>{if(!syncOn())return;if(document.visibilityState==='visible'){PEND=null;pull()}else{clearTimeout(syncTimer);push()}});
 window.addEventListener('online',()=>{if(syncOn())pull()});
