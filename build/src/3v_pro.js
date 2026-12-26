@@ -467,7 +467,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26zf',NEWS=[
+const NEWS_V='2026-12-26zg',NEWS=[
+ ['💾 매출의 백업 버튼도 두 앱 함께','매출의 「챙길 것」에서 백업을 누르면 설정의 백업·복원이 바로 열려요 · 거기서 [💾 두 앱 함께 백업]','2026-12-26'],
  ['👉 먼저 할 일에 만기·미수도','수업 홈의 「먼저 할 일」에 만기·미수 회원 수가 같이 나와요 · 누르면 명단이 열리고 거기서 바로 [💰 결제]','2026-12-26'],
  ['🖥 컴퓨터에서 넓게 보기','맥처럼 넓은 화면에서는 오늘 수업과 다음 수업, 하루 목록과 주간 표가 나란히 보여요 · 회원과 설정 칸도 한 줄에 더 많이 · 휴대폰과 태블릿은 그대로예요','2026-12-26'],
  ['💰 회원 탭에 만기·미수 칸','회원 탭 → [만기·미수]에서 만기 14일 이내·지난 회원, 미수, 남은 횟수 3회 이하를 급한 순서로 한 번에 봐요 · 바로 [💰 결제]로 이어져요 · 위쪽 숫자 「만기 임박」은 실제로 남은 횟수 기준이라 「4회 이하」로 이름을 고쳤어요','2026-12-26'],
@@ -3411,3 +3412,7 @@ body.w-mem .mdt6{grid-template-columns:repeat(6,minmax(0,1fr))}body.w-mem .mgrid
 {const _hc=homeCard;homeCard=function(){const r=_hc.apply(this,arguments);try{if(!inOne())return r;const L=payDue();if(!L.length)return r;const red=L.filter(x=>x.w.some(w=>w[1]==='r')).length,row=`<div class="hmt" data-act="hubO" data-k="due">💰 만기·미수 ${L.length}명${red?` · 급한 분 ${red}명`:''} <span class="sub">›</span></div>`;
   if(r.includes('hmtd')&&r.endsWith('</details></div>')){const i=r.lastIndexOf('hmtd');return r.slice(0,i)+r.slice(i,-16).replace(/(<b class="hmn"[^>]*>)(\d+)/,(m,a,n)=>a+(+n+1))+row+'</details></div>'}
   if(!r.includes('hmtd')&&r.endsWith('</div>'))return r.slice(0,-6)+`<details class="bx y hmtd" style="margin-top:8px"${D.ui.hmTd?' open':''}><summary data-act="hmTd"><b>👉 오늘 먼저 할 일</b> <b class="hmn" style="position:static;display:inline-block">1</b> <span class="sub">${D.ui.hmTd?'접기':'펼치기'}</span></summary>${row}</details></div>`}catch(e){}return r}}
+
+// DD: 매출 쪽에서 설정의 한 칸을 바로 열기 (act 'set:<칸>') — 화면만 옮기고 아무것도 실행하지 않음
+addEventListener('message',e=>{try{const d=e.data;if(!inOne()||e.origin!==location.origin||e.source!==window.parent||!d||d.nbf!==1||d.go!=='cls')return;const k=(/^set:([a-z]{2,8})$/.exec(String(d.act||''))||[])[1];if(!k||!SETT.some(x=>x[0]===k))return;
+  closeM();D.ui.tab='set';D.ui.stk=k;render();const g=document.querySelector('#main .stt'),H=(document.querySelector('header')||{}).offsetHeight||0;let p=g&&g.nextElementSibling;while(p&&(p.style.display==='none'||!p.offsetHeight))p=p.nextElementSibling;scrollTo(0,p?Math.max(0,p.getBoundingClientRect().top+scrollY-H-10):0)}catch(x){errLog&&errLog(x,'setGo')}});
