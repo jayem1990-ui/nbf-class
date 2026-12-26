@@ -467,17 +467,18 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26zb',NEWS=[
- ['👤 매출에서 회원 등록으로 바로','매출 → 결제 장부의 [＋ 새 회원은 회원 탭에서]를 누르면 등록 화면이 바로 열려요'],
- ['💰 방금 등록한 회원도 바로 결제','결제를 저장하고 돌아오면 남은 횟수와 만기일이 바로 바뀌어요 · 새 회원을 등록하고 곧바로 [💰 결제]를 눌러도 회원 정보를 먼저 올린 다음 매출로 넘어가요'],
- ['👤 회원 화면에 만기일·미수금','회원 맨 위 카드에 매출 쪽의 만기일과 미수금이 같이 보여요 · 고치는 건 옆의 [💰 결제]에서'],
- ['💾 백업 한 번으로 수업·매출 함께','설정 → 백업·복원 → [두 앱 함께 백업] 한 번이면 수업 기록·사진과 매출 기록이 파일 하나에 담겨요 · 되살리기도 한 번에 · 되살린 직후에는 [방금 복원 되돌리기]로 원래대로'],
- ['⏱ 수업 중 버튼 가림 줄이기','휴식 버튼은 운동을 기록하는 구간에서만 작은 동그라미로 · 통증 점수를 가리지 않아요 · 다음 수업 칸에 「📌 다음 수업에 할 것」 메모도 보여요 · 센터 앱과 이어진 회원의 횟수는 보기만(매출에서 고쳐요)'],
- ['⚙ 설정을 한 화면으로','한 앱 주소에서 더보기 → 설정 하나로 · 함께 쓰는 설정(연동·백업·잠금) / 수업 / 매출로 나눠 보여요 · 매출 칸을 누르면 그 설정으로 바로 가요'],
- ['⏭ 수업 탭에 다음 수업 준비 칸','곧 올 회원의 주의할 점·지난 운동과 무게·남은 횟수를 한 칸에 · [수업 시작]으로 바로 기록 · 제목 줄을 누르면 접혀요'],
- ['📋 일정 탭 하루 목록 접기','「○월 ○일 수업」 줄을 누르면 접히고 다시 누르면 펴져요 · 접어 두면 다음에 열어도 접혀 있고, 오늘은 다음 수업만 한 줄로 보여요'],
- ['🔗 센터 앱 연결을 버튼 하나로','한 앱 주소에서 쓰면 코드 복사 없이 설정 → 센터 앱 → 바로 연결하기 · 이름이 같은 회원은 회원 카드의 [센터 앱과 잇기]로 바로 이어져요'],
- ['🔑 회원 탭에 라카·홀딩·복귀 연락·정보 확인·횟수 축하','센터 앱에 있던 회원 관리 기능을 옮겨 왔어요 · 라카는 1~50번 그림에서 눌러 배정·비우기 · 정보 확인은 연락처·라카·남은 횟수를 여쭤보고 확인 날짜를 남겨요'],
+const NEWS_V='2026-12-26zc',NEWS=[
+ ['📖 설정에 업데이트 내역·사용법','설정 → [업데이트 내역]에서 바뀐 내용을 날짜별로 언제든 다시 볼 수 있어요 · [사용법]에는 자주 하는 일을 순서대로 적어 뒀어요','2026-12-26'],
+ ['👤 매출에서 회원 등록으로 바로','매출 → 결제 장부의 [＋ 새 회원은 회원 탭에서]를 누르면 등록 화면이 바로 열려요','2026-12-26'],
+ ['💰 방금 등록한 회원도 바로 결제','결제를 저장하고 돌아오면 남은 횟수와 만기일이 바로 바뀌어요 · 새 회원을 등록하고 곧바로 [💰 결제]를 눌러도 회원 정보를 먼저 올린 다음 매출로 넘어가요','2026-12-26'],
+ ['👤 회원 화면에 만기일·미수금','회원 맨 위 카드에 매출 쪽의 만기일과 미수금이 같이 보여요 · 고치는 건 옆의 [💰 결제]에서','2026-12-26'],
+ ['💾 백업 한 번으로 수업·매출 함께','설정 → 백업·복원 → [두 앱 함께 백업] 한 번이면 수업 기록·사진과 매출 기록이 파일 하나에 담겨요 · 되살리기도 한 번에 · 되살린 직후에는 [방금 복원 되돌리기]로 원래대로','2026-12-26'],
+ ['⏱ 수업 중 버튼 가림 줄이기','휴식 버튼은 운동을 기록하는 구간에서만 작은 동그라미로 · 통증 점수를 가리지 않아요 · 다음 수업 칸에 「📌 다음 수업에 할 것」 메모도 보여요 · 센터 앱과 이어진 회원의 횟수는 보기만(매출에서 고쳐요)','2026-12-26'],
+ ['⚙ 설정을 한 화면으로','한 앱 주소에서 더보기 → 설정 하나로 · 함께 쓰는 설정(연동·백업·잠금) / 수업 / 매출로 나눠 보여요 · 매출 칸을 누르면 그 설정으로 바로 가요','2026-12-25'],
+ ['⏭ 수업 탭에 다음 수업 준비 칸','곧 올 회원의 주의할 점·지난 운동과 무게·남은 횟수를 한 칸에 · [수업 시작]으로 바로 기록 · 제목 줄을 누르면 접혀요','2026-12-25'],
+ ['📋 일정 탭 하루 목록 접기','「○월 ○일 수업」 줄을 누르면 접히고 다시 누르면 펴져요 · 접어 두면 다음에 열어도 접혀 있고, 오늘은 다음 수업만 한 줄로 보여요','2026-12-25'],
+ ['🔗 센터 앱 연결을 버튼 하나로','한 앱 주소에서 쓰면 코드 복사 없이 설정 → 센터 앱 → 바로 연결하기 · 이름이 같은 회원은 회원 카드의 [센터 앱과 잇기]로 바로 이어져요','2026-12-25'],
+ ['🔑 회원 탭에 라카·홀딩·복귀 연락·정보 확인·횟수 축하','센터 앱에 있던 회원 관리 기능을 옮겨 왔어요 · 라카는 1~50번 그림에서 눌러 배정·비우기 · 정보 확인은 연락처·라카·남은 횟수를 여쭤보고 확인 날짜를 남겨요','2026-12-25'],
  ['💰 회원 화면에서 바로 결제로','한 앱 주소(수업·회원 / 매출·결제)로 열면 회원 카드에 💰 결제 버튼이 보여요 · 누르면 센터 앱의 그 회원 결제 창이 열려요'],
  ['📋 수업·일정 탭도 핵심이 위로','수업 탭: 오늘 수업 → 바로가기 → 할 일 순서 · 기록 안 한 수업과 알림도 그림 버튼으로 · 일정 탭: 열면 오늘 수업 목록이 표 위에 바로 보여요 (요일을 누르면 다른 날)'],
  ['👤 회원 화면 순서 정리','회원 카드(남은 횟수·연락처·상태·메모)와 그림 버튼을 맨 위로 · 기본 정보가 바로 열려요 · 챙길 것·운동 추천도 그림 버튼으로 · 상담카드·성과·재평가·영양·운동별 탭도 같은 방식 (예전 화면은 맨 아래 「전체 펼쳐 보기」)'],
@@ -2900,11 +2901,11 @@ function memDViz(){const m=D.ui.tab==='mem'&&mem(D.ui.mview);if(!m||(D.ui.msub||
     {k:'bdg',i:'🏅',l:'배지',b:bn('🏅 배지',/(\d+)개/),bc:'#e08a00',els:one('🏅 배지')},{k:'more',i:'💬',l:'소통·취향',els:[M.querySelector(':scope>details.kbx')].filter(Boolean)}];
   const used=new Set();defs.forEach(d=>d.els.forEach(e=>used.add(e)));let anchor=null;kids.forEach(c=>{if(!used.has(c)&&c.tagName!=='BUTTON')anchor=c});const fb=M.querySelector('[data-act=fullT]');
   const g=tilePanels(M,defs,'mdk',anchor||subt,'mdt');if(g&&fb)M.appendChild(fb.parentElement)}
-const SETT=[['news','🆕','새 기능',/^🆕|^💡/],['tool','🧰','운영 도구',/^🧰/],['sync','☁️','기기 연동',/^PC·핸드폰 연동/],['bak','💾','백업·복원',/^백업/],['ctr','🏢','센터 앱',/^🏢/],['view','🔆','보기 편의',/^🔆/],['alm','🔕','알림',/^🔕/],
-  ['goal','🎯','목표·문구',/^주간 수업 목표|^취소 규정|^⚡/],['db','📚','운동DB',/^운동DB/],['pin','🔒','앱 잠금',/^🔒/],['grad','🎓','시트 졸업',/^🎓/],['help','📖','사용 안내',/^📖|^구글시트와 다른 점/],['wipe','🗑','전체 삭제',/^전체 삭제/]];
+const SETT=[['news','🆕','업데이트 내역',/^🆕|^💡/],['tool','🧰','운영 도구',/^🧰/],['sync','☁️','기기 연동',/^PC·핸드폰 연동/],['bak','💾','백업·복원',/^백업/],['ctr','🏢','센터 앱',/^🏢/],['view','🔆','보기 편의',/^🔆/],['alm','🔕','알림',/^🔕/],
+  ['goal','🎯','목표·문구',/^주간 수업 목표|^취소 규정|^⚡/],['db','📚','운동DB',/^운동DB/],['pin','🔒','앱 잠금',/^🔒/],['grad','🎓','시트 졸업',/^🎓/],['help','📖','사용법',/^📖|^구글시트와 다른 점/],['wipe','🗑','전체 삭제',/^전체 삭제/]];
 function setViz(){if(D.ui.tab!=='set')return;const M=$('#main');if(!M||M.querySelector('.stt'))return;fullBtn(M,'setFull');if(D.cfg&&D.cfg.setFull)return;
   const kids=[...M.children].filter(e=>!e.querySelector(':scope>[data-act=fullT]'));const taken=new Set();const sn=M.querySelector(':scope>.setnews');
-  const defs=SETT.map(([k,i,l,re])=>{let els=kids.filter(c=>!taken.has(c)&&c.tagName!=='H3'&&re.test(vTtl(c)));if(k==='news'&&sn)els=[sn];els.forEach(e=>taken.add(e));let b='';if(k==='grad'){const x=(els[0]&&els[0].textContent.match(/(\d+)가지가 남았/))||[];b=x[1]||''}if(k==='sync')b=typeof syncOn==='function'&&syncOn()?'✓':'';
+  const defs=SETT.map(([k,i,l,re])=>{let els=kids.filter(c=>!taken.has(c)&&c.tagName!=='H3'&&re.test(vTtl(c)));if(k==='news'&&sn)els=[sn];els.forEach(e=>taken.add(e));let b='';if(k==='grad'){const x=(els[0]&&els[0].textContent.match(/(\d+)가지가 남았/))||[];b=x[1]||''}if(k==='news'&&D.ui.news!==NEWS_V)b='N';if(k==='sync')b=typeof syncOn==='function'&&syncOn()?'✓':'';
     return {k,i,l,els,b,bc:k==='sync'?'#0f766e':k==='grad'?'#e08a00':''}});
   kids.forEach(c=>{if(c.tagName==='H3')c.style.display='none'});const top=document.createElement('div');M.prepend(top);const g=tilePanels(M,defs,'stk',top,'stt');
   if(g&&!(D.ui.stk))g.insertAdjacentHTML('afterend','<div class="empty sthint" style="padding:14px 0">👆 필요한 항목을 누르면 아래에 열려요</div>');const fb=M.querySelector('[data-act=fullT]');if(fb)M.appendChild(fb.parentElement)}
@@ -3256,7 +3257,7 @@ PRO_ACT.nxtFold=function(){D.cfg=D.cfg||{};D.cfg.nxFold=!D.cfg.nxFold;save();ren
 {const _cv=clsViz;clsViz=function(){const r=_cv.apply(this,arguments);try{if(D.ui.tab==='cls'&&!D.ui.sid&&!(D.cfg&&D.cfg.clsFull)){const M=$('#main'),hm=M&&M.querySelector(':scope>.hmc');if(hm&&!M.querySelector('.nxc')){const x=nxtPrep();if(x)hm.insertAdjacentHTML('beforebegin',x)}}}catch(e){errLog&&errLog(e,'nxtPrep')}return r}}
 
 // CS: 한 앱 설정 — 함께 쓰는 설정 · 수업 · 매출을 한 화면에. 매출 칸은 센터 앱의 그 설정으로 바로 가요 (껍데기 one.html 이 parent.NBF_SET=1 로 준비됐다고 알려 줄 때만)
-const SET_ALL=['sync','bak','pin','ctr'],SET_CTR=[['goal','🎯','목표·운영'],['price','📦','상품·가격'],['txt','💬','문자 문구'],['cal','📅','매출 캘린더'],['sin','📥','시트 가져오기'],['sout','📤','시트 내보내기'],['stat','📊','데이터 현황'],['ver','🔄','앱 버전']],SET_MORE={sync:['sync','☁️ 매출 쪽 기기 연동 열기'],bak:['bak','💾 매출 쪽 백업 열기'],pin:['goal','🔒 매출 쪽 잠금(PIN) 열기'],ctr:['nb','📓 매출 → 수업노트 연결 열기']};
+const SET_ALL=['news','help','sync','bak','pin','ctr'],SET_CTR=[['goal','🎯','목표·운영'],['price','📦','상품·가격'],['txt','💬','문자 문구'],['cal','📅','매출 캘린더'],['sin','📥','시트 가져오기'],['sout','📤','시트 내보내기'],['stat','📊','데이터 현황'],['ver','🔄','앱 버전']],SET_MORE={sync:['sync','☁️ 매출 쪽 기기 연동 열기'],bak:['bak','💾 매출 쪽 백업 열기'],pin:['goal','🔒 매출 쪽 잠금(PIN) 열기'],ctr:['nb','📓 매출 → 수업노트 연결 열기']};
 const oneSet=()=>{try{return inOne()&&window.parent.NBF_SET===1}catch(e){return false}};
 function setMerge(){if(D.ui.tab!=='set'||!oneSet()||(D.cfg&&D.cfg.setFull))return;const M=$('#main'),g=M&&M.querySelector('.stt');if(!g||g.dataset.one)return;g.dataset.one=1;
   const T=[...g.children],hd=t=>{const e=document.createElement('div');e.className='sethd';e.textContent=t;return e},k=b=>b.dataset.k;
@@ -3349,3 +3350,35 @@ function newFrom(){let q=null;try{q=window.parent.NBF_NEW||null;window.parent.NB
   const same=D.members.filter(m=>nq(m.name)===nq(n)),hit=same.find(m=>dg(p).length>=9&&dg(m.phone)===dg(p));
   if(hit){D.ui.tab='mem';D.ui.mview=hit.id;D.ui.msub='sum';render();scrollTo(0,0);toast('이미 등록된 회원이에요. 이 화면에서 💰 결제를 눌러 주세요.');return}
   A.memNew();const m=mem(D.ui.mview);if(!m)return;m.name=n;if(p)m.phone=p;save();render();toast(same.length?`같은 이름의 회원이 ${same.length}명 있어요. 다른 분이 맞는지 확인해 주세요.`:'상담 내용의 이름·연락처를 채웠어요. 확인하고 저장해 주세요.')}
+
+// CZ: 설정의 업데이트 내역(날짜별 · 늘 볼 수 있음)과 사용법. 센터 앱 것은 같은 주소의 news.json 을 읽어 함께 보여요 (없거나 못 읽으면 수업 쪽만)
+const HOW=[['매일 쓰는 것',[
+  ['수업 시작하고 기록하기',['수업 탭 → 오늘 수업에서 회원 옆 [✏ 수업]을 누르세요.','운동마다 SET · KG · REPS를 누르세요. [지난 값 모두 채우기]를 누르면 지난번 숫자가 한 번에 들어가요.','운동을 더하려면 [+ 본운동 추가]를 누르세요.','적는 대로 자동 저장돼요. 다 적었으면 위쪽 [닫기]를 누르세요.']],
+  ['출석 · 노쇼 · 취소 표시하기',['수업 탭이나 일정 탭의 오늘 수업에서 [✔ 출석]을 누르세요.','노쇼나 취소는 옆의 [⋯]를 누르면 나와요.']],
+  ['예약 추가하기',['일정 탭의 주간 표에서 빈 칸을 누르세요.','회원과 시간을 고르고 저장하세요.']],
+  ['다음 수업에 할 것 적어 두기',['수업 기록 화면 위의 [메모]를 누르세요.','「📌 다음 수업에 할 것」에 적으세요. 회원에게는 안 보여요.','다음 수업 전에 수업 탭의 「⏭ 다음 수업」 칸에 나와요.']],
+  ['쉬는 시간 재기',['운동을 기록하는 동안 오른쪽 아래 ⏱를 누르고 시간을 고르세요.']]]],
+ ['회원',[
+  ['새 회원 등록하고 결제 넣기',['회원 탭 → [+ 회원 등록]에서 이름과 연락처를 적으세요.','[✔ 저장하고 요약 화면으로]를 누르세요.','회원 카드의 [💰 결제]를 누르면 결제 창이 바로 열려요.','횟수와 금액을 넣고 저장하면 남은 횟수와 만기일이 회원 카드에 나와요.'],1],
+  ['남은 횟수 · 만기일 · 미수금 보기',['회원 탭에서 이름을 누르면 맨 위 카드에 있어요.','고칠 때는 [💰 결제]를 누르세요.'],1],
+  ['홀딩 넣기',['회원 탭에서 이름 → 요약 → 기본 정보를 누르세요.','「⏸ 홀딩」의 [＋ 홀딩 등록]에서 기간을 넣으세요.']],
+  ['라카 배정하기',['회원 탭 → [🔑 라카]를 누르세요.','빈 번호를 누르고 회원을 고르세요.']],
+  ['변화 사진 이미지 보내기',['회원 탭에서 이름 → [성과] → [📤 보내기·저장]을 누르세요.','[📷 카톡용 성과 이미지 만들기]를 누르고 보내세요. 사진은 회원 동의를 받은 것만 써 주세요.']]]],
+ ['설정',[
+  ['두 앱 함께 백업하기',['설정 → [백업·복원] → [💾 두 앱 함께 백업]을 누르세요.','휴대폰은 드라이브로 보내고, 컴퓨터는 저장하세요. 일주일에 한 번이면 충분해요.'],1],
+  ['백업으로 되살리기',['설정 → [백업·복원] → [백업에서 복원]에서 파일을 고르세요.','개수를 확인하고 [확인]을 누르세요. 잘못했으면 앱을 닫기 전에 [↩ 방금 복원 되돌리기]를 누르세요.'],1],
+  ['새 휴대폰 · 컴퓨터 연결하기',['쓰던 기기에서 설정 → [기기 연동] → [다른 기기용 연결 코드 복사]를 누르세요.','새 기기의 같은 화면에 붙여넣고 [연결하기]를 누르세요.','코드는 비밀번호와 같아요. 붙여넣은 뒤에는 대화방에서 지우세요.']],
+  ['실수로 지운 기록 되살리기',['설정 아래쪽 「🗑 최근 삭제한 기록」에서 고르세요. 지운 그 기기에서 30일 동안만 보여요.']],
+  ['화면이 예전 그대로일 때',['앱을 완전히 닫았다가 다시 여세요.','그래도 같으면 인터넷 연결을 확인하고 한 번 더 여세요.']]]]];
+let CNEWS=null,cnAsk=false;
+function cnGet(){if(cnAsk||location.protocol==='file:'||!inOne())return;cnAsk=true;fetch(new URL('../nbf-center-app/news.json',location.href),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||j.v!==1)return;const S=(x,n)=>typeof x==='string'?x.slice(0,n):'';
+  CNEWS={news:(Array.isArray(j.news)?j.news:[]).slice(0,40).map(x=>[S(x&&x.t,60),S(x&&x.s,300),/^\d{4}-\d\d-\d\d$/.test(x&&x.d)?x.d:'']).filter(x=>x[0]),how:(Array.isArray(j.how)?j.how:[]).slice(0,20).map(x=>[S(x&&x.t,60),(Array.isArray(x&&x.s)?x.s:[]).slice(0,8).map(y=>S(y,200)).filter(Boolean)]).filter(x=>x[0]&&x[1].length)};
+  if(D.ui.tab==='set'&&!MODAL&&['news','help'].includes(D.ui.stk))render()}).catch(()=>{cnAsk=false})}
+function updHtml(){const two=!!(CNEWS&&CNEWS.news.length),A=NEWS.map(x=>[...x.slice(0,2),x[2]||'','📓 수업']).concat(two?CNEWS.news.map(x=>[...x,'💰 매출']):[]),ds=[...new Set(A.map(x=>x[2]))].sort((a,b)=>b.localeCompare(a)),li=x=>`<div style="padding:9px 0;border-top:1px solid var(--ln)"><b style="font-size:14px">${h(x[0])}</b>${two?` <span class="sub">${x[3]}</span>`:''}<div class="sub" style="margin-top:2px;line-height:1.5">${h(x[1])}</div></div>`;
+  return `<div class="card"><div class="nm">🆕 업데이트 내역</div>${ds.map((d,i)=>{const L=A.filter(x=>x[2]===d);return `<details${i?'':' open'} style="margin-top:8px"><summary><b>${d?`${+d.slice(5,7)}월 ${+d.slice(8)}일`:'그 이전'}</b> <span class="sub">${L.length}가지</span></summary>${L.map(li).join('')}</details>`}).join('')}</div>`}
+function howHtml(){const it=x=>`<details style="border-top:1px solid var(--ln);padding:3px 0"><summary style="padding:8px 0;font-size:14.5px;font-weight:700">${h(x[0])}</summary><ol style="margin:0 0 8px;padding-left:22px;font-size:14px;line-height:1.65">${x[1].map(s=>`<li>${h(s)}</li>`).join('')}</ol></details>`,G=HOW.map(g=>[g[0],g[1].filter(x=>!x[2]||inOne())]).concat(CNEWS&&CNEWS.how.length?[['매출',CNEWS.how]]:[]);
+  return `<div class="card"><div class="nm">📖 사용법</div><div class="note">하고 싶은 일을 누르면 순서가 나와요.</div>${G.map(g=>`<div style="margin-top:12px;font-size:13px;font-weight:800;color:#53707f">${h(g[0])}</div>${g[1].map(it).join('')}`).join('')}<div class="row" style="margin-top:10px"><button class="btn s o" data-act="gMap">기능 지도 보기</button><button class="btn s o" data-act="gShow">시작 가이드 다시 켜기</button></div></div>`}
+guideSet=function(){return howHtml()};
+setNews=function(){if(D.ui.tab!=='set')return;cnGet();const M=$('#main');if(!M||M.querySelector('.setnews'))return;let t='';try{t=typeof tipCard==='function'?tipCard()||'':''}catch(e){}const w=document.createElement('div');w.className='setnews';w.innerHTML=updHtml()+t;M.prepend(w)};
+// 업데이트 내역을 열어 봤으면 'N' 표시와 수업 탭의 새 기능 알림을 다음부터 숨겨요
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{if(D.ui.tab==='set'&&D.ui.stk==='news'&&D.ui.news!==NEWS_V){D.ui.news=NEWS_V;D.ui.newsN=NEWS.length;save()}}catch(e){}return r}}
