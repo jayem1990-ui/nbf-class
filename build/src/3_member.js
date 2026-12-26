@@ -51,7 +51,7 @@ function strength(m){const g=exStats(m,true),a=Object.keys(g).filter(n=>g[n].len
   return {y:a.length,x:a.filter(z=>z.d>0).length,avg:avg(a.map(z=>z.d))}}
 function report(m){const ss=sessAsc(m.id),n=ss.length,Rp={n,ss};if(!n)return Rp;
   Rp.from=ss[0].date;Rp.to=ss[n-1].date;Rp.weeks=Math.ceil(((new Date(Rp.to)-new Date(Rp.from))/864e5+1)/7);
-  const pre=ss.map(s=>num(s.pre)).filter(x=>x!=null);if(pre.length){Rp.p0=avg(pre.slice(0,3));Rp.p1=avg(pre.slice(-3));const d=Rp.p0-Rp.p1;Rp.pd=d;Rp.pp=Rp.p0?d/Rp.p0:0;Rp.pok=d>=2||(d>=1&&Rp.pp>=.3)}
+  const pre=ss.map(s=>num(s.pre)).filter(x=>x!=null);if(pre.length)Rp.p0=pre[0];if(pre.length>1){Rp.p1=avg(pre.slice(1).slice(-3));const d=Rp.p0-Rp.p1;Rp.pd=d;Rp.pp=Rp.p0?d/Rp.p0:0;Rp.pok=d>=2||(d>=1&&Rp.pp>=.3)}
   const vs=ss.map(sessVol).filter(v=>v>0);if(vs.length){Rp.v0=avg(vs.slice(0,3));Rp.v1=avg(vs.slice(-3));Rp.vp=Rp.v0?(Rp.v1-Rp.v0)/Rp.v0:null}
   Rp.hw=hwRate(m.id);Rp.d30=ss.filter(s=>(new Date(today())-new Date(s.date))/864e5<=30).length;
   const g=exStats(m,true);Rp.top=Object.keys(g).map(nm=>{const a=g[nm],f=a[0].i,l=a[a.length-1].i,r0=rm1r(f),r1=rm1r(l);return {n:nm,c:a.length,k0:kgNum(f),k1:kgNum(l),r0,r1,p:a.length>=2&&r0?(r1-r0)/r0:null}}).sort((a,b)=>b.c-a.c).slice(0,20);
@@ -62,10 +62,10 @@ const topUp=P=>P.top.filter(t=>!(t.k1<t.k0)&&!(t.p<0));
 function vReport(m){const P=report(m);if(!P.n)return '<div class="empty">수업 기록이 쌓이면 리포트가 나와요.</div>';const dt=d=>d.replace(/-/g,'.');
   return `<div class="card"><div class="nm">${h(m.name)} 회원님 · ${dt(P.from)} ~ ${dt(P.to)}</div><div class="bx">${h(P.sum)}</div>${P.rereg?`<div class="bx y">📣 ${h(P.rereg)}</div>`:'<div class="note">📣 요약 탭에 등록 횟수를 넣으면 남은 횟수와 재등록 상담 시점이 표시돼요.</div>'}</div>
   <div class="card">${kv('총 운동',P.n+'회')}${kv('운동 기간',P.weeks+'주')}${kv('최근 30일',P.d30+'회')}
-   ${P.pd>0?kv('통증 NRS (처음 3회 → 최근 3회)',`${fmt(P.p0)} → ${fmt(P.p1)}${P.pok?' <span class="up">✅ 의미 있는 개선</span>':''}`):''}
+   ${P.pd>0?kv('불편감 점수 (처음 → 최근)',`${fmt(P.p0)} → ${fmt(P.p1)}${P.pok?' <span class="up">✅ 의미 있는 개선</span>':''}`):''}
    ${P.vp>0?kv('회당 볼륨 (처음 3회 → 최근 3회)',`${fmt(P.v0,0)} → ${fmt(P.v1,0)}${P.vp>0?` <span class="up">▲ ${Math.round(P.vp*100)}% 늘었어요</span>`:''}`):''}
    ${P.hw>=.6?kv('홈 과제 수행률',pct(P.hw)):''}${kv('재평가 개선 항목',P.imp.length+'개')}</div>
-  ${sgDet(m)}${P.pd<0?'':`<h3>통증 변화 (세션별 NRS · 수업 전)</h3><div class="card">${spark(P.ss.map(s=>num(s.pre)),'#e24840',10)}</div>`}
+  ${sgDet(m)}${P.pd<0?'':`<h3>불편감 변화 (수업별)</h3><div class="card">${spark(P.ss.map(s=>num(s.pre)),'#e24840',10)}</div>`}
   ${P.vp<0?'':`<h3>회당 운동량 (볼륨)</h3><div class="card">${spark(P.ss.map(s=>sessVol(s)||null),'#53707f')}</div>`}
   <h3>주요 운동 중량 변화</h3><div class="card">${topUp(P).length?`<div class="tw"><table><tr><th>운동</th><th>횟수</th><th>처음 KG</th><th>최근 KG</th><th>변화</th><th>처음 1RM</th><th>최근 1RM</th><th>근력 변화</th></tr>${topUp(P).map(t=>`<tr><td>${h(t.n)}</td><td>${t.c}</td><td>${fmt(t.k0)}</td><td>${fmt(t.k1)}</td><td>${t.k1>t.k0?`<span class="up">▲ ${fmt(t.k1-t.k0)}</span>`:t.k1<t.k0?`<span class="dn">▼ ${fmt(t.k0-t.k1)}</span>`:'-'}</td><td>${fmt(t.r0)}</td><td>${fmt(t.r1)}</td><td>${t.p==null?'-':(t.p>0?'+':'')+Math.round(t.p*100)+'%'}</td></tr>`).join('')}</table></div><div class="note">※ 추정 1RM = 무게 × (1 + 반복수 ÷ 30) (Epley 공식). 반복수가 달라져도 근력이 얼마나 늘었는지 비교할 수 있어요. 맨몸 운동은 빠져요.</div>`:'<div class="note">무게를 기록한 운동이 아직 없어요.</div>'}</div>
   ${measCard(m,1)}<h3>😊 재평가에서 좋아진 항목</h3><div class="card">${P.imp.length?P.imp.map(r=>`<div class="kv"><span>${h(r.l)}</span><b>${h(r.i)} → ${h(r.v)}</b></div>`).join(''):'<div class="note">재평가를 입력하면 좋아진 항목이 여기에 모여요.</div>'}</div>

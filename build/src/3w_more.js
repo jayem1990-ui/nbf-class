@@ -58,7 +58,7 @@ function drawTable(c,y,title,rows,o){o=o||{};c.fillStyle='#222';c.font='bold 40p
   if(!rows.length){c.fillStyle='#666';c.font='30px sans-serif';c.fillText('(표시할 운동이 없어요)',90,y+50);y+=80}
   return y+20}
 function drawSum(c,y,m){const P=report(m),rows=[];if(P.n)rows.push(['함께한 시간',`${P.weeks}주 · ${P.n}회`,true]);
-  if(P.pd>0)rows.push(['통증 NRS (처음 3회 → 최근 3회)',`${fmt(P.p0)} → ${fmt(P.p1)}`,P.pd>0]);
+  if(P.pd>0)rows.push(['불편감 점수 (처음 → 최근)',`${fmt(P.p0)} → ${fmt(P.p1)}`,P.pd>0]);
   if(P.vp>0)rows.push(['회당 운동량',`${fmt(P.v0,0)} → ${fmt(P.v1,0)}${P.vp>0?'  (+'+Math.round(P.vp*100)+'%)':''}`,P.vp>0]);
   if(P.sp>0)rows.push(['주요 운동 추정 근력 평균',`${P.sp>0?'+':''}${Math.round(P.sp*100)}%`,P.sp>0]);
   if(P.hw>=.6)rows.push(['홈 과제 수행률',pct(P.hw),P.hw>=.7]);

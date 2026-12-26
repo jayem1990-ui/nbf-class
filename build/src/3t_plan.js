@@ -14,7 +14,7 @@ function schedBadges(m){const o=[],ss=sessAsc(m.id),r=remain(m),l=ss[ss.length-1
   if(parqN(m)||tg(m).c.length)o.push('<span class="tag r">⚠ 주의</span>');
   if(stgOf(m))o.push(`<span class="tag">🪜 ${h(stgOf(m).s)}</span>`);
   if((ss.length+1)%10===0)o.push('<span class="tag y">🔔 재평가</span>');
-  if(l&&painD(l)>0)o.push('<span class="tag r">통증↑</span>');
+  if(l&&painUp(l))o.push('<span class="tag r">통증↑</span>');
   if(l&&l.hwd&&l.hwd[0]==='✕')o.push('<span class="tag y">과제 ✕</span>');
   if(l)o.push(`<span class="tag">${Math.floor(daysSince(l.date))}일 전</span>`);else o.push('<span class="tag g">첫 수업</span>');return o.join(' ')}
 function scheduleCard(){
