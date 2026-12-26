@@ -22,7 +22,7 @@ const OPS_ACT={
   startCopy(){const m=mem(D.ui.mid);if(!m){toast('회원을 선택해 주세요.');return}if(dupGuard(m.id,($('#sdate')||{}).value||today()))return;const l=sessOf(m.id)[0];if(!l){toast('이 회원의 지난 수업이 아직 없어요.');return}
     const s={id:uid(),mid:m.id,date:($('#sdate')||{}).value||today(),ct:Date.now(),routine:l.routine||'',purpose:l.purpose||'',cond:'',rpe:'',pre:'',post:'',note:'',hwf:l.hwf||'',hwd:'',ph:[],
       items:l.items.map(i=>({sec:i.sec,p:i.p,n:i.n,set:i.set,reps:i.reps,rir:'',kg:'',t:i.t||'',int:i.int||'',done:'',memo:''})),hw:(l.hw||[]).map(x=>Object.assign({},x))};
-    D.sessions.push(s);D.ui.sid=s.id;D.ui.tab='cls';render();scrollTo(0,0);toast('지난 수업 운동 목록을 가져왔어요. 무게는 ‘지난 값 채우기’로 넣을 수 있어요.')},
+    D.sessions.push(s);D.ui.sid=s.id;D.ui.tab='cls';render();scrollTo(0,0);toast('지난 수업 운동 목록을 가져왔어요. 했으면 [✔ 같음]을 눌러 주세요.')},
   fillLast(b){const s=curS(),it=s.items[+b.dataset.i],n=fillFrom(s,it);render();toast(n?'지난 값을 채웠어요.':'채울 지난 기록이 없어요.')},
   fillAll(){const s=curS();let n=0;s.items.forEach(it=>{if(it.sec==='본운동'&&fillFrom(s,it))n++});render();toast(n?`${n}개 운동에 지난 값을 채웠어요. 오늘 한 값으로 고쳐 주세요.`:'채울 지난 기록이 없어요.')},
   doneAll(b){const s=curS(),sec=b.dataset.sec;let n=0;s.items.forEach(it=>{if(it.sec===sec&&it.done===''){it.done='✔';n++}});render();toast(n?`${sec} ${n}개를 ✔ 완료로 표시했어요.`:'이미 모두 표시돼 있어요.')}
