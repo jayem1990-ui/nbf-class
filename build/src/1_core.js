@@ -88,6 +88,8 @@ const vol=i=>{const a=num(i.set),c=num(i.reps),k=String(i.kg==null?'':i.kg).trim
 const rm1s=i=>{const k=kgNum(i),r=num(i.reps);return k&&r!=null&&i.reps!==''?k*(1+(r+(num(i.rir)||0))/30):null};   // 주차 시트: (REPS+RIR)/30
 /* 어시스트 풀업·친업·딥스: 숫자가 클수록 쉬움 → 늘어난 무게로 세지 않음 */
 const isAst=n=>/어시스트\s*(풀업|친업|딥스)/.test(String(n||''));
+/* 마지막 세트만 더 한 횟수 it.lr={r,k,b}: 적을 때의 무게(k)·횟수(b)와 같을 때만 유효 (나중에 숫자를 고치면 저절로 무시) */
+const lrOf=i=>i&&i.lr&&String(i.kg)===i.lr.k&&String(i.reps)===i.lr.b&&+i.lr.r>+i.reps?+i.lr.r:0;
 const rm1r=i=>{const k=kgNum(i),r=num(i.reps);return k&&k>0&&r!=null?k*(1+r/30):null};                               // 리포트: REPS/30
 const sessVol=s=>s.items.reduce((a,i)=>a+(i.sec==='본운동'?(vol(i)||0):0),0);
 const sessRir=s=>{const a=s.items.filter(i=>i.sec==='본운동'&&i.rir!==''&&num(i.rir)!=null).map(i=>num(i.rir));return avg(a)};
