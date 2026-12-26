@@ -467,7 +467,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26w',NEWS=[
+const NEWS_V='2026-12-26x',NEWS=[
+ ['💾 백업 한 번으로 수업·매출 함께','설정 → 백업·복원 → [두 앱 함께 백업] 한 번이면 수업 기록·사진과 매출 기록이 파일 하나에 담겨요 · 되살리기도 한 번에 · 되살린 직후에는 [방금 복원 되돌리기]로 원래대로'],
  ['⏱ 수업 중 버튼 가림 줄이기','휴식 버튼은 운동을 기록하는 구간에서만 작은 동그라미로 · 통증 점수를 가리지 않아요 · 다음 수업 칸에 「📌 다음 수업에 할 것」 메모도 보여요 · 센터 앱과 이어진 회원의 횟수는 보기만(매출에서 고쳐요)'],
  ['⚙ 설정을 한 화면으로','한 앱 주소에서 더보기 → 설정 하나로 · 함께 쓰는 설정(연동·백업·잠금) / 수업 / 매출로 나눠 보여요 · 매출 칸을 누르면 그 설정으로 바로 가요'],
  ['⏭ 수업 탭에 다음 수업 준비 칸','곧 올 회원의 주의할 점·지난 운동과 무게·남은 횟수를 한 칸에 · [수업 시작]으로 바로 기록 · 제목 줄을 누르면 접혀요'],
@@ -934,7 +935,7 @@ const appSess=d=>D.sessions.filter(s=>s.src!=='sheet'&&daysSince(s.date)>=0&&day
 PRO_ACT.gradGo=function(){D.ui.tab='set';render();setTimeout(()=>{const e=[...document.querySelectorAll('.nm')].find(x=>x.textContent.includes('구글 시트 졸업 점검'));if(e)e.scrollIntoView({block:'start'})},50)};
 function futAlert(o){const L=futSess();if(L.length)o.push(['y',`📅 미래 날짜로 저장된 수업 ${L.length}건 · ${L.slice(0,3).map(s=>(mem(s.mid)||{}).name+' '+md(s.date)).join(', ')} → 날짜 확인 (눌러서 고치기)`,'','fut:'])}
 // 💾 백업 파일 점검: 복원하지 않고 파일만 열어서 회원·수업·사진 수가 지금과 같은지 확인
-document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='bkchk'||!t.files||!t.files[0])return;const r=new FileReader();r.onload=()=>{let j=null;try{j=JSON.parse(r.result)}catch(x){}
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='bkchk'||!t.files||!t.files[0])return;const r=new FileReader();r.onload=()=>{let j=null;try{j=JSON.parse(r.result);if(j&&j.app==='nbf-one-backup')j=j.cls}catch(x){}
   if(!j||!Array.isArray(j.members)||!Array.isArray(j.sessions)){openM('💾 백업 파일 점검',()=>'<div class="bx r">수업노트 백업 파일이 아니거나 망가진 파일이에요. 설정 → [백업 파일 받기]로 새로 받아 주세요.</div>');return}
   const ph=Object.keys(j.ph||{}).length,cur=[D.members.length,D.sessions.length],ok=j.members.length===cur[0]&&j.sessions.length===cur[1];
   openM('💾 백업 파일 점검',()=>`<div class="bx ${ok?'g':'y'}">${ok?'✅ 이 백업 파일로 지금 기록을 그대로 되살릴 수 있어요.':'⚠ 지금 기록과 개수가 달라요. 최근 기록이 빠진 예전 파일일 수 있어요. 새로 받아 두세요.'}</div>${kv('받은 날',h((j.at||'').slice(0,10)||'-'))}${kv('회원',j.members.length+'명 (지금 '+cur[0]+'명)')}${kv('수업 기록',j.sessions.length+'회 (지금 '+cur[1]+'회)')}${kv('사진',ph+'장')}${kv('운동DB',((j.db||{}).ex||[]).length+'개')}<div class="note">복원은 하지 않았어요. 파일을 열어 보기만 했어요.</div>${ok?'<button class="btn w" style="margin-top:8px" data-act="bkOk">확인했어요 (졸업 점검에 체크)</button>':''}`)};r.readAsText(t.files[0])});
@@ -3276,3 +3277,39 @@ function totRo(){if(D.ui.tab!=='mem')return;const m=mem(D.ui.mview),c=m&&cm(m),i
   f.innerHTML=`<label>남은 횟수 <span class="sub">🔒 매출에서 관리</span></label><div style="border:1px dashed var(--ln);border-radius:12px;padding:8px 12px;min-height:44px;background:#f6f8f8;line-height:1.35"><b>${h(String(c.rem))}회</b>${p?`<div class="sub">최근 결제 ${p.date?md(p.date)+' · ':''}${h(String(p.count))}회</div>`:''}</div>`}
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{document.body.classList.toggle('insess',D.ui.tab==='cls'&&!!D.ui.sid);totRo();restZone()}catch(e){errLog&&errLog(e,'totRo')}return r}}
 {const st=document.createElement('style');st.textContent='.mini.chip{justify-content:center}#rest:not(.run) .rp{width:44px;height:44px;padding:0;font-size:20px;opacity:.92}body.insess>button[aria-label="맨 위로"]{display:none!important}';document.head.appendChild(st)}
+
+// CU: 백업 하나로 — 수업노트와 센터 앱 기록을 파일 하나에. 내용은 parent.NBF_BAK 로만 주고받고(같은 주소), 연결 코드·토큰은 담지 않아요. 껍데기가 parent.NBF_BK=1 일 때만 보여요
+const OBK={file:null,undo:null,busy:false};
+const oneBk=()=>{try{return inOne()&&window.parent.NBF_BK===1}catch(e){return false}};
+async function bakCls(){const ph={};let miss=0;for(const id of new Set(allPh())){let v=null;try{v=await IDB.get(id)}catch(e){}if(v)ph[id]=v;else miss++}
+  return{miss,o:JSON.parse(JSON.stringify({app:'nbf-class',v:2,at:new Date().toISOString(),members:D.members,sessions:D.sessions,fav:D.fav,db:D.db,ph}))}}
+function bakAsk(act,want,ms){return new Promise((ok,no)=>{const tm=setTimeout(()=>{removeEventListener('message',f);no(new Error('late'))},ms||10000);
+  const f=e=>{const d=e.data;if(e.origin!==location.origin||e.source!==window.parent||!d||d.nbf!==1||d.go!=='cls')return;if(d.act!==want&&d.act!=='bak:fail'&&d.act!=='bak:no')return;clearTimeout(tm);removeEventListener('message',f);d.act===want?ok():no(new Error(d.act==='bak:no'?'no':'fail'))};
+  addEventListener('message',f);window.parent.postMessage({nbf:1,go:'ctr',act},location.origin)})}
+const bakOkCls=c=>!!c&&c.app==='nbf-class'&&Array.isArray(c.members)&&Array.isArray(c.sessions),bakOkCtr=c=>!!c&&Array.isArray(c.members)&&Array.isArray(c.passes);
+const bakSum=j=>`수업: 회원 ${j.cls.members.length}명 · 수업 ${j.cls.sessions.length}회 · 사진 ${Object.keys(j.cls.ph||{}).length}장`,bakSumC=c=>`매출: 회원 ${c.members.length}명 · 결제 ${c.passes.length}건`;
+async function bakCtr(){window.parent.NBF_BAK=null;try{await bakAsk('bak:get','bak:ready');const b=window.parent.NBF_BAK,c=b&&b.ctr;if(!bakOkCtr(c))throw new Error('fail');return JSON.parse(JSON.stringify(c))}finally{window.parent.NBF_BAK=null}}
+async function bakPutCtr(c){window.parent.NBF_BAK={ctr:c};try{await bakAsk('bak:put','bak:done',15000)}finally{window.parent.NBF_BAK=null}}
+async function bakPutCls(j){for(const k of Object.keys(j.ph||{}))await IDB.put(k,j.ph[k]);D.members=j.members;D.sessions=j.sessions;D.fav=j.fav||{};D.db=j.db||null;D.ui.sid='';D.ui.mview='';migrate();reindex();save();render()}
+async function bakBoth(){const c=await bakCtr(),k=await bakCls();return{miss:k.miss,j:{app:'nbf-one-backup',v:1,at:new Date().toISOString(),cls:k.o,ctr:c}}}
+PRO_ACT.obMake=async function(){if(OBK.busy)return;OBK.busy=true;toast('두 앱 기록을 모으고 있어요…');
+  try{const r=await bakBoth(),f=new File([JSON.stringify(r.j)],'뉴트럴바디핏_전체백업_'+today()+'.json',{type:'application/json'});OBK.file=f;let sh=false;try{sh=!!(navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){}
+    openM('💾 백업 파일이 준비됐어요',()=>`<div class="bx g">${h(bakSum(r.j))}<br>${h(bakSumC(r.j.ctr))}<br>크기 ${f.size>1048576?(f.size/1048576).toFixed(1)+'MB':Math.ceil(f.size/1024)+'KB'}</div>${r.miss?`<div class="bx y" style="margin-top:8px">이 기기에 없는 사진 ${r.miss}장은 담기지 않았어요. 사진을 찍은 기기에서도 한 번 받아 주세요.</div>`:''}
+     ${sh?'<button class="btn w" style="margin-top:10px" data-act="obShare">📤 드라이브·카톡으로 보내기</button>':''}<button class="btn ${sh?'o ':''}w" style="margin-top:8px" data-act="obSave">💾 이 기기에 저장</button><div class="note">회원 정보가 들어 있으니 내 드라이브처럼 나만 보는 곳에 보관해 주세요.</div>`)}
+  catch(e){alert('매출 쪽 기록을 읽지 못해서 백업을 만들지 않았어요. 아래 메뉴의 [매출]을 한 번 열었다가 다시 눌러 주세요.')}finally{OBK.busy=false}};
+function bakDone(){try{localStorage.setItem(BK,String(Date.now()))}catch(e){}window.parent.postMessage({nbf:1,go:'ctr',act:'bak:ok'},location.origin);closeM();render();toast('두 앱 백업을 마쳤어요.')}
+PRO_ACT.obShare=async function(){try{await navigator.share({files:[OBK.file],title:OBK.file.name});bakDone()}catch(e){if(e&&e.name==='AbortError')return;toast('보내기가 안 돼요. [이 기기에 저장]을 눌러 주세요.')}};
+PRO_ACT.obSave=function(){const a=document.createElement('a');a.href=URL.createObjectURL(OBK.file);a.download=OBK.file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);bakDone()};
+async function bakRestore(j){if(OBK.busy)return;if(!bakOkCls(j.cls)||!bakOkCtr(j.ctr)){alert('백업 파일이 망가졌거나 내용이 빠져 있어요. 아무것도 바꾸지 않았어요.');return}
+  const day=String(j.at||'').slice(0,10),both=oneBk(),sy=syncOn()?'\n\n연결된 다른 기기의 기록도 이 내용으로 바뀌어요.':'';
+  if(!both){if(!confirm(`두 앱 백업 파일(${day})이에요. 여기서는 수업 쪽만 되살려요.\n\n${bakSum(j)}\n\n지금 수업 기록을 이 내용으로 바꿀까요?${sy}`))return;await bakPutCls(j.cls);toast('수업 쪽을 되살렸어요.');return}
+  if(!confirm(`백업(${day})으로 두 앱 기록을 바꿀까요?\n\n${bakSum(j)}\n${bakSumC(j.ctr)}\n\n지금: 회원 ${D.members.length}명 · 수업 ${D.sessions.length}회${sy}`))return;
+  OBK.busy=true;let put=false,prev=null;try{prev=(await bakBoth()).j;await bakPutCtr(j.ctr);put=true;await bakPutCls(j.cls);OBK.undo=prev;render();toast('두 앱을 되살렸어요.')}
+  catch(e){if(put){let back=true;try{await bakPutCtr(prev.ctr);await bakPutCls(prev.cls)}catch(x){back=false}alert(back?'수업 쪽을 되살리지 못해 두 앱 모두 원래대로 돌려놨어요.':'복원이 중간에 멈췄어요. 앱을 닫지 말고 같은 백업 파일로 다시 되살려 주세요.')}
+    else alert(e&&e.message==='no'?'취소했어요. 아무것도 바꾸지 않았어요.':e&&e.message==='late'?'매출 쪽에서 답이 없어 복원을 멈췄어요. 수업 기록은 바꾸지 않았어요. [매출]을 열어 기록이 그대로인지 확인해 주세요.':'매출 쪽을 되살리지 못해 아무것도 바꾸지 않았어요.')}finally{OBK.busy=false}}
+PRO_ACT.obUndo=async function(){const p=OBK.undo;if(!p||OBK.busy)return;if(!confirm(`복원하기 전 기록으로 되돌릴까요?\n\n${bakSum(p)}\n${bakSumC(p.ctr)}\n\n복원한 뒤에 새로 적은 내용은 사라져요.`))return;OBK.busy=true;try{await bakPutCtr(p.ctr);await bakPutCls(p.cls);OBK.undo=null;render();toast('복원 전으로 되돌렸어요.')}catch(e){alert('되돌리지 못했어요. 앱을 닫지 말고 다시 눌러 주세요.')}finally{OBK.busy=false}};
+{const _rs=restore;restore=function(file){if(!file)return;file.text().then(t=>{let j=null;try{j=JSON.parse(t.replace(/^\uFEFF/,''))}catch(e){}if(j&&j.app==='nbf-one-backup')return bakRestore(j);_rs(file)},()=>_rs(file))}}
+function bakCard(){if(D.ui.tab!=='set'||!oneBk())return;const b=document.querySelector('#main [data-act=exp]'),c=b&&b.closest('.card');if(!c||c.dataset.ob)return;c.dataset.ob=1;let t=0;try{t=+localStorage.getItem(BK)||0}catch(e){}const n=t?Math.floor((Date.now()-t)/864e5):-1;
+  b.textContent='수업만 따로 받기';b.classList.add('o');const nm=c.querySelector('.nm');
+  nm.insertAdjacentHTML('afterend',`<div class="sub" style="margin:4px 0 8px">수업 기록·사진과 매출 기록이 파일 하나에 담겨요. ${n<0?'아직 받은 적이 없어요.':n?`마지막 백업 ${n}일 전`:'오늘 받았어요 ✔'}</div><button class="btn w" data-act="obMake">💾 두 앱 함께 백업</button>${OBK.undo?'<button class="btn o w" style="margin-top:8px" data-act="obUndo">↩ 방금 복원 되돌리기</button>':''}`)}
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{bakCard()}catch(e){errLog&&errLog(e,'bakCard')}return r}}
