@@ -467,7 +467,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26zc',NEWS=[
+const NEWS_V='2026-12-26zd',NEWS=[
+ ['💰 회원 탭에 만기·미수 칸','회원 탭 → [만기·미수]에서 만기 14일 이내·지난 회원, 미수, 남은 횟수 3회 이하를 급한 순서로 한 번에 봐요 · 바로 [💰 결제]로 이어져요 · 위쪽 숫자 「만기 임박」은 실제로 남은 횟수 기준이라 「4회 이하」로 이름을 고쳤어요','2026-12-26'],
  ['📖 설정에 업데이트 내역·사용법','설정 → [업데이트 내역]에서 바뀐 내용을 날짜별로 언제든 다시 볼 수 있어요 · [사용법]에는 자주 하는 일을 순서대로 적어 뒀어요','2026-12-26'],
  ['👤 매출에서 회원 등록으로 바로','매출 → 결제 장부의 [＋ 새 회원은 회원 탭에서]를 누르면 등록 화면이 바로 열려요','2026-12-26'],
  ['💰 방금 등록한 회원도 바로 결제','결제를 저장하고 돌아오면 남은 횟수와 만기일이 바로 바뀌어요 · 새 회원을 등록하고 곧바로 [💰 결제]를 눌러도 회원 정보를 먼저 올린 다음 매출로 넘어가요','2026-12-26'],
@@ -1156,7 +1157,7 @@ function satReAlert(m,o){const x=satOf(m);if(x&&x.v<=6&&daysSince(x.date)>=30&&d
 
 // 👥 회원 탭 맨 위 요약
 function memSumBar(){const act=D.members.filter(m=>!isLost(m)&&(lastD(m)??99)<=30).length,hd=D.members.filter(isHold).length,due=D.members.filter(m=>{const r=remain(m);return r!=null&&r>=0&&r<=4&&!isLost(m)}).length,nw=D.members.filter(m=>{const a=sessAsc(m.id);return a.length&&daysSince(a[0].date)<=30}).length,lo=D.members.filter(isLost).length;
-  return `<div style="display:flex;gap:4px;margin-bottom:8px">${[[act,'활동 중'],[nw,'신규 30일'],[due,'만기 임박'],[hd,'홀딩'],[lo,'재등록 안 함']].map(([v,l])=>`<div style="flex:1;background:#fff;border-radius:8px;padding:6px 2px;text-align:center"><div style="font-weight:800">${v}</div><div style="font-size:11px;color:#888">${l}</div></div>`).join('')}</div>`}
+  return `<div style="display:flex;gap:4px;margin-bottom:8px">${[[act,'활동 중'],[nw,'신규 30일'],[due,'4회 이하'],[hd,'홀딩'],[lo,'재등록 안 함']].map(([v,l])=>`<div style="flex:1;background:#fff;border-radius:8px;padding:6px 2px;text-align:center"><div style="font-weight:800">${v}</div><div style="font-size:11px;color:#888">${l}</div></div>`).join('')}</div>`}
 
 // 🔴 오늘 꼭 할 일 3개 (목표 바): 빨간 알림 먼저
 
@@ -3328,9 +3329,9 @@ function payIn(m){const x=ctrSum(m);if(!x)return '';const o=[],e=/^\d{4}-\d\d-\d
   return o.join('')}
 {const _hl=heroLine;heroLine=function(m){const t=_hl.apply(this,arguments),x=`<div class="pyl" data-id="${m.id}">${payIn(m)}</div>`,i=t.indexOf('<button');return i<0?t+x:t.slice(0,i)+x+t.slice(i)}}
 // 센터 앱이 새 값을 적으면 화면 전체를 다시 그리지 않고 그 줄만 바꿔요 (입력 중인 내용이 안 지워지게)
-addEventListener('storage',e=>{if(e.key!=='nbf_ctr_sum')return;try{const f=document.activeElement;if(!MODAL&&!(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName))&&D.ui.tab==='mem'&&D.ui.mview){render();return}document.querySelectorAll('.pyl').forEach(l=>{const m=mem(l.dataset.id);if(m)l.innerHTML=payIn(m)})}catch(x){}});
+addEventListener('storage',e=>{if(e.key!=='nbf_ctr_sum')return;try{const f=document.activeElement;if(!MODAL&&!(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName))&&D.ui.tab==='mem'){render();return}document.querySelectorAll('.pyl[data-id]').forEach(l=>{const m=mem(l.dataset.id);if(m)l.innerHTML=payIn(m)})}catch(x){}});
 // 회원 화면을 열면 센터 앱에 최신 값을 부탁해요 (껍데기가 NBF_SUM=1 로 받을 준비가 됐을 때만, 1분에 한 번)
-function sumAsk(){try{if(D.ui.tab!=='mem'||!D.ui.mview||!inOne()||window.parent.NBF_SUM!==1||Date.now()-sumAt<6e4)return;sumAt=Date.now();window.parent.postMessage({nbf:1,go:'ctr',act:'sum:get'},location.origin)}catch(e){}}
+function sumAsk(){try{if(D.ui.tab!=='mem'||!inOne()||window.parent.NBF_SUM!==1||Date.now()-sumAt<6e4)return;sumAt=Date.now();window.parent.postMessage({nbf:1,go:'ctr',act:'sum:get'},location.origin)}catch(e){}}
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);sumAsk();return r}}
 {const st=document.createElement('style');st.textContent='.pyl{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.pyl:not(:empty){margin-top:7px}.pyc{font-size:12.5px;font-weight:700;border-radius:8px;padding:4px 8px;background:#eef2f3;color:#3c4a52;white-space:nowrap}.pyc.y{background:#fff4dd;color:#7a5200}.pyc.r{background:#fdecea;color:#b42318}';document.head.appendChild(st)}
 
@@ -3374,7 +3375,7 @@ let CNEWS=null,cnAsk=false;
 function cnGet(){if(cnAsk||location.protocol==='file:'||!inOne())return;cnAsk=true;fetch(new URL('../nbf-center-app/news.json',location.href),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||j.v!==1)return;const S=(x,n)=>typeof x==='string'?x.slice(0,n):'';
   CNEWS={news:(Array.isArray(j.news)?j.news:[]).slice(0,40).map(x=>[S(x&&x.t,60),S(x&&x.s,300),/^\d{4}-\d\d-\d\d$/.test(x&&x.d)?x.d:'']).filter(x=>x[0]),how:(Array.isArray(j.how)?j.how:[]).slice(0,20).map(x=>[S(x&&x.t,60),(Array.isArray(x&&x.s)?x.s:[]).slice(0,8).map(y=>S(y,200)).filter(Boolean)]).filter(x=>x[0]&&x[1].length)};
   if(D.ui.tab==='set'&&!MODAL&&['news','help'].includes(D.ui.stk))render()}).catch(()=>{cnAsk=false})}
-function updHtml(){const two=!!(CNEWS&&CNEWS.news.length),A=NEWS.map(x=>[...x.slice(0,2),x[2]||'','📓 수업']).concat(two?CNEWS.news.map(x=>[...x,'💰 매출']):[]),ds=[...new Set(A.map(x=>x[2]))].sort((a,b)=>b.localeCompare(a)),li=x=>`<div style="padding:9px 0;border-top:1px solid var(--ln)"><b style="font-size:14px">${h(x[0])}</b>${two?` <span class="sub">${x[3]}</span>`:''}<div class="sub" style="margin-top:2px;line-height:1.5">${h(x[1])}</div></div>`;
+function updHtml(){const two=!!(CNEWS&&CNEWS.news.length),A=NEWS.map(x=>[...x.slice(0,2),x[2]||'','📓 수업']).concat(two?CNEWS.news.map(x=>[...x,'💰 매출']):[]),ds=[...new Set(A.map(x=>x[2]))].sort((a,b)=>b.localeCompare(a)),li=x=>`<div style="padding:9px 0;border-top:1px solid var(--ln)"><b style="font-size:14px">${h(x[0])}</b>${two?` <span class="sub">${x[3]}</span>`:''}<div class="sub" style="margin-top:2px;line-height:1.5">${h(updTrim(x))}</div></div>`;
   return `<div class="card"><div class="nm">🆕 업데이트 내역</div>${ds.map((d,i)=>{const L=A.filter(x=>x[2]===d);return `<details${i?'':' open'} style="margin-top:8px"><summary><b>${d?`${+d.slice(5,7)}월 ${+d.slice(8)}일`:'그 이전'}</b> <span class="sub">${L.length}가지</span></summary>${L.map(li).join('')}</details>`}).join('')}</div>`}
 function howHtml(){const it=x=>`<details style="border-top:1px solid var(--ln);padding:3px 0"><summary style="padding:8px 0;font-size:14.5px;font-weight:700">${h(x[0])}</summary><ol style="margin:0 0 8px;padding-left:22px;font-size:14px;line-height:1.65">${x[1].map(s=>`<li>${h(s)}</li>`).join('')}</ol></details>`,G=HOW.map(g=>[g[0],g[1].filter(x=>!x[2]||inOne())]).concat(CNEWS&&CNEWS.how.length?[['매출',CNEWS.how]]:[]);
   return `<div class="card"><div class="nm">📖 사용법</div><div class="note">하고 싶은 일을 누르면 순서가 나와요.</div>${G.map(g=>`<div style="margin-top:12px;font-size:13px;font-weight:800;color:#53707f">${h(g[0])}</div>${g[1].map(it).join('')}`).join('')}<div class="row" style="margin-top:10px"><button class="btn s o" data-act="gMap">기능 지도 보기</button><button class="btn s o" data-act="gShow">시작 가이드 다시 켜기</button></div></div>`}
@@ -3382,3 +3383,14 @@ guideSet=function(){return howHtml()};
 setNews=function(){if(D.ui.tab!=='set')return;cnGet();const M=$('#main');if(!M||M.querySelector('.setnews'))return;let t='';try{t=typeof tipCard==='function'?tipCard()||'':''}catch(e){}const w=document.createElement('div');w.className='setnews';w.innerHTML=updHtml()+t;M.prepend(w)};
 // 업데이트 내역을 열어 봤으면 'N' 표시와 수업 탭의 새 기능 알림을 다음부터 숨겨요
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{if(D.ui.tab==='set'&&D.ui.stk==='news'&&D.ui.news!==NEWS_V){D.ui.news=NEWS_V;D.ui.newsN=NEWS.length;save()}}catch(e){}return r}}
+
+// DA: 만기·미수·남은 횟수를 한 번에 — 센터 앱이 적어 둔 값을 보기만. 진행중 회원만, 급한 순서로
+const updTrim=x=>{const t=String(x[0]||''),b=String(x[1]||'');return b.startsWith(t)?b.slice(t.length).replace(/^[\s.:·]+/,''):b};
+function payDue(){const T=new Date(today()+'T00:00');return hubAct().filter(m=>!isHold(m)).map(m=>{const x=ctrSum(m);if(!x)return null;const e=/^\d{4}-\d\d-\d\d$/.test(x.e||'')?Math.round((new Date(x.e+'T00:00')-T)/864e5):null,u=+x.u||0,r=remain(m),w=[];
+    if(u>0)w.push([`미수 ${Math.round(u).toLocaleString('ko-KR')}원`,'r']);if(e!=null&&e<=14)w.push([e<0?`만기 ${-e}일 지남`:e?`만기 ${e}일 남음`:'오늘 만기',e<0?'r':'y']);if(r!=null&&r<=3)w.push([r<=0?'횟수 다 씀':`${r}회 남음`,r<=0?'r':'y']);
+    return w.length?{m,w,k:Math.min(u>0?-1000:999,e==null?999:e,r==null?999:r*3)}:null}).filter(Boolean).sort((a,b)=>a.k-b.k||String(a.m.name).localeCompare(String(b.m.name),'ko'))}
+{const old=Object.entries(HUB);for(const k in HUB)delete HUB[k];
+  HUB.due=['💰','만기·미수',()=>payDue().length||'',()=>{const L=payDue(),any=hubAct().some(m=>ctrSum(m));if(!any)return '<div class="bx y">아직 매출 쪽 값을 못 읽었어요. 아래 메뉴의 [매출]을 한 번 연 뒤 다시 눌러 주세요.</div>';
+    return `<div class="sub" style="margin-bottom:8px">미수 · 만기 14일 이내 · 3회 이하. 홀딩 중인 회원은 빼고 보여요.</div>${L.length?`<div class="card">${L.map(x=>hubRow(x.m,`<span class="pyl" style="margin-top:4px">${x.w.map(w=>`<span class="pyc ${w[1]}">${w[0]}</span>`).join('')}</span>`,inOne()?`<button class="btn s o" data-act="goPay" data-id="${x.m.id}">💰 결제</button>`:'')).join('')}</div>`:'<div class="bx g">지금 챙길 회원이 없어요 👍</div>'}`}];
+  old.forEach(([k,v])=>HUB[k]=v)}
+{const _gp=PRO_ACT.goPay;PRO_ACT.goPay=function(b){if(MODAL&&b&&b.closest&&b.closest('#modal'))setTimeout(closeM,0);return _gp.apply(this,arguments)}}
