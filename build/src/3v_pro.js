@@ -342,17 +342,20 @@ Object.assign(PRO_ACT,{rrPrep(b){const m=mem(b.dataset.id);if(m)openM('🔁 재�
   goSub(b){closeM();D.ui.tab='mem';D.ui.mview=b.dataset.id;D.ui.msub=b.dataset.v;render();scrollTo(0,0)}});
 
 // 재등록 안 함 + 이유 기록 (가장 최근 재등록보다 나중이면 '안 함' 상태)
-const LOSTW=['가격 부담','시간·일정','효과 체감 부족','이사·이직','건강·의료 사유','다른 운동으로','목표 달성','연락 안 됨','기타'];
+const LOSTW=['가격 부담','시간·일정','효과 체감 부족','이사·이직','건강·의료 사유','다른 운동으로','목표 달성','연락 안 됨','군 입대·학업','기타'];
+// 메모만 적었을 때 이유 짐작 (못 맞히면 기타)
+const WHYK=[[/군대|입대|입영|군 ?복무|학업|개강|수능|유학|시험/,'군 입대·학업'],[/가격|비싸|비용|금액|부담/,'가격 부담'],[/이사|이직|전근|발령|멀어/,'이사·이직'],[/수술|입원|병원|진료|임신|출산|부상/,'건강·의료 사유'],[/효과|변화가? 없/,'효과 체감 부족'],[/필라|요가|수영|골프|다른 (센터|헬스|운동)/,'다른 운동으로'],[/목표/,'목표 달성'],[/안 ?받|부재|연락이? ?(안|없)|답이? 없/,'연락 안 됨'],[/시간|일정|바빠|바쁘|야근|교대/,'시간·일정']];
+const whyGuess=t=>{const x=WHYK.find(([r])=>r.test(t||''));return x?x[1]:'기타'};
 function isLost(m){const l=(m.lost||[]).slice(-1)[0];if(!l)return false;const r=(m.renew||[]).slice(-1)[0];return !r||(l.date||'')>(r.date||'')||((l.date||'')===(r.date||'')&&(l.ct||0)>(r.ct||0))}
 function lostWhy(L){const c={};L.forEach(x=>(x.why||[]).forEach(w=>c[w]=(c[w]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([w,n])=>w+' '+n).join(' · ')}
 let LOT=null;
-Object.assign(PRO_ACT,{lostOpen(b){const m=mem(b.dataset.id);if(!m)return;LOT={id:m.id,why:[],memo:'',re:3};openM('재등록 안 함 · '+m.name,()=>`<div class="note">해당하는 이유를 모두 눌러 주세요. 회원에게는 보이지 않아요.</div>
+Object.assign(PRO_ACT,{lostOpen(b){const m=mem(b.dataset.id);if(!m)return;LOT={id:m.id,why:[],memo:'',re:3};openM('재등록 안 함 · '+m.name,()=>`<div class="note">해당하는 이유를 누르거나 메모에 한 줄만 적어도 돼요. 회원에게는 보이지 않아요.</div>
     <div class="chips" style="margin-top:8px">${LOSTW.map(w=>`<button class="chip ${LOT.why.includes(w)?'on':''}" data-act="lostW" data-v="${w}">${w}</button>`).join('')}</div>
     <div class="fld" style="margin-top:10px"><label>다시 연락할 때</label><div class="chips">${[[0,'안 함'],[1,'1개월 뒤'],[3,'3개월 뒤'],[6,'6개월 뒤']].map(([v,t])=>`<button class="chip ${LOT.re===v?'on':''}" data-act="lostRe" data-v="${v}">${t}</button>`).join('')}</div></div><div class="fld" style="margin-top:10px"><label>메모 (선택)</label><textarea id="lostMemo" rows="2" placeholder="예: 3월에 다시 연락 · 주말 수업이면 가능">${h(LOT.memo)}</textarea></div>
     <button class="btn w" style="margin-top:10px" data-act="lostSave">저장</button>`)},
   lostW(b){const v=b.dataset.v,a=LOT.why;LOT.memo=($('#lostMemo')||{}).value||LOT.memo;LOT.why=a.includes(v)?a.filter(x=>x!==v):a.concat(v);render()},
-  lostSave(){const m=mem(LOT.id);if(!m)return;if(!LOT.why.length){toast('이유를 하나 이상 골라 주세요');return}const memo=($('#lostMemo')||{}).value||'';
-    m.lost=(m.lost||[]).concat({date:today(),why:LOT.why.slice(),memo,ct:Date.now(),re:LOT.re?addMon(today(),LOT.re):''});save();closeM();render();toast(m.name+' 회원 재등록 안 함을 기록했어요')}});
+  lostSave(){const m=mem(LOT.id);if(!m)return;const memo=(($('#lostMemo')||{}).value||'').trim();let gs='';if(!LOT.why.length){if(!memo){toast('이유를 고르거나 메모에 한 줄 적어 주세요');return}gs=whyGuess(memo);LOT.why=[gs]}
+    m.lost=(m.lost||[]).concat({date:today(),why:LOT.why.slice(),memo,ct:Date.now(),re:LOT.re?addMon(today(),LOT.re):''});save();closeM();render();toast(gs?`기록했어요 · 메모를 보고 넣은 이유: ${gs}`:m.name+' 회원 재등록 안 함을 기록했어요')}});
 
 const midDate=(a,b)=>{const t=(new Date(a).getTime()+new Date(b).getTime())/2;return new Date(t).toISOString().slice(0,10)};
 const addMon=(d,n)=>{const x=new Date(d);x.setMonth(x.getMonth()+n);return x.toISOString().slice(0,10)};
@@ -467,7 +470,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26zk',NEWS=[
+const NEWS_V='2026-12-26zl',NEWS=[
+ ['「재등록 안 함」 이유, 메모만 적어도 저장돼요','이유 단추를 안 눌러도 메모를 보고 알맞은 이유를 넣어요 · 「군 입대·학업」 이유도 새로 생겼어요','2026-12-26'],
  ['📐 재평가할 때를 알려 줘요','남은 횟수가 5회 이하인 회원을 회원 탭 [📐 재평가]와 수업 홈 「먼저 할 일」에 띄워요 · 오늘 수업이 있는 분이 맨 위 · [시작]을 누르면 5분 순서, 처음과 지금 비교, 다음 8주 이야기까지 한 화면에','2026-12-26'],
  ['🌱 신규 첫 4주 챙기기','회원 탭 [🌱 첫 4주]에서 예약이 없거나 수업이 뜸한 신규 회원을 바로 보고 예약까지 잡아요','2026-12-26'],
  ['🎁 소개 회원 기록','회원 탭 [🎁 소개]에서 누가 누구를 소개했는지 고르면 소개를 많이 해 주신 분이 보여요 · 말로 부탁드리기 좋은 분도 골라 줘요','2026-12-26'],
