@@ -467,7 +467,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26zg',NEWS=[
+const NEWS_V='2026-12-26zh',NEWS=[
+ ['📱 새 기기 연결이 한 번으로','설정 → 기기 연동 → [📱 새 기기 연결 코드 복사] → 새 기기에 붙여넣으면 수업과 매출이 같이 연결돼요 · 이 코드는 비밀번호와 같으니 본인 기기끼리만 옮기고 바로 지워 주세요','2026-12-26'],
  ['💾 매출의 백업 버튼도 두 앱 함께','매출의 「챙길 것」에서 백업을 누르면 설정의 백업·복원이 바로 열려요 · 거기서 [💾 두 앱 함께 백업]','2026-12-26'],
  ['👉 먼저 할 일에 만기·미수도','수업 홈의 「먼저 할 일」에 만기·미수 회원 수가 같이 나와요 · 누르면 명단이 열리고 거기서 바로 [💰 결제]','2026-12-26'],
  ['🖥 컴퓨터에서 넓게 보기','맥처럼 넓은 화면에서는 오늘 수업과 다음 수업, 하루 목록과 주간 표가 나란히 보여요 · 회원과 설정 칸도 한 줄에 더 많이 · 휴대폰과 태블릿은 그대로예요','2026-12-26'],
@@ -3371,7 +3372,7 @@ const HOW=[['매일 쓰는 것',[
  ['설정',[
   ['두 앱 함께 백업하기',['설정 → [백업·복원] → [💾 두 앱 함께 백업]을 누르세요.','휴대폰은 드라이브로 보내고, 컴퓨터는 저장하세요. 일주일에 한 번이면 충분해요.'],1],
   ['백업으로 되살리기',['설정 → [백업·복원] → [백업에서 복원]에서 파일을 고르세요.','개수를 확인하고 [확인]을 누르세요. 잘못했으면 앱을 닫기 전에 [↩ 방금 복원 되돌리기]를 누르세요.'],1],
-  ['새 휴대폰 · 컴퓨터 연결하기',['쓰던 기기에서 설정 → [기기 연동] → [다른 기기용 연결 코드 복사]를 누르세요.','새 기기의 같은 화면에 붙여넣고 [연결하기]를 누르세요.','코드는 비밀번호와 같아요. 붙여넣은 뒤에는 대화방에서 지우세요.']],
+  ['새 휴대폰 · 컴퓨터 연결하기',['쓰던 기기에서 설정 → [기기 연동] → [📱 새 기기 연결 코드 복사]를 누르세요.','새 기기에서 같은 주소를 열고 설정 → [기기 연동]의 「연결 코드」에 붙여넣은 뒤 [연결하기]를 누르세요. 수업과 매출이 같이 연결돼요.','코드는 비밀번호와 같아요. 본인 기기끼리만 옮기고, 붙여넣은 뒤에는 바로 지우세요.'],1],
   ['실수로 지운 기록 되살리기',['설정 아래쪽 「🗑 최근 삭제한 기록」에서 고르세요. 지운 그 기기에서 30일 동안만 보여요.']],
   ['화면이 예전 그대로일 때',['앱을 완전히 닫았다가 다시 여세요.','그래도 같으면 인터넷 연결을 확인하고 한 번 더 여세요.']]]]];
 let CNEWS=null,cnAsk=false;
@@ -3416,3 +3417,32 @@ body.w-mem .mdt6{grid-template-columns:repeat(6,minmax(0,1fr))}body.w-mem .mgrid
 // DD: 매출 쪽에서 설정의 한 칸을 바로 열기 (act 'set:<칸>') — 화면만 옮기고 아무것도 실행하지 않음
 addEventListener('message',e=>{try{const d=e.data;if(!inOne()||e.origin!==location.origin||e.source!==window.parent||!d||d.nbf!==1||d.go!=='cls')return;const k=(/^set:([a-z]{2,8})$/.exec(String(d.act||''))||[])[1];if(!k||!SETT.some(x=>x[0]===k))return;
   closeM();D.ui.tab='set';D.ui.stk=k;render();const g=document.querySelector('#main .stt'),H=(document.querySelector('header')||{}).offsetHeight||0;let p=g&&g.nextElementSibling;while(p&&(p.style.display==='none'||!p.offsetHeight))p=p.nextElementSibling;scrollTo(0,p?Math.max(0,p.getBoundingClientRect().top+scrollY-H-10):0)}catch(x){errLog&&errLog(x,'setGo')}});
+
+// DE: 기기 연결 한 번으로 — 코드 하나(NBA1.)에 수업·매출 연결 값을 함께. 값은 parent.NBF_CONN 으로만 오가고 바로 비움. 저장·백업·메시지에는 남기지 않음. 다른 곳에 연결된 기기는 바꾸지 않음
+const ocOn=()=>{try{return inOne()&&window.parent.NBF_CONN1===1}catch(e){return false}},ocUrl=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec(\?\S*)?$/.test(String(u||''));
+const ocEnc=o=>'NBA1.'+b64e(o).slice(5);
+function ocDec(t){const x=String(t||'').replace(/[\s\u200B-\u200D\uFEFF\u00A0]/g,''),k=x.match(/NBA1[.·]?([A-Za-z0-9+\/_=-]+)/i),o=k?b64d('NBC1.'+k[1]):/NBC1/i.test(x)?b64d(x):null;if(!o||!ocUrl(o.u)||!o.t)return null;const c=k&&o.c&&ocUrl(o.c.u)&&o.c.t?{u:String(o.c.u),t:String(o.c.t)}:null;return k&&!c?null:{u:String(o.u),t:String(o.t),c}}
+function ocAsk(act,want){return new Promise(ok=>{const end=v=>{clearTimeout(tm);removeEventListener('message',f);ok(v)},tm=setTimeout(()=>end('late'),25000),f=e=>{const d=e.data;if(e.origin!==location.origin||e.source!==window.parent||!d||d.nbf!==1||d.go!=='cls')return;const a=String(d.act||'');if(want.includes(a))end(a.slice(5))};addEventListener('message',f);window.parent.postMessage({nbf:1,go:'ctr',act},location.origin)})}
+let OCC='',ocBusy=false;
+{const _sh=syncHTML;syncHTML=function(){let r=_sh.apply(this,arguments);if(!ocOn())return r;const box=t=>`<div class="fld"><label>${t}</label><input id="oc_code" placeholder="NBA1.…" autocomplete="off" autocapitalize="off" spellcheck="false"></div><button class="btn w" data-act="ocGo">연결하기</button>`;
+  if(syncOn()){r=r.replace('data-act="syncCode">다른 기기용 연결 코드 복사','data-act="ocMake">📱 새 기기 연결 코드 복사');const i=r.lastIndexOf('</div>');return r.slice(0,i)+`<details style="margin-top:10px"><summary>다른 기기에서 받은 코드 넣기</summary>${box('연결 코드')}</details><details style="margin-top:8px"><summary>수업만 연결하는 코드</summary><button class="btn o w" style="margin-top:8px" data-act="syncCode">수업만 연결하는 코드 복사</button></details></div>`}
+  return r.replace('<div class="nm">PC·핸드폰 연동</div>',`<div class="nm">PC·핸드폰 연동</div><div class="bx g" style="margin-bottom:12px"><b>📱 이미 쓰는 기기가 있으면 이것만 하세요</b>${box('쓰던 기기에서 복사한 연결 코드')}<div class="sub" style="margin-top:6px">수업과 매출이 같이 연결돼요.</div></div>`)}}
+Object.assign(PRO_ACT,{
+  async ocMake(){if(ocBusy||!syncOn())return;ocBusy=true;OCC='';let c=null,a='';try{window.parent.NBF_CONN=null;a=await ocAsk('conn:get',['conn:ready','conn:fail']);const x=(window.parent.NBF_CONN||{}).ctr;if(a==='ready'&&x&&ocUrl(x.u)&&x.t)c={u:x.u,t:x.t}}catch(e){}finally{try{window.parent.NBF_CONN=null}catch(e){}ocBusy=false}
+    if(c&&!ocUrl(SY.url))c=null,a='';if(!c){openM('📱 새 기기 연결',()=>`<div class="bx y"><b>${a==='ready'?'매출 쪽 기기 연동이 꺼져 있어요.':'매출 쪽 연결 정보를 못 읽었어요.'}</b><br>${a==='ready'?'매출 쪽 기기 연동을 먼저 켜면 코드 하나로 둘 다 연결할 수 있어요.':'아래 메뉴의 [매출]을 한 번 연 뒤 다시 눌러 주세요.'}</div>${a==='ready'?'<button class="btn w" data-act="setCtr" data-k="sync">☁️ 매출 쪽 기기 연동 열기</button>':''}`);return}
+    OCC=ocEnc({u:SY.url,t:syncTok(),c});openM('📱 새 기기 연결',()=>`<div class="bx r"><b>⚠ 이 코드는 아무에게도 보내지 마세요</b><br>코드를 가진 사람은 수업 기록, 회원 연락처, 매출을 모두 볼 수 있고 바꿀 수도 있어요. 직원이나 단체 대화방에도 보내면 안 돼요.</div><div class="card"><ol style="margin:0;padding-left:20px;line-height:1.8"><li>아래 버튼으로 코드를 복사하세요.</li><li>본인만 보는 곳(메모, 나와의 채팅)으로 새 기기에 옮기세요.</li><li>새 기기에서 설정 → <b>기기 연동</b>에 붙여넣고 <b>[연결하기]</b>를 누르세요.</li><li>연결되면 메모와 대화에서 코드를 <b>바로 지우세요</b>.</li></ol></div><button class="btn w" data-act="ocCopy">🔐 확인했어요 · 코드 복사</button>`)},
+  ocCopy(){const c=OCC;OCC='';closeM();if(!c){toast('다시 한 번 눌러 주세요.');return}copy(c,'복사했어요. 본인 기기에만 붙여넣고 바로 지워 주세요.')},
+  async ocGo(){const i=$('#oc_code');if(!i||ocBusy)return;await ocRun(i.value);const j=$('#oc_code');if(j)j.value=''}});
+async function ocRun(txt){const o=ocDec(txt);if(!o){openM('📱 기기 연결',()=>'<div class="bx y"><b>연결 코드를 읽지 못했어요.</b><br>중간에 잘렸을 수 있어요. 쓰던 기기에서 코드를 다시 복사해 전체를 붙여넣어 주세요.</div>');return}
+  ocBusy=true;const L=[],show=()=>openM('📱 기기 연결',()=>L.map(x=>`<div class="bx ${x[0]}">${x[1]}</div>`).join('')+(ocBusy?'<div class="note">연결하는 중이에요. 잠시만 기다려 주세요…</div>':'<button class="btn w" style="margin-top:12px" data-act="mclose">확인</button>'));let fresh=false,good=false;show();
+  try{if(syncOn()){good=SY.url===o.u&&syncTok()===o.t;L.push(good?['g','📓 수업: 이미 연결돼 있어요.']:['r','📓 이 기기는 다른 수업 기록에 연결돼 있어서 아무것도 바꾸지 않았어요. 바꾸려면 [연동 해제]를 먼저 눌러 주세요.'])}
+    else{const old={url:SY.url,token:SY.token,rev:SY.rev,hash:SY.hash,dbrev:SY.dbrev,dbhash:SY.dbhash,v:SY.v},ck=(D.cfg||{}).syncToken||'';Object.assign(SY,{url:o.u,token:o.t,rev:0,hash:'',dbrev:0,dbhash:''});D.cfg.syncToken='';let r=null;try{r=await api({action:'ping'})}catch(e){}
+      if(r&&r.ok){SY.v=r.v||1;lsSet(PHK,{});lsSet(PDK,[]);syncSave();save();fresh=good=true;L.push(['g','📓 수업: 연결됐어요.'])}else{Object.assign(SY,old);D.cfg.syncToken=ck;L.push(['r',r&&r.error==='auth'?'📓 코드가 옛날 것이에요. 쓰던 기기에서 다시 복사해 주세요.':'📓 연결하지 못했어요. 인터넷을 확인하고 다시 해 주세요. 바뀐 것은 없어요.'])}}
+    if(good&&o.c){if(!ocOn())L.push(['y','💰 매출은 하나로 합친 앱(one.html)에서 붙여넣어야 연결돼요.']);
+      else{show();let a='fail';try{window.parent.NBF_CONN={ctr:o.c,cls:{u:o.u,t:o.t}};a=await ocAsk('conn:put',['conn:done','conn:same','conn:diff','conn:fail','conn:none'])}finally{try{window.parent.NBF_CONN=null}catch(e){}}
+        L.push(a==='done'?['g','💰 매출: 연결됐어요.']:a==='same'?['g','💰 매출: 이미 연결돼 있어요.']:a==='diff'?['r','💰 매출은 다른 기록에 연결돼 있어서 바꾸지 않았어요.']:['r','💰 매출은 연결하지 못했어요. 같은 코드로 한 번 더 해 주세요.']);
+        if((a==='done'||a==='same')&&!cOn()){CC={u:o.c.u,t:o.c.t};cSave();if(!await cPull(true)&&!cHas())L.push(['y','회원의 남은 횟수는 잠시 뒤 자동으로 나와요.'])}}}
+    else if(good)L.push(['y','이 코드는 수업만 연결하는 코드예요. 매출까지 연결하려면 쓰던 기기에서 [📱 새 기기 연결 코드 복사]를 눌러 주세요.'])}
+  finally{ocBusy=false}
+  if(D.ui.tab==='set')render();show();if(fresh)await pull()}
+PRO_ACT.syncConnect=function(){const v=($('#sy_code')||{}).value||'';return /NBA1/i.test(v)?ocRun(v):SYNC_ACT.syncConnect.apply(this,arguments)};
