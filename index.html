@@ -1215,7 +1215,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26x',NEWS=[
+const NEWS_V='2026-12-26y',NEWS=[
+ ['👤 회원 화면에 만기일·미수금','회원 맨 위 카드에 매출 쪽의 만기일과 미수금이 같이 보여요 · 고치는 건 옆의 [💰 결제]에서'],
  ['💾 백업 한 번으로 수업·매출 함께','설정 → 백업·복원 → [두 앱 함께 백업] 한 번이면 수업 기록·사진과 매출 기록이 파일 하나에 담겨요 · 되살리기도 한 번에 · 되살린 직후에는 [방금 복원 되돌리기]로 원래대로'],
  ['⏱ 수업 중 버튼 가림 줄이기','휴식 버튼은 운동을 기록하는 구간에서만 작은 동그라미로 · 통증 점수를 가리지 않아요 · 다음 수업 칸에 「📌 다음 수업에 할 것」 메모도 보여요 · 센터 앱과 이어진 회원의 횟수는 보기만(매출에서 고쳐요)'],
  ['⚙ 설정을 한 화면으로','한 앱 주소에서 더보기 → 설정 하나로 · 함께 쓰는 설정(연동·백업·잠금) / 수업 / 매출로 나눠 보여요 · 매출 칸을 누르면 그 설정으로 바로 가요'],
@@ -4061,6 +4062,22 @@ function bakCard(){if(D.ui.tab!=='set'||!oneBk())return;const b=document.querySe
   b.textContent='수업만 따로 받기';b.classList.add('o');const nm=c.querySelector('.nm');
   nm.insertAdjacentHTML('afterend',`<div class="sub" style="margin:4px 0 8px">수업 기록·사진과 매출 기록이 파일 하나에 담겨요. ${n<0?'아직 받은 적이 없어요.':n?`마지막 백업 ${n}일 전`:'오늘 받았어요 ✔'}</div><button class="btn w" data-act="obMake">💾 두 앱 함께 백업</button>${OBK.undo?'<button class="btn o w" style="margin-top:8px" data-act="obUndo">↩ 방금 복원 되돌리기</button>':''}`)}
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{bakCard()}catch(e){errLog&&errLog(e,'bakCard')}return r}}
+
+// CV: 회원 하나로 — 센터 앱이 이 기기에 적어 둔 만기·미수(nbf_ctr_sum)를 회원 맨 위 카드에 보기만. 계산은 센터 앱 한 곳에서만 해요
+let SUMR='',SUMC=null,sumAt=0;
+function ctrSum(m){let r='';try{r=localStorage.getItem('nbf_ctr_sum')||''}catch(e){}if(r!==SUMR){SUMR=r;try{SUMC=JSON.parse(r)}catch(e){SUMC=null}}const M=SUMC&&SUMC.v===1&&SUMC.m;if(!M||!m)return null;if(m.cid)return M[m.cid]||null;const k=Object.keys(M).filter(k=>M[k].nb===m.id);return k.length===1?M[k[0]]:null}
+function payIn(m){const x=ctrSum(m);if(!x)return '';const o=[],e=/^\d{4}-\d\d-\d\d$/.test(x.e||'')?x.e:'';
+  if(e){const d=Math.round((new Date(e+'T00:00')-new Date(today()+'T00:00'))/864e5),y=Math.abs(d)>180&&e.slice(0,4)!==today().slice(0,4)?e.slice(2,4)+'년 ':'';o.push(`<span class="pyc ${d<0?'r':d<=14?'y':''}">📅 만기 ${y}${+e.slice(5,7)}/${+e.slice(8)} · ${d<0?-d+'일 지남':d?d+'일 남음':'오늘'}</span>`)}
+  if(+x.u>0)o.push(`<span class="pyc r">미수 ${Math.round(+x.u).toLocaleString('ko-KR')}원</span>`);
+  const c=cm(m);if(o.length&&c&&x.r!=null&&+c.rem!==+x.r)o.push('<span class="sub">매출을 한 번 열면 최신으로 바뀌어요</span>');
+  return o.join('')}
+{const _hl=heroLine;heroLine=function(m){const t=_hl.apply(this,arguments),x=`<div class="pyl" data-id="${m.id}">${payIn(m)}</div>`,i=t.indexOf('<button');return i<0?t+x:t.slice(0,i)+x+t.slice(i)}}
+// 센터 앱이 새 값을 적으면 화면 전체를 다시 그리지 않고 그 줄만 바꿔요 (입력 중인 내용이 안 지워지게)
+addEventListener('storage',e=>{if(e.key!=='nbf_ctr_sum')return;try{document.querySelectorAll('.pyl').forEach(l=>{const m=mem(l.dataset.id);if(m)l.innerHTML=payIn(m)})}catch(x){}});
+// 회원 화면을 열면 센터 앱에 최신 값을 부탁해요 (껍데기가 NBF_SUM=1 로 받을 준비가 됐을 때만, 1분에 한 번)
+function sumAsk(){try{if(D.ui.tab!=='mem'||!D.ui.mview||!inOne()||window.parent.NBF_SUM!==1||Date.now()-sumAt<6e4)return;sumAt=Date.now();window.parent.postMessage({nbf:1,go:'ctr',act:'sum:get'},location.origin)}catch(e){}}
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);sumAsk();return r}}
+{const st=document.createElement('style');st.textContent='.pyl{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.pyl:not(:empty){margin-top:7px}.pyc{font-size:12.5px;font-weight:700;border-radius:8px;padding:4px 8px;background:#eef2f3;color:#3c4a52;white-space:nowrap}.pyc.y{background:#fff4dd;color:#7a5200}.pyc.r{background:#fdecea;color:#b42318}';document.head.appendChild(st)}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
