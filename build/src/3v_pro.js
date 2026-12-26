@@ -472,7 +472,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-28d',NEWS=[
+const NEWS_V='2026-12-28e',NEWS=[
+ ['📤 마무리 창에서 바로 보내기','수업을 다시 열지 않아도 [📷 이미지로]·[💬 글로] 보낼 수 있어요 · 글로 복사해 보낸 것도 이제 「보냄」으로 남아 안 보냈다는 알림이 안 떠요','2026-12-27'],
  ['🏠 마무리 창에서 홈 과제까지 한 번에','오늘 웜업·쿨다운에서 한 동작이 버튼으로 나와요 · 누르면 과제로 들어가고 [지난 과제 그대로]도 있어요 · 주의 부위에 걸리는 동작은 빼고 보여 줘요','2026-12-27'],
  ['😊 오늘 좋았던 점을 기록에서 찾아 줘요','「레그컬 18 → 23kg」처럼 오늘 좋아진 것이 버튼으로 나와요 · 누르면 수업 후 메시지와 이미지에 들어가요 · 떨어진 숫자는 안 나와요','2026-12-27'],
  ['🗑 잘못 연 빈 수업이 안 남아요','아무것도 안 적고 나가면 지울지 물어봐요 · 예전에 남은 빈 수업은 홈 「먼저 할 일」에서 지워요 · 빈 수업이 회차로 세지 않게 돼요','2026-12-27'],
@@ -3601,7 +3602,7 @@ function finPain(s){const lp=lastPa(s);return `<div class="card finp"><div class
 Object.assign(PRO_ACT,{back(){const s=curS();if(!s||CKD===s.id){CKD='';leaveSess();return}if(!missingOf(s).length){leaveSess();return}CKD=s.id;FPRE=!nE(s.pre);const M0=missingOf(s),has=w=>M0.some(x=>x.includes(w)),pn=has('NRS'),ph=has('지난 홈 과제'),pg=has('좋았던 점'),pw=has('이번 홈 과제');
     openM('✅ 마무리 체크',()=>{const all=missingOf(s),L=all.map((x,i)=>[x,i]).filter(([x])=>!(qUn(s).some(i=>x.endsWith(': '+i.n))||/NRS/.test(x)||/지난 홈 과제|좋았던 점|이번 홈 과제/.test(x)));
       const a=sessAsc(s.mid),pv=a[a.findIndex(x=>x.id===s.id)-1];
-      return `${qFin(s)}${pn?finPain(s):''}${ph?`<div class="card"><div class="nm">🏠 지난 과제, 해 오셨나요?</div><div class="sub">${h(((pv&&pv.hw)||[]).map(x=>x.n).filter(Boolean).join(' · '))}</div>${pick(s,'hwd',HWD)}</div>`:''}${pg?`<div class="card"><div class="nm">😊 오늘 좋았던 점 <span class="sub">(선택)</span></div>${goodChips(s)}</div>`:''}${pw?finHw(s):''}${L.length?`<div class="note">빈 칸이 있어요. 누르면 그 칸으로 가요. 괜찮으면 그냥 닫으세요.</div><div class="card">${L.slice(0,10).map(([x,i])=>`<div class="bx y" data-act="ckGo" data-i="${i}" style="cursor:pointer"><div class="row"><span class="grow">${h(x)}</span><b>›</b></div></div>`).join('')}${L.length>10?`<div class="note">외 ${L.length-10}건</div>`:''}</div>`:''}<div class="finb"><button class="btn o" data-act="ckKeep" aria-label="수업 기록으로 돌아가기">‹ 돌아가기</button><button class="btn grow" data-act="backForce">${all.length?'이대로 닫기':'✔ 다 적었어요 · 닫기'}</button></div>`})},
+      return `${qFin(s)}${pn?finPain(s):''}${ph?`<div class="card"><div class="nm">🏠 지난 과제, 해 오셨나요?</div><div class="sub">${h(((pv&&pv.hw)||[]).map(x=>x.n).filter(Boolean).join(' · '))}</div>${pick(s,'hwd',HWD)}</div>`:''}${pg?`<div class="card"><div class="nm">😊 오늘 좋았던 점 <span class="sub">(선택)</span></div>${goodChips(s)}</div>`:''}${pw?finHw(s):''}${L.length?`<div class="note">빈 칸이 있어요. 누르면 그 칸으로 가요. 괜찮으면 그냥 닫으세요.</div><div class="card">${L.slice(0,10).map(([x,i])=>`<div class="bx y" data-act="ckGo" data-i="${i}" style="cursor:pointer"><div class="row"><span class="grow">${h(x)}</span><b>›</b></div></div>`).join('')}${L.length>10?`<div class="note">외 ${L.length-10}건</div>`:''}</div>`:''}${finSend(s)}<div class="finb"><button class="btn o" data-act="ckKeep" aria-label="수업 기록으로 돌아가기">‹ 돌아가기</button><button class="btn grow" data-act="backForce">${all.length?'이대로 닫기':'✔ 다 적었어요 · 닫기'}</button></div>`})},
   finNone(){const s=curS();if(!s)return;const on=painNone(s);s.pre=on?'':'0';if(on&&String(s.post)==='0')s.post='';if(!on)s.pa='';save();render()},
   finPa(){const s=curS();if(!s)return;s.pa=lastPa(s);save();render()}});
 {const st=document.createElement('style');st.textContent='.finp label{display:block;font-size:13px;font-weight:700}.finp .nrs button{min-height:42px}';document.head.appendChild(st)}
@@ -3948,3 +3949,15 @@ Object.assign(PRO_ACT,{finHwT(b){const s=curS(),x=HWK&&HWK.L[+b.dataset.q];if(!s
   finHwP(){const s=curS(),pv=HWK&&HWK.pv;if(!s||!pv)return;s.hw=s.hw||[];const has=new Set(s.hw.map(x=>x.n));if(pv.L.every(x=>has.has(x.n))){const N=new Set(pv.L.map(x=>x.n));s.hw=s.hw.filter(x=>!N.has(x.n));if(!s.hw.length)s.hwf=''}else{pv.L.forEach(x=>{if(!has.has(x.n))s.hw.push(JSON.parse(JSON.stringify(x)))});if(nE(s.hwf))s.hwf=pv.s.hwf||''}try{dirty()}catch(e){}save();render()},
   finHwG(){const s=curS();closeM();CKD='';if(s)ckJump(s,'이번 홈 과제')}});
 {const _bk=PRO_ACT.back;PRO_ACT.back=function(){HWK=null;return _bk.apply(this,arguments)}}
+
+// DZ: 📤 마무리 창에서 바로 보내기 · 글로 복사해 보낸 것도 「보냄」으로 남김
+let FSD='';
+const canSd=s=>!s.trial&&s.items.some(i=>i.sec==='본운동'&&i.n);
+const finSend=s=>canSd(s)?`<div class="card"><div class="nm">📤 회원님께 보내기 <span class="sub">${s.sent?`✔ ${md(s.sent)}에 보냈어요`:'(선택)'}</span></div><div class="row" style="gap:8px;margin-top:8px"><button class="btn o grow" data-act="finSd" data-k="img">📷 이미지로</button><button class="btn o grow" data-act="finSd" data-k="txt">💬 글로</button></div><div class="sub" style="margin-top:6px">보낸 뒤 [닫기]를 누르면 수업도 같이 닫혀요</div></div>`:'';
+function sentOk(id){const s=D.sessions.find(x=>x.id===id);if(!s)return;s.sent=today();try{dirty()}catch(e){}save()}
+{const _cm=closeM;closeM=function(){FSD='';return _cm.apply(this,arguments)}}
+{const _ab=appBack;appBack=function(){if(FSD&&MODAL){PRO_ACT.mclose();return true}return _ab.apply(this,arguments)}}
+Object.assign(PRO_ACT,{mclose(){const s=curS(),f=FSD&&s&&s.id===FSD;closeM();if(f){CKD='';leaveSess()}else render()},
+  finSd(b){const s=curS(),m=s&&mem(s.mid);if(!m)return;closeM();CKD='';if(b.dataset.k==='img')A.lessImg({dataset:{id:m.id,sid:s.id}});else{const x=msgs(m,s)[0];MSG=[x];openM('💬 수업 후 메시지 · '+m.name,()=>`<div class="card"><pre class="msg" style="margin-top:0">${h(x[1])}</pre><div class="row" style="gap:8px;margin-top:10px"><button class="btn grow" data-act="txSh">보내기</button><button class="btn o grow" data-act="copyM" data-i="0">복사</button></div></div><div class="note">보내기 전에 한 번 읽어 보세요.</div>`)}FSD=s.id},
+  async txSh(){const x=MSG&&MSG[0];if(!x)return;if(navigator.share){try{await navigator.share({text:x[1]});if(x[2])sentOk(x[2]);toast('보낸 것으로 적어 뒀어요');return}catch(e){if(e&&e.name==='AbortError')return}}PRO_ACT.copyM({dataset:{i:'0'}})},
+  copyM(b){const x=MSG[+b.dataset.i];if(!x)return;if(x[2]){sentOk(x[2]);copy(x[1],'복사했어요. 카톡에 붙여 넣으세요 · 보낸 것으로 적어 뒀어요')}else copy(x[1],'메시지를 복사했어요.')}});
