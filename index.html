@@ -1220,7 +1220,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26zz',NEWS=[
+const NEWS_V='2026-12-27a',NEWS=[
+ ['📟 태블릿 가로 화면에서 한눈에 기록','가로로 두면 왼쪽에 점수·웜업·쿨다운·지난 수업, 오른쪽에 본운동이 나란히 나와요 · ⏱ 휴식 타이머는 맨 위로 옮겨서 다른 버튼을 가리지 않아요','2026-12-27'],
  ['✏ 고치기를 열면 지난 무게가 채워져 있어요','바뀐 숫자만 고치고 [다 적었어요]를 누르세요 · 두 분 수업·세트 운동에서 한 칸만 적어도 나머지 무게가 안 빠져요 · 펼친 운동은 이름을 누르면 접혀요','2026-12-26'],
  ['☑ 운동 고르기는 처음부터 여러 개','운동을 한 개든 여러 개든 누르고 맨 아래 [넣기]를 누르면 돼요 · 예전처럼 누르자마자 넣으려면 오른쪽 위 [한 개씩 바로 넣기]','2026-12-26'],
  ['⚖ 세트 운동 무게를 운동별로 적기','하이로우+미드로우 같은 세트는 운동마다 무게 칸과 [−] [＋]가 따로 나와요 · 숫자를 눌러 바로 적어도 돼요 · 두 분이 같이 하는 수업은 사람별로 나와요','2026-12-26'],
@@ -4015,7 +4016,7 @@ Object.assign(PRO_ACT,{
 const noNav=()=>{try{const n=$('#nav');document.body.classList.toggle('nonav',!!n&&getComputedStyle(n).display==='none')}catch(e){}};
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);noNav();return r}}
 if(inOne()){[300,1000,2500].forEach(t=>setTimeout(noNav,t));document.addEventListener('visibilitychange',noNav)}
-{const st=document.createElement('style');st.textContent='body.nonav #toast{bottom:20px}body.nonav #rest,body.nonav #undo,body.nonav>button[aria-label="맨 위로"]{bottom:14px!important}';document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent='body.nonav #toast{bottom:20px}body.nonav #undo,body.nonav>button[aria-label="맨 위로"]{bottom:14px!important}';document.head.appendChild(st)}
 
 // CQ: 일정 탭 하루 목록 — 제목 줄을 누르면 접히고 다시 누르면 펴져요 (접은 상태는 이 기기에 기억 · 요일을 직접 누르면 펴서 보여 줘요)
 function cdpFold(){if(D.ui.tab!=='cal')return;const p=document.querySelector('#main .cdp');if(!p||p.dataset.f)return;p.dataset.f=1;const top=p.firstElementChild,x=top&&top.querySelector('[data-act=calDayT]');if(!x)return;const sel=x.dataset.d,fold=!!(D.cfg&&D.cfg.cdpFold)&&D.ui.cdpX!==sel;
@@ -4575,6 +4576,17 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 // DS: 수업을 닫을 때 미리 채운 숫자 정리
 {const _bk=PRO_ACT.back;PRO_ACT.back=function(){const s=curS();if(s)qSettle(s,1);return _bk.apply(this,arguments)}}
 {const st=document.createElement('style');st.textContent='.qfd{border:0;background:none;font:inherit;color:inherit;text-align:left;padding:8px 0;min-width:0;min-height:44px}';document.head.appendChild(st)}
+
+// DT: 📟 태블릿 가로 — 수업 기록을 두 칸으로 (왼쪽 점수·웜업·쿨다운·지난 수업 / 오른쪽 본운동·메모·저장)
+function q2Fit(){const M=$('#main'),B=document.body,on=isWide()&&D.ui.tab==='cls'&&D.ui.sid&&$('#qmore')&&$('#es_pain')&&$('#es_1');let l=$('#ql');
+  if(!on){B.classList.remove('q2');if(l)render();return}B.classList.add('q2');const sd=$('#side');if(l){if(sd&&sd.parentElement!==l)l.appendChild(sd);return}
+  l=document.createElement('div');l.id='ql';const r=document.createElement('div');r.id='qr2';let to=null;[...M.children].forEach(e=>{if(e===sd)return;const k=e.id;if(k==='es_pain'||k==='es_0'||k==='es_2')to=l;else if(k==='es_1'||k==='qend')to=r;else if(k==='qmore')to=l;if(to)to.appendChild(e)});M.append(l,r);if(sd)l.appendChild(sd)}
+{const _sa=sideApply;sideApply=function(){const r=_sa.apply(this,arguments);try{q2Fit()}catch(e){errLog&&errLog(e,'q2')}return r}}
+// ⏱ 휴식 타이머: 맨 위 ☁ 옆으로 (아래에서 [삭제]·[＋]를 가리던 것)
+function restPos(){const e=$('#rest'),c=$('#syn');if(!e)return;const b=c&&c.getBoundingClientRect(),ok=b&&b.width>0;e.style.bottom='auto';e.style.top=(ok?Math.max(6,b.top+b.height/2-21):10)+'px';e.style.right=(ok?innerWidth-b.left+8:12)+'px'}
+{const _rs=restShow;restShow=function(){const r=_rs.apply(this,arguments);try{restPos();requestAnimationFrame(restPos)}catch(e){}return r}}
+addEventListener('resize',()=>{try{restPos()}catch(e){}});
+{const st=document.createElement('style');st.textContent='#rest{flex-direction:column-reverse!important}@media(min-width:900px){body.two.q2 main{grid-template-columns:minmax(300px,400px) minmax(0,1fr)}body.two.q2 main>*{grid-column:1/-1}body.two.q2 main>#ql{grid-column:1;min-width:0}body.two.q2 main>#qr2{grid-column:2;min-width:0}body.q2 #ql>#side{position:static;max-height:none;margin-top:12px}}';document.head.appendChild(st)}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
