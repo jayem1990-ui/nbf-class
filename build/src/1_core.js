@@ -86,6 +86,8 @@ const kgSum=i=>{const k=String(i.kg==null?'':i.kg).trim();if(k==='')return null;
 // Volume = SET × KG × REPS · KG에 "20/25/30"처럼 적으면 합계로 계산 · 1000 이상은 제외
 const vol=i=>{const a=num(i.set),c=num(i.reps),k=String(i.kg==null?'':i.kg).trim();if(!a||!c||k==='')return null;const n=num(k);if(n!=null)return n>=1000?null:a*n*c;return a*c*kgSum(i)};
 const rm1s=i=>{const k=kgNum(i),r=num(i.reps);return k&&r!=null&&i.reps!==''?k*(1+(r+(num(i.rir)||0))/30):null};   // 주차 시트: (REPS+RIR)/30
+/* 어시스트 풀업·친업·딥스: 숫자가 클수록 쉬움 → 늘어난 무게로 세지 않음 */
+const isAst=n=>/어시스트\s*(풀업|친업|딥스)/.test(String(n||''));
 const rm1r=i=>{const k=kgNum(i),r=num(i.reps);return k&&k>0&&r!=null?k*(1+r/30):null};                               // 리포트: REPS/30
 const sessVol=s=>s.items.reduce((a,i)=>a+(i.sec==='본운동'?(vol(i)||0):0),0);
 const sessRir=s=>{const a=s.items.filter(i=>i.sec==='본운동'&&i.rir!==''&&num(i.rir)!=null).map(i=>num(i.rir));return avg(a)};
@@ -100,7 +102,7 @@ const painD=s=>{const a=num(s.pre),b=num(s.post);return a!=null&&b!=null?b-a:nul
 let LC={};
 // 기록로그: 회원의 본운동 기록을 시간순으로 모은 것
 function logOf(mid){if(LC[mid])return LC[mid];const out=[];sessAsc(mid).forEach((s,si)=>s.items.forEach(i=>{if(i.sec==='본운동'&&i.n)out.push({s,si,i})}));
-  out.forEach((r,ix)=>{const k=kgNum(r.i);r.rec='';if(!(k>0))return;if(painUp(r.s)){r.rec='통증';return}if(r.i.rir===''||num(r.i.rir)==null)return;
+  out.forEach((r,ix)=>{const k=kgNum(r.i);r.rec='';if(!(k>0))return;if(painUp(r.s)){r.rec='통증';return}if(isAst(r.i.n))return;if(r.i.rir===''||num(r.i.rir)==null)return;
     let prev=null;for(let j=ix-1;j>=0;j--)if(out[j].i.n===r.i.n&&kgNum(out[j].i)>0){prev=out[j];break}
     r.rec=num(r.i.rir)>=3&&prev&&num(prev.i.rir)>=3&&prev.i.rir!==''?'증량':'유지'});
   return LC[mid]=out}
