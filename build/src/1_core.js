@@ -90,6 +90,15 @@ const rm1s=i=>{const k=kgNum(i),r=num(i.reps);return k&&r!=null&&i.reps!==''?k*(
 const isAst=n=>/어시스트\s*(풀업|친업|딥스)/.test(String(n||''));
 /* 마지막 세트만 더 한 횟수 it.lr={r,k,b}: 적을 때의 무게(k)·횟수(b)와 같을 때만 유효 (나중에 숫자를 고치면 저절로 무시) */
 const lrOf=i=>i&&i.lr&&String(i.kg)===i.lr.k&&String(i.reps)===i.lr.b&&+i.lr.r>+i.reps?+i.lr.r:0;
+/* 🔎 이상한 숫자: 엑셀이 날짜로 바꾼 값 · 너무 큰 값 · 갑자기 2배 이상 뛴 무게. 고치기 전에는 추천·성과 계산에서 뺌. it.okn=1 이면 맞는 숫자로 확인한 것 */
+let ODC=null;
+function oddMap(){if(ODC&&ODC.a===D.sessions&&ODC.n===D.sessions.length)return ODC.m;const m=new Map(),me=ODC={a:D.sessions,n:D.sessions.length,m};setTimeout(()=>{if(ODC===me)ODC=null},0);
+  D.members.forEach(mb=>{const by={};sessAsc(mb.id).forEach(s=>s.items.forEach(i=>{if(i.sec!=='본운동'||!i.n||i.okn)return i.okn&&kgNum(i)>0?void (by[i.n]=by[i.n]||[]).push({i,s,k:kgNum(i),ok:1}):0;const k=kgNum(i),st=num(i.set),r=num(i.reps),put=(f,why,sug)=>m.set(i,{s,mb,i,f,why,sug});
+      if(k>=40000&&k<60000&&k%1===0){const d=new Date(Date.UTC(1899,11,30)+k*864e5),t=(d.getUTCMonth()+1)+'/'+d.getUTCDate();return put('kg',`엑셀이 ${t}를 날짜로 바꾼 값 같아요`,{t:`${t}(으)로 바꾸기`,p:{kg:t}})}
+      if(k>400)return put('kg','무게가 너무 커요');if(st>10)return put('set','세트 수가 너무 많아요',k==null?{t:`${st}을(를) 무게로 옮기기`,p:{kg:String(st),set:''}}:null);if(r>100)return put('reps','횟수가 너무 많아요');
+      if(k>0)(by[i.n]=by[i.n]||[]).push({i,s,k})}));
+    Object.values(by).forEach(a=>{let p=null;a.forEach((x,q)=>{if(p&&!x.ok){const up=x.k>=p.k*2&&x.k-p.k>=10,dn=p.k>=x.k*2&&p.k-x.k>=10,nx=a.slice(q+1).find(y=>y.s!==x.s);if((up||dn)&&!(nx&&(up?nx.k>=x.k*.75:nx.k<=x.k*1.34))){m.set(x.i,{s:x.s,mb,i:x.i,f:'kg',why:`바로 전(${p.s.date.slice(5).replace('-','/').replace(/^0/,'')})에는 ${p.k}kg였어요`,pk:p.k});return}}p=x})})});return m}
+const isOdd=i=>oddMap().has(i);
 const rm1r=i=>{const k=kgNum(i),r=num(i.reps);return k&&k>0&&r!=null?k*(1+r/30):null};                               // 리포트: REPS/30
 const sessVol=s=>s.items.reduce((a,i)=>a+(i.sec==='본운동'?(vol(i)||0):0),0);
 const sessRir=s=>{const a=s.items.filter(i=>i.sec==='본운동'&&i.rir!==''&&num(i.rir)!=null).map(i=>num(i.rir));return avg(a)};
