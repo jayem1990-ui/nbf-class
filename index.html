@@ -1220,7 +1220,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26zw',NEWS=[
+const NEWS_V='2026-12-26zx',NEWS=[
+ ['⚖ 세트 운동 무게를 운동별로 적기','하이로우+미드로우 같은 세트는 운동마다 무게 칸과 [−] [＋]가 따로 나와요 · 숫자를 눌러 바로 적어도 돼요 · 두 분이 같이 하는 수업은 사람별로 나와요','2026-12-26'],
  ['✕ 촬영 화면에서 사진 빼기','겹쳐 보는 사진을 고르고 [✕ 빼기]를 누르면 여기서만 빼거나 지워요 · 잘못 찍었으면 [✕ 방금 사진 빼기]를 누르고 다시 찍으세요','2026-12-26'],
  ['🏋 운동 고르기가 편해졌어요','이 회원 최근 운동이 20개까지 나와요 · [☑ 여러 개 고르기]를 켜면 말풍선을 여러 개 누르고 한 번에 넣어요 · 가슴·등·어깨 / 하체·복부 / 상체+하체 세트가 생겼어요 · 기타(직접입력)은 빼고 [➕ 목록에 없는 새 운동 넣기]로 합쳤어요 · 새로 넣은 운동이 누르지 않아도 ✅로 뜨던 것을 고쳤어요','2026-12-26'],
  ['✏ 수업 기록이 훨씬 짧아졌어요','맨 위에서 불편한 정도를 한 번 누르고, 운동은 [✔ 지난번과 같음]이나 [＋2.5]만 누르면 끝나요 · 수업 후 점수는 [닫기]를 누를 때 물어봐요 · 날짜·컨디션·강도·체중은 [⚙ 더 적기]에 있어요 · 불편하면 [더 적기] 맨 아래 [예전 화면으로]','2026-12-26'],
@@ -3755,13 +3756,14 @@ function lastBox(c){if(c.querySelector(':scope>.lastbx'))return;const kr=c.query
 const duoNames=m=>{const ps=String((m&&m.name)||'').split(/[,·&\/+]/).map(x=>x.trim()).filter(Boolean);return ps.length>=2?ps.slice(0,2).map(n=>n.length>=3?n.slice(1):n):null};
 const kgSplit=v=>{const k=String(v==null?'':v).trim();if(k==='')return ['',''];const i=k.indexOf('/');return i<0?[k,'']:[k.slice(0,i).trim(),k.slice(i+1).trim()]};
 const DUOA={};
-function duoKg(c){const kr=c.querySelector(':scope>.kgr');if(!kr||kr.classList.contains('duo'))return;const s=curS(),m=s&&mem(s.mid),nm=duoNames(m);if(!nm)return;const kgI=kr.querySelector('input[data-f=kg]');if(!kgI)return;const it=R[kgI.dataset.o];if(!it)return;
-  const cur=kgSplit(it.kg);if(/[^0-9.\s]/.test(cur[0])||/[^0-9.\s]/.test(cur[1]))return;const hn=hint(s,it).last,lp=hn?kgSplit(hn.i.kg):['',''],ix=kgI.dataset.i,key=s.id+'|'+ix;kr.classList.add('duo');kgI.style.display='none';
-  const mk=j=>{const e=document.createElement('input');e.type='text';e.inputMode='decimal';e.className='dkg';e.value=cur[j];e.placeholder=nm[j]+(lp[j]?' '+lp[j]:'');e.setAttribute('aria-label',nm[j]+' 무게');e.dataset.j=j;if((DUOA[key]||0)===j)e.classList.add('act');
+const cmbNm=(it,cur)=>{const P=String(it.n||'').split('+').map(x=>x.trim()).filter(Boolean);return P.length===2?P:null};
+function duoKg(c){const kr=c.querySelector(':scope>.kgr');if(!kr||kr.classList.contains('duo'))return;const s=curS(),m=s&&mem(s.mid),kgI=kr.querySelector('input[data-f=kg]');if(!kgI)return;const it=R[kgI.dataset.o];if(!it)return;const dn=duoNames(m),cb=dn?null:cmbNm(it),nm=dn||(cb&&['①','②']);if(!nm)return;
+  const cur=kgSplit(it.kg);if(/[^0-9.\s]/.test(cur[0])||/[^0-9.\s]/.test(cur[1])||(cb&&cur[0]!==''&&cur[1]===''))return;const hn=hint(s,it).last,lp=hn?kgSplit(hn.i.kg):['',''],ix=kgI.dataset.i,key=s.id+'|'+ix;kr.classList.add('duo');kgI.style.display='none';
+  const mk=j=>{const e=document.createElement('input');e.type='text';e.inputMode='decimal';e.className='dkg';e.value=cur[j];e.placeholder=nm[j]+(lp[j]?' '+lp[j]:'');e.setAttribute('aria-label',(cb||nm)[j]+' 무게');e.dataset.j=j;if((DUOA[key]||0)===j)e.classList.add('act');
     e.onfocus=()=>{DUOA[key]=j;kr.querySelectorAll('.dkg').forEach(x=>x.classList.toggle('act',x===e))};
     e.oninput=()=>{const a=kr.querySelector('.dkg[data-j="0"]').value.trim(),b=kr.querySelector('.dkg[data-j="1"]').value.trim();it.kg=b===''?a:a+'/'+b;kgI.value=it.kg;const cc=document.getElementById('calc'+ix);if(cc)cc.innerHTML=calcText(s,it);const tb=$('#tot .big');if(tb)tb.textContent=fmt(sessVol(s),0)};
     e.onchange=()=>{try{dirty()}catch(x){}try{save()}catch(x){}};return e};
-  const a=mk(0),b=mk(1);kgI.after(a,b);const lb=kr.querySelector(':scope>.sub');if(lb){lb.innerHTML='KG<br><span style="font-size:9.5px;letter-spacing:-.5px;white-space:nowrap">'+h(nm[0])+'·'+h(nm[1])+'</span>';lb.style.lineHeight='1.15'}}
+  const a=mk(0),b=mk(1);kgI.after(a,b);const lb=kr.querySelector(':scope>.sub');if(cb)kr.insertAdjacentHTML('beforebegin',`<div class="sub" style="margin-top:8px">① ${h(cb[0])} · ② ${h(cb[1])}</div>`);else if(lb){lb.innerHTML='KG<br><span style="font-size:9.5px;letter-spacing:-.5px;white-space:nowrap">'+h(nm[0])+'·'+h(nm[1])+'</span>';lb.style.lineHeight='1.15'}}
 {const _st=PRO_ACT.step;PRO_ACT.step=function(b){const kr=b.dataset.f==='kg'&&b.closest('.kgr.duo');if(!kr)return _st.apply(this,arguments);const s=curS(),key=s.id+'|'+b.dataset.i,j=DUOA[key]||0,e=kr.querySelector(`.dkg[data-j="${j}"]`);if(!e)return;const v=e.value.trim();if(v!==''&&!/^\d+(\.\d+)?$/.test(v)){toast('숫자가 아닌 값이 들어 있어 직접 고쳐 주세요.');return}
   let base=v!==''?+v:0;if(v===''){const m=e.placeholder.match(/([\d.]+)\s*$/);if(m)base=+m[1]}e.value=String(Math.max(0,Math.round((base+(+b.dataset.d))*2)/2));e.oninput();e.onchange()}}
 function autoLastSub(){const s=D.ui.tab==='cls'&&D.ui.sid?curS():null;if(!s||s.date!==today()||(D.cfg&&D.cfg.noAutoLast))return;const e=v=>v==null||String(v).trim()==='';const todo=s.items.filter(it=>(it.sec==='웜업'||it.sec==='쿨다운')&&it.n&&!it.af&&e(it.set)&&e(it.t)&&e(it.reps));if(!todo.length)return;
@@ -4131,7 +4133,7 @@ function newFrom(){let q=null;try{q=window.parent.NBF_NEW||null;window.parent.NB
 
 // CZ: 설정의 업데이트 내역(날짜별 · 늘 볼 수 있음)과 사용법. 센터 앱 것은 같은 주소의 news.json 을 읽어 함께 보여요 (없거나 못 읽으면 수업 쪽만)
 const HOW=[['매일 쓰는 것',[
-  ['수업 시작하고 기록하기',['수업 탭 → 오늘 수업에서 회원 옆 [✏ 수업]을 누르세요.','맨 위에서 오늘 불편한 정도(0~10)를 한 번 누르세요. 나중에 적어도 돼요.','운동마다 지난번 숫자가 보여요. 같으면 [✔ 지난번과 같음], 올렸으면 [＋2.5]를 누르세요. 다르면 [✏ 고치기]를 눌러 직접 적으세요.','운동을 더 넣을 때는 [＋ 추가] → 최근 운동 말풍선을 누르세요. [☑ 여러 개 고르기]를 켜면 여러 개를 한 번에 넣어요.','누르지 않은 운동은 기록되지 않아요. 안 한 운동은 닫을 때 [안 했어요]를 누르면 빠져요.','다 했으면 위쪽 [닫기]를 누르고 수업 후 점수를 누르세요.','날짜·컨디션·강도·체중은 [⚙ 더 적기], 메모·과제·사진은 맨 아래 칸에 있어요. 예전 화면이 편하면 그 안의 [예전 화면으로]를 누르세요.']],
+  ['수업 시작하고 기록하기',['수업 탭 → 오늘 수업에서 회원 옆 [✏ 수업]을 누르세요.','맨 위에서 오늘 불편한 정도(0~10)를 한 번 누르세요. 나중에 적어도 돼요.','운동마다 지난번 숫자가 보여요. 같으면 [✔ 지난번과 같음], 올렸으면 [＋2.5]를 누르세요. 다르면 [✏ 고치기]를 눌러 직접 적으세요.','세트 운동(하이로우+미드로우)은 운동마다 무게 칸이 따로 나와요. [−] [＋]를 누르거나 숫자를 눌러 적으세요.','운동을 더 넣을 때는 [＋ 추가] → 최근 운동 말풍선을 누르세요. [☑ 여러 개 고르기]를 켜면 여러 개를 한 번에 넣어요.','누르지 않은 운동은 기록되지 않아요. 안 한 운동은 닫을 때 [안 했어요]를 누르면 빠져요.','다 했으면 위쪽 [닫기]를 누르고 수업 후 점수를 누르세요.','날짜·컨디션·강도·체중은 [⚙ 더 적기], 메모·과제·사진은 맨 아래 칸에 있어요. 예전 화면이 편하면 그 안의 [예전 화면으로]를 누르세요.']],
   ['출석 · 노쇼 · 취소 표시하기',['수업 탭이나 일정 탭의 오늘 수업에서 [✔ 출석]을 누르세요.','노쇼나 취소는 옆의 [⋯]를 누르면 나와요.']],
   ['예약 추가하기',['일정 탭의 주간 표에서 빈 칸을 누르세요.','회원과 시간을 고르고 저장하세요.']],
   ['다음 수업에 할 것 적어 두기',['수업 기록 화면 위의 [메모]를 누르세요.','「📌 다음 수업에 할 것」에 적으세요. 회원에게는 안 보여요.','다음 수업 전에 수업 탭의 「⏭ 다음 수업」 칸에 나와요.']],
@@ -4472,7 +4474,7 @@ function qCurCard(s,m,it,ix){const p=qPlan(s,it),dn=qDone(s,it),e=exOf(it.p,it.n
    ${ht.length?`<div style="margin-top:6px"><span class="tag r">🚫 회원 주의 운동 · ${h(ht.join('·'))}</span></div>`:''}${rc==='통증'?'<div style="margin-top:6px"><span class="tag r">🟥 지난 수업에서 불편감이 올랐어요</span></div>':rc==='증량'?'<div style="margin-top:6px"><span class="tag g">🟩 무게를 올려 볼 만해요</span></div>':''}
    <div class="qv"><span class="sub">${dn?'오늘 기록':p.x?md(p.x.s.date)+' 기록':''}</span><b>${qTxt(p)}</b></div>${lm?`<div class="sub" style="margin-top:4px">📝 ${md(lm.s.date)} 메모: ${h(lm.i.memo)}</div>`:''}${it.memo?`<div class="sub" style="margin-top:4px">✏ ${h(it.memo)}</div>`:''}
    <button class="btn w qok" data-act="qSame" data-i="${ix}">${dn?'✔ 저장됨 · 다음 운동':'✔ 지난번과 같음'}</button>
-   <div class="qb">${one?`<button data-act="qStep" data-i="${ix}" data-d="-2.5">−2.5</button><button data-act="qStep" data-i="${ix}" data-d="2.5">＋2.5</button>`:''}<button data-act="qOpen" data-i="${ix}">✏ 고치기</button><button data-act="phIt" data-i="${ix}" aria-label="운동 사진 찍기">📷</button><button data-act="voice" data-o="${ref(it)}" data-f="memo" aria-label="말로 메모">🎤</button></div></div>`}
+   ${qPtRows(s,m,it,ix)}<div class="qb">${one&&!qPt(s,m,it)?`<button data-act="qStep" data-i="${ix}" data-d="-2.5">−2.5</button><button data-act="qStep" data-i="${ix}" data-d="2.5">＋2.5</button>`:''}<button data-act="qOpen" data-i="${ix}">✏ 고치기</button><button data-act="phIt" data-i="${ix}" aria-label="운동 사진 찍기">📷</button><button data-act="voice" data-o="${ref(it)}" data-f="memo" aria-label="말로 메모">🎤</button></div></div>`}
 function qRow(s,it,ix){const dn=qDone(s,it),p=qPlan(s,it);return `<div class="qr${dn?' qdn':''}"><button class="qrm" data-act="qCur" data-i="${ix}"><i>${dn?'✅':'○'}</i><span><b>${qNm(it)}</b><small>${dn||p.x?(dn?'':md(p.x.s.date)+' ')+qTxt(dn&&s.date!==today()?{kg:it.kg,reps:it.reps,set:it.set}:p):'처음 하는 운동'}</small></span></button>${dn||!p.x?'':`<button class="qrk" data-act="qSame" data-i="${ix}" aria-label="지난번과 같음">✔ 같음</button>`}</div>`}
 function qView(s){const M=$('#main');if(!M||M.querySelector('#qmore'))return;qSync(s);const m=mem(s.mid)||{id:'',name:''},K=[...M.children],jb=$('#jmpb'),bd=M.querySelector('.card .bdg'),c1=bd&&bd.closest('.card'),pc=$('#es_pain'),hw=K.find(e=>e.classList.contains('card')&&e.querySelector('[data-f=hwd]')),wt=M.querySelector('input[data-f=wt]'),bar=wt&&wt.closest('#main>.row');if(!c1||!pc)return;
   pc.id='es_painx';const tags=[...c1.querySelectorAll('.bdg')].slice(1).map(x=>x.outerHTML).join('')+(s.trial?'<span class="bdg">🧪 체험 수업 · 횟수 제외</span>':'');
@@ -4542,6 +4544,18 @@ Object.assign(PRO_ACT,{
     const cb=PK.cb;closeM();cb(k.slice(0,c),k.slice(c+1));render()},
   pkPut(){const L=(PK.sel||[]).slice(),cb=PK.cb;if(!L.length)return;if(PK.rev)L.reverse();closeM();L.forEach(k=>{const c=k.indexOf('|');cb(k.slice(0,c),k.slice(c+1))});try{dirty()}catch(e){}save();render();toast(`운동 ${L.length}개를 넣었어요.`)}});
 {const st=document.createElement('style');st.textContent='.pkc>.chip{flex:1 1 auto;text-align:center;min-height:40px}#mb .li.on{background:#e6f4f1;box-shadow:inset 4px 0 0 var(--b)}#mb .li.on .nm::before{content:"✔ ";color:var(--b)}#pkb{position:sticky;bottom:0;padding:8px 0;z-index:3}#pkb:empty{display:none}';document.head.appendChild(st)}
+
+// DQ: ⚖ 세트 운동·2인 수업 무게를 하나씩 — 저장은 지금처럼 "57/50"(또는 "4+12") 그대로, 화면에서만 나눔
+function qPt(s,m,it){const P=String(it.n||'').split('+').map(x=>x.trim()).filter(Boolean),dn=duoNames(m);if(dn&&P.length>1)return null;const L=dn||(P.length>1?P:null);if(!L)return null;const k=String(qPlan(s,it).kg||'').trim();if(!k)return null;
+  for(const sep of ['/','+']){const v=k.split(sep).map(x=>x.trim());if(v.length===L.length&&v.every(x=>x&&!/[\/+,]/.test(x)))return {L,v,sep}}return null}
+const qPu=v=>/^\d+(\.\d+)?$/.test(v)?(+v<10?1:2.5):/^\d+(\.\d+)?\D+$/.test(v)?1:0;
+function qPtRows(s,m,it,ix){const q=qPt(s,m,it);if(!q)return '';return `<div class="qps">${q.v.map((v,j)=>{const u=qPu(v),b=(d,t)=>u?`<button data-act="qPs" data-i="${ix}" data-j="${j}" data-d="${d}" aria-label="${h(q.L[j])} ${t}${u}">${t}${u}</button>`:'<i></i>';return `<div class="qp"><span>${h(q.L[j].replace('스탠딩/시티드 ',''))}</span>${b(-1,'−')}<input class="qpi" data-i="${ix}" data-j="${j}" inputmode="${u||!v?'decimal':'text'}" value="${h(v)}" aria-label="${h(q.L[j])} 무게">${b(1,'＋')}</div>`}).join('')}</div>`}
+function qPut(s,it,j,val){const q=qPt(s,mem(s.mid),it);if(!q)return false;val=String(val).replace(/[\/+,]/g,'').trim();if(!val)return false;q.v[j]=val;qFill(s,it);it.kg=q.v.join(q.sep);QN.cur=it;return true}
+PRO_ACT.qPs=function(b){const [s,it]=qIt(b),j=+b.dataset.j,q=it&&qPt(s,mem(s.mid),it);if(!q)return;const x=/^(\d+(?:\.\d+)?)(.*)$/.exec(q.v[j]),u=qPu(q.v[j]);if(!x||!u)return;qPut(s,it,j,Math.max(0,Math.round((+x[1]+u*b.dataset.d)*4)/4)+x[2]);qSave()};
+document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('qpi'))return;const [s,it]=qIt(t);if(!it||!qPut(s,it,+t.dataset.j,t.value))return;const c=t.closest('.qcur');if(c){const v=c.querySelector('.qv b'),o=c.querySelector('.qok');if(v)v.innerHTML=qTxt(qPlan(s,it));if(o)o.textContent='✔ 저장됨 · 다음 운동'}});
+document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('qpi')){try{dirty()}catch(x){}save()}});
+document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('qpi'))e.target.select()});
+{const st=document.createElement('style');st.textContent='.qps{margin-top:8px}.qp{display:grid;grid-template-columns:minmax(0,1fr) 56px 74px 56px;gap:6px;align-items:center;margin-top:6px}.qp span{font-size:14px;font-weight:700;line-height:1.25;word-break:keep-all}.qp button{height:46px;border:1px solid var(--ln);border-radius:12px;background:#f2f5f6;font:inherit;font-size:15px;font-weight:700;color:var(--t,#1f2937);padding:0}.qp input{height:46px;width:100%;margin:0;text-align:center;font-size:17px;font-weight:800;padding:0 4px;box-sizing:border-box}';document.head.appendChild(st)}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
