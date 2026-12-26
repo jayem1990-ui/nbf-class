@@ -13,10 +13,10 @@ const blank=()=>({members:[],sessions:[],fav:{},db:null,cfg:{pin:'',syncToken:''
 let D=(()=>{try{return Object.assign(blank(),JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){return blank()}})();
 D.ui=Object.assign({tab:'cls'},D.ui||{});
 let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){toast('저장 공간이 부족해요. 설정에서 백업 후 정리해 주세요.')}queuePush()},150)};
-const DB=()=>D.db||DEF;
+let DBX=null;const DB=()=>DBX?DBX(D.db||DEF):(D.db||DEF);
 const ownDb=()=>{if(!D.db){D.db=JSON.parse(JSON.stringify(DEF));D.db.asof=today()+' 앱에서 수정'}return D.db};
 let EX={},EXN={};
-const reindex=()=>{EX={};EXN={};DB().ex.forEach(e=>{EX[e.p+'|'+e.n]=e;if(!EXN[e.n])EXN[e.n]=e})};
+const reindex=()=>{if(DBX)DBX(null);EX={};EXN={};DB().ex.forEach(e=>{EX[e.p+'|'+e.n]=e;if(!EXN[e.n])EXN[e.n]=e})};
 reindex();
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const h=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

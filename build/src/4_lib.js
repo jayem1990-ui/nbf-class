@@ -17,7 +17,7 @@ function rtForm(){const r=RE;return `<div class="card">${fld('루틴 이름',inp
   `<div class="note">예상 시간 약 ${estMin(r.items)}분</div><button class="btn w" data-act="reSave">루틴 저장</button>`}
 
 /* ---------- 운동 찾기 ---------- */
-function exFilter(u,m){const q=(u.q||'').trim().toLowerCase();return DB().ex.filter(e=>(!u.p||e.p===u.p)&&(!u.e||e.e===u.e)&&(!u.t||(e.t||[]).includes(u.t))&&(!u.fav||isFav(e))&&(!u.safe||!m||!hits(e,m).length)&&(!q||(e.n+' '+(e.a||'')).toLowerCase().includes(q)))
+function exFilter(u,m){const q=(u.q||'').trim().toLowerCase();return DB().ex.filter(e=>(!u.p||cmIn(e,u.p))&&(!u.e||e.e===u.e)&&(!u.t||(e.t||[]).includes(u.t))&&(!u.fav||isFav(e))&&(!u.safe||!m||!hits(e,m).length)&&(!q||(e.n+' '+(e.a||'')).toLowerCase().includes(q)))
   .map((e,i)=>[e,i]).sort((a,b)=>(u.p?isFav(b[0])-isFav(a[0]):0)||a[1]-b[1]).map(x=>x[0])}
 function vEx(){const u=D.ui.ex=D.ui.ex||{},L=DB().lists,eqs=uniq(DB().ex.map(e=>e.e).filter(Boolean)).sort(),q=queue();
   $('#main').innerHTML=exUseCard()+(q.length?`<div class="card"><div class="nm">➕ 신규 운동 대기열 <span class="sub">${q.length}개</span></div><div class="note">수업에서 ‘기타(직접입력)’로 적었는데 운동DB에 없는 운동이에요. 부위를 골라 운동DB에 넣어 두면 다음부터 목록에서 고를 수 있어요.</div>${q.map(x=>`<div class="row" style="margin-top:8px"><div class="grow"><b>${h(x.n)}</b> <span class="sub">사용 ${x.c}회</span></div><select style="width:auto" data-qn="${h(x.n)}">${opt(L.parts.filter(p=>p!=='기타(직접입력)'),'','넣을 부위')}</select><button class="mini" data-act="qAdd" data-n="${h(x.n)}">DB에 추가</button></div>`).join('')}</div>`:'')+
@@ -116,9 +116,9 @@ const A={
   exNew(){XE={e:{p:(D.ui.ex||{}).p||'',n:'',c:'',w:'',v:'',t:[],x:[],e:'',a:'',f:false},old:null};openM('운동 추가',exForm)},
   exEdit(b){const e=EX[b.dataset.k];XE={e:JSON.parse(JSON.stringify(e)),old:b.dataset.k};XE.e.f=isFav(e);openM('운동 편집',exForm)},
   exSave(){const e=XE.e,d=ownDb();e.n=(e.n||'').trim();if(!e.p||!e.n){toast('부위와 운동종목을 넣어 주세요.');return}const k=e.p+'|'+e.n;if(k!==XE.old&&d.ex.some(x=>x.p+'|'+x.n===k)){toast('같은 부위에 같은 이름의 운동이 있어요.');return}
-    if(XE.old){const ix=d.ex.findIndex(x=>x.p+'|'+x.n===XE.old);delete D.fav[XE.old];d.ex[ix]=e}else{let at=-1;d.ex.forEach((x,i)=>{if(x.p===e.p)at=i});at<0?d.ex.push(e):d.ex.splice(at+1,0,e)}
+    if(XE.old){const ix=d.ex.findIndex(x=>x.p+'|'+x.n===XE.old);delete D.fav[XE.old];if(ix>=0)d.ex[ix]=e;else{d.ex.push(e);if(k!==XE.old)cmHide(XE.old)}}else{let at=-1;d.ex.forEach((x,i)=>{if(x.p===e.p)at=i});at<0?d.ex.push(e):d.ex.splice(at+1,0,e)}
     delete D.fav[k];reindex();XE=null;closeM();render();toast('운동DB에 저장했어요.')},
-  exDel(){if(!confirm('이 운동을 운동DB에서 삭제할까요? 지난 수업 기록은 그대로 남아요.'))return;const d=ownDb();d.ex=d.ex.filter(x=>x.p+'|'+x.n!==XE.old);reindex();XE=null;closeM();render()},
+  exDel(){if(!confirm('이 운동을 운동DB에서 삭제할까요? 지난 수업 기록은 그대로 남아요.'))return;const d=ownDb();d.ex=d.ex.filter(x=>x.p+'|'+x.n!==XE.old);cmHide(XE.old);reindex();XE=null;closeM();render()},
   qAdd(b){const n=b.dataset.n,p=$$('select[data-qn]').find(s=>s.dataset.qn===n).value;if(!p){toast('넣을 부위를 골라 주세요.');return}const d=ownDb();let at=-1;d.ex.forEach((x,i)=>{if(x.p===p)at=i});const e={p,n,c:'',w:'',v:'',t:[],x:[],e:'',a:'',f:false};at<0?d.ex.push(e):d.ex.splice(at+1,0,e);reindex();render();toast('운동DB에 넣었어요. 운동 탭에서 큐잉·태그를 채워 주세요.')},
   phAdd(b){const a=phArr(b.dataset.t);if(b.dataset.t[0]==='s'&&a.length>=12){toast('사진은 수업당 12장까지예요.');return}PHT=b.dataset.t;if(b.dataset.cam&&!b.dataset.sys&&camOK()){camOpen();return}const fi=$(b.dataset.cam?'#phc':'#phf');fi.value='';fi.click()},
   phDel(b){if(!confirm('이 사진을 지울까요?'))return;const a=phArr(b.dataset.t),i=a.indexOf(b.dataset.id);if(i>=0)a.splice(i,1);dropPh([b.dataset.id]);render()},
