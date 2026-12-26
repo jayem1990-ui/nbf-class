@@ -467,7 +467,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-26za',NEWS=[
+const NEWS_V='2026-12-26zb',NEWS=[
+ ['👤 매출에서 회원 등록으로 바로','매출 → 결제 장부의 [＋ 새 회원은 회원 탭에서]를 누르면 등록 화면이 바로 열려요'],
  ['💰 방금 등록한 회원도 바로 결제','결제를 저장하고 돌아오면 남은 횟수와 만기일이 바로 바뀌어요 · 새 회원을 등록하고 곧바로 [💰 결제]를 눌러도 회원 정보를 먼저 올린 다음 매출로 넘어가요'],
  ['👤 회원 화면에 만기일·미수금','회원 맨 위 카드에 매출 쪽의 만기일과 미수금이 같이 보여요 · 고치는 건 옆의 [💰 결제]에서'],
  ['💾 백업 한 번으로 수업·매출 함께','설정 → 백업·복원 → [두 앱 함께 백업] 한 번이면 수업 기록·사진과 매출 기록이 파일 하나에 담겨요 · 되살리기도 한 번에 · 되살린 직후에는 [방금 복원 되돌리기]로 원래대로'],
@@ -3340,4 +3341,11 @@ function sumAsk(){try{if(D.ui.tab!=='mem'||!D.ui.mview||!inOne()||window.parent.
 // CX: 같은 기기의 센터 앱이 적어 둔 남은 횟수가 저장소에서 읽은 것보다 새로우면 그 값을 써요 (결제 직후 바로 반영). alone=1 은 아직 이어지지 않은 회원
 function sumRem(m,alone){try{const x=ctrSum(m);if(!x||x.r==null||isNaN(+x.r))return null;return alone||new Date(SUMC.at).getTime()>(CC.at||0)?+x.r:null}catch(e){return null}}
 // 매출 쪽 「새 회원은 회원 탭에서」 버튼 → 회원 등록 화면
-addEventListener('message',e=>{try{const d=e.data;if(!inOne()||e.origin!==location.origin||e.source!==window.parent||!d||d.nbf!==1||d.go!=='cls'||d.act!=='newmem')return;closeM();D.ui.tab='mem';D.ui.mview='';render();scrollTo(0,0);const b=[...document.querySelectorAll('#main button')].find(b=>/^\+?\s*회원 등록/.test(b.innerText.trim()));if(b)b.click()}catch(x){errLog&&errLog(x,'newmem')}});
+addEventListener('message',e=>{try{const d=e.data;if(!inOne()||e.origin!==location.origin||e.source!==window.parent||!d||d.nbf!==1||d.go!=='cls'||d.act!=='newmem')return;closeM();D.ui.tab='mem';D.ui.mview='';render();scrollTo(0,0);newFrom()}catch(x){errLog&&errLog(x,'newmem')}});
+
+// CY: 상담 카드에서 넘어온 새 회원 — parent.NBF_NEW={name,phone} 를 한 번만 받아 등록 칸을 채워요. 이미 있는 분이면 새로 만들지 않고 그 회원을 열어요
+function newFrom(){let q=null;try{q=window.parent.NBF_NEW||null;window.parent.NBF_NEW=null}catch(e){}const nq=x=>String(x||'').replace(/\s/g,''),dg=x=>String(x||'').replace(/\D/g,''),n=String((q&&q.name)||'').trim().slice(0,20),p=String((q&&q.phone)||'').trim().slice(0,20);
+  if(!n){A.memNew();return}
+  const same=D.members.filter(m=>nq(m.name)===nq(n)),hit=same.find(m=>dg(p).length>=9&&dg(m.phone)===dg(p));
+  if(hit){D.ui.tab='mem';D.ui.mview=hit.id;D.ui.msub='sum';render();scrollTo(0,0);toast('이미 등록된 회원이에요. 이 화면에서 💰 결제를 눌러 주세요.');return}
+  A.memNew();const m=mem(D.ui.mview);if(!m)return;m.name=n;if(p)m.phone=p;save();render();toast(same.length?`같은 이름의 회원이 ${same.length}명 있어요. 다른 분이 맞는지 확인해 주세요.`:'상담 내용의 이름·연락처를 채웠어요. 확인하고 저장해 주세요.')}
