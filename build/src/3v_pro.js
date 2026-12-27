@@ -472,7 +472,8 @@ function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)r
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-29a',NEWS=[
+const NEWS_V='2026-12-29b',NEWS=[
+ ['📤 기록 화면에서 바로 보내기','수업 기록 맨 아래 [저장하고 닫기] 위에 📷 이미지 · 💬 글 · 📸 4컷 버튼이 있어요 · 닫은 뒤에는 오늘 수업 줄의 [⋯]에서 보내요','2026-12-27'],
  ['✔ 마무리 창이 짧아졌어요','다 적고 다음 칸을 누르면 앞 칸이 한 줄로 접혀요 · 잘못 눌렀으면 그 줄을 눌러 다시 고쳐요','2026-12-27'],
  ['📤 마무리 창에서 바로 보내기','수업을 다시 열지 않아도 [📷 이미지로]·[💬 글로] 보낼 수 있어요 · 글로 복사해 보낸 것도 이제 「보냄」으로 남아 안 보냈다는 알림이 안 떠요','2026-12-27'],
  ['🏠 마무리 창에서 홈 과제까지 한 번에','오늘 웜업·쿨다운에서 한 동작이 버튼으로 나와요 · 누르면 과제로 들어가고 [지난 과제 그대로]도 있어요 · 주의 부위에 걸리는 동작은 빼고 보여 줘요','2026-12-27'],
@@ -3959,7 +3960,7 @@ function sentOk(id){const s=D.sessions.find(x=>x.id===id);if(!s)return;s.sent=to
 {const _cm=closeM;closeM=function(){FSD='';return _cm.apply(this,arguments)}}
 {const _ab=appBack;appBack=function(){if(FSD&&MODAL){PRO_ACT.mclose();return true}return _ab.apply(this,arguments)}}
 Object.assign(PRO_ACT,{mclose(){const s=curS(),f=FSD&&s&&s.id===FSD;closeM();if(f){CKD='';leaveSess()}else render()},
-  finSd(b){const s=curS(),m=s&&mem(s.mid);if(!m)return;closeM();CKD='';if(b.dataset.k==='img')A.lessImg({dataset:{id:m.id,sid:s.id}});else{const x=msgs(m,s)[0];MSG=[x];openM('💬 수업 후 메시지 · '+m.name,()=>`<div class="card"><pre class="msg" style="margin-top:0">${h(x[1])}</pre><div class="row" style="gap:8px;margin-top:10px"><button class="btn grow" data-act="txSh">보내기</button><button class="btn o grow" data-act="copyM" data-i="0">복사</button></div></div><div class="note">보내기 전에 한 번 읽어 보세요.</div>`)}FSD=s.id},
+  finSd(b){const s=curS(),m=s&&mem(s.mid);if(!m)return;closeM();CKD='';if(b.dataset.k==='img')A.lessImg({dataset:{id:m.id,sid:s.id}});else txtOpen(m,s);FSD=s.id},
   async txSh(){const x=MSG&&MSG[0];if(!x)return;if(navigator.share){try{await navigator.share({text:x[1]});if(x[2])sentOk(x[2]);toast('보낸 것으로 적어 뒀어요');return}catch(e){if(e&&e.name==='AbortError')return}}PRO_ACT.copyM({dataset:{i:'0'}})},
   copyM(b){const x=MSG[+b.dataset.i];if(!x)return;if(x[2]){sentOk(x[2]);copy(x[1],'복사했어요. 카톡에 붙여 넣으세요 · 보낸 것으로 적어 뒀어요')}else copy(x[1],'메시지를 복사했어요.')}});
 
@@ -3973,3 +3974,12 @@ PRO_ACT.finOp=function(b){FT=b.dataset.k;render()};
 // 누른 칸이 손가락 아래에서 움직이지 않게 자리를 맞춤
 document.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest&&e.target.closest('#mb')&&e.timeStamp-(e.target.closest('.finb')?FTB:FTT)<350){e.stopPropagation();e.preventDefault();return}const c=e.target.closest&&e.target.closest('#mb [data-fk]');if(!c||!e.target.closest('[data-act]'))return;const ts=e.timeStamp,by=finbY();const k=c.dataset.fk,y=c.getBoundingClientRect().top;FT=k;setTimeout(()=>{const n=document.querySelector(`#mb [data-fk="${k}"]`),m=$('#mb');if(n&&m){m.scrollTop+=n.getBoundingClientRect().top-y;if(Math.abs(n.getBoundingClientRect().top-y)>12)FTT=ts;if(Math.abs(finbY()-by)>12)FTB=ts}},0)},true);
 {const st=document.createElement('style');st.textContent='.finf{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;margin:0 0 10px;padding:8px 14px;border:0;border-radius:14px;background:#e6f4f1;color:var(--t,#1f2937);font:inherit;text-align:left;cursor:pointer}.finf b{flex:none;color:var(--b)}.finf span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:14px}.finf i{flex:none;font-style:normal;font-size:12px;color:#5b6b76}';document.head.appendChild(st)}
+
+// EB: 📤 기록 화면·오늘 수업 줄에서 보내기 (다 적으면 마무리 창이 안 떠서 보낼 곳이 없던 것)
+function txtOpen(m,s){const x=msgs(m,s)[0];MSG=[x];openM('💬 수업 후 메시지 · '+m.name,()=>`<div class="card"><pre class="msg" style="margin-top:0">${h(x[1])}</pre><div class="row" style="gap:8px;margin-top:10px"><button class="btn grow" data-act="txSh">보내기</button><button class="btn o grow" data-act="copyM" data-i="0">복사</button></div></div><div class="note">보내기 전에 한 번 읽어 보세요.</div>`)}
+const sdBtns=s=>`<div class="row" style="gap:6px;margin-top:8px;flex-wrap:nowrap">${[['img','📷 이미지'],['txt','💬 글'],['four','📸 4컷']].map(([k,t])=>`<button class="btn o grow" style="padding-left:6px;padding-right:6px;white-space:nowrap" data-act="sdGo" data-k="${k}" data-id="${s.id}">${t}</button>`).join('')}</div><div class="sub" style="margin-top:6px">이미지: 오늘 운동표${(s.ph||[]).length?'와 사진':''} · 글: 카톡 문구 · 4컷: 사진 모음</div>`;
+const sdTag=s=>s.sent?`<span class="tag g">✔ ${md(s.sent)} 보냄</span>`:'';
+Object.assign(PRO_ACT,{sdGo(b){const s=D.sessions.find(x=>x.id===b.dataset.id),m=s&&mem(s.mid);if(!m)return;const k=b.dataset.k;if(MODAL)closeM();if(k==='img')A.lessImg({dataset:{id:m.id,sid:s.id}});else if(k==='four')PRO_ACT.fourO({dataset:{id:m.id,sid:s.id}});else txtOpen(m,s)},
+  sdAsk(b){const s=D.sessions.find(x=>x.id===b.dataset.id),m=s&&mem(s.mid);if(!m)return;openM('📤 보내기 · '+m.name,()=>`<div class="card"><div class="row" style="align-items:center"><div class="nm grow">${md(s.date)} 수업</div>${sdTag(s)}</div>${sdBtns(s)}</div>`)}});
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(D.ui.tab==='cls'){const s=curS();if(s){const d=document.querySelector('#main [data-act=delSess]'),row=d&&d.closest('.row');if(row&&canSd(s)&&!document.getElementById('sdc')){const c=document.createElement('div');c.className='card';c.id='sdc';c.innerHTML=`<div class="row" style="align-items:center"><div class="nm grow">📤 회원님께 보내기</div>${sdTag(s)}</div>${sdBtns(s)}`;row.before(c)}}
+    else document.querySelectorAll('#main [data-act=attNx]').forEach(b=>{if(b.parentNode.querySelector('[data-act=sdAsk]'))return;const x=sameDay(b.dataset.id,today()).filter(canSd).pop();if(x)b.insertAdjacentHTML('beforebegin',`<button class="btn s o" data-act="sdAsk" data-id="${x.id}">📤 보내기</button>`)})}}catch(e){errLog&&errLog(e,'send')}return r}}
