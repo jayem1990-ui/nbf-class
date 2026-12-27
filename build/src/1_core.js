@@ -25,7 +25,10 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>iso(new Date());
 const num=v=>{if(v===''||v==null)return null;const n=Number(String(v).trim());return isFinite(n)?n:null};
-const kgW=v=>{const k=String(v==null?'':v).trim();return k===''?'':/\d$/.test(k)?k+'kg':k};
+const kgW=v=>{const k=String(v==null?'':v).trim();return k===''||/^0+(\.0+)?$/.test(k)?'':/^[\d.\s\/+x×*~,-]*\d$/.test(k)?k+'kg':k};
+// 회원에게 보여 줄 운동: 본운동이 있으면 본운동, 없으면 릴리즈·스트레칭 등 그날 한 것 · 똑같이 두 번 적은 줄은 하나로
+function sendEx(s){const A=(s.items||[]).filter(i=>i.n),B=A.filter(i=>i.sec==='본운동'),O=[],key=i=>[i.n,kgW(i.kg),i.reps,i.set,i.t].join('|');(B.length?B:A).forEach(i=>{const x=O.find(o=>key(o.i)===key(i));if(x)x.c++;else O.push({i,c:1})});return O}
+const sendLn=i=>[kgW(i.kg),i.reps!==''&&i.reps!=null?i.reps+'회':i.t?String(i.t).replace(/s$/,'')+'초':'',i.set?i.set+'세트':''].filter(Boolean).join(' × ');
 const fmt=(n,d)=>n==null||n===''?'':(Math.round(n*Math.pow(10,d==null?1:d))/Math.pow(10,d==null?1:d)).toLocaleString('ko-KR');
 const md=d=>d?(+d.slice(5,7))+'/'+(+d.slice(8,10)):'';
 const dow=d=>d?['일','월','화','수','목','금','토'][new Date(d+'T00:00:00').getDay()]+'요일':'';
