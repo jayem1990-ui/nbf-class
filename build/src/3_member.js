@@ -51,7 +51,7 @@ function strength(m){const g=exStats(m,true),a=Object.keys(g).filter(n=>g[n].len
   return {y:a.length,x:a.filter(z=>z.d>0).length,avg:avg(a.map(z=>z.d))}}
 function report(m){const ss=sessAsc(m.id),n=ss.length,Rp={n,ss};if(!n)return Rp;
   Rp.from=ss[0].date;Rp.to=ss[n-1].date;Rp.weeks=Math.ceil(((new Date(Rp.to)-new Date(Rp.from))/864e5+1)/7);
-  const pre=ss.map(s=>num(s.pre)).filter(x=>x!=null);if(pre.length)Rp.p0=pre[0];if(pre.length>1){Rp.p1=avg(pre.slice(1).slice(-3));const d=Rp.p0-Rp.p1;Rp.pd=d;Rp.pp=Rp.p0?d/Rp.p0:0;Rp.pok=d>=2||(d>=1&&Rp.pp>=.3)}
+  const pre=dpSplit(m)?[]:ss.map(s=>num(s.pre)).filter(x=>x!=null);if(pre.length)Rp.p0=pre[0];if(pre.length>1){Rp.p1=avg(pre.slice(1).slice(-3));const d=Rp.p0-Rp.p1;Rp.pd=d;Rp.pp=Rp.p0?d/Rp.p0:0;Rp.pok=d>=2||(d>=1&&Rp.pp>=.3)}
   const vs=ss.map(sessVol).filter(v=>v>0);if(vs.length){Rp.v0=avg(vs.slice(0,3));Rp.v1=avg(vs.slice(-3));Rp.vp=Rp.v0?(Rp.v1-Rp.v0)/Rp.v0:null}
   Rp.hw=hwRate(m.id);Rp.d30=ss.filter(s=>(new Date(today())-new Date(s.date))/864e5<=30).length;
   const g=exStats(m,true);Object.keys(g).forEach(n=>{g[n]=g[n].filter(r=>!isOdd(r.i));if(!g[n].length)delete g[n]});Rp.top=Object.keys(g).filter(n=>!isAst(n)).map(nm=>{const a=g[nm],f=a[0].i,l=a[a.length-1].i,r0=rm1r(f),r1=rm1r(l);return {n:nm,c:a.length,k0:kgNum(f),k1:kgNum(l),r0,r1,p:a.length>=2&&r0?(r1-r0)/r0:null}}).sort((a,b)=>b.c-a.c).slice(0,20);
