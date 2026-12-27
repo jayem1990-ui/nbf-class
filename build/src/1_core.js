@@ -33,7 +33,7 @@ const uniq=a=>[...new Set(a)];
 let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)};
 const copy=(t,ok)=>(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(ok||'복사했어요.'),()=>prompt('아래 내용을 복사하세요',t));
 const mem=id=>D.members.find(m=>m.id===id);
-const exOf=(p,n)=>EX[p+'|'+n]||EXN[n]||null;
+const exOf=(p,n)=>EX[p+'|'+n]||EXN[n]||(n&&typeof exVir==='function'?exVir(n):null);
 const isFav=e=>{const k=e.p+'|'+e.n;return k in D.fav?D.fav[k]:!!e.f};
 const bodyTags=()=>DB().lists.body.filter(x=>!/^[·•]/.test(x));
 const opt=(arr,sel,ph)=>(ph==null?'':`<option value="">${h(ph)}</option>`)+arr.map(x=>`<option ${String(sel)===String(x)?'selected':''}>${h(x)}</option>`).join('')+(sel&&!arr.map(String).includes(String(sel))?`<option selected>${h(sel)}</option>`:'');
