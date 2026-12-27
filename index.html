@@ -1248,7 +1248,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-05b',NEWS=[
+const NEWS_V='2027-01-05c',NEWS=[
+ ['🧾 오늘 마무리, 한 화면에서 끝내기','오늘 오신 분마다 ✏ 기록 · 😊 점수 · 📅 다음 예약이 됐는지 보이고, 안 된 것만 눌러서 바로 채워요 · 이미지도 여기서 보내요 · 마지막 수업이 끝나면 홈 「먼저 할 일」에 떠요','2026-12-27'],
  ['👥 두 분 수업은 불편감 점수도 따로','이름 옆 숫자를 눌러 한 분씩 적어요 · 불편한 부위도 따로 · 한 분만 불편하면 다른 분은 무게 올리기 추천이 나와요 · 보내는 이미지와 글은 그대로 한 장이에요','2026-12-27'],
  ['👥 두 분 수업도 무게 올릴 때를 따로 알려 줘요','한 분만 같은 무게에 오래 머물러도 찾아서 「○○님 17.5kg」처럼 알려 줘요 · 적은 순서가 바뀌어도 무게를 보고 두 분을 구분해요 · 회원 탭 [🎯 올릴 때], ⚡브리핑, 수업 기록, 마무리 창','2026-12-27'],
  ['📌 다음 수업에 할 것, 눌러서 적기','마무리 창이 오늘 기록을 보고 올릴 무게·못 한 운동·오래 안 한 부위를 골라 줘요 · 다음 수업 때 맨 위에 체크 목록으로 나오고, 못 한 것은 다음으로 넘겨요','2026-12-27'],
@@ -3743,7 +3744,7 @@ function clsViz(){if(D.ui.tab!=='cls'||D.ui.sid||(D.cfg&&D.cfg.clsFull))return;c
   const P={};const tdD=hm.querySelector('.hmtd');if(tdD)P.todo=tdD;const tm=by('💬 내일 수업');if(tm)P.tom=tm;const wr=by('🧾 오늘 수업 마무리');if(wr)P.wrap=wr;const rh=by('최근 수업');if(rh){const w=document.createElement('div');rh.before(w);const nx=rh.nextElementSibling;w.appendChild(rh);if(nx&&nx.classList.contains('card'))w.appendChild(nx);P.recent=w}
   const ms=by('✏ 기록 안 한 수업');if(ms)P.miss=ms;const et=kids.filter(c=>c.isConnected&&c.style.display!=='none'&&c!==hm&&c!==td&&c.classList.contains('bx')&&!c.classList.contains('r'));if(et.length){const w=document.createElement('div');et[0].before(w);et.forEach(e=>w.appendChild(e));P.etc=w}
   const st=by('수업 시작');if(st)P.start=st;const rc=by('✏ 운동 기록');if(rc)P.rec=rc;
-  let on=D.ui.clk==null?'todo':D.ui.clk;if(!P[on])on='';const bd=k=>{if(k==='miss')return (ttl(P.miss).match(/(\d+)건/)||[])[1]||'';if(k==='etc')return P.etc.children.length;if(k==='todo'){const x=((P.todo.querySelector('summary')||{}).textContent||'').match(/(\d+)/);return x&&x[1]!=='0'?x[1]:''}if(k==='tom'){const x=(ttl(P.tom).match(/(\d+)건/)||[])[1];return x&&x!=='0'?x:''}return ''};
+  let on=D.ui.clk==null?'todo':D.ui.clk;if(!P[on])on='';const bd=k=>{if(k==='miss')return (ttl(P.miss).match(/(\d+)건/)||[])[1]||'';if(k==='etc')return P.etc.children.length;if(k==='todo'){const x=((P.todo.querySelector('summary')||{}).textContent||'').match(/(\d+)/);return x&&x[1]!=='0'?x[1]:''}if(k==='tom'){const x=(ttl(P.tom).match(/(\d+)건/)||[])[1];return x&&x!=='0'?x:''}if(k==='wrap')return (ttl(P.wrap).match(/남은 일 (\d+)개/)||[])[1]||'';return ''};
   const keys=['todo','miss','tom','wrap','recent','etc'].filter(k=>P[k]);const grid=document.createElement('div');grid.className='mtiles cltiles';grid.innerHTML=keys.map(k=>{const b=bd(k);return `<button class="mtile${on===k?' on':''}" data-act="cltile" data-k="${k}"><span class="mti">${CLT[k][0]}</span>${b?`<b class="mtbd">${h(b)}</b>`:''}<span class="mtl">${CLT[k][1]}</span></button>`}).join('');
   // 오늘 수업 → 바로가기 → 할 일 순서
   if(td){hm.before(td);const a=hm.querySelector('.nm'),b=hm.querySelector('.sub'),n=td.querySelector('.nm');if(a&&b&&n){n.style.fontSize='18px';const x=(b.textContent.match(/이번 주.*$/)||[''])[0];const sb=n.querySelector('.sub');if(sb&&x)sb.insertAdjacentText('beforeend',' · '+x.trim());a.style.display='none';b.style.display='none'}}
@@ -4242,6 +4243,7 @@ const HOW=[['매일 쓰는 것',[
   ['라카 배정하기',['회원 탭 → [🔑 라카]를 누르세요.','빈 번호를 누르고 회원을 고르세요.']],
   ['변화 사진 이미지 보내기',['회원 탭에서 이름 → [성과] → [📤 보내기·저장]을 누르세요.','[📷 카톡용 성과 이미지 만들기]를 누르고 보내세요. 사진은 회원 동의를 받은 것만 써 주세요.']]]],
  ['센터 키우기',[
+  ['하루 마무리하기',['수업 탭 → [🧾 오늘 마무리]를 누르세요. 마지막 수업이 끝나면 홈 「먼저 할 일」에서도 바로 가요.','색이 있는 버튼이 아직 안 된 일이에요. 하나씩 누르면 ✔로 바뀌고, 다 된 분은 한 줄로 접혀요.','안 오신 분은 [안 왔어요]를 누르세요.'],1],
   ['다음 수업에 할 것 적어 두기',['수업을 닫을 때 나오는 [✅ 마무리 체크] 창에서 「📌 다음 수업에 할 것」을 누르세요. 여러 개 눌러도 돼요.','다음 수업 기록을 열면 위쪽에 체크 목록으로 나와요. 적은 무게로 하면 저절로 체크되고, 나머지는 눌러서 체크하세요.']],
   ['재평가하고 다음 단계 이야기하기',['회원 탭 → [📐 재평가]를 누르세요. 오늘 수업이 있는 분이 맨 위예요.','[시작]을 누르고 화면의 5분 순서대로 하세요.','[⚡ 3분 재평가]를 누르고 나오는 것만 톡톡 누르세요. 적는 대로 저장돼요.','첫 재평가는 비교 기준이 되고, 다음번엔 같은 항목만 다시 물어봐요.','모든 항목을 적으려면 [✏ 표로 자세히 적기]를 누르세요.']],
   ['처음 사진과 같은 자세로 찍기',['첫 사진은 상담카드의 [📷 촬영]으로 정면 → 측면 → 후면 순서로 찍어 두세요. 노란 가운데선을 몸 가운데에 맞춰요.','예전에 찍어 둔 사진이 있으면 회원 탭 → [📐 재평가] → [시작] → [🖼 처음 사진 고르기]로 사진첩에서 넣으세요.','다음번엔 회원 탭 → [📐 재평가] → [시작] → [📷 처음과 같은 자세로 찍기]를 누르세요.','흐리게 보이는 처음 사진에 발끝과 어깨를 맞추고 찍으세요. 막대로 진하기를 바꿔요. 흐린 사진은 찍힌 사진에 안 들어가요.','잘못 찍었으면 [✕ 방금 사진 빼기]를 누르고 다시 찍으세요. 겹치기 싫은 사진은 고른 뒤 [✕ 빼기]를 누르세요.']],
@@ -5197,6 +5199,26 @@ Object.assign(PRO_ACT,{dpV(b){const s=curS();if(s)dpPut(s,p=>{const k=b.dataset.
   if(op)return `<div class="card" id="es_pain"><div class="nm">두 분, 오늘 불편한 정도는요?</div><div style="margin-top:8px">${dpHtml(s)}</div><button class="btn s ${e?'o ':''}w" style="margin-top:12px" data-act="dpOk">${e?'나중에':'✔ 됐어요'}</button></div>`;
   return `<div class="card" id="es_pain" style="padding:10px 14px"><div class="row" style="align-items:center"><div class="grow">😊 오늘 <b>${e?'안 적음':h(dpTx(s)||`두 분 합쳐 ${s.pre}점`)}</b>${nE(s.post)?'':` → 수업 후 <b>${h(s.post)}점</b>`}${!e&&!dpOf(s)&&s.pa?` <span class="sub">· ${h(s.pa.replace(/ \/ /g,'·'))}</span>`:''}</div><button class="mini" data-act="qSc">${e?'적기':'고치기'}</button></div></div>`}}
 {const _bh=briefHtml;briefHtml=function(m){const l=duoNames(m)&&sessOf(m.id).find(s=>dpOf(s));return (l?`<div class="bx" style="margin-bottom:8px">😊 ${md(l.date)} 불편감 · <b>${h(dpTx(l))}</b></div>`:'')+_bh.apply(this,arguments)}}
+
+// ES: 🧾 오늘 마무리 — 오늘 오신 분마다 기록·점수·다음 예약을 한 줄에서. 📤 보내기는 원할 때만이라 남은 것으로 안 셈
+let DCN='';
+function dcRows(){const t=today(),A=calOn()?dayLessons(t):[];if(A.length)ATTR=A;const o=[],sn=new Set(),nn=new Set(nxNoneList().map(x=>x.m.id)),now=hhmm(),add=(m,r,i)=>{if(sn.has(m.id))return;const S=sameDay(m.id,t),s=S.slice().reverse().find(x=>x.items.some(y=>y.n))||S[S.length-1]||null,rec=!!s&&s.items.some(y=>y.n);if(r&&!rec&&(r.st==='cancel'||r.st==='noshow'||!r.start||r.start>now))return;sn.add(m.id);
+    const ms=rec?missingOf(s).filter(x=>!/NRS|좋았던 점|홈 과제/.test(x)):[],L=[];if(!rec)L.push('rec');else if(ms.length)L.push('fix');if(rec&&!s.trial&&nPre(s)==null)L.push('pre');if(nn.has(m.id))L.push('nx');o.push({m,r,i,s,rec,ms,L,nt:nextOf(m,Date.now())})};
+  A.forEach((r,i)=>add(r.m,r,i));D.sessions.filter(s=>s.date===t).sort((a,b)=>(a.ct||0)-(b.ct||0)).forEach(s=>{const m=mem(s.mid);if(m)add(m,null,-1)});return o}
+const dcLeft=L=>L.reduce((n,x)=>n+x.L.length,0);
+function dcRow(x){const {m,s,L}=x,id=`data-id="${m.id}"`,nx=x.nt?`📅 ${md(x.nt.d)}${x.nt.t?' '+x.nt.t:''}`:'',snt=s&&s.sent;
+  if(!L.length)return `<div class="dcr ok"><span>✅</span><b data-act="open" data-id="${s.id}" style="cursor:pointer">${h(m.name)}</b><span class="sub grow">${[nPre(s)!=null?s.pre+'점':'',nx].filter(Boolean).join(' · ')}</span>${canSd(s)?`<button class="mini" data-act="sdGo" data-k="img" data-id="${s.id}">${snt?'✔ 보냄':'📤 보내기'}</button>`:''}</div>`;
+  const B=[];if(L.includes('rec'))B.push(`<button class="btn s" data-act="rec" ${id}>✏ 기록하기</button>`,x.r?`<button class="btn s o" data-act="attSet" data-sc="t" data-i="${x.i}" data-s="noshow">안 왔어요</button>`:'');
+  if(L.includes('fix'))B.push(`<button class="btn s" data-act="open" data-id="${s.id}">✏ 빈 칸 ${x.ms.length}개</button>`);if(L.includes('pre'))B.push(duoNames(m)?`<button class="btn s" data-act="open" data-id="${s.id}">😊 점수</button>`:`<button class="btn s" data-act="dcP" data-id="${s.id}" aria-expanded="${DCN===s.id}">😊 점수</button>`);
+  if(L.includes('nx'))B.push(`<button class="btn s" data-act="nxBook" ${id}>📅 다음 예약</button>`);if(s&&canSd(s))B.push(`<button class="btn s o" data-act="sdGo" data-k="img" data-id="${s.id}">${snt?'✔ 보냄':'📤 보내기'}</button>`);
+  const dn=[x.rec&&!L.includes('fix')?'✔ 기록':'',s&&nPre(s)!=null?`✔ ${s.pre}점`:'',nx].filter(Boolean).join(' · ');
+  return `<div class="dcr"><div style="width:100%"><b>${h(m.name)}</b>${x.r?` <span class="sub">${h(x.r.start)}</span>`:''}${dn?` <span class="sub">${dn}</span>`:''}</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${B.join('')}</div>${L.includes('pre')&&s&&DCN===s.id?`<div style="width:100%;margin-top:8px"><div class="sub">${NRSG}</div><div class="nrs" style="margin-top:4px">${[...Array(11)].map((_,i)=>`<button data-act="dcV" data-id="${s.id}" data-v="${i}">${i}</button>`).join('')}</div></div>`:''}</div>`}
+todayDone=function(){let L=[];try{L=dcRows()}catch(e){errLog&&errLog(e,'dc')}if(!L.length)return '';const n=dcLeft(L),T=L.filter(x=>x.L.length),K=L.filter(x=>!x.L.length);
+  return `<div class="card dcc"><div class="nm">🧾 오늘 수업 마무리 <span class="sub">${L.length}명 · ${n?`남은 일 ${n}개`:'✅ 모두 끝'}</span></div>${T.concat(K).map(dcRow).join('')}${n?'':'<div class="bx g" style="margin-top:8px">오늘 할 일을 다 하셨어요. 고생 많으셨어요 👏</div>'}</div>`};
+Object.assign(PRO_ACT,{dcP(b){DCN=DCN===b.dataset.id?'':b.dataset.id;render()},
+  dcV(b){const s=D.sessions.find(x=>x.id===b.dataset.id);if(!s)return;s.pre=b.dataset.v;DCN='';try{dirty()}catch(e){}save();render();toast(`${(mem(s.mid)||{}).name||''} ${s.pre}점으로 적었어요`)}});
+{const _hc=homeCard;homeCard=function(){let r=_hc.apply(this,arguments);try{if(!nxtRow()){const n=dcLeft(dcRows());if(n)r=hmAdd(r,`<div class="hmt" data-act="hmT" data-k="🧾 오늘 수업 마무리">🧾 오늘 마무리 · 남은 일 ${n}개 <span class="sub">›</span></div>`)}}catch(e){errLog&&errLog(e,'dch')}return r}}
+{const st=document.createElement('style');st.textContent='.dcr{padding:10px 0;border-top:1px solid var(--ln)}.dcr:first-of-type{margin-top:8px}.dcr.ok{display:flex;align-items:center;gap:8px;padding:7px 0}.dcr.ok .grow{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dcr .btn.s{min-height:40px}';document.head.appendChild(st)}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
