@@ -25,6 +25,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>iso(new Date());
 const num=v=>{if(v===''||v==null)return null;const n=Number(String(v).trim());return isFinite(n)?n:null};
+const kgW=v=>{const k=String(v==null?'':v).trim();return k===''?'':/\d$/.test(k)?k+'kg':k};
 const fmt=(n,d)=>n==null||n===''?'':(Math.round(n*Math.pow(10,d==null?1:d))/Math.pow(10,d==null?1:d)).toLocaleString('ko-KR');
 const md=d=>d?(+d.slice(5,7))+'/'+(+d.slice(8,10)):'';
 const dow=d=>d?['일','월','화','수','목','금','토'][new Date(d+'T00:00:00').getDay()]+'요일':'';
