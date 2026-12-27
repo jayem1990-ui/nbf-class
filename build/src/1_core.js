@@ -139,7 +139,7 @@ const prescMember=i=>i.n.includes('+')&&i.reps?`각 ${i.reps}회씩 쉬지 않�
 function rtScore(r,m){const main=r.items.filter(i=>i.s==='본운동');let fit=0,hit=0;main.forEach(i=>{const e=exOf(i.p,i.n);if(fits(e,m).length)fit++;if(hits(e,m).length)hit++});
   const rehab=(r.name.startsWith('[재활]')||r.name.endsWith('조심하는 날'))&&tg(m).c.some(c=>r.name.includes(c));
   const memo=rehab?'🎯 주의 부위 재활 전용 루틴'+(hit?` (🚫 ${hit}개는 범위·강도 조절 전제)`:''):hit?`⚠ 주의 운동 ${hit}개 포함 → 루틴 보기에서 대체 후보 확인`:fit?`✅ 체형 맞춤 ${fit}개 · 주의 없음`:'✅ 주의 걸리는 운동 없음';
-  return {name:r.name,fit,hit,rehab,n:main.length,score:rehab?fit*2+10:fit*2-hit*5,memo}}
+  return {name:r.name,fit,hit,rehab,n:main.length,score:(rehab?fit*2+10:fit*2-hit*5)+(r.name.endsWith('신규 첫 수업')?(n0=>n0>=5?-50:n0?0:3)(sessAsc(m.id).length):0),memo}}
 const rtRank=m=>DB().routines.map((r,i)=>Object.assign(rtScore(r,m),{i})).sort((a,b)=>rtArc(a.name)-rtArc(b.name)||b.score-a.score||b.fit-a.fit||a.i-b.i);
 // 체형 태그별 추천 운동 (주의 운동 제외)
 function recoEx(m){const out={};tg(m).b.forEach(t=>{const g=[[],[],[]];DB().ex.forEach(e=>{if(!(e.t||[]).includes(t)||hits(e,m).length)return;
