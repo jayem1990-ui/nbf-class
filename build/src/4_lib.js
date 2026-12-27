@@ -17,7 +17,7 @@ function rtForm(){const r=RE;return `<div class="card">${fld('루틴 이름',inp
   `<div class="note">예상 시간 약 ${estMin(r.items)}분</div><button class="btn w" data-act="reSave">루틴 저장</button>`}
 
 /* ---------- 운동 찾기 ---------- */
-function exFilter(u,m){const q=(u.q||'').trim().toLowerCase();return DB().ex.filter(e=>(!u.p||cmIn(e,u.p))&&(!u.e||e.e===u.e)&&(!u.t||(e.t||[]).includes(u.t))&&(!u.fav||isFav(e))&&(!u.safe||!m||!hits(e,m).length)&&(!q||(e.n+' '+(e.a||'')).toLowerCase().includes(q)))
+function exFilter(u,m){const q=(u.q||'').trim().toLowerCase();return DB().ex.filter(e=>(!u.p||cmIn(e,u.p))&&(!u.e||e.e===u.e)&&(!u.t||(e.t||[]).includes(u.t))&&(!u.fav||isFav(e))&&(!u.safe||!m||!hits(e,m).length)&&(!q||exHas(e,q)))
   .map((e,i)=>[e,i]).sort((a,b)=>(u.p?isFav(b[0])-isFav(a[0]):0)||a[1]-b[1]).map(x=>x[0])}
 function vEx(){const u=D.ui.ex=D.ui.ex||{},L=DB().lists,eqs=uniq(DB().ex.map(e=>e.e).filter(Boolean)).sort(),q=queue();
   $('#main').innerHTML=exUseCard()+(q.length?`<div class="card"><div class="nm">➕ 신규 운동 대기열 <span class="sub">${q.length}개</span></div><div class="note">수업에서 ‘기타(직접입력)’로 적었는데 운동DB에 없는 운동이에요. 부위를 골라 운동DB에 넣어 두면 다음부터 목록에서 고를 수 있어요.</div>${q.map(x=>`<div class="row" style="margin-top:8px"><div class="grow"><b>${h(x.n)}</b> <span class="sub">사용 ${x.c}회</span></div><select style="width:auto" data-qn="${h(x.n)}">${opt(L.parts.filter(p=>p!=='기타(직접입력)'),'','넣을 부위')}</select><button class="mini" data-act="qAdd" data-n="${h(x.n)}">DB에 추가</button></div>`).join('')}</div>`:'')+
