@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-03c',NEWS=[
+const NEWS_V='2027-01-03d',NEWS=[
+ ['🛟 앱을 두 개 열어 둬도 기록이 안 사라져요','같은 기기에 합친 앱과 예전 앱(또는 탭 두 개)이 같이 열려 있으면, 나중에 저장한 쪽이 먼저 적은 것을 덮어쓸 수 있었어요 · 이제 저장하기 전에 서로 적은 것을 합쳐요','2026-12-27'],
  ['✋ 수기 릴리즈는 늘 있는 부위로','부위 목록에서 빠지지 않아요 · 직접 만든 부위도 그 안에 운동이 남아 있으면 저절로 다시 나와요','2026-12-27'],
  ['⚡ 3분 재평가','불편감 점수와 그 회원에게 맞는 3~4가지만 눌러서 끝 · 처음 기록이 없어도 오늘이 기준이 되고 다음번엔 같은 것만 물어봐요 · 심함→중등도→경도로 줄면 이제 개선으로 세요','2026-12-27'],
  ['🧹 운동 탭 할 일이 줄었어요','새 운동 대기열과 이름 잇기에 겹쳐 나오던 이름을 한 곳으로 · 묶음 운동(A+B)은 저절로 이어지니 숫자에서 뺐어요 · 자주 하는 묶음만 눌러서 넣기','2026-12-27'],
@@ -2078,10 +2079,10 @@ PRO_ACT.privGo=function(){const L=privList();if(!confirm(`${L.length}명의 전�
 /* ---------- 정리·안정화: 새 버전 알림 · 오류 기록 · 운영 도구 묶음 · 기능 찾기 바로 열기 · 새 기능 카드 · 회원 정보 묶음 · 펼친 칸 유지 · 보여주기 자동 끔 · 월간 숫자 캐시 ---------- */
 // 🔄 새 버전
 let NVB=false;async function verCheck(){if(NVB||location.protocol==='file:')return;try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text(),m=t.match(/NEWS_V='([^']+)'/);if(m&&m[1]!==NEWS_V){NVB=true;let b=$('#nvb');if(!b){b=document.createElement('div');b.id='nvb';b.style.cssText='position:fixed;left:12px;right:12px;top:10px;z-index:70;background:#2a9d5c;color:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 4px 14px #0003;font-size:14px;display:flex;align-items:center;gap:8px';document.body.appendChild(b)}b.innerHTML='<span style="flex:1">🔄 새 버전이 나왔어요</span><button class="mini" data-act="nvGo" style="background:#fff;color:#2a9d5c">지금 적용</button><button class="mini" data-act="nvX">나중에</button>'}}catch(e){}}
-PRO_ACT.nvGo=function(){try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){}location.reload()};PRO_ACT.nvX=function(){const b=$('#nvb');if(b)b.remove()};
+PRO_ACT.nvGo=function(){try{lsPut()}catch(e){}location.reload()};PRO_ACT.nvX=function(){const b=$('#nvb');if(b)b.remove()};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck()});setInterval(verCheck,30*60000);setTimeout(verCheck,15000);
 // 🐞 오류 기록
-const errLog=(m,src)=>{try{D.ui.errs=(D.ui.errs||[]).concat({t:new Date().toISOString().slice(0,16).replace('T',' '),m:String(m).slice(0,200),s:String(src||'').slice(0,80),tab:D.ui.tab}).slice(-20);localStorage.setItem(LS,JSON.stringify(D))}catch(e){}};
+const errLog=(m,src)=>{try{D.ui.errs=(D.ui.errs||[]).concat({t:new Date().toISOString().slice(0,16).replace('T',' '),m:String(m).slice(0,200),s:String(src||'').slice(0,80),tab:D.ui.tab}).slice(-20);lsPut()}catch(e){}};
 window.addEventListener('error',e=>errLog(e.message,(e.filename||'').split('/').pop()+':'+e.lineno));window.addEventListener('unhandledrejection',e=>errLog('promise: '+((e.reason&&e.reason.message)||e.reason)));
 function errsHtml(){const L=(D.ui.errs||[]).slice().reverse();MSG=[['오류',`[수업노트 오류 기록 · ${NEWS_V}]\n`+L.map(x=>`${x.t} [${x.tab}] ${x.m} (${x.s})`).join('\n')]];return L.length?`<div class="note">이 폰에서 난 오류 ${L.length}건이에요. [복사]해서 Claude에게 보내 주시면 고쳐요. (회원 정보는 안 들어가요)</div><div class="card">${L.map(x=>`<div class="sub" style="margin-top:4px">${h(x.t)} · ${h(x.tab)}<br><b>${h(x.m)}</b></div>`).join('')}</div><div class="row" style="margin-top:6px"><button class="btn grow" data-act="copyM" data-i="0">복사</button><button class="btn o" data-act="errClr">지우기</button></div>`:'<div class="bx g">✅ 기록된 오류가 없어요.</div>'}
 PRO_ACT.errClr=function(){D.ui.errs=[];save();$('#mb').innerHTML=toolHtml()};

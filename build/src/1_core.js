@@ -10,9 +10,10 @@ const PURPOSE=['통증케어','체형교정','안정성운동','근력운동','�
 const CONDS=['보통','적당','불편함','힘듬'],RPES=['1~3','3~6','6~8','8~10'],RPEMID={'1~3':2,'3~6':4.5,'6~8':7,'8~10':9};
 const HWD=['✔ 완료','△ 일부','✕ 안함'],HWF=['매일','주 5회','주 3회','주 2회'];
 const blank=()=>({members:[],sessions:[],fav:{},db:null,cfg:{pin:'',syncToken:''},ui:{tab:'cls'}});
+let LSB=null;try{LSB=localStorage.getItem(LS)}catch(e){} // 이 창이 마지막으로 읽거나 쓴 내용
 let D=(()=>{try{return Object.assign(blank(),JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){return blank()}})();
 D.ui=Object.assign({tab:'cls'},D.ui||{});
-let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){toast('저장 공간이 부족해요. 설정에서 백업 후 정리해 주세요.')}queuePush()},150)};
+let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{lsPut()}catch(e){toast('저장 공간이 부족해요. 설정에서 백업 후 정리해 주세요.')}queuePush()},150)};
 let DBX=null;const DB=()=>DBX?DBX(D.db||DEF):(D.db||DEF);
 const ownDb=()=>{if(!D.db){D.db=JSON.parse(JSON.stringify(DEF));D.db.asof=today()+' 앱에서 수정'}return D.db};
 let EX={},EXN={};

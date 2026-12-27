@@ -13,16 +13,31 @@ function setSync(m){syncMsg=m;const a=$('#syn'),b=$('#syncbig');if(a)a.textConte
 async function api(body){const r=await fetch(SY.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:syncTok()},body)),redirect:'follow'});return r.json()}
 const dataDirty=()=>{const has=D.members.length+D.sessions.length>0;return SY.hash?hsh(dataJson())!==SY.hash:has};
 const dbDirty=()=>D.db?(SY.dbhash?hsh(dbJson())!==SY.dbhash:true):false;
+/* 같은 기기에서 앱이 두 개(합친 앱 + 예전 앱·탭) 열려 있을 때: 쓰기 전에 다른 창이 적은 것을 먼저 합침.
+   기준은 이 창이 마지막으로 읽거나 쓴 내용. wsq=저장 차례. 차례가 뒤진 내용(옛 내용을 든 창이 덮어쓴 것)은 '지웠다'로 보지 않고 양쪽을 다 남김 */
+// wid=저장한 창. 차례가 같은데 창이 다르면 같은 순간에 갈라진 것 → 갈라지기 전(LSP)을 기준으로 합침
+let LSP=null,lsNeed=false;const WID=Math.random().toString(36).slice(2,8);
+function lsMerge(){let cur;try{cur=localStorage.getItem(LS)}catch(e){return false}let ch=false;
+  if(cur!=null&&cur!==LSB){let r,b;try{r=JSON.parse(cur);b=JSON.parse(LSB||'{}')}catch(e){return false}if(!r||!Array.isArray(r.members)||!Array.isArray(r.sessions))return false;
+    const g=o=>({members:o.members||[],sessions:o.sessions||[],fav:o.fav||{},cfg:o.cfg||{}}),old=(r.wsq||0)<(b.wsq||0),fork=!old&&!!b.wid&&(r.wsq||0)===(b.wsq||0)&&r.wid!==b.wid,x=()=>({conf:[],pick:'l'}),was=dataJson()+mgS(D.cfg)+dbJson(),B0=fork&&LSP?JSON.parse(LSP):b,o=mg3(old?undefined:g(B0),g(D),g(r),x(),[]),put=(A,N)=>{const m=new Map(A.map(e=>[e.id,e]));return N.map(n=>{const e=m.get(n.id);if(!e||e===n)return n;Object.keys(e).forEach(k=>{if(!(k in n))delete e[k]});return Object.assign(e,n)})};
+    D.members=put(D.members,o.members);D.sessions=put(D.sessions,o.sessions);D.fav=o.fav;D.cfg=o.cfg;if(r.db)D.db=D.db?mg3(old?undefined:B0.db,D.db,r.db,Object.assign(x(),{db:1}),[]):r.db;
+    D.wsq=Math.max(D.wsq||0,b.wsq||0,r.wsq||0);LSP=LSB;LSB=cur;if((old||fork)&&mgS([D.members,D.sessions,D.fav,D.db])!==mgS([r.members,r.sessions,r.fav,r.db]))lsNeed=true;ch=was!==dataJson()+mgS(D.cfg)+dbJson();if(ch){reindex();try{dirty()}catch(e){}}}
+  try{const k=JSON.parse(localStorage.getItem(SK)||'null');if(k&&k.url===SY.url){if((k.rev||0)>(SY.rev||0)){SY.rev=k.rev;SY.hash=k.hash}if((k.dbrev||0)>(SY.dbrev||0)){SY.dbrev=k.dbrev;SY.dbhash=k.dbhash}}}catch(e){}
+  return ch}
+function lsPut(){const ch=lsMerge();let q=0;try{q=JSON.parse(LSB||'{}').wsq||0}catch(e){}D.wsq=Math.max(D.wsq||0,q)+1;D.wid=WID;lsNeed=false;const s=JSON.stringify(D);localStorage.setItem(LS,s);LSP=LSB;LSB=s;if(ch)lsShow()}
+let lsT=0;function lsShow(){clearTimeout(lsT);lsT=setTimeout(()=>{if(mgTyping()){lsShow();return}D.ui.sid=D.sessions.some(s=>s.id===D.ui.sid)?D.ui.sid:'';const y=scrollY;render();scrollTo(0,y)},150)}
+// 다른 창이 옛 내용으로 덮어썼거나 같은 순간에 갈라졌으면 합친 것을 다시 저장 (둘이 또 겹치지 않게 때를 조금 어긋나게)
+addEventListener('storage',e=>{if(e.key!==LS||e.newValue==null)return;if(lsMerge())lsShow();if(lsNeed)setTimeout(()=>{if(lsNeed)save()},Math.random()*500)});
 function queuePush(){if(!syncOn())return;if(!dataDirty()&&!dbDirty())return;setSync('☁ 동기화 대기');clearTimeout(syncTimer);syncTimer=setTimeout(()=>push(),3000)}
 async function putKey(key,json,baseRev,force){return api({action:'put',key,baseRev,force:!!force,data:JSON.parse(json)})}
-async function push(force){if(!syncOn()||syncBusy)return;if(!force&&!dataDirty()&&!dbDirty())return;syncBusy=true;setSync('☁ 올리는 중…');let conflict=false;
+async function push(force){if(!syncOn()||syncBusy)return;if(lsMerge())lsShow();if(!force&&!dataDirty()&&!dbDirty())return;syncBusy=true;setSync('☁ 올리는 중…');let conflict=false;
   try{if(force||dataDirty()){const j=dataJson(),r=await putKey('data',j,SY.rev,force);if(r.ok){SY.rev=r.rev;SY.hash=hsh(j);mgPut('data',r.rev,j)}else if(r.conflict)conflict=true;else throw r}
     if(D.db&&(force||dbDirty())){const j=dbJson(),r=await putKey('db',j,SY.dbrev,force);if(r.ok){SY.dbrev=r.rev;SY.dbhash=hsh(j);mgPut('db',r.rev,j)}else if(r.conflict)conflict=true;else throw r}
     syncSave();if(!conflict){setSync('☁ 동기화됨 '+hhmm());setTimeout(photoSync,50)}}
   catch(e){setSync(e&&e.error==='auth'?'⚠ 토큰이 달라요':e&&e.error?'⚠ 동기화 오류':'⚠ 오프라인 — 연결되면 자동으로 올려요')}
   syncBusy=false;if(conflict)await pull()}
 /* 받은·합친 내용은 버전 번호보다 먼저 저장 (그 사이 앱이 꺼져도 옛 내용이 올라가지 않게) */
-function mgKeep(){const w=()=>localStorage.setItem(LS,JSON.stringify(D));try{w()}catch(e){try{localStorage.removeItem('nbfc_prev');w()}catch(x){toast('저장 공간이 부족해요. 설정에서 백업 후 정리해 주세요.');throw x}}}
+function mgKeep(){const w=()=>lsPut();try{w()}catch(e){try{localStorage.removeItem('nbfc_prev');w()}catch(x){toast('저장 공간이 부족해요. 설정에서 백업 후 정리해 주세요.');throw x}}}
 function takeData(r){try{localStorage.setItem('nbfc_prev',dataJson())}catch(e){}D.members=r.data.members||[];D.sessions=r.data.sessions||[];D.fav=r.data.fav||{};migrate();mgKeep();SY.rev=r.rev;SY.hash=hsh(dataJson());mgPut('data',r.rev,dataJson())}
 function takeDb(r){D.db=r.data;reindex();mgKeep();SY.dbrev=r.rev;SY.dbhash=hsh(dbJson());mgPut('db',r.rev,dbJson())}
 /* 두 기기에서 따로 적은 것 합치기: 마지막으로 맞춘 내용(기준)과 견줘 바뀐 쪽을 고름. 기준은 이 기기 IndexedDB(nbf_base)에만 두고 밖으로 보내지 않음.
@@ -54,7 +69,7 @@ const MGL={items:'운동 기록',hw:'홈 과제',ph:'사진',note:'메모',pre:'
 function mgTx(v){if(v==null||v==='')return '비어 있음';if(Array.isArray(v))return v.length?v.map(e=>mgO(e)&&e.n?h(e.n)+(e.kg?' '+h(e.kg)+'kg':'')+(e.reps?'×'+h(e.reps):''):'').filter(Boolean).join(', ')||v.length+'개':'비어 있음';if(mgO(v))return Object.keys(v).length+'칸';return h(String(v).slice(0,80))}
 function mgDlg(r,conf){setSync('⚠ 골라 주세요');const seen=new Set(),rows=[];conf.forEach(c=>{const id=String(c.path[1]||'').slice(1),ss=c.path[0]==='sessions'&&D.sessions.find(s=>s.id===id),m=ss?mem(ss.mid):mem(id),k=c.path[2];rows.push(`<div style="padding:10px 0;border-top:1px solid var(--ln)"><b>${h(m?m.name:'회원')}${ss?' · '+md(ss.date)+' 수업':''}</b> <span class="sub">${MGL[k]||'기타'}</span><div class="sub" style="margin-top:4px">📍 이 기기: ${mgTx(c.l)}</div><div class="sub">📱 다른 기기: ${mgTx(c.r)}</div></div>`)});
   openM('같은 칸을 다르게 적었어요',()=>`<div class="card"><div class="note" style="font-size:14px">두 기기에서 따로 적은 나머지는 자동으로 합쳐요. 아래 ${conf.length}곳만 양쪽이 달라서, 어느 것을 쓸지 골라 주세요.</div>${rows.slice(0,12).join('')}${rows.length>12?`<div class="sub">그 밖에 ${rows.length-12}곳</div>`:''}</div><button class="btn w" data-act="mgPick" data-v="l">이 기기에 적은 것 쓰기</button><button class="btn o w" style="margin-top:8px" data-act="mgPick" data-v="r">다른 기기에 적은 것 쓰기</button>`)}
-async function pull(){if(!syncOn()||syncBusy||PEND)return;if(mgTyping()&&dataDirty()){clearTimeout(syncTimer);syncTimer=setTimeout(()=>pull(),4000);setSync('☁ 동기화 대기');return}setSync('☁ 확인 중…');syncBusy=true;let again=false,changed=[];
+async function pull(){if(!syncOn()||syncBusy||PEND)return;if(lsMerge())lsShow();if(mgTyping()&&dataDirty()){clearTimeout(syncTimer);syncTimer=setTimeout(()=>pull(),4000);setSync('☁ 동기화 대기');return}setSync('☁ 확인 중…');syncBusy=true;let again=false,changed=[];
   try{const r=await api({action:'get',have:{data:SY.rev,db:SY.dbrev}});if(!r.ok){setSync('⚠ '+(r.error==='auth'?'토큰이 달라요':'동기화 오류'));syncBusy=false;return}
     const d=r.data,b=r.db;SY.v=r.v||1;
     if(b.rev===0||b.rev===SY.dbrev){if(dbDirty())again=true;else if(D.db)mgSeed('db',SY.dbrev,dbJson())}
