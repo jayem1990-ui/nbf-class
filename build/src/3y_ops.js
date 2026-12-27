@@ -32,6 +32,6 @@ function fillFrom(s,it){const hn=hint(s,it);if(!hn.last)return 0;const l=hn.last
   [['kg',l.kg],['set',l.set],['reps',l.reps]].forEach(p=>{if((it[p[0]]===''||it[p[0]]==null)&&p[1]!==''&&p[1]!=null){it[p[0]]=p[1];c++}});return c}
 
 // 재등록 완료 → 감사 문구 + 연락 기록
-(()=>{const f=OPS_ACT.rrDone;OPS_ACT.rrDone=function(b){const m=mem(b.dataset.id),k=m&&(m.renew||[]).length;const r=f.apply(this,arguments);if(m&&(m.renew||[]).length>k){addCall(m,'재등록 안내','재등록 완료');const nm=m.name.split(/[,·]/)[0],add=m.renew[m.renew.length-1].add;
+(()=>{const f=OPS_ACT.rrDone;OPS_ACT.rrDone=function(b){const m=mem(b.dataset.id),k=m&&(m.renew||[]).length;const r=f.apply(this,arguments);if(m&&(m.renew||[]).length>k){addCall(m,'재등록 안내','재등록 완료');const nm=nmA(m),add=m.renew[m.renew.length-1].add;
   MSG=[['재등록 감사',`${nm} 회원님, 다시 함께해 주셔서 정말 감사해요 😊\n이번 ${add}회 동안은 지금까지 기록을 바탕으로 다음 단계 목표를 같이 세워서 진행할게요.\n불편한 점이나 바라는 점은 언제든 편하게 말씀해 주세요!`]];
   openM('🔁 재등록 감사 · '+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">재등록 감사</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(MSG[0][1])}</pre></div><button class="btn o w" data-act="planOpen" data-id="${m.id}">🗺 다음 12주 계획도 같이 보내기</button>`)}return r}})();
