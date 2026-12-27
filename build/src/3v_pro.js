@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-30b',NEWS=[
+const NEWS_V='2026-12-31a',NEWS=[
+ ['🙋 수업 때 하나씩만 여쭤봐요','조심할 곳이나 목표가 비어 있는 회원은 수업 기록 위쪽에 질문이 하나 나와요 · 한 번 누르면 끝 · [다음에]는 2주 뒤에 다시 · 조심할 곳을 적으면 주의 운동 표시와 추천이 정확해져요','2026-12-27'],
  ['📋 맥·PC에서 카톡으로 보내기 쉬워졌어요','보낼 이미지 창에서 [이미지 복사]를 누르고 카톡 대화창에 붙여넣으면 끝 · 무게·횟수를 안 적은 운동이 있으면 보내기 전에 알려 줘요','2026-12-27'],
  ['👥 두 분 수업도 좋아진 점을 찾아 줘요','57/117처럼 적은 무게도 한 분씩 비교해요 · 순서가 바뀌어 적힌 날은 [⇄]로 바로잡아요 · 4컷에도 두 분 무게가 나와요','2026-12-27'],
  ['📤 기록 화면에서 바로 보내기','수업 기록 맨 아래 [저장하고 닫기] 위에 📷 이미지 · 💬 글 · 📸 4컷 버튼이 있어요 · 닫은 뒤에는 오늘 수업 줄의 [⋯]에서 보내요','2026-12-27'],
@@ -3350,7 +3351,7 @@ addEventListener('message',e=>{try{const d=e.data;if(!inOne()||e.origin!==locati
 {const st=document.createElement('style');st.textContent='.sethd{grid-column:1/-1;font-size:13px;font-weight:800;color:#53707f;padding:8px 2px 0}.sethd:first-child{padding-top:0}';document.head.appendChild(st)}
 
 // CT: 수업 기록 화면 — 휴식 버튼은 운동 구간(웜업~쿨다운)에서만 작은 동그라미로, 시간이 가는 동안은 늘 보여요. ⬆는 위쪽 이동 줄이 있어 기록 화면에서는 숨겨요
-function restZone(){const e=$('#rest');if(!e||!(D.ui.tab==='cls'&&D.ui.sid)||MODAL)return;const a=document.getElementById('es_0'),z=document.getElementById('es_memo');let on=true;if(a&&z){const H=innerHeight;on=a.getBoundingClientRect().top<H*.75&&z.getBoundingClientRect().top>H*.35}
+function restZone(){const e=$('#rest');if(!e||!(D.ui.tab==='cls'&&D.ui.sid)||MODAL)return;const a=document.getElementById('es_0'),z=document.getElementById('es_memo');let on=true;if(a&&z){const H=innerHeight;const b1=document.getElementById('es_1');on=Math.min(a.getBoundingClientRect().top,b1?b1.getBoundingClientRect().top:1e9)<H*.75&&z.getBoundingClientRect().top>H*.35}
   const run=!!REST.end||e.classList.contains('open');e.style.display=on||run?'flex':'none';const b=e.querySelector('.rp');if(b&&!REST.end&&b.textContent!=='⏱'){b.textContent='⏱';b.setAttribute('aria-label','휴식 시간 재기')}}
 {let q=0;addEventListener('scroll',()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{restZone()}catch(e){}})},{passive:true})}
 {const _rs=restShow;restShow=function(){const r=_rs.apply(this,arguments);try{restZone()}catch(e){}return r}}
@@ -4009,3 +4010,22 @@ function cpUi(){const b=$('#mb [data-act=repShare]');if(!b||$('#cpB')||!REPIMG)r
 {const _om=openM;openM=function(){const r=_om.apply(this,arguments);try{cpUi()}catch(e){errLog&&errLog(e,'cp')}return r}}
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(MODAL)cpUi()}catch(e){}return r}}
 PRO_ACT.repCopy=async function(){const R0=REPIMG;if(!R0||!R0.cvs[0])return;try{await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise((ok,no)=>R0.cvs[0].toBlob(b=>b?ok(b):no(new Error('blob')),'image/png'))})]);if(R0.sid)sentOk(R0.sid);toast(`복사했어요. 카톡 대화창에서 ${vKey()}를 누르세요`)}catch(e){A.repSave();toast('복사가 막혀 있어서 이미지 파일로 저장했어요. 카톡 창에 끌어다 놓으세요')}};
+
+// EE: 🙋 수업 때 하나만 여쭤보기 (주의 부위 → 목표). 하루 한 가지만, [다음에]는 2주 뒤
+let ASKS=null;
+const askCL=()=>{const L=(DB().lists||{}).caut;return L&&L.length?L:['허리','목','어깨','무릎','고관절','손목','발목','심혈관','골다공증']};
+function askK(m,s){if(!m||!s||s.date!==today()||isLost(m))return '';const a=m.ask||{};if(a.d===today())return '';const ok=k=>!(a[k]&&daysSince(a[k])<14);
+  if(!tg(m).c.length&&!(m.cautNo&&daysSince(m.cautNo)<180)&&!(m.card&&m.card.date)&&ok('caut'))return 'caut';if(nE(m.goal)&&ok('goal'))return 'goal';return ''}
+function askHtml(m,s,k){const du=duoNames(m),hd=t=>`<div class="row" style="align-items:center"><div class="nm grow">${t}</div><button class="mini" data-act="askSk" data-k="${k}">다음에</button></div>`;
+  if(k==='goal'){const c={};sessAsc(m.id).forEach(x=>{if(!nE(x.purpose))c[x.purpose]=(c[x.purpose]||0)+1});const t=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];
+    return hd('🙋 가장 바라는 목표가 뭐예요?')+`<div class="sub" style="margin:2px 0 6px">${t?`지금까지 수업 목적은 「${h(t)}」이 많았어요`:'한 번만 적어 두면 다시 안 물어봐요'}</div><div class="chips">${GOALS.map(g=>`<button class="chip" data-act="askGoal" data-v="${h(g)}">${h(g)}</button>`).join('')}</div>`}
+  const on=ASKS&&ASKS.id===m.id?ASKS.v:[],pa=uniq(sessAsc(m.id).flatMap(x=>txParts(x.pa)));
+  return hd('🙋 조심해야 할 곳이 있나요?')+`<div class="sub" style="margin:2px 0 6px">${du?'두 분 중 한 분이라도 있으면 골라 주세요 · ':''}${pa.length?`불편하다고 하신 곳: <b>${h(pa.slice(0,5).join(' · '))}</b>`:'아프거나 다쳤거나 수술한 곳이에요'}</div><div class="chips"><button class="chip" data-act="askNo">없어요</button>${askCL().map(c=>`<button class="chip ${on.includes(c)?'on':''}" data-act="askC" data-v="${h(c)}">${h(c)}</button>`).join('')}</div>${on.length?`<div class="sub" style="margin-top:8px">수술했거나 진단받은 곳이면 의료진 소견을 먼저 확인해 주세요</div><button class="btn w" style="margin-top:8px" data-act="askCok">${h(on.join(' · '))} 적어 두기</button>`:''}`}
+const askM=()=>{const s=curS();return s&&mem(s.mid)};
+function askEnd(m,k,v){m.ask=Object.assign({},m.ask,{d:today()});if(v)m.ask[k]=v;ASKS=null;try{dirty()}catch(e){}save();render()}
+Object.assign(PRO_ACT,{askSk(b){const m=askM();if(m)askEnd(m,b.dataset.k,today())},
+  askGoal(b){const m=askM();if(!m)return;m.goal=b.dataset.v;askEnd(m,'goal','');toast(`목표를 「${m.goal}」(으)로 적었어요`)},
+  askNo(){const m=askM();if(!m)return;m.cautNo=today();askEnd(m,'caut','');toast('조심할 곳 없음으로 적었어요')},
+  askC(b){const m=askM();if(!m)return;if(!ASKS||ASKS.id!==m.id)ASKS={id:m.id,v:[]};const v=b.dataset.v,i=ASKS.v.indexOf(v);i<0?ASKS.v.push(v):ASKS.v.splice(i,1);render()},
+  askCok(){const m=askM();if(!m||!ASKS||ASKS.id!==m.id||!ASKS.v.length)return;const v=ASKS.v.slice();m.caut=uniq((m.caut||[]).concat(v));delete m.cautNo;askEnd(m,'caut','');toast(`주의 부위: ${v.join(' · ')}`)}});
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(D.ui.tab==='cls'){const s=curS(),m=s&&mem(s.mid),k=askK(m,s),pc=k&&document.getElementById('es_pain');if(pc&&!document.getElementById('askc')){const c=document.createElement('div');c.className='card';c.id='askc';c.style.border='1.5px solid var(--b)';c.innerHTML=askHtml(m,s,k);pc.after(c)}}}catch(e){errLog&&errLog(e,'ask')}return r}}
