@@ -1242,7 +1242,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-31a',NEWS=[
+const NEWS_V='2026-12-31b',NEWS=[
+ ['🎯 목표에 맞춰 좋아진 점이 먼저 보여요','회원 화면 위쪽에 목표와 관련된 변화부터 나와요 · 아직 비교할 기록이 없으면 무엇을 적으면 되는지 알려 줘요 · 다이어트는 4주마다 체중, 체형교정은 첫 전신 사진을 수업 때 여쭤봐요','2026-12-27'],
  ['🙋 수업 때 하나씩만 여쭤봐요','조심할 곳이나 목표가 비어 있는 회원은 수업 기록 위쪽에 질문이 하나 나와요 · 한 번 누르면 끝 · [다음에]는 2주 뒤에 다시 · 조심할 곳을 적으면 주의 운동 표시와 추천이 정확해져요','2026-12-27'],
  ['📋 맥·PC에서 카톡으로 보내기 쉬워졌어요','보낼 이미지 창에서 [이미지 복사]를 누르고 카톡 대화창에 붙여넣으면 끝 · 무게·횟수를 안 적은 운동이 있으면 보내기 전에 알려 줘요','2026-12-27'],
  ['👥 두 분 수업도 좋아진 점을 찾아 줘요','57/117처럼 적은 무게도 한 분씩 비교해요 · 순서가 바뀌어 적힌 날은 [⇄]로 바로잡아요 · 4컷에도 두 분 무게가 나와요','2026-12-27'],
@@ -4799,6 +4800,32 @@ Object.assign(PRO_ACT,{askSk(b){const m=askM();if(m)askEnd(m,b.dataset.k,today()
   askC(b){const m=askM();if(!m)return;if(!ASKS||ASKS.id!==m.id)ASKS={id:m.id,v:[]};const v=b.dataset.v,i=ASKS.v.indexOf(v);i<0?ASKS.v.push(v):ASKS.v.splice(i,1);render()},
   askCok(){const m=askM();if(!m||!ASKS||ASKS.id!==m.id||!ASKS.v.length)return;const v=ASKS.v.slice();m.caut=uniq((m.caut||[]).concat(v));delete m.cautNo;askEnd(m,'caut','');toast(`주의 부위: ${v.join(' · ')}`)}});
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(D.ui.tab==='cls'){const s=curS(),m=s&&mem(s.mid),k=askK(m,s),pc=k&&document.getElementById('es_pain');if(pc&&!document.getElementById('askc')){const c=document.createElement('div');c.className='card';c.id='askc';c.style.border='1.5px solid var(--b)';c.innerHTML=askHtml(m,s,k);pc.after(c)}}}catch(e){errLog&&errLog(e,'ask')}return r}}
+
+// EF: 🎯 목표에 맞춰 좋아진 점 먼저 + 빠진 측정은 하나씩 (다이어트 → 체중 4주마다, 체형교정 → 첫 전신 사진)
+const GKEY={통증케어:['p'],재활:['p'],다이어트:['w'],체형교정:['p'],근력운동:['k','r'],안정성운동:['p','r']};
+const wtOk=v=>{const n=num(v);return n!=null&&n>=25&&n<=250?n:null};
+const wtSpan=m=>{const L=duoNames(m)?[]:sessAsc(m.id).map(s=>({d:s.date,v:wtOk(s.wt)})).filter(x=>x.v!=null);return L.length?{a:L[0].v,b:L[L.length-1].v,n:L.length,d0:L[0].d,d:L[L.length-1].d}:null};
+const bodyPh=m=>{const P=mph(m);return P.card.length+P.rv.length};
+function goalGain(m){const G=gainF(m).slice(),K=GKEY[m.goal]||[],w=wtSpan(m);if(m.goal==='다이어트'&&w&&w.n>1&&w.b<w.a)G.unshift({k:'w',l:'⚖ 체중',a:fmt(w.a),b:fmt(w.b)+'kg'});
+  return G.map((g,i)=>[g,K.includes(g.k)?0:1,i]).sort((x,y)=>x[1]-y[1]||x[2]-y[2]).map(x=>x[0]).slice(0,3)}
+function goalMiss(m){if(nE(m.goal)||duoNames(m))return '';const g=m.goal;
+  if(g==='다이어트'){const w=wtSpan(m);return !w?'체중을 한 번 적어 두면 여기서부터 변화가 보여요':w.n<2?`시작 체중 ${fmt(w.a)}kg (${md(w.d0)}) · 한 번 더 재면 변화가 보여요`:''}
+  if(g==='체형교정')return bodyPh(m)||consentNo(m)?'':'처음 전신 사진을 찍어 두면 나중에 나란히 볼 수 있어요';
+  if(g==='통증케어'||g==='재활'){const L=painL(m.id);return L.length>1?'':L.length?'시작 점수만 있어요 · 다음 수업에도 한 번 적으면 비교돼요':'수업 때 오늘 불편한 정도를 적으면 변화가 보여요'}
+  return gainF(m).some(x=>x.k!=='p')?'':'무게·횟수를 적은 같은 운동이 3번 쌓이면 변화가 보여요'}
+{const _kb=keyBar;keyBar=function(m){let o=_kb.apply(this,arguments);try{if(nE(m.goal))return o;const G=goalGain(m),ms=goalMiss(m),w=m.goal==='다이어트'&&wtSpan(m),bad=w&&w.n>1&&w.b>w.a?`🔒 나만 보기 · 체중 ${fmt(w.a)} → ${fmt(w.b)}kg`:'';if(!G.length&&!ms&&!bad)return o;
+  o=o.replace(/<button class="kgn"[\s\S]*?<\/button>/,'');const x=`<button class="kgn" data-act="msub" data-v="rep" aria-label="성과 리포트 보기"><em>🎯 ${h(m.goal)}${G.length?' · 처음보다 좋아진 점':''}</em>${G.map(g=>`<span><small>${h(g.l)}</small><b>${g.a} → ${g.b}</b></span>`).join('')}${ms?`<i>${h(ms)}</i>`:''}${bad?`<i class="sub">${bad}</i>`:''}</button>`;
+  const i=o.indexOf('</div></div></div>');o=i<0?o+x:o.slice(0,i+12)+x+o.slice(i+12)}catch(e){errLog&&errLog(e,'goal')}return o}}
+{const st=document.createElement('style');st.textContent='.kgn em{font-style:normal;font-weight:700;font-size:13px;color:var(--b)}.kgn i{font-style:normal;font-size:12.5px;line-height:1.5;word-break:keep-all}';document.head.appendChild(st)}
+// 질문 카드에 이어서: 목표까지 적혔으면 필요한 측정 하나
+{const _ak=askK;askK=function(m,s){const k=_ak.apply(this,arguments);if(k||!m||!s||s.date!==today()||isLost(m)||nE(m.goal)||duoNames(m))return k;const a=m.ask||{};if(a.d===today())return '';const ok=q=>!(a[q]&&daysSince(a[q])<14);
+  if(m.goal==='다이어트'&&ok('wt')&&nE(s.wt)){const w=wtSpan(m);if(!w||daysSince(w.d)>=28)return 'wt'}
+  if(m.goal==='체형교정'&&ok('ph')&&!consentNo(m)&&!bodyPh(m))return 'ph';return ''}}
+{const _ah=askHtml;askHtml=function(m,s,k){if(k!=='wt'&&k!=='ph')return _ah.apply(this,arguments);const w=wtSpan(m),hd=t=>`<div class="row" style="align-items:center"><div class="nm grow">${t}</div><button class="mini" data-act="askSk" data-k="${k}">다음에</button></div>`;
+  if(k==='wt')return hd('⚖ 오늘 체중을 재 볼까요?')+`<div class="sub" style="margin:2px 0 8px">${w?`지난번 ${fmt(w.b)}kg (${md(w.d)})`:'처음 체중이 기준이 돼요'} · 4주에 한 번만 여쭤봐요</div><div class="row"><input id="askWt" type="text" inputmode="decimal" placeholder="예: 62.5" class="grow" aria-label="오늘 체중 kg"><button class="btn" data-act="askWt">적기</button></div>`;
+  return hd('📷 처음 전신 사진을 찍어 둘까요?')+`<div class="sub" style="margin:2px 0 8px">지금 찍어 두면 나중에 같은 자세로 나란히 볼 수 있어요 · 찍기 전에 동의를 받아 주세요</div><button class="btn w" data-act="askPh">사진 찍기</button>`}}
+Object.assign(PRO_ACT,{askWt(){const m=askM(),s=curS(),v=wtOk(String(($('#askWt')||{}).value||'').replace(',','.').replace(/kg/i,'').trim());if(!m||!s)return;if(v==null){toast('체중을 숫자로 적어 주세요 (예: 62.5)');return}s.wt=String(v);askEnd(m,'wt','');toast(`오늘 체중 ${fmt(v)}kg을 적었어요`)},
+  askPh(){const m=askM();if(m)PRO_ACT.revCam({dataset:{id:m.id}})}});
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
