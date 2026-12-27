@@ -282,10 +282,10 @@ const presc=i=>[i.set?i.set+'세트':'',i.reps?i.reps+'회':'',(i.sec||i.t)?(Str
 const prescMember=i=>i.n.includes('+')&&i.reps?`각 ${i.reps}회씩 쉬지 않고 연속${i.set?` × ${i.set}세트`:''}`:[i.set?`${i.set}세트`:'',i.reps?`${i.reps}회`:(i.sec||i.t)?`${String(i.sec||i.t).replace(/s$/,'')}초`:''].filter(Boolean).join(' × ');
 /* 루틴 추천: 체형 맞춤 +2/개, 주의 -5/개(본운동), 주의 부위의 [재활] 루틴은 +10(감점 없음) */
 function rtScore(r,m){const main=r.items.filter(i=>i.s==='본운동');let fit=0,hit=0;main.forEach(i=>{const e=exOf(i.p,i.n);if(fits(e,m).length)fit++;if(hits(e,m).length)hit++});
-  const rehab=r.name.startsWith('[재활]')&&tg(m).c.some(c=>r.name.includes(c));
+  const rehab=(r.name.startsWith('[재활]')||r.name.endsWith('조심하는 날'))&&tg(m).c.some(c=>r.name.includes(c));
   const memo=rehab?'🎯 주의 부위 재활 전용 루틴'+(hit?` (🚫 ${hit}개는 범위·강도 조절 전제)`:''):hit?`⚠ 주의 운동 ${hit}개 포함 → 루틴 보기에서 대체 후보 확인`:fit?`✅ 체형 맞춤 ${fit}개 · 주의 없음`:'✅ 주의 걸리는 운동 없음';
   return {name:r.name,fit,hit,rehab,n:main.length,score:rehab?fit*2+10:fit*2-hit*5,memo}}
-const rtRank=m=>DB().routines.map((r,i)=>Object.assign(rtScore(r,m),{i})).sort((a,b)=>b.score-a.score||b.fit-a.fit||a.i-b.i);
+const rtRank=m=>DB().routines.map((r,i)=>Object.assign(rtScore(r,m),{i})).sort((a,b)=>rtArc(a.name)-rtArc(b.name)||b.score-a.score||b.fit-a.fit||a.i-b.i);
 // 체형 태그별 추천 운동 (주의 운동 제외)
 function recoEx(m){const out={};tg(m).b.forEach(t=>{const g=[[],[],[]];DB().ex.forEach(e=>{if(!(e.t||[]).includes(t)||hits(e,m).length)return;
   const k=/^(볼 릴리즈|스트레칭)/.test(e.p)?0:/^(기능|코어)/.test(e.p)?1:/^(하체전면|하체후면|가슴|등|어깨|팔|전완|전신)/.test(e.p)?2:-1;if(k>=0&&!g[k].includes(e.n))g[k].push(e.n)});out[t]=g});return out}
@@ -1248,7 +1248,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-07d',NEWS=[
+const NEWS_V='2027-01-08a',NEWS=[
+ ['📋 내 수업 방식으로 만든 루틴 8개','실제로 하신 수업 기록을 보고 순서·세트·횟수까지 맞췄어요 · 예전 루틴은 지우지 않고 📦 보관함에 접어 뒀어요 · 꺼내고 싶으면 그 루틴을 열고 [📤 보관함에서 꺼내기]','2026-12-28'],
  ['⬆ 올려 볼 운동이 고를 때 보여요','같은 무게로 여러 번 한 운동에 ⬆가 붙어요 · 미리 담기 창에서는 어떻게 올릴지도 한 줄로 나와요 · 루틴 화면의 겹치는 주의 문구를 한 줄로 합쳤어요','2026-12-28'],
  ['✋ 수기 릴리즈, 버튼 두 번이면 채워져요','운동 탭에서 [✋ 수기 릴리즈]를 누르면 넣기 창이 바로 열려요 · 자주 푸는 곳이 미리 골라져 있고, 목·어깨 / 가슴·팔 / 등·허리 / 엉덩이·다리로 나눠 놨어요','2026-12-28'],
  ['🛠 루틴 화면 네 칸이 세로로 찌그러지던 것 고침','웜업 · 본운동 · 쿨다운 · 홈과제가 다시 한 줄로 나와요','2026-12-28'],
@@ -3709,7 +3710,7 @@ function exViz(){const M=$('#main'),u=D.ui.ex=D.ui.ex||{};if(!M||M.querySelector
   // 4) 아무것도 안 골랐으면 목록 대신 안내
   const el=$('#exl');if(el&&!u.q&&!u.p&&!u.e&&!u.t&&!u.fav&&!u.safe&&!u.all&&DB().ex.length>30)el.innerHTML=`<div class="empty" style="padding:18px 0">👆 부위를 누르거나 이름으로 검색하세요<br><button class="btn s o" style="margin-top:10px" data-act="exAll">전체 ${DB().ex.length}개 모두 보기</button></div>`}
 function rtViz(){const M=$('#main');if(!M||M.querySelector('.rgrid'))return;const sel=M.querySelector('select[data-chg=selRt]');if(!sel)return;const rts=DB().routines;const top=sel.closest('.card'),seg=M.querySelector(':scope>.seg');
-  const names=[...sel.options].map(o=>({n:o.value,t:o.textContent.startsWith('🎯')}));const cur=D.ui.rt,on=D.ui.rtk||'';
+  const names=[...sel.options].map(o=>({n:o.value,t:o.textContent.startsWith('🎯')})).sort((a,b)=>rtArc(a.n)-rtArc(b.n));const cur=D.ui.rt,on=D.ui.rtk||'';
   // 1) 위 타일: 새 루틴 · 사용 순위 · 편집 · 복제
   const uc=[...M.children].find(e=>/루틴 사용 순위/.test(e.textContent.slice(0,40)));const row=document.createElement('div');row.className='mtiles';
   row.innerHTML=`<button class="mtile" data-act="rtNew"><span class="mti">➕</span><span class="mtl">새 루틴</span></button><button class="mtile${on==='use'?' on':''}" data-act="rttile" data-k="use"><span class="mti">📊</span><span class="mtl">사용 순위</span></button>${cur?`<button class="mtile" data-act="rtEdit"><span class="mti">✏️</span><span class="mtl">편집</span></button><button class="mtile" data-act="rtDup"><span class="mti">📑</span><span class="mtl">복제</span></button>`:''}`;
@@ -3717,11 +3718,11 @@ function rtViz(){const M=$('#main');if(!M||M.querySelector('.rgrid'))return;cons
   // 2) 회원 맞춤은 접기 · 버튼 줄은 삭제만 남김
   top.querySelectorAll('[data-act=rtNew],[data-act=rtEdit],[data-act=rtDup]').forEach(b=>b.style.display='none');sel.parentElement.style.display='none';const g=sel.closest('.grid');if(g)g.style.gridTemplateColumns='1fr';
   const m=mem(D.ui.mid);top.style.padding='10px 14px';if(g){const lb=g.querySelector('label');if(lb)lb.style.display='none';foldBox(g,'rtmem',`👤 회원 맞춤으로 보기 <span class="sub">${m?h(m.name)+' · 🎯 = 추천':'회원을 고르면 맞는 루틴이 앞에 와요'}</span>`)}
-  const del=top.querySelector('[data-act=rtDel]');if(del){del.textContent='🗑 이 루틴 삭제';del.parentElement.style.justifyContent='flex-end'}
+  const del=top.querySelector('[data-act=rtDel]');if(del){del.textContent='🗑 이 루틴 삭제';del.parentElement.style.justifyContent='flex-end';if(cur&&(D.fav||{}).__rtm)del.insertAdjacentHTML('beforebegin',`<button class="btn s o" data-act="rtArcT" data-n="${h(cur)}">${rtArc(cur)?'📤 보관함에서 꺼내기':'📦 보관함에 넣기'}</button>`)}
   // 3) 루틴 타일 (운동 탭처럼)
-  if(!rts.length)return;const all=D.ui.rtAll||names.length<=12;let L=all?names:names.slice(0,12);if(!all&&cur&&!L.some(x=>x.n===cur)){const c=names.find(x=>x.n===cur);if(c)L=L.slice(0,11).concat(c)}
+  if(!rts.length)return;const nOld=names.filter(x=>rtArc(x.n)).length,mn=nOld?names.length-nOld:12,all=D.ui.rtAll||(!nOld&&names.length<=12);let L=all?names:names.slice(0,mn);if(!all&&cur&&!L.some(x=>x.n===cur)){const c=names.find(x=>x.n===cur);if(c)L=nOld?L.concat(c):L.slice(0,11).concat(c)}
   const d=document.createElement('div');d.innerHTML=`<div class="ptiles rgrid">${L.map(x=>{const r=rts.find(y=>y.name===x.n);if(!r)return '';const n=(r.items||[]).filter(i=>i.s!=='홈과제').length;const tag=(x.n.match(/^\[([^\]]+)\]/)||[])[1]||'',nm=x.n.replace(/^\[[^\]]+\]\s*/,'')||x.n;
-    return `<button class="ptile rtl${x.n===cur?' on':''}" data-act="rtPick" data-n="${h(x.n)}"><span class="mti">${rIco(x.n)}</span>${x.t?'<b class="mtbd" style="background:#e08a00">🎯</b>':''}<span class="rtn">${h(nm)}</span><span class="ptc">${tag?h(tag)+' · ':''}${n}종목</span></button>`}).join('')}</div>${names.length>12?`<button class="btn s o w" style="margin:0 0 12px" data-act="rtAllT">${all?'접기':`루틴 ${names.length}개 모두 보기`}</button>`:''}`;
+    return `<button class="ptile rtl${x.n===cur?' on':''}" data-act="rtPick" data-n="${h(x.n)}"><span class="mti">${rIco(x.n)}</span>${x.t?'<b class="mtbd" style="background:#e08a00">🎯</b>':''}<span class="rtn">${h(nm)}</span><span class="ptc">${tag?h(tag)+' · ':''}${n}종목</span></button>`}).join('')}</div>${nOld||names.length>12?`<button class="btn s o w" style="margin:0 0 12px" data-act="rtAllT">${all?(nOld?'📦 보관함 접기':'접기'):nOld?`📦 보관함 · 예전 루틴 ${nOld}개`:`루틴 ${names.length}개 모두 보기`}</button>`:''}`;
   row.after(d);if(uc&&on==='use')row.after(uc);
   // 4) 웜업·본운동·쿨다운·홈과제 → 구간 타일 (누른 구간만 아래에)
   const secs=[...M.querySelectorAll(':scope>.sec')].filter(x=>x.nextElementSibling&&x.nextElementSibling.classList.contains('card'));if(secs.length>1){const anchor=secs[0].previousElementSibling;
@@ -5369,6 +5370,25 @@ function mrGrp(M,f){if(!PTF||PTF.n!=='수기 릴리즈')return f(M);const G=MRG.
 // FC: ⬆ 올려 볼 운동을 고르는 칸에 표시 (불편감·주의로 쉬어 갈 때는 stallTop이 뺌)
 function rsUp(m){const o={};try{(stallTop(m)||[]).forEach(x=>{o[x.x.n]=x})}catch(e){errLog&&errLog(e,'rsUp')}return o}
 {const st=document.createElement('style');st.textContent='.rsu{color:#c26a00}.rsb.on .rsu{color:#fff}';document.head.appendChild(st)}
+
+// FD: 📋 내 수업 루틴 — 9~12월 수업 기록(레그컬·스쿼트로 시작 → 하체 → 당기기 → 밀기, 3세트 15회)으로 짠 8개. 대표님 요청으로 한 번만 넣음. 예전 것은 D.fav.__rtm.old 에 이름만 적어 접어 둠 (내용은 그대로)
+var RTM=[['상·하체 A',['골반 틸팅','레그 로테이션 스트레칭'],['레그컬','레그프레스','힙어덕션','랫풀다운','케이블로우'],[]],
+ ['상·하체 B',['프론 레그업','밴디드 요추 로테이션'],['어시스트 바 스쿼트','힙어브덕션','어시스트 풀업','케이블로우','바 푸시업'],[]],
+ ['하체 기본',['골반 틸팅','클램쉘'],['레그컬','레그프레스','힙어덕션','힙어브덕션'],[]],
+ ['하체 강화',['프론 레그업','런지폼 고관절굽힘근 스트레칭'],['케틀벨 스모 스쿼트','스미스 스티프데드리프트','원레그 스텝업','힙쓰러스트','힙어브덕션'],[]],
+ ['상체',['폼롤러 T 레이즈','폼롤러 덤벨 플라이'],['하이로우+미드로우','랫풀다운','스미스 벤치프레스','스탠딩/시티드 스미스숄더프레스','벤트오버 레터럴레이즈'],[]],
+ ['허리 조심하는 날',['요방형근+이상근+햄스트링가측+비골근','골반 틸팅','클램쉘'],['레그컬','힙어브덕션','힙어덕션','케이블로우','미드로우'],['골반 틸팅']],
+ ['목·어깨 조심하는 날',['목·어깨 릴리즈 세트','폼롤러 T 레이즈'],['레그컬','힙어브덕션','미드로우','케이블로우'],['목·어깨 릴리즈 세트']],
+ ['신규 첫 수업',['벽서기','골반 틸팅'],['레그컬','힙어브덕션','케틀벨 스모 스쿼트','미드로우'],['벽서기']]];
+function rtArc(n){const o=((D.fav||{}).__rtm||{}).old;return o&&o[n]?1:0}
+function rtMine(){if(!D.db||!Array.isArray(D.db.ex)||D.db.ex.length<50||!Array.isArray(D.db.routines)||(D.fav&&D.fav.__rtm))return 0;const d=ownDb(),E=new Map(d.ex.map(e=>[e.n,e])),old={};d.routines.forEach(r=>{old[r.name]=1});const N=[];
+  RTM.forEach(([n,w,m,k])=>{const nm='[내 수업] '+n,it=(s,x)=>{const e=E.get(x);return e?{s,o:0,p:e.p,n:x,set:s==='본운동'?(n==='신규 첫 수업'?'2':'3'):'1',reps:s==='본운동'?'15':/클램쉘|레그업|T 레이즈|플라이|틸팅|로테이션$/.test(x)?'15':'',sec:s==='본운동'||/클램쉘|레그업|T 레이즈|플라이|틸팅|로테이션$/.test(x)?'':'30'}:null};if(old[nm]){delete old[nm];return}
+    const r={name:nm,items:w.map(x=>it('웜업',x)).concat(m.map(x=>it('본운동',x)),k.map(x=>it('홈과제',x))).filter(Boolean)};if(r.items.filter(i=>i.s==='본운동').length<3)return;try{sortRt(r)}catch(e){}N.push(r)});
+  if(!N.length)return 0;d.routines=N.concat(d.routines);D.fav=D.fav||{};D.fav.__rtm={at:today(),old};D.ui.rt=N[0].name;reindex();dirty();save();return N.length}
+const rtMineGo=()=>{try{if(rtMine()&&!D.ui.sid&&!MODAL)render()}catch(e){errLog&&errLog(e,'rtMine')}};
+setTimeout(rtMineGo,7000);
+{const _r=render;render=function(){if(D.ui.tab==='rt'){try{rtMine()}catch(e){errLog&&errLog(e,'rtMine')}}return _r.apply(this,arguments)}}
+PRO_ACT.rtArcT=function(b){const n=b.dataset.n,g=D.fav.__rtm;if(!g)return;g.old=Object.assign({},g.old,{[n]:g.old&&g.old[n]?0:1});dirty();save();render();toast(g.old[n]?'보관함에 넣었어요':'보관함에서 꺼냈어요')};
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
