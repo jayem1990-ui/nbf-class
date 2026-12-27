@@ -467,12 +467,13 @@ function freqTxt(m){const a=sessAsc(m.id);if(a.length<4)return '';const c=(f,t)=
 
 
 // 최고 무게(PR): 같은 운동의 이전 최고 kg보다 무거우면 표시 (이전 기록이 있을 때만)
-function prOf(s){const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)return [];const best={};
-  a.slice(0,ix).forEach(p=>(p.items||[]).forEach(i=>{const k=kgNum(i);if(i.sec==='본운동'&&i.n&&k!=null&&!(best[i.n]>=k))best[i.n]=k}));
+function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.findIndex(x=>x.id===s.id);if(ix<1)return [];const best={};
+  a.slice(0,ix).forEach(p=>(p.items||[]).forEach(i=>{const k=kgNum(i);if(i.sec==='본운동'&&i.n&&k!=null&&!(best[i.n]>=k)&&!isOdd(i))best[i.n]=k}));
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-29b',NEWS=[
+const NEWS_V='2026-12-30a',NEWS=[
+ ['👥 두 분 수업도 좋아진 점을 찾아 줘요','57/117처럼 적은 무게도 한 분씩 비교해요 · 순서가 바뀌어 적힌 날은 [⇄]로 바로잡아요 · 4컷에도 두 분 무게가 나와요','2026-12-27'],
  ['📤 기록 화면에서 바로 보내기','수업 기록 맨 아래 [저장하고 닫기] 위에 📷 이미지 · 💬 글 · 📸 4컷 버튼이 있어요 · 닫은 뒤에는 오늘 수업 줄의 [⋯]에서 보내요','2026-12-27'],
  ['✔ 마무리 창이 짧아졌어요','다 적고 다음 칸을 누르면 앞 칸이 한 줄로 접혀요 · 잘못 눌렀으면 그 줄을 눌러 다시 고쳐요','2026-12-27'],
  ['📤 마무리 창에서 바로 보내기','수업을 다시 열지 않아도 [📷 이미지로]·[💬 글로] 보낼 수 있어요 · 글로 복사해 보낸 것도 이제 「보냄」으로 남아 안 보냈다는 알림이 안 떠요','2026-12-27'],
@@ -1066,7 +1067,7 @@ function keyBar(m){const n=sessAsc(m.id).length,r=remain(m),x=satOf(m),s=stgOf(m
   const it=[[`${n}회`,'진행'],[r==null?'-':r<0?'확인':r+'회','남은'],[fmt(c4/4),'주 평균']].concat(x?[[x.v+'점','만족도']]:[],s?[[String(STG2.indexOf(s.s)+1)+'단계','단계']]:[]),G=gainF(m);
   return `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px">${it.map(([v,l])=>`<div style="flex:1;background:#fff;border-radius:8px;padding:6px 2px;text-align:center"><div style="font-weight:800;font-size:15px">${v}</div><div style="font-size:11px;color:#888">${l}</div></div>`).join('')}${G.length?`<button class="kgn" data-act="msub" data-v="rep" aria-label="성과 리포트 보기">${G.map(g=>`<span><small>${h(g.l)}</small><b>${g.a} → ${g.b}</b></span>`).join('')}</button>`:''}</div>`}
 // 처음보다 좋아진 것만 (불편감 · 3번 이상 한 운동의 무게). 나빠진 것은 🔒 나만 보기에만
-function gainF(m){const o=[],p=painSpan(m.id);if(p&&p.b<p.a)o.push({k:'p',l:'😊 불편감',a:fmt(p.a),b:fmt(p.b)+'점'});const g=exStats(m,true);
+function gainF(m){const o=[],p=painSpan(m.id);if(p&&p.b<p.a)o.push({k:'p',l:'😊 불편감',a:fmt(p.a),b:fmt(p.b)+'점'});if(duoNames(m))return o.concat(duoGain(m)).slice(0,3);const g=exStats(m,true);
   Object.keys(g).map(n=>{const a=g[n].filter(r=>r.i.sec==='본운동'&&!isOdd(r.i));return a.length>=3?{n,c:a.length,a:kgNum(a[0].i),b:kgNum(a[a.length-1].i)}:null}).filter(x=>x&&x.a<500&&x.b<500&&(isAst(x.n)?x.b<x.a:x.b>x.a)).sort((x,y)=>y.c-x.c).slice(0,2).forEach(x=>o.push({k:'k',l:'💪 '+x.n+(isAst(x.n)?' (도움 무게)':''),a:fmt(x.a),b:fmt(x.b)+'kg'}));
   if(o.length<3)Object.keys(g).map(n=>{const a=g[n].filter(r=>r.i.sec==='본운동'&&num(r.i.reps)>0&&!isOdd(r.i)),k=kgNum((a[a.length-1]||{}).i||{}),b=a.filter(r=>kgNum(r.i)===k),e=r=>lrOf(r.i)||num(r.i.reps);return b.length>=3&&k<500&&kgNum(a[0].i)===k&&e(b[b.length-1])>e(b[0])?{n,k,c:b.length,a:e(b[0]),b:e(b[b.length-1])}:null}).filter(Boolean).sort((x,y)=>y.c-x.c).slice(0,3-o.length).forEach(x=>o.push({k:'r',l:`💪 ${x.n} ${fmt(x.k)}kg`,a:fmt(x.a),b:fmt(x.b)+'회'}));return o.slice(0,3)}
 {const st=document.createElement('style');st.textContent='.kgn{flex:1 0 100%;display:grid;gap:2px;margin-top:4px;padding:8px 10px;border:0;border-radius:10px;background:#e6f4f1;color:var(--t);font:inherit;text-align:left;cursor:pointer}.kgn span{display:flex;gap:8px;align-items:baseline}.kgn small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}.kgn b{flex:none;font-size:14px;color:var(--b)}';document.head.appendChild(st)}
@@ -1679,7 +1680,7 @@ async function drawFour(m,s){const sel=(F4.sel||[]).filter(id=>F4.pool.includes(
   let y=190;if(ims.length)y=gridPh(c,ims,60,y,960);else{c.fillStyle='#999';c.font='30px sans-serif';c.fillText('(사진을 넣으면 여기에 4컷으로 들어가요)',60,y+30);y+=80}
   c.fillStyle='#222';const sec=(t)=>{y+=40;c.font='bold 36px sans-serif';c.fillStyle='#53707f';c.fillText(t,60,y);y+=54;c.fillStyle='#222';c.font='32px sans-serif'};
   if(o.ex&&F4.mon){const MS=sessAsc(m.id).filter(x=>x.date.slice(0,7)===F4.mon),pr=uniq([].concat(...MS.map(prOf)));sec('💪 이번 달');c.fillText(`• 수업 ${MS.length}회${streakWk(m)>=3?` · ${streakWk(m)}주 연속 출석`:''}`,70,y);y+=48;pr.slice(0,3).forEach(p=>{c.fillStyle='#2a9d5c';c.fillText('🏅 '+p,70,y);y+=48});c.fillStyle='#222';y+=6}
-  else if(o.ex){const L=s.items.filter(i=>i.sec==='본운동'&&i.n).slice(0,6);if(L.length){sec('💪 오늘 한 운동');L.forEach(i=>{const k=kgNum(i);c.fillText(`• ${i.n}${k>0?`  ${fmt(k)}kg`:''}${i.reps?` × ${i.reps}회`:''}${i.set?` × ${i.set}세트`:''}${lrOf(i)?` (마지막 ${lrOf(i)}회)`:''}`,70,y);y+=48});const pr=prOf(s);if(pr.length){c.fillStyle='#2a9d5c';c.fillText('🏅 최고 기록: '+pr.slice(0,2).join(', '),70,y);y+=48;c.fillStyle='#222'}y+=14}}
+  else if(o.ex){const L=s.items.filter(i=>i.sec==='본운동'&&i.n).slice(0,6);if(L.length){sec('💪 오늘 한 운동');L.forEach(i=>{const k=kgNum(i);c.fillText(`• ${i.n}${k>0?`  ${fmt(k)}kg`:k==null&&!nE(i.kg)?`  ${String(i.kg).trim()}${/\d$/.test(String(i.kg).trim())?'kg':''}`:''}${i.reps?` × ${i.reps}회`:''}${i.set?` × ${i.set}세트`:''}${lrOf(i)?` (마지막 ${lrOf(i)}회)`:''}`,70,y);y+=48});const pr=prOf(s);if(pr.length){c.fillStyle='#2a9d5c';c.fillText('🏅 최고 기록: '+pr.slice(0,2).join(', '),70,y);y+=48;c.fillStyle='#222'}y+=14}}
   if(!F4.mon&&o.pain&&num(s.pre)!=null&&num(s.post)!=null){sec('🩹 통증 점수 (수업 전 → 후)');c.fillText(`${s.pre} → ${s.post}  (직접 적어 주신 점수)`,70,y);y+=62}
   else if(!F4.mon&&o.pain&&nPre(s)!=null){const a=painSt(m.id);if(a&&a.id!==s.id&&nPre(s)<nPre(a)){sec('🩹 불편감 점수 (처음 → 오늘)');c.fillText(`${a.pre} → ${s.pre}  (직접 적어 주신 점수)`,70,y);y+=62}}
   if(!F4.mon&&o.good&&s.good){sec('😊 오늘 좋았던 점');y=wrapTxt(c,s.good,70,y,940,46)+14}
@@ -3858,7 +3859,7 @@ Object.assign(PRO_ACT,{
 function qPt(s,m,it){const P=String(it.n||'').split('+').map(x=>x.trim()).filter(Boolean),dn=duoNames(m);if(dn&&P.length>1)return null;const L=dn||(P.length>1?P:null);if(!L)return null;const k=String(qPlan(s,it).kg||'').trim();if(!k)return null;
   for(const sep of ['/','+']){const v=k.split(sep).map(x=>x.trim());if(v.length===L.length&&v.every(x=>x&&!/[\/+,]/.test(x)))return {L,v,sep}}return null}
 const qPu=v=>/^\d+(\.\d+)?$/.test(v)?(+v<10?1:2.5):/^\d+(\.\d+)?\D+$/.test(v)?1:0;
-function qPtRows(s,m,it,ix){const q=qPt(s,m,it);if(!q)return '';return `<div class="qps">${q.v.map((v,j)=>{const u=qPu(v),b=(d,t)=>u?`<button data-act="qPs" data-i="${ix}" data-j="${j}" data-d="${d}" aria-label="${h(q.L[j])} ${t}${u}">${t}${u}</button>`:'<i></i>';return `<div class="qp"><span>${h(q.L[j].replace('스탠딩/시티드 ',''))}</span>${b(-1,'−')}<input class="qpi" data-i="${ix}" data-j="${j}" inputmode="${u||!v?'decimal':'text'}" value="${h(v)}" aria-label="${h(q.L[j])} 무게">${b(1,'＋')}</div>`}).join('')}</div>`}
+function qPtRows(s,m,it,ix){const q=qPt(s,m,it);if(!q)return '';return `<div class="qps">${q.v.map((v,j)=>{const u=qPu(v),b=(d,t)=>u?`<button data-act="qPs" data-i="${ix}" data-j="${j}" data-d="${d}" aria-label="${h(q.L[j])} ${t}${u}">${t}${u}</button>`:'<i></i>';return `<div class="qp"><span>${h(q.L[j].replace('스탠딩/시티드 ',''))}</span>${b(-1,'−')}<input class="qpi" data-i="${ix}" data-j="${j}" inputmode="${u||!v?'decimal':'text'}" value="${h(v)}" aria-label="${h(q.L[j])} 무게">${b(1,'＋')}</div>`}).join('')}${duoNames(m)&&q.v[0]!==q.v[1]?`<button class="mini" style="margin-top:6px" data-act="qSw" data-i="${ix}">⇄ 두 분 무게 서로 바꾸기</button>`:''}</div>`}
 function qPut(s,it,j,val){const q=qPt(s,mem(s.mid),it);if(!q)return false;val=String(val).replace(/[\/+,]/g,'').trim();if(!val)return false;q.v[j]=val;qFill(s,it);it.kg=q.v.join(q.sep);QN.cur=it;return true}
 PRO_ACT.qPs=function(b){const [s,it]=qIt(b),j=+b.dataset.j,q=it&&qPt(s,mem(s.mid),it);if(!q)return;const x=/^(\d+(?:\.\d+)?)(.*)$/.exec(q.v[j]),u=qPu(q.v[j]);if(!x||!u)return;qPut(s,it,j,Math.max(0,Math.round((+x[1]+u*b.dataset.d)*4)/4)+x[2]);qSave()};
 document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('qpi'))return;const [s,it]=qIt(t);if(!it||!qPut(s,it,+t.dataset.j,t.value))return;const c=t.closest('.qcur');if(c){const v=c.querySelector('.qv b'),o=c.querySelector('.qok');if(v)v.innerHTML=qTxt(qPlan(s,it));if(o)o.textContent='✔ 저장됨 · 다음 운동'}});
@@ -3928,7 +3929,7 @@ Object.assign(PRO_ACT,{blkRm(){const s=curS();closeM();CKD='';if(!s||!blankS(s))
 {const _hc=homeCard;homeCard=function(){let r=_hc.apply(this,arguments);try{const n=blankL().length;if(n)r=hmAdd(r,`<div class="hmt" data-act="blkO">🗑 빈 수업 ${n}개 <span class="sub">›</span></div>`)}catch(e){errLog&&errLog(e,'blk')}return r}}
 /* 좋아진 것만 (떨어진 숫자는 회원용 문구에 넣지 않음) */
 function goodAuto(s){const o=[],a=sessAsc(s.mid),si=a.findIndex(x=>x.id===s.id),L=logOf(s.mid),sn=new Set();
-  qMain(s).forEach(i=>{if(sn.has(i.n)||!qDone(s,i)||isOdd(i))return;sn.add(i.n);const k=kgNum(i),r=lrOf(i)||num(i.reps)||0,P=L.filter(x=>x.si<si&&x.i.n===i.n&&!isOdd(x.i)&&kgNum(x.i)!=null);if(!P.length||k==null)return;const p=P[P.length-1].i,pk=kgNum(p),up=isAst(i.n)?k<pk:k>pk;
+  const dn=duoNames(mem(s.mid));qMain(s).forEach(i=>{if(sn.has(i.n)||!qDone(s,i)||isOdd(i))return;sn.add(i.n);if(dn){const t=duoGood(i,L,si,dn);if(t)o.push({n:i.n,w:3,t});return}const k=kgNum(i),r=lrOf(i)||num(i.reps)||0,P=L.filter(x=>x.si<si&&x.i.n===i.n&&!isOdd(x.i)&&kgNum(x.i)!=null);if(!P.length||k==null)return;const p=P[P.length-1].i,pk=kgNum(p),up=isAst(i.n)?k<pk:k>pk;
     if(up)o.push({n:i.n,w:3,t:isAst(i.n)?`${i.n} 도움 무게 ${fmt(pk)} → ${fmt(k)}kg`:`${i.n} ${fmt(pk)} → ${fmt(k)}kg`});
     else if(k===pk&&r>0){const b=Math.max(...P.filter(x=>kgNum(x.i)===k).map(x=>lrOf(x.i)||num(x.i.reps)||0));if(b>0&&r>b)o.push({n:i.n,w:2,t:`${i.n} ${k>0?fmt(k)+'kg ':''}${fmt(b)} → ${fmt(r)}회`})}});
   o.sort((x,y)=>y.w-x.w).splice(3);const c=num(s.pre),f=painSt(s.mid),l=painPv(s);if(c!=null&&f&&f.id!==s.id&&num(f.pre)>c&&(!l||num(l.pre)>=c))o.push({t:`불편감 ${fmt(num(f.pre))} → ${fmt(c)}점`});
@@ -3983,3 +3984,17 @@ Object.assign(PRO_ACT,{sdGo(b){const s=D.sessions.find(x=>x.id===b.dataset.id),m
   sdAsk(b){const s=D.sessions.find(x=>x.id===b.dataset.id),m=s&&mem(s.mid);if(!m)return;openM('📤 보내기 · '+m.name,()=>`<div class="card"><div class="row" style="align-items:center"><div class="nm grow">${md(s.date)} 수업</div>${sdTag(s)}</div>${sdBtns(s)}</div>`)}});
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(D.ui.tab==='cls'){const s=curS();if(s){const d=document.querySelector('#main [data-act=delSess]'),row=d&&d.closest('.row');if(row&&canSd(s)&&!document.getElementById('sdc')){const c=document.createElement('div');c.className='card';c.id='sdc';c.innerHTML=`<div class="row" style="align-items:center"><div class="nm grow">📤 회원님께 보내기</div>${sdTag(s)}</div>${sdBtns(s)}`;row.before(c)}}
     else document.querySelectorAll('#main [data-act=attNx]').forEach(b=>{if(b.parentNode.querySelector('[data-act=sdAsk]'))return;const x=sameDay(b.dataset.id,today()).filter(canSd).pop();if(x)b.insertAdjacentHTML('beforebegin',`<button class="btn s o" data-act="sdAsk" data-id="${x.id}">📤 보내기</button>`)})}}catch(e){errLog&&errLog(e,'send')}return r}}
+
+// EC: 👥 두 분 수업 (57/117) — 순서가 바뀌어 적힌 날이 많아 짝을 맞춰 비교하고, 헷갈리거나 한 분이라도 내려가면 말하지 않음
+function duoV(i){const k=String(i&&i.kg!=null?i.kg:'').replace(/\s|kg/gi,'');if(!k||/[^\d.+\/,]/.test(k))return null;const sm=x=>{const a=x.split('+');return a.every(y=>/^\d+(\.\d+)?$/.test(y))?a.reduce((t,y)=>t+ +y,0):NaN};
+  const sep=k.includes('/')?'/':k.includes(',')?',':'+',v=k.split(sep).map(sm);return v.length===2&&v.every(x=>x>=0&&x<=400)?v:null}
+/* 지난 값을 이번 순서에 맞춤. 어느 쪽인지 분명하지 않으면 null */
+function duoAl(pv,cv){if(pv[0]===pv[1])return pv;const c=(a,b)=>Math.abs(Math.log((a+1)/(b+1))),st=c(cv[0],pv[0])+c(cv[1],pv[1]),sw=c(cv[0],pv[1])+c(cv[1],pv[0]);if(Math.abs(st-sw)<.15)return null;const r=st<sw?pv:[pv[1],pv[0]];return r.some((x,j)=>c(cv[j],x)>Math.log(2)&&Math.abs(cv[j]-x)>=5)?null:r}
+const duoUp=(n,a,b)=>{const u=b.map((x,j)=>isAst(n)?x<a[j]:x>a[j]),d=b.some((x,j)=>x!==a[j]&&!u[j]);return !d&&u.some(Boolean)?u:null};
+const duoTx=(dn,a,b,u,un)=>u.map((x,j)=>x?`${dn[j]}님 ${fmt(a[j])} → ${fmt(b[j])}${un}`:'').filter(Boolean).join(' · ');
+function duoGood(i,L,si,dn){const v=duoV(i),nm=i.n+(isAst(i.n)?' 도움 무게':'');if(!v||String(i.n).includes('+'))return '';let q=null;for(let j=L.length-1;j>=0&&!q;j--)if(L[j].si<si&&L[j].i.n===i.n){const w=duoV(L[j].i);if(w)q={w,r:num(L[j].i.reps)}}if(!q)return '';const a=duoAl(q.w,v);if(!a)return '';const u=duoUp(i.n,a,v);if(u)return `${nm} ${duoTx(dn,a,v,u,'kg')}`;
+  const r=num(i.reps);return a[0]===v[0]&&a[1]===v[1]&&r&&q.r&&r>q.r?`${nm} 두 분 모두 ${fmt(q.r)} → ${fmt(r)}회`:''}
+/* 가장 최근부터 거꾸로 짝을 이어 가다 헷갈리는 날이 나오면 거기서 멈춤 */
+function duoGain(m){const g={},dn=duoNames(m);logOf(m.id).forEach(x=>{const v=duoV(x.i);if(v&&!String(x.i.n).includes('+'))(g[x.i.n]=g[x.i.n]||[]).push(v)});const o=[];
+  Object.keys(g).forEach(n=>{const a=g[n],b=a[a.length-1];let t=b,c=1;for(let j=a.length-2;j>=0;j--){const y=duoAl(a[j],t);if(!y)break;t=y;c++}if(c<3)return;const u=duoUp(n,t,b);if(!u)return;u.forEach((x,j)=>{if(x)o.push({k:'k',c,l:`💪 ${n}${isAst(n)?' (도움 무게)':''} · ${dn[j]}님`,a:fmt(t[j]),b:fmt(b[j])+'kg'})})});return o.sort((x,y)=>y.c-x.c).slice(0,2)}
+PRO_ACT.qSw=function(b){const [s,it]=qIt(b);if(!it)return;const q=qPt(s,mem(s.mid),it);if(!q)return;qFill(s,it);it.kg=q.v[1]+q.sep+q.v[0];QN.cur=it;qSave();toast(`${q.L[0]} ${q.v[1]} · ${q.L[1]} ${q.v[0]}(으)로 바꿨어요`)};
