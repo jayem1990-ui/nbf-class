@@ -70,7 +70,8 @@ function autoTags(m){const f=cf(m),g=k=>f[k]||'',ab=(k,n)=>g(k)!==''&&g(k)!==n,b
   return {b,c}}
 let TC={};
 const tg=m=>{if(!m)return {b:[],c:[],ab:[],ac:[]};if(TC[m.id])return TC[m.id];const a=autoTags(m);return TC[m.id]={ab:a.b,ac:a.c,b:uniq(a.b.concat(m.body||[])),c:uniq(a.c.concat(m.caut||[]))}};
-const hits=(e,m)=>e&&m&&!(m.okEx||[]).includes(e.n)?(e.x||[]).filter(x=>tg(m).c.includes(x)):[];
+// 괜찮다고 한 운동은 그때 확인한 부위만 끔 (m.okA={운동명:[부위]}). 나중에 다른 부위가 생기면 다시 알려 줌
+const hits=(e,m)=>{if(!e||!m)return [];const ok=(m.okEx||[]).includes(e.n),A=ok&&m.okA&&m.okA[e.n];if(ok&&!A)return [];return (e.x||[]).filter(x=>tg(m).c.includes(x)&&!(A&&A.includes(x)))};
 const fits=(e,m)=>e&&m?(e.t||[]).filter(x=>tg(m).b.includes(x)):[];
 const parqN=m=>['p0','p1','p2','p3'].filter(k=>cf(m)[k]==='예').length;
 

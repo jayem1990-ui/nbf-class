@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-31c',NEWS=[
+const NEWS_V='2027-01-01a',NEWS=[
+ ['⚠ 주의 운동 표시가 조용하고 똑똑해졌어요','빨간 딱지 대신 무엇을 조심할지 한 줄로 보여요 · [조심해서 할게요]나 [이분은 괜찮아요]를 한 번만 누르면 다시 안 물어봐요 · 괜찮다고 한 운동도 다른 부위가 새로 생기면 다시 알려 줘요','2026-12-27'],
  ['📣 회원 사례를 홍보 글감으로','회원 탭 → ✍️ 글감 맨 위 · 여쭤보는 문구 → 동의 적기 → 이름 가린 글감 복사 → 얼굴 가린 전후 사진 · 동의하신 분만 나오고, 마음이 바뀌시면 내려야 할 글을 알려 줘요','2026-12-27'],
  ['🎯 목표에 맞춰 좋아진 점이 먼저 보여요','회원 화면 위쪽에 목표와 관련된 변화부터 나와요 · 아직 비교할 기록이 없으면 무엇을 적으면 되는지 알려 줘요 · 다이어트는 4주마다 체중, 체형교정은 첫 전신 사진을 수업 때 여쭤봐요','2026-12-27'],
  ['🙋 수업 때 하나씩만 여쭤봐요','조심할 곳이나 목표가 비어 있는 회원은 수업 기록 위쪽에 질문이 하나 나와요 · 한 번 누르면 끝 · [다음에]는 2주 뒤에 다시 · 조심할 곳을 적으면 주의 운동 표시와 추천이 정확해져요','2026-12-27'],
@@ -3783,7 +3784,7 @@ function qScore(s){const e=nE(s.pre),num11=(s.date===today()||QN.sc)&&(QN.sc||(e
 const lrChip=(p,ix)=>p.lr?`<button class="mini" style="margin-top:4px" data-act="qLr0" data-i="${ix}">✕ 마지막 세트도 ${h(p.reps)}회였어요</button>`:'';
 function qCurCard(s,m,it,ix){const p=qPlan(s,it),dn=qDone(s,it),e=exOf(it.p,it.n),ht=hits(e,m),rc=hint(s,it).rec,lm=lastMemo(s,it.n),one=/^\d+(\.\d+)?$/.test(p.kg);
   return `<div class="card qcur" id="qcur"><div class="row" style="align-items:center"><button class="qfd grow" data-act="qFold" aria-label="${h(it.n)} 접기"><span class="nm">${qNm(it)}</span> <span class="sub">${h(it.p)} ▴</span></button><button class="mini" data-act="addAt" data-i="${ix}" style="background:#e6f4f1;color:var(--b);font-weight:700">＋운동</button></div>
-   ${ht.length?`<div style="margin-top:6px"><span class="tag r">🚫 회원 주의 운동 · ${h(ht.join('·'))}</span></div>`:''}${rc==='통증'?'<div style="margin-top:6px"><span class="tag r">🟥 지난 수업 뒤 불편감이 올랐어요</span></div>':rc==='증량'?'<div style="margin-top:6px"><span class="tag g">🟩 무게를 올려 볼 만해요</span></div>':''}
+   ${cxLine(m,it.n,e,ht)}${rc==='통증'?'<div style="margin-top:6px"><span class="tag r">🟥 지난 수업 뒤 불편감이 올랐어요</span></div>':rc==='증량'?'<div style="margin-top:6px"><span class="tag g">🟩 무게를 올려 볼 만해요</span></div>':''}
    <div class="qv"><span class="sub">${dn?'오늘 기록':p.x?md(p.x.s.date)+' 기록':''}</span><b>${qTxt(p)}</b></div>${lrChip(p,ix)}${lm?`<div class="sub" style="margin-top:4px">📝 ${md(lm.s.date)} 메모: ${h(lm.i.memo)}</div>`:''}${it.memo?`<div class="sub" style="margin-top:4px">✏ ${h(it.memo)}</div>`:''}${(()=>{if(dn||s.date!==today())return '';const o=stallTop(m,s.id).find(o=>o.x.n===it.n);return o?`<div class="qst"><div class="sub">🎯 ${o.x.c}번째 같은 무게예요. ${o.p.act.lr&&o.p.act.lr===p.lr?o.p.why:'이렇게 해 보세요'}</div>${o.p.act.lr&&o.p.act.lr===p.lr?'':`<button data-act="qUp" data-i="${ix}">${o.p.act.lr?`마지막 세트 ${o.p.act.lr}회 했어요`:`${fmt(o.p.act.kg)}kg × ${o.p.act.r}회 했어요`}</button>`}</div>`:''})()}
    <button class="btn w qok" data-act="qSame" data-i="${ix}">${dn?'✔ 저장됨 · 다음 운동':'✔ 지난번과 같음'}</button>
    ${qPtRows(s,m,it,ix)}<div class="qb">${one&&!qPt(s,m,it)?`<button data-act="qStep" data-i="${ix}" data-d="-2.5">−2.5</button><button data-act="qStep" data-i="${ix}" data-d="2.5">＋2.5</button>`:''}<button data-act="qOpen" data-i="${ix}">✏ 고치기</button><button data-act="phIt" data-i="${ix}" aria-label="운동 사진 찍기">📷</button><button data-act="voice" data-o="${ref(it)}" data-f="memo" aria-label="말로 메모">🎤</button></div></div>`}
@@ -4112,3 +4113,29 @@ Object.assign(PRO_ACT,{csO(b){csOpen(b.dataset.id)},csBack(){if(CS)openM('📣 �
   csPk(b){if(!CS||!CS.ph)return;const R=CS.ph,i=+b.dataset.i,n=R.L.length;R.i[i]=(R.i[i]+1)%n;if(n>2&&R.i[0]===R.i[1])R.i[i]=(R.i[i]+1)%n;return csPhShow()},
   blogOpen(b){csOpen(b.dataset.id)}});
 document.addEventListener('input',e=>{if(!e.target||e.target.id!=='csQ')return;const m=csM();if(!m||!csOk(m))return;m.pr.q=e.target.value.slice(0,300);save();const p=$('#csPre'),w=$('#csBad');if(p)p.textContent=csText(m);if(w)w.innerHTML=badWarn(m.pr.q)});
+
+// EH: ⚠ 주의 운동 — 딱지 대신 주의점 한 줄 + 한 번만 답하기. m.cxK={운동명:[부위]} = 조심해서 하기로 한 것
+const cxE=n=>EXN[n]||null,cxNew=(m,n,ht)=>{const k=(m.cxK||{})[n]||[];return ht.filter(x=>!k.includes(x))};
+function cxLine(m,n,e,ht){if(!ht.length)return '';const nw=cxNew(m,n,ht),w=e&&e.w?h(e.w):'가동 범위와 무게를 줄여서 시작해 주세요';
+  if(!nw.length)return `<div class="cxs">⚠ <b>${h(ht.join('·'))}</b> · ${w}</div>`;
+  return `<div class="cxb"><div><b>⚠ ${h(nw.join('·'))} 조심할 분이에요</b><div>${w}</div></div><div class="row" style="gap:6px;margin-top:8px"><button class="btn s grow" data-act="cxKeep" data-id="${m.id}" data-n="${h(n)}">조심해서 할게요</button><button class="btn s o grow" data-act="cxOk" data-id="${m.id}" data-n="${h(n)}">이분은 괜찮아요</button></div></div>`}
+function cxL(m){const c={};if(!m||!tg(m).c.length)return [];sessAsc(m.id).slice(-12).forEach(s=>new Set((s.items||[]).filter(i=>i.n).map(i=>i.n)).forEach(n=>{const o=c[n]=c[n]||{n,k:0,up:0,d:''};o.k++;o.d=s.date;if(painUp(s))o.up++}));
+  return Object.values(c).map(o=>{const e=cxE(o.n),ht=hits(e,m);return Object.assign(o,{e,ht,nw:cxNew(m,o.n,ht)})}).filter(o=>o.nw.length).sort((a,b)=>b.up-a.up||b.k-a.k)}
+let CXI='';
+function cxView(id){const m=mem(id);if(!m)return '';const L=cxL(m);if(!L.length)return `<div class="empty">다 확인했어요 👍</div><div class="note">새로 하는 주의 운동은 수업 기록 화면에서 처음 한 번만 여쭤봐요.</div>`;
+  return `<div class="sub" style="margin-bottom:8px">조심할 곳: <b>${h(tg(m).c.join(' · '))}</b> · 최근 12번 수업에서 하신 운동이에요.${duoNames(m)?' 두 분 중 한 분이라도 조심해야 하면 「조심해서」로 골라 주세요.':''}</div>${L.map(o=>`<div class="card"><div class="nm">${h(o.n)} <span class="sub">${h(o.nw.join('·'))} · ${o.k}번 함</span></div>${o.up?`<div class="cxs" style="color:#b3402e">이 운동이 있던 수업 뒤 불편감이 오른 날 ${o.up}번</div>`:''}<div style="margin-top:4px;line-height:1.5">${o.e&&o.e.w?h(o.e.w):'가동 범위와 무게를 줄여서 시작해 주세요'}</div><div class="row" style="gap:6px;margin-top:8px"><button class="btn s grow" data-act="cxKeep" data-id="${m.id}" data-n="${h(o.n)}">조심해서 할게요</button><button class="btn s o grow" data-act="cxOk" data-id="${m.id}" data-n="${h(o.n)}">이분은 괜찮아요</button></div></div>`).join('')}<div class="note">수술했거나 진단받은 곳이면 「괜찮아요」를 누르기 전에 의료진 소견을 확인해 주세요.</div>`}
+function cxOpen(id){const m=mem(id);if(!m)return;CXI=id;openM('⚠ 주의 운동 정리 · '+m.name,()=>cxView(id))}
+const cxMark=(m,k,n,ht)=>{const o=m[k]=Object.assign({},m[k]);o[n]=uniq((o[n]||[]).concat(ht))};
+const cxSt=()=>{const mb=$('#mb'),t=mb?mb.scrollTop:0;try{dirty()}catch(e){}save();render();if(MODAL&&mb)mb.scrollTop=t};
+Object.assign(PRO_ACT,{cxO(b){cxOpen(b.dataset.id)},
+  cxKeep(b){const m=mem(b.dataset.id),n=b.dataset.n;if(!m)return;cxMark(m,'cxK',n,hits(cxE(n),m));cxSt();toast('주의점만 한 줄로 보여 드릴게요')},
+  cxOk(b){const m=mem(b.dataset.id),n=b.dataset.n;if(!m)return;const ht=hits(cxE(n),m);cxMark(m,'okA',n,ht);m.okEx=uniq((m.okEx||[]).concat(n));cxSt();toast(`${ht.join('·')} 표시를 껐어요 · 다른 부위가 생기면 다시 알려 드려요`)},
+  okEx(b){PRO_ACT.cxOk({dataset:{id:b.dataset.m,n:b.dataset.n}})}});
+{const _d=PRO_ACT.okExDel;PRO_ACT.okExDel=function(b){const m=mem(b.dataset.m),n=b.dataset.n;if(m){if(m.okA){m.okA=Object.assign({},m.okA);delete m.okA[n]}if(m.cxK){m.cxK=Object.assign({},m.cxK);delete m.cxK[n]}}return _d.apply(this,arguments)}}
+// 예전에 "괜찮아요"만 눌러 둔 것: 지금 조심할 곳까지만 확인한 것으로 적어 둠 (조심할 곳을 바꾸기 직전)
+function cxFix(m){(m&&m.okEx||[]).forEach(n=>{if(m.okA&&m.okA[n])return;const e=cxE(n);if(!e)return;const a=(e.x||[]).filter(x=>tg(m).c.includes(x));if(a.length)cxMark(m,'okA',n,a)})}
+let CXD=null;{const _r=render;render=function(){if(CXD!==DB().ex){CXD=DB().ex;try{if(CXD.length>1)D.members.forEach(cxFix)}catch(e){errLog&&errLog(e,'cxFix')}}return _r.apply(this,arguments)}}
+{const _a=PRO_ACT.askCok;PRO_ACT.askCok=function(){const m=askM();if(m)try{cxFix(m)}catch(e){}const r=_a.apply(this,arguments);if(m&&cxL(m).length)cxOpen(m.id);return r}}
+{const _c=ctagsHtml;ctagsHtml=function(m){const o=_c.apply(this,arguments);let n=0;try{n=cxL(m).length}catch(e){}return o+(n?`<button class="btn s o w" style="margin-top:10px" data-act="cxO" data-id="${m.id}">⚠ 하시는 운동 중 주의 운동 ${n}개 정리하기</button>`:'')}}
+{const _k=okExBox;okExBox=function(m){let n=0;try{n=cxL(m).length}catch(e){}return (n?`<button class="cxt" data-act="cxO" data-id="${m.id}">⚠ 주의 운동 ${n}개 · 한 번만 정리하면 조용해져요 ›</button>`:'')+_k.apply(this,arguments)}}
+{const st=document.createElement('style');st.textContent='.cxb{margin-top:8px;padding:10px 12px;border-radius:12px;background:#fdf0ee;color:#7a2a1e;font-size:14px;line-height:1.5;word-break:keep-all}.cxs{margin-top:6px;font-size:13.5px;line-height:1.5;color:#8a4b12;word-break:keep-all}.cxt{display:block;width:100%;margin:0 0 8px;padding:10px 12px;border:0;border-radius:10px;background:#fdf0ee;color:#7a2a1e;font:inherit;font-size:13.5px;text-align:left;cursor:pointer}body.mshow .cxb,body.mshow .cxs{display:none}';document.head.appendChild(st)}
