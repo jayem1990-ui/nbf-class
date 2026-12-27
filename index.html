@@ -1248,7 +1248,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-03d',NEWS=[
+const NEWS_V='2027-01-04a',NEWS=[
+ ['🛟 없어진 기록 되살리기','안 지웠는데 수업·회원·부위·운동이 없어지면 앱이 알아채서 30일 동안 따로 보관해요 · 설정 → [백업·복원] → [🛟 없어진 기록 찾기]','2026-12-27'],
  ['🛟 앱을 두 개 열어 둬도 기록이 안 사라져요','같은 기기에 합친 앱과 예전 앱(또는 탭 두 개)이 같이 열려 있으면, 나중에 저장한 쪽이 먼저 적은 것을 덮어쓸 수 있었어요 · 이제 저장하기 전에 서로 적은 것을 합쳐요','2026-12-27'],
  ['✋ 수기 릴리즈는 늘 있는 부위로','부위 목록에서 빠지지 않아요 · 직접 만든 부위도 그 안에 운동이 남아 있으면 저절로 다시 나와요','2026-12-27'],
  ['⚡ 3분 재평가','불편감 점수와 그 회원에게 맞는 3~4가지만 눌러서 끝 · 처음 기록이 없어도 오늘이 기준이 되고 다음번엔 같은 것만 물어봐요 · 심함→중등도→경도로 줄면 이제 개선으로 세요','2026-12-27'],
@@ -1932,6 +1933,7 @@ PRO_ACT.trTick=function(b){const l=LEADS().find(x=>x.id===b.dataset.id);if(!l)re
 {const _a=alerts;let C=null;alerts=function(){if(C&&C.sac===SAC&&SAC)return C.r.slice();const r=_a.apply(this,arguments);sessAsc('');C={sac:SAC,r};return r.slice()}}
 
 // 🗑 삭제 복구: 수업·회원 삭제 직전 이 기기에 30일 보관 (사진은 복구 안 됨)
+const GOX=new Set(); // 일부러 없앤 것(합치기·부위 지우기) — 🛟 없어진 기록에 안 넣음
 const TRK='nbfc_trash';const TRASH=()=>{try{return JSON.parse(localStorage.getItem(TRK))||[]}catch(e){return []}};
 const trashSave=a=>{try{localStorage.setItem(TRK,JSON.stringify(a.filter(x=>Date.now()-x.at<30*864e5).slice(-30)))}catch(e){}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="delSess"],[data-act="delMem"]');if(!b)return;const a=TRASH();
@@ -2610,7 +2612,7 @@ function dupGroups(){const g={};D.members.forEach(m=>{const k=String(m.name||'')
 PRO_ACT.memMerge=function(b){const a=mem(b.dataset.a),c=mem(b.dataset.b);if(!a||!c)return;const na=sessOf(a.id).length,nc=sessOf(c.id).length;
   if(!confirm(`${a.name}(수업 ${na}회)에 같은 이름 회원(수업 ${nc}회)의 기록을 합칠까요?\n빈 칸 정보도 채워 넣고, 합친 회원 하나는 지워져요.`))return;if(!confirm('합치기 전에 백업을 해 두셨나요? 계속할까요?'))return;
   D.sessions.forEach(x=>{if(x.mid===c.id)x.mid=a.id});Object.keys(c).forEach(k=>{if(k==='id')return;const va=a[k],vc=c[k];if(Array.isArray(va)&&Array.isArray(vc))a[k]=va.concat(vc.filter(x=>!va.includes(x)));else if((va==null||va==='')&&vc!=null&&vc!=='')a[k]=vc});
-  D.members=D.members.filter(m=>m.id!==c.id);dirty();save();render();toast('합쳤어요.');if(MODAL)PRO_ACT.toolO({dataset:{k:'chk'}})};
+  GOX.add('m'+c.id);D.members=D.members.filter(m=>m.id!==c.id);dirty();save();render();toast('합쳤어요.');if(MODAL)PRO_ACT.toolO({dataset:{k:'chk'}})};
 // 🔎 운동 초성 검색
 {const _pl=pkList;pkList=function(){const q=(PK.q||'').replace(/\s/g,'');if(!q||!/^[ㄱ-ㅎ]+$/.test(q))return _pl.apply(this,arguments);const s=curS(),m=s?mem(s.mid):mem(D.ui.mid);
   const r=DB().ex.filter(e=>(!PK.p||cmIn(e,PK.p))&&choOf(e.n).replace(/\s/g,'').includes(q));return `<div class="note">초성 ‘${h(q)}’ ${r.length}개</div><div class="card">${r.slice(0,60).map(e=>{const ht=m?hits(e,m):[];return `<div class="li" data-act="pk" data-k="${h(e.p+'|'+e.n)}"><div class="grow"><span class="nm">${h(e.n)}</span> <span class="sub">${h(e.p)}</span>${ht.length?' <span class="tag r">🚫 주의</span>':''}</div></div>`}).join('')||'<div class="note">없어요.</div>'}</div>`}}
@@ -2945,7 +2947,7 @@ function mergeSess(mid,date){const L=sameDay(mid,date);if(L.length<2)return null
     base.ph=(base.ph||[]).concat(o.ph||[]);if(o.phn)base.phn=Object.assign({},o.phn,base.phn||{});
     Object.keys(o).forEach(k=>{if(['id','mid','date','ct','items','hw','ph','phn'].includes(k))return;const a=base[k],b=o[k];
       if(a==null||a===''||(Array.isArray(a)&&!a.length))base[k]=b;else if(typeof a==='string'&&typeof b==='string'&&b&&a!==b&&!a.includes(b)&&b.length>3&&/note|pre|post|tnx|good|say|memo|cue/.test(k))base[k]=a+' / '+b});
-    D.sessions=D.sessions.filter(x=>x!==o)});
+    GOX.add('s'+o.id);D.sessions=D.sessions.filter(x=>x!==o)});
   const sec={};SECS.forEach((x,i)=>sec[x]=i);base.items.sort((a,b)=>(sec[a.sec]??9)-(sec[b.sec]??9));dirty();save();return base}
 function dupAll(days){const c={},lim=days?addDays(today(),-days):'';D.sessions.forEach(s=>{if(lim&&s.date<lim)return;const k=s.mid+'|'+s.date;c[k]=(c[k]||0)+1});
   return Object.keys(c).filter(k=>c[k]>1).map(k=>{const [mid,date]=k.split('|');return {mid,date,n:c[k],m:mem(mid)}}).filter(x=>x.m).sort((a,b)=>a.date<b.date?1:-1)}
@@ -3770,7 +3772,7 @@ function memDViz(){const m=D.ui.tab==='mem'&&mem(D.ui.mview);if(!m||(D.ui.msub||
     {k:'bdg',i:'🏅',l:'배지',b:bn('🏅 배지',/(\d+)개/),bc:'#e08a00',els:one('🏅 배지')},{k:'more',i:'💬',l:'소통·취향',els:[M.querySelector(':scope>details.kbx')].filter(Boolean)}];
   const used=new Set();defs.forEach(d=>d.els.forEach(e=>used.add(e)));let anchor=null;kids.forEach(c=>{if(!used.has(c)&&c.tagName!=='BUTTON')anchor=c});const fb=M.querySelector('[data-act=fullT]');
   const g=tilePanels(M,defs,'mdk',anchor||subt,'mdt');if(g&&fb)M.appendChild(fb.parentElement)}
-const SETT=[['news','🆕','업데이트 내역',/^🆕|^💡/],['tool','🧰','운영 도구',/^🧰/],['sync','☁️','기기 연동',/^PC·핸드폰 연동/],['bak','💾','백업·복원',/^백업/],['ctr','🏢','센터 앱',/^🏢/],['view','🔆','보기 편의',/^🔆/],['alm','🔕','알림',/^🔕/],
+const SETT=[['news','🆕','업데이트 내역',/^🆕|^💡/],['tool','🧰','운영 도구',/^🧰/],['sync','☁️','기기 연동',/^PC·핸드폰 연동/],['bak','💾','백업·복원',/^백업|^🛟|^🗑 최근/],['ctr','🏢','센터 앱',/^🏢/],['view','🔆','보기 편의',/^🔆/],['alm','🔕','알림',/^🔕/],
   ['goal','🎯','목표·문구',/^주간 수업 목표|^취소 규정|^⚡/],['db','📚','운동DB',/^운동DB/],['pin','🔒','앱 잠금',/^🔒/],['grad','🎓','시트 졸업',/^🎓/],['help','📖','사용법',/^📖|^구글시트와 다른 점/],['wipe','🗑','전체 삭제',/^전체 삭제/]];
 function setViz(){if(D.ui.tab!=='set')return;const M=$('#main');if(!M||M.querySelector('.stt'))return;fullBtn(M,'setFull');if(D.cfg&&D.cfg.setFull)return;
   const kids=[...M.children].filter(e=>!e.querySelector(':scope>[data-act=fullT]'));const taken=new Set();const sn=M.querySelector(':scope>.setnews');
@@ -4250,7 +4252,8 @@ const HOW=[['매일 쓰는 것',[
   ['두 앱 함께 백업하기',['설정 → [백업·복원] → [💾 두 앱 함께 백업]을 누르세요.','휴대폰은 드라이브로 보내고, 컴퓨터는 저장하세요. 일주일에 한 번이면 충분해요.'],1],
   ['백업으로 되살리기',['설정 → [백업·복원] → [백업에서 복원]에서 파일을 고르세요.','개수를 확인하고 [확인]을 누르세요. 잘못했으면 앱을 닫기 전에 [↩ 방금 복원 되돌리기]를 누르세요.'],1],
   ['새 휴대폰 · 컴퓨터 연결하기',['쓰던 기기에서 설정 → [기기 연동] → [📱 새 기기 연결 코드 복사]를 누르세요.','새 기기에서 같은 주소를 열고 설정 → [기기 연동]의 「연결 코드」에 붙여넣은 뒤 [연결하기]를 누르세요. 수업과 매출이 같이 연결돼요.','코드는 비밀번호와 같아요. 본인 기기끼리만 옮기고, 붙여넣은 뒤에는 바로 지우세요.','두 기기에서 따로 적은 것은 자동으로 합쳐져요. 같은 칸을 다르게 적었을 때만 어느 쪽을 쓸지 물어봐요.'],1],
-  ['실수로 지운 기록 되살리기',['설정 아래쪽 「🗑 최근 삭제한 기록」에서 고르세요. 지운 그 기기에서 30일 동안만 보여요.']],
+  ['실수로 지운 기록 되살리기',['설정 → [백업·복원] → 「🗑 최근 삭제한 기록」에서 고르세요. 지운 그 기기에서 30일 동안만 보여요.']],
+  ['안 지웠는데 기록이 없어졌을 때',['설정 → [백업·복원] → [🛟 없어진 기록 찾기]를 누르세요.','없어진 수업·회원·부위·운동 옆 [되살리기]를 누르세요. 다른 기기에서 일부러 지운 것도 같이 나오니 이름과 날짜를 보고 고르세요.','없으면 그 기록을 적었던 다른 기기에서도 찾아보세요. 이 기능이 생긴 2026년 12월 27일 이후에 없어진 것만 나와요.'],1],
   ['화면이 예전 그대로일 때',['앱을 완전히 닫았다가 다시 여세요.','그래도 같으면 인터넷 연결을 확인하고 한 번 더 여세요.']]]]];
 let CNEWS=null,cnAsk=false;
 function cnGet(){if(cnAsk||location.protocol==='file:'||!inOne())return;cnAsk=true;fetch(new URL('../nbf-center-app/news.json',location.href),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||j.v!==1)return;const S=(x,n)=>typeof x==='string'?x.slice(0,n):'';
@@ -5010,7 +5013,7 @@ Object.assign(PRO_ACT,{
     L.forEach(([n0,b])=>{const n=ptNm(n0.replace(/\|/g,' '),p);if(EXN[n])return;const src=b?EXN[n0]:null;exQAddTo(n,p);c++;if(src){const e=ownDb().ex.find(x=>x.p===p&&x.n===n);if(e){e.x=(src.x||[]).slice();e.t=(src.t||[]).slice();e.w=/볼/.test(src.w||'')?'':src.w||''}}});
     reindex();dirty();save();PTF=null;const k=F.bk;if(k){PK=k.pk;PK.p=p;PK.q='';openM(k.t,pkHtml)}else{(D.ui.ex=D.ui.ex||{}).p=p;closeM();render()}
     toast(F.fix?`${p}에 운동 ${c}개를 넣었어요`:`「${p}」 부위를 만들었어요${c?` · 운동 ${c}개`:''}`)},
-  ptDel(b){const p=b.dataset.p,n=ownDb().ex.filter(e=>e.p===p).length;if(!(p in ptOwn()))return;if(n){alert(`「${p}」에 운동 ${n}개가 들어 있어요.\n먼저 그 운동들을 다른 부위로 옮기거나 지워 주세요.`);return}if(!confirm(`「${p}」 부위를 지울까요?`))return;const o=Object.assign({},ptOwn());delete o[p];D.fav.__pt=o;if(D.ui.ex)D.ui.ex.p='';reindex();dirty();save();render();toast('부위를 지웠어요')}});
+  ptDel(b){const p=b.dataset.p,n=ownDb().ex.filter(e=>e.p===p).length;if(!(p in ptOwn()))return;if(n){alert(`「${p}」에 운동 ${n}개가 들어 있어요.\n먼저 그 운동들을 다른 부위로 옮기거나 지워 주세요.`);return}if(!confirm(`「${p}」 부위를 지울까요?`))return;GOX.add('p'+p);const o=Object.assign({},ptOwn());delete o[p];D.fav.__pt=o;if(D.ui.ex)D.ui.ex.p='';reindex();dirty();save();render();toast('부위를 지웠어요')}});
 {const _cm=closeM;closeM=function(){PTF=null;return _cm.apply(this,arguments)}}
 {const _pk=pkHtml;pkHtml=function(){let r=_pk.apply(this,arguments);try{const i=r.indexOf('</div><div id="pkl">');if(i>0)r=r.slice(0,i)+`<button class="chip" style="border-style:dashed" data-act="ptO">＋ 부위</button>`+r.slice(i)}catch(e){}return r}}
 {const _ev=exViz;exViz=function(){const had=!!($('#main')||document).querySelector('.ptiles'),r=_ev.apply(this,arguments);try{const g=!had&&$('#main .ptiles');if(g){g.insertAdjacentHTML('beforeend',`<button class="ptile" style="box-shadow:none;background:transparent;border:1.5px dashed var(--ln,#cbd5e1)" data-act="ptO"><span class="mti">＋</span><span class="ptl">부위 추가</span></button>`);const p=(D.ui.ex||{}).p;if(p&&p in ptOwn())g.insertAdjacentHTML('afterend',`<div class="row" style="gap:8px;margin:0 0 12px"><button class="btn s grow" data-act="ptO" data-p="${h(p)}">＋ ${h(p)}에 운동 넣기</button>${p==='수기 릴리즈'?'':`<button class="btn s o" data-act="ptDel" data-p="${h(p)}">부위 지우기</button>`}</div>`)}}catch(e){errLog&&errLog(e,'pt')}return r}}
@@ -5094,6 +5097,42 @@ document.addEventListener('change',e=>{if(!RQ||!e.target||e.target.id!=='rqAdd'|
 {const _cm=closeM;closeM=function(){RQ=null;return _cm.apply(this,arguments)}}
 // 수업 기록 화면: 재평가할 때가 된 회원만 한 줄로 조용히
 {const _qv=qView;qView=function(s){const r=_qv.apply(this,arguments);try{const q=$('#qmore'),m=mem(s.mid);if(q&&m&&s.date===today()&&!$('#rqln')){const c=rqCol(m),A=c?null:revAll();if(!c&&A.near.concat(A.wait).some(x=>x.m.id===m.id))q.insertAdjacentHTML('beforebegin',`<div class="row" id="rqln" style="align-items:center;gap:6px;margin:0 0 10px;flex-wrap:nowrap"><button class="btn s o grow" data-act="rqO" data-id="${m.id}">📐 재평가할 때예요 · 3분</button><button class="mini" data-act="rqLater" data-id="${m.id}">다음에</button></div>`)}}catch(e){errLog&&errLog(e,'rq')}return r}}
+
+// EO: 🛟 없어진 기록 — 마지막으로 본 내용과 견줘 지우기 버튼 없이 없어진 것을 이 기기 IndexedDB(nbf_gone)에 30일 보관. 밖으로 보내지 않음
+const goDb=(()=>{let p;const op=()=>p||(p=new Promise((ok,no)=>{const q=indexedDB.open('nbf_gone',1);q.onupgradeneeded=()=>q.result.createObjectStore('g');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}));const tx=(m,f)=>op().then(d=>new Promise((ok,no)=>{const t=d.transaction('g',m),q=f(t.objectStore('g'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)}));
+  return {get:k=>tx('readonly',o=>o.get(k)),put:(k,v)=>tx('readwrite',o=>o.put(v,k)),
+    // 읽고 고쳐 쓰기를 한 번에 (창이 두 개여도 서로 덮지 않게)
+    up:(k,f)=>op().then(d=>new Promise((ok,no)=>{const t=d.transaction('g','readwrite'),o=t.objectStore('g'),q=o.get(k);let v;q.onsuccess=()=>{v=f(q.result);o.put(v,k)};t.oncomplete=()=>ok(v);t.onerror=()=>no(t.error)}))}})();
+let GOL=[],goT=0,goQ=Promise.resolve();
+function goCur(){const o={};D.members.forEach(m=>{o['m'+m.id]=m});D.sessions.forEach(s=>{o['s'+s.id]=s});Object.keys((D.fav||{}).__pt||{}).forEach(k=>{o['p'+k]=D.fav.__pt[k]});((D.db||{}).ex||[]).forEach(e=>{o['x'+e.p+'|'+e.n]=e});return o}
+const goFull=s=>!!((s.items||[]).length||(s.hw||[]).length||(s.ph||[]).length||s.note||s.pre||s.tnx||s.good||s.say);
+function goScan(){goQ=goQ.then(async()=>{const c=goCur(),L=await goDb.get('last'),T=TRASH(),ts=new Set();T.forEach(x=>{if(x.k==='s')ts.add('s'+x.s.id);else{ts.add('m'+x.m.id);x.ss.forEach(y=>ts.add('s'+y.id))}});
+  let N=[];if(L)Object.keys(L).forEach(k=>{if(k in c||GOX.has(k)||ts.has(k))return;const v=L[k];if(k[0]==='s'&&!goFull(v))return;const e={k,v,at:Date.now()};if(k[0]==='s')e.nm=(mem(v.mid)||L['m'+v.mid]||{}).name||'';N.push(e)});
+  GOL=await goDb.up('gone',g=>{const nk=new Set(N.map(x=>x.k));return (g||[]).filter(x=>Date.now()-x.at<30*864e5&&!nk.has(x.k)).concat(N).slice(-800)});
+  await goDb.put('last',JSON.parse(JSON.stringify(c)));if(N.length&&!MODAL&&!mgTyping()&&D.ui.tab==='cls'&&!D.ui.sid)render()}).catch(e=>{errLog&&errLog(e,'gone')});return goQ}
+const goSoon=t=>{clearTimeout(goT);goT=setTimeout(goScan,t)};
+// 없어진 것 = 보관된 것 중 지금도 없는 것
+function goList(){const c=goCur();return GOL.filter(x=>!(x.k in c)).sort((a,b)=>b.at-a.at)}
+const goBig=()=>goList().filter(x=>/^[smp]/.test(x.k)&&!x.ok&&Date.now()-x.at<7*864e5);
+const goNm=x=>{const v=x.v,k=x.k[0];return k==='s'?[`${h(x.nm||'회원')} · ${md(v.date)} 수업`,(v.items||[]).slice(0,3).map(i=>h(i.n)).join(', ')+((v.items||[]).length>3?` 외 ${v.items.length-3}개`:'')]:k==='m'?[`👤 ${h(v.name)} 회원`,'수업 기록도 없어졌으면 같이 되살려요']:k==='p'?[`부위 「${h(x.k.slice(1))}」`,'']:[`운동 「${h(v.n)}」`,h(v.p||'')]};
+function goHtml(){const L=goList();if(!L.length)return '<div class="empty" style="padding:28px 0">없어진 기록이 없어요 👍</div><div class="note">2026년 12월 27일 업데이트 뒤에 이 기기에서 없어진 것만 찾을 수 있어요. [삭제]로 직접 지운 것은 「🗑 최근 삭제한 기록」에 있어요.</div>';
+  const G=[];L.forEach(x=>{const g=G[G.length-1];if(g&&g[0].at-x.at<60000)g.push(x);else G.push([x])});
+  return `<div class="sub" style="margin-bottom:8px">다른 기기에서 일부러 지운 것도 같이 나와요. 이름과 날짜를 보고 고르세요.</div>${G.map(g=>{const d=new Date(g[0].at);return `<div class="card"><div class="row" style="align-items:center;gap:8px;flex-wrap:nowrap"><div class="nm grow" style="font-size:15px">${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} <span class="sub">${g.length}개</span></div>${g.length>1?`<button class="mini" data-act="goAll" data-a="${g[g.length-1].at}" data-b="${g[0].at}">모두 되살리기</button>`:''}</div>${g.slice(0,60).map(x=>{const [a,b]=goNm(x);return `<div class="li" style="cursor:default"><div class="grow"><div class="nm" style="font-size:14px">${a}</div>${b?`<div class="sub">${b}</div>`:''}</div><button class="mini" data-act="goRe" data-k="${h(x.k)}">되살리기</button></div>`}).join('')}${g.length>60?`<div class="sub">그 밖에 ${g.length-60}개</div>`:''}</div>`}).join('')}`}
+async function goBack(X){const have=new Set(await IDB.keys().catch(()=>[])),L=goList(),ks=new Set();X.forEach(x=>{ks.add(x.k);if(x.k[0]==='m')L.forEach(y=>{if(y.k[0]==='s'&&y.v.mid===x.v.id)ks.add(y.k)});if(x.k[0]==='s'&&!mem(x.v.mid)){const y=L.find(z=>z.k==='m'+x.v.mid);if(y)ks.add(y.k)}});
+  const c=goCur(),cp=v=>JSON.parse(JSON.stringify(v));let n=0,no=0;
+  L.filter(x=>ks.has(x.k)&&!(x.k in c)).sort((a,b)=>a.k[0]==='m'?-1:b.k[0]==='m'?1:0).forEach(x=>{const v=cp(x.v),k=x.k[0];
+    if(k==='m'){if(v.ph)Object.keys(v.ph).forEach(t=>{if(Array.isArray(v.ph[t]))v.ph[t]=v.ph[t].filter(i=>have.has(i))});D.members.push(v)}
+    else if(k==='s'){if(!mem(v.mid)){no++;return}v.ph=(v.ph||[]).filter(i=>have.has(i));D.sessions.push(v)}
+    else if(k==='p')D.fav.__pt=Object.assign({},D.fav.__pt,{[x.k.slice(1)]:v});else ownDb().ex.push(v);GOX.delete(x.k);n++});
+  for(const k in LC)delete LC[k];reindex();try{dirty()}catch(e){}save();render();alKeep(()=>{$('#mb').innerHTML=goHtml()});toast(no?`${n}개 되살렸어요 · 회원이 없는 수업 ${no}개는 못 했어요`:`${n}개 되살렸어요`)}
+Object.assign(PRO_ACT,{
+  async goO(){openM('🛟 없어진 기록',()=>'<div class="empty">찾는 중…</div>');await goScan();$('#mb').innerHTML=goHtml();const ks=new Set(goBig().map(x=>x.k));if(ks.size){GOL=await goDb.up('gone',g=>(g||[]).map(x=>ks.has(x.k)?Object.assign(x,{ok:1}):x)).catch(()=>GOL)}},
+  goRe(b){const x=goList().find(y=>y.k===b.dataset.k);if(x)goBack([x])},
+  goAll(b){const L=goList().filter(x=>x.at>=+b.dataset.a&&x.at<=+b.dataset.b);if(L.length&&confirm(`${L.length}개를 모두 되살릴까요?`))goBack(L)}});
+{const _tc=trashCard;trashCard=function(){const t=_tc.apply(this,arguments).replace(/^<details class="card"><summary class="nm">([\s\S]*?)<\/summary>([\s\S]*)<\/details>$/,'<div class="card"><div class="nm">$1</div><details><summary class="sub" style="padding:6px 0">펼쳐 보기</summary>$2</details></div>');return `<div class="card"><div class="nm">🛟 없어진 기록</div><div class="sub" style="margin:4px 0 8px">안 지웠는데 안 보이는 수업·회원·부위·운동을 찾아 되살려요.</div><button class="btn o w" data-act="goO">🛟 없어진 기록 찾기</button></div>`+t}}
+{const _hc=homeCard;homeCard=function(){let r=_hc.apply(this,arguments);try{const L=goBig();if(L.length)r=hmAdd(r,`<div class="hmt" data-act="goO">🛟 없어진 기록 ${L.length}개 <span class="sub">확인 ›</span></div>`)}catch(e){errLog&&errLog(e,'gone')}return r}}
+{const _sv=lsPut;lsPut=function(){const r=_sv.apply(this,arguments);goSoon(8000);return r}}
+goSoon(4000);
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
@@ -5657,7 +5696,7 @@ function exForm(){const e=XE.e,L=DB().lists;return `<div class="card">${fld('부
 
 /* ---------- 설정 ---------- */
 function vSet(){const d=DB(),bytes=(localStorage.getItem(LS)||'').length;
-  $('#main').innerHTML=`${guideSet()}${comfortCard()}${gradCard()}${toolsCard()}${altCard()}${trashCard()}<div class="card"><div class="nm">백업 · 복원</div><div class="note">${syncOn()?'기기 연동이 켜져 있어 기록은 구글 드라이브에도 저장돼요. 실수로 지우거나 바뀔 때를 위해 주 1회 백업 파일도 받아 두세요.':'기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 주 1회 백업 파일을 받아 두세요.'} 이 기기에 있는 사진도 함께 담겨요.</div><div class="row"><button class="btn grow" data-act="exp">백업 파일 받기</button><button class="btn o w" style="margin-top:8px" data-act="csvAll">📤 전체 회원 기록로그 엑셀(CSV)</button><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">백업에서 복원</label></div><div class="note">회원 ${D.members.length}명 · 수업 ${D.sessions.length}회 · ${Math.round(bytes/1024)}KB 사용 · 사진 <span id="phn">-</span>장</div></div>
+  $('#main').innerHTML=`${guideSet()}${comfortCard()}${gradCard()}${toolsCard()}${altCard()}<div class="card"><div class="nm">백업 · 복원</div><div class="note">${syncOn()?'기기 연동이 켜져 있어 기록은 구글 드라이브에도 저장돼요. 실수로 지우거나 바뀔 때를 위해 주 1회 백업 파일도 받아 두세요.':'기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 주 1회 백업 파일을 받아 두세요.'} 이 기기에 있는 사진도 함께 담겨요.</div><div class="row"><button class="btn grow" data-act="exp">백업 파일 받기</button><button class="btn o w" style="margin-top:8px" data-act="csvAll">📤 전체 회원 기록로그 엑셀(CSV)</button><label class="btn o grow" for="impf" style="text-align:center;margin:0;font-size:15px">백업에서 복원</label></div><div class="note">회원 ${D.members.length}명 · 수업 ${D.sessions.length}회 · ${Math.round(bytes/1024)}KB 사용 · 사진 <span id="phn">-</span>장</div></div>${trashCard()}
   <div class="card"><div class="nm">🔒 앱 잠금 PIN</div><div class="note">숫자 PIN을 넣으면 앱을 열 때마다 PIN을 입력해야 회원·수업 기록이 보여요. 비우고 저장하면 잠금이 꺼져요. PIN은 이 기기에만 저장돼요.</div><input id="pinset" type="text" inputmode="numeric" autocomplete="off" name="nbf-pinset" style="-webkit-text-security:disc;text-security:disc" value="${h((D.cfg||{}).pin||'')}" placeholder="숫자 PIN (비우면 잠금 없음)"><button class="btn w" style="margin-top:8px" data-act="pinSave">잠금 설정 저장</button></div>
    <div class="card"><div class="nm">⚡ 입력 방식</div><div class="note">수업 중 SET·REPS·RIR을 한 번 터치로 고르는 칩 방식이에요. 예전 드롭다운 방식이 편하면 켜세요. 이 기기에만 저장돼요.</div><label class="row" style="margin-top:6px"><input type="checkbox" data-o="${ref((D.cfg=D.cfg||{}))}" data-f="slowInput" data-re="1" ${D.cfg.slowInput?'checked':''} style="width:22px;height:22px;margin-right:8px"><span>예전 드롭다운 방식 쓰기</span></label></div>
    
@@ -5754,7 +5793,7 @@ const A={
     if(b.trim()){const r=parseRt(b);if(!r){alert('루틴 형식을 알아볼 수 없어요. 제목 줄(루틴명·구간)을 포함해 A~K열을 복사해 주세요.');return}base.routines=r;msg.push('루틴 '+r.length+'개')}
     base.asof=today();D.db=base;reindex();render();toast(msg.join(' · ')+' 갱신했어요.')},
   dbExp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'nbf-class-db',v:1,at:new Date().toISOString(),db:DB()})],{type:'application/json'}));a.download='수업노트_운동DB_'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)},
-  wipe(){if(!confirm('이 기기의 회원·수업 기록·사진을 모두 지울까요? 백업이 없으면 되돌릴 수 없어요.'))return;if(!confirm('정말 지울까요?'))return;const db=D.db,st=(D.cfg||{}).syncToken||'';D=blank();D.db=db;D.cfg.syncToken=st;D.ui.tab='set';IDB.clear().catch(()=>{});render();toast('모두 지웠어요.')},
+  wipe(){if(!confirm('이 기기의 회원·수업 기록·사진을 모두 지울까요? 백업이 없으면 되돌릴 수 없어요.'))return;if(!confirm('정말 지울까요?'))return;const db=D.db,st=(D.cfg||{}).syncToken||'';D=blank();D.db=db;D.cfg.syncToken=st;D.ui.tab='set';IDB.clear().catch(()=>{});GOL=[];goQ=goQ.then(async()=>{await goDb.put('last',null);await goDb.put('gone',[])}).catch(()=>{});render();toast('모두 지웠어요.')},
   pinSave(){const el=$('#pinset');const p=String(el?el.value:'').replace(/\D/g,'');D.cfg=D.cfg||{};D.cfg.pin=p;save();render();toast(p?'앱 잠금 PIN을 저장했어요.':'앱 잠금을 껐어요.')}
 };
 Object.assign(A,SYNC_ACT,OPS_ACT,CENTER_ACT,MORE_ACT,PRO_ACT,PLUS_ACT,PLAN_ACT,GRAD_ACT,MON_ACT,GUIDE_ACT,COMFORT_ACT);
