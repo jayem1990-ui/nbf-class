@@ -1248,7 +1248,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-07b',NEWS=[
+const NEWS_V='2027-01-07c',NEWS=[
+ ['✋ 수기 릴리즈, 버튼 두 번이면 채워져요','운동 탭에서 [✋ 수기 릴리즈]를 누르면 넣기 창이 바로 열려요 · 자주 푸는 곳이 미리 골라져 있고, 목·어깨 / 가슴·팔 / 등·허리 / 엉덩이·다리로 나눠 놨어요','2026-12-28'],
  ['🛠 루틴 화면 네 칸이 세로로 찌그러지던 것 고침','웜업 · 본운동 · 쿨다운 · 홈과제가 다시 한 줄로 나와요','2026-12-28'],
  ['🧩 내일 수업, 이어서 담기 · 빨간 숫자 줄이기','한 분을 담으면 내일 다음 분으로 바로 넘어가요 · 조심할 곳과 지난번에 적은 할 일도 같이 보여요 · 홈에서 두 번씩 뜨던 빨간 숫자를 없앴어요','2026-12-27'],
  ['🧩 다음 수업 운동 미리 담기','내일 수업 줄의 🧩 또는 일정에서 예약을 누르고 [🧩 할 운동 미리 담기] · 담아 두면 수업 시작할 때 이미 골라져 있어요 · 직접 적은 운동(스퀏/런 등)도 맞는 부위 칸으로 들어가요','2026-12-27'],
@@ -5012,19 +5013,19 @@ const ptOwn=()=>{DB();return ptIn.p||D.fav.__pt||{}};
 let PTF=null;
 const ptRel=()=>/릴리즈|수기|도수|마사지/.test(PTF.n);
 // 볼 릴리즈에 있는 근육 이름을 그대로 빌려 씀
-const ptMus=()=>uniq(DB().ex.filter(e=>/^볼 릴리즈/.test(e.p)&&!/[+(]|세트|경사/.test(e.n)).map(e=>e.n));
+const ptMus=()=>uniq(DB().ex.filter(e=>/^볼 릴리즈/.test(e.p)&&!/[+(]|세트|경사/.test(e.n)).map(e=>e.n).concat(PTF&&PTF.n==='수기 릴리즈'?MRX:[]));
 const ptNm=(n,p)=>(EXN[n]&&EXN[n].p!==p)||(/릴리즈/.test(p)&&!/릴리즈/.test(n))?n+' '+p.replace(/\(.*\)/,'').replace(/\s*(상체|하체)$/,'').trim():n;
 const ptBtn=()=>{const n=PTF.pick.length+ptTyped().length;return (PTF.fix?'':'부위 만들기')+(n?(PTF.fix?'':' · ')+`운동 ${n}개 넣기`:PTF.fix?'넣을 운동을 골라 주세요':'')};
 const ptTyped=()=>uniq(String(PTF.t||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean));
 function ptHtml(){if(!PTF)return '';const has=!!Object.keys(ptOwn()).find(k=>k==='수기 릴리즈')||DB().lists.parts.includes('수기 릴리즈'),M=ptRel()?ptMus().filter(n=>!EX[PTF.n+'|'+ptNm(n,PTF.n)]):[],w=(k,t)=>`<button class="chip ${PTF.w.includes(k)?'on':''}" data-act="ptW" data-k="${k}">${t}</button>`;
   return `${PTF.fix?'':`<div class="card"><label for="ptN">부위 이름</label><input id="ptN" value="${h(PTF.n)}" placeholder="예: 수기 릴리즈" maxlength="20">${has||PTF.n?'':`<div class="chips" style="margin-top:8px"><button class="chip" data-act="ptEx" data-v="수기 릴리즈">✋ 수기 릴리즈</button></div>`}<label style="margin-top:12px;display:block">어디에서 고를까요?</label><div class="chips">${w('w','웜업·쿨다운')}${w('m','본운동')}</div></div>`}
-  <div class="card"><label for="ptT">넣을 운동 <span class="sub">쉼표로 여러 개 · 나중에 넣어도 돼요</span></label><textarea id="ptT" rows="2" placeholder="예: 둔근, 발가락">${h(PTF.t)}</textarea>${M.length?`<div class="row" style="align-items:center;margin-top:12px"><span class="sub grow">볼 릴리즈에 있는 부위에서 고르기</span><button class="mini" data-act="ptAll">${PTF.pick.length>=M.length?'모두 빼기':'모두 고르기'}</button></div><div class="chips" style="margin-top:8px">${M.map(n=>`<button class="chip ${PTF.pick.includes(n)?'on':''}" data-act="ptP" data-v="${h(n)}">${h(n)}</button>`).join('')}</div>`:''}</div>
+  <div class="card"><label for="ptT">넣을 운동 <span class="sub">쉼표로 여러 개 · 나중에 넣어도 돼요</span></label><textarea id="ptT" rows="2" placeholder="예: 둔근, 발가락">${h(PTF.t)}</textarea>${M.length?`<div class="row" style="align-items:center;margin-top:12px"><span class="sub grow">볼 릴리즈에 있는 부위에서 고르기</span><button class="mini" data-act="ptAll">${PTF.pick.length>=M.length?'모두 빼기':'모두 고르기'}</button></div><div class="chips" style="margin-top:8px">${mrGrp(M,L=>L.map(n=>`<button class="chip ${PTF.pick.includes(n)?'on':''}" data-act="ptP" data-v="${h(n)}">${h(n)}</button>`).join(''))}</div>`:''}</div>
   <div style="position:sticky;bottom:0;padding:8px 0;background:var(--bg,#eef2f4)"><button class="btn w" id="ptB" data-act="ptGo">${h(ptBtn())}</button></div>`}
 const ptRe=()=>{const m=$('#mb'),t=m.scrollTop;m.innerHTML=ptHtml();m.scrollTop=t};
 document.addEventListener('input',e=>{if(!PTF||!e.target)return;if(e.target.id==='ptN')PTF.n=e.target.value;else if(e.target.id==='ptT')PTF.t=e.target.value;else return;const b=$('#ptB');if(b)b.textContent=ptBtn()});
 document.addEventListener('change',e=>{if(PTF&&e.target&&e.target.id==='ptN')setTimeout(()=>{if(PTF&&$('#ptN')&&document.activeElement!==$('#ptB'))ptRe()},250)});
 Object.assign(PRO_ACT,{
-  ptO(b){const pk=PK&&MODAL?{pk:PK,t:MODAL.t}:null,fix=b.dataset.p||'';PTF={n:fix,fix,w:pk&&pk.pk.sec==='본운동'?'m':'w',t:'',pick:[],bk:pk};openM(fix?`${fix}에 운동 넣기`:'부위 추가',ptHtml)},
+  ptO(b){const pk=PK&&MODAL?{pk:PK,t:MODAL.t}:null,fix=b.dataset.p||'';PTF={n:fix,fix,w:pk&&pk.pk.sec==='본운동'?'m':'w',t:'',pick:[],bk:pk};if(fix==='수기 릴리즈'&&!DB().ex.some(e=>e.p===fix)){const A=ptMus();PTF.pick=MRD.filter(n=>A.includes(n))}openM(fix?`${fix}에 운동 넣기`:'부위 추가',ptHtml)},
   ptEx(b){PTF.n=b.dataset.v;ptRe()},
   ptW(b){const k=b.dataset.k;PTF.w=PTF.w.includes(k)?PTF.w.replace(k,''):PTF.w+k;ptRe()},
   ptP(b){const v=b.dataset.v;PTF.pick=PTF.pick.includes(v)?PTF.pick.filter(x=>x!==v):PTF.pick.concat(v);b.classList.toggle('on');$('#ptB').textContent=ptBtn()},
@@ -5032,7 +5033,7 @@ Object.assign(PRO_ACT,{
   ptGo(){const F=PTF,p=F.n.trim().replace(/\|/g,' ');if(!p){toast('부위 이름을 적어 주세요');return}if(!F.fix&&DB().lists.parts.includes(p)){toast('이미 있는 부위예요');return}if(!F.fix&&!F.w){toast('어디에서 고를지 하나는 눌러 주세요');return}
     const L=F.pick.map(n=>[n,1]).concat(ptTyped().map(n=>[n,0]));if(F.fix&&!L.length){toast('넣을 운동을 고르거나 적어 주세요');return}
     if(!F.fix){D.fav.__pt=Object.assign({},ptOwn(),{[p]:F.w});reindex()}let c=0;
-    L.forEach(([n0,b])=>{const n=ptNm(n0.replace(/\|/g,' '),p);if(EXN[n])return;const src=b?EXN[n0]:null;exQAddTo(n,p);c++;if(src){const e=ownDb().ex.find(x=>x.p===p&&x.n===n);if(e){e.x=(src.x||[]).slice();e.t=(src.t||[]).slice();e.w=/볼/.test(src.w||'')?'':src.w||''}}});
+    L.forEach(([n0,b])=>{const n=ptNm(n0.replace(/\|/g,' '),p);if(EXN[n])return;const src=b?EXN[n0]:null;exQAddTo(n,p);c++;if(src){const e=ownDb().ex.find(x=>x.p===p&&x.n===n);if(e){e.x=(src.x||[]).slice();e.t=(src.t||[]).slice();e.w=/볼/.test(src.w||'')?'':src.w||''}}if(p==='수기 릴리즈'){const e=ownDb().ex.find(x=>x.p===p&&x.n===n),w=MRW.find(x=>x[0].test(n0));if(e&&w)e.w=w[1]}});
     reindex();dirty();save();PTF=null;const k=F.bk;if(k){PK=k.pk;PK.p=p;PK.q='';openM(k.t,pkHtml)}else{(D.ui.ex=D.ui.ex||{}).p=p;closeM();render()}
     toast(F.fix?`${p}에 운동 ${c}개를 넣었어요`:`「${p}」 부위를 만들었어요${c?` · 운동 ${c}개`:''}`)},
   ptDel(b){const p=b.dataset.p,n=ownDb().ex.filter(e=>e.p===p).length;if(!(p in ptOwn()))return;if(n){alert(`「${p}」에 운동 ${n}개가 들어 있어요.\n먼저 그 운동들을 다른 부위로 옮기거나 지워 주세요.`);return}if(!confirm(`「${p}」 부위를 지울까요?`))return;GOX.add('p'+p);const o=Object.assign({},ptOwn());delete o[p];D.fav.__pt=o;if(D.ui.ex)D.ui.ex.p='';reindex();dirty();save();render();toast('부위를 지웠어요')}});
@@ -5355,6 +5356,14 @@ function rmdUsed(){try{return Object.keys(RMD()).some(k=>{const d=k.slice(0,10);
 function rsNx(m){if(!RSL||!RSL.nx)return null;const i=RMDR.findIndex(r=>r.m.id===m.id);if(i<0)return null;const K=RSL;try{for(const r of RMDR.slice(i+1)){if(r.m.id===m.id||nxqOf(r.m).length)continue;if(rsL(r.m).length)return r.m}}catch(e){}finally{RSL=K}return null}
 function rsCtx(m){const l=sessAsc(m.id).filter(s=>s.date<=today()).pop();if(!l)return '';const p=nPre(l),L=[tg(m).c.length?'🚫 '+h(tg(m).c.join(' · ')):'',txParts(l.tnx).filter(t=>!tnOn(l,t)).length?'📌 지난번에 적은 할 일: '+h(txParts(l.tnx).filter(t=>!tnOn(l,t)).join(' · ')):'',p?`🙂 지난 수업 불편감 ${p}점${l.pa?' · '+h(txParts(l.pa).join('·')):''}`:''].filter(Boolean);return L.length?`<div class="bx rsx">${L.map(x=>`<div>${x}</div>`).join('')}</div>`:''}
 {const st=document.createElement('style');st.textContent='.mtbd.gy{background:#8a98a1}.rsx{font-size:14px;line-height:1.6;margin-top:10px}';document.head.appendChild(st)}
+
+// FB: ✋ 수기 릴리즈 채우기 — 비어 있으면 타일을 누를 때 바로 넣기 창 · 자주 푸는 곳은 미리 골라 둠 (넣는 건 버튼을 눌러야)
+var MRX=['극하근','광배근','대둔근','중둔근'],MRD=['후두밑근','흉쇄유돌근','상승모근','견갑거근','소흉근','극하근','광배근','척추기립근','요방형근 가측','중둔근','이상근','장요근','대퇴근막장근','밖햄스트링','비복근','족저근'];
+var MRG=[['목·어깨',/후두|사각|흉쇄|목|승모|견갑거|극하|대원|소원/],['가슴·팔',/흉근|오훼|상완|손|전완/],['등·허리',/마름|광배|요방|기립|전거|복직/],['엉덩이·다리',/./]];
+var MRW=[[/사각|흉쇄|목장/,'목 앞은 세게 누르지 않기 · 맥박 뛰는 곳 피하기 · 어지러움·저림이 있으면 중단'],[/소흉|오훼/,'겨드랑이 쪽 세게 누르지 않기 · 팔이 저리면 중단'],[/장요|복직|고관절굽힘/,'식사 직후 피하기 · 맥박이 느껴지는 곳 피하기 · 복부 수술 뒤에는 의료진 소견 먼저'],[/이상근/,'다리가 저리면 중단'],[/요방형/,'갈비뼈 끝과 콩팥 자리는 세게 누르지 않기'],[/비복|가자미/,'종아리가 붓고 뜨겁거나 갑자기 아프면 누르지 않고 진료 먼저']];
+function mrGrp(M,f){if(!PTF||PTF.n!=='수기 릴리즈')return f(M);const G=MRG.map(x=>[x[0],[]]);M.forEach(n=>G[MRG.findIndex(x=>x[1].test(n))][1].push(n));return G.filter(x=>x[1].length).map(([t,L])=>`<div class="nm mrh">${t}</div>${f(L)}`).join('')}
+{const _p=PRO_ACT.exPart;PRO_ACT.exPart=function(b){const r=_p.apply(this,arguments);if(b.dataset.p==='수기 릴리즈'&&(D.ui.ex||{}).p==='수기 릴리즈'&&!DB().ex.some(e=>e.p==='수기 릴리즈'))PRO_ACT.ptO({dataset:{p:'수기 릴리즈'}});return r}}
+{const st=document.createElement('style');st.textContent='.mrh{flex:1 0 100%;font-size:14px;margin-top:8px}';document.head.appendChild(st)}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
