@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-30a',NEWS=[
+const NEWS_V='2026-12-30b',NEWS=[
+ ['📋 맥·PC에서 카톡으로 보내기 쉬워졌어요','보낼 이미지 창에서 [이미지 복사]를 누르고 카톡 대화창에 붙여넣으면 끝 · 무게·횟수를 안 적은 운동이 있으면 보내기 전에 알려 줘요','2026-12-27'],
  ['👥 두 분 수업도 좋아진 점을 찾아 줘요','57/117처럼 적은 무게도 한 분씩 비교해요 · 순서가 바뀌어 적힌 날은 [⇄]로 바로잡아요 · 4컷에도 두 분 무게가 나와요','2026-12-27'],
  ['📤 기록 화면에서 바로 보내기','수업 기록 맨 아래 [저장하고 닫기] 위에 📷 이미지 · 💬 글 · 📸 4컷 버튼이 있어요 · 닫은 뒤에는 오늘 수업 줄의 [⋯]에서 보내요','2026-12-27'],
  ['✔ 마무리 창이 짧아졌어요','다 적고 다음 칸을 누르면 앞 칸이 한 줄로 접혀요 · 잘못 눌렀으면 그 줄을 눌러 다시 고쳐요','2026-12-27'],
@@ -3998,3 +3999,13 @@ function duoGood(i,L,si,dn){const v=duoV(i),nm=i.n+(isAst(i.n)?' 도움 무게':
 function duoGain(m){const g={},dn=duoNames(m);logOf(m.id).forEach(x=>{const v=duoV(x.i);if(v&&!String(x.i.n).includes('+'))(g[x.i.n]=g[x.i.n]||[]).push(v)});const o=[];
   Object.keys(g).forEach(n=>{const a=g[n],b=a[a.length-1];let t=b,c=1;for(let j=a.length-2;j>=0;j--){const y=duoAl(a[j],t);if(!y)break;t=y;c++}if(c<3)return;const u=duoUp(n,t,b);if(!u)return;u.forEach((x,j)=>{if(x)o.push({k:'k',c,l:`💪 ${n}${isAst(n)?' (도움 무게)':''} · ${dn[j]}님`,a:fmt(t[j]),b:fmt(b[j])+'kg'})})});return o.sort((x,y)=>y.c-x.c).slice(0,2)}
 PRO_ACT.qSw=function(b){const [s,it]=qIt(b);if(!it)return;const q=qPt(s,mem(s.mid),it);if(!q)return;qFill(s,it);it.kg=q.v[1]+q.sep+q.v[0];QN.cur=it;qSave();toast(`${q.L[0]} ${q.v[1]} · ${q.L[1]} ${q.v[0]}(으)로 바꿨어요`)};
+
+// ED: 📋 PC에서는 이미지를 복사해 카톡에 붙여넣기 · 숫자를 안 적은 운동 알려 주기
+const isPc=()=>{try{return matchMedia('(hover:hover) and (pointer:fine)').matches}catch(e){return false}},canCp=()=>!!(navigator.clipboard&&navigator.clipboard.write&&window.ClipboardItem);
+const vKey=()=>/Mac/i.test(navigator.platform||navigator.userAgent||'')?'⌘ + V':'Ctrl + V';
+function cpUi(){const b=$('#mb [data-act=repShare]');if(!b||$('#cpB')||!REPIMG)return;const row=b.closest('.row')||b;
+  if(isPc()&&canCp()&&REPIMG.cvs.length===1){row.insertAdjacentHTML('beforebegin',`<button class="btn w" id="cpB" style="margin-top:10px" data-act="repCopy">📋 이미지 복사 → 카톡에 붙여넣기</button><div class="sub" style="margin-top:4px">누른 뒤 카톡 대화창을 열고 <b>${vKey()}</b>를 누르세요</div>`);b.classList.add('o');b.textContent='다른 앱으로 보내기'}
+  const s=REPIMG.sid&&D.sessions.find(x=>x.id===REPIMG.sid),L=s?uniq(qMain(s).filter(i=>nE(i.kg)&&nE(i.reps)).map(i=>i.n)):[];if(L.length)(document.getElementById('cpB')||row).insertAdjacentHTML('beforebegin',`<div class="bx y" style="margin-top:10px">✏ 무게·횟수를 안 적은 운동이 있어요: <b>${h(L.slice(0,3).join(' · '))}${L.length>3?` 외 ${L.length-3}개`:''}</b><div class="sub">적고 나서 보내면 숫자까지 들어가요.</div></div>`)}
+{const _om=openM;openM=function(){const r=_om.apply(this,arguments);try{cpUi()}catch(e){errLog&&errLog(e,'cp')}return r}}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(MODAL)cpUi()}catch(e){}return r}}
+PRO_ACT.repCopy=async function(){const R0=REPIMG;if(!R0||!R0.cvs[0])return;try{await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise((ok,no)=>R0.cvs[0].toBlob(b=>b?ok(b):no(new Error('blob')),'image/png'))})]);if(R0.sid)sentOk(R0.sid);toast(`복사했어요. 카톡 대화창에서 ${vKey()}를 누르세요`)}catch(e){A.repSave();toast('복사가 막혀 있어서 이미지 파일로 저장했어요. 카톡 창에 끌어다 놓으세요')}};

@@ -127,7 +127,7 @@ function alts(p,n,m){if(!m)return[];return DB().ex.filter(x=>x.p===p&&x.n!==n&&!
 function estMin(items){let t=0;items.forEach(i=>{if(i.s==='웜업'||i.s==='쿨다운')t+=1.5;else if(i.s==='본운동')t+=(num(i.set)||0)*(2+(i.n.match(/\+/g)||[]).length)});return Math.round(t/5)*5}
 const presc=i=>[i.set?i.set+'세트':'',i.reps?i.reps+'회':'',(i.sec||i.t)?(String(i.sec||i.t).replace(/s$/,''))+'초':''].filter(Boolean).join(' × ');
 // 회원 전달용 처방 문구
-const prescMember=i=>i.n.includes('+')&&i.reps?`각 ${i.reps}회씩 쉬지 않고 연속 × ${i.set}세트`:`${i.set||''}세트`+(i.reps?` × ${i.reps}회`:(i.sec||i.t)?` × ${String(i.sec||i.t).replace(/s$/,'')}초`:'');
+const prescMember=i=>i.n.includes('+')&&i.reps?`각 ${i.reps}회씩 쉬지 않고 연속${i.set?` × ${i.set}세트`:''}`:[i.set?`${i.set}세트`:'',i.reps?`${i.reps}회`:(i.sec||i.t)?`${String(i.sec||i.t).replace(/s$/,'')}초`:''].filter(Boolean).join(' × ');
 /* 루틴 추천: 체형 맞춤 +2/개, 주의 -5/개(본운동), 주의 부위의 [재활] 루틴은 +10(감점 없음) */
 function rtScore(r,m){const main=r.items.filter(i=>i.s==='본운동');let fit=0,hit=0;main.forEach(i=>{const e=exOf(i.p,i.n);if(fits(e,m).length)fit++;if(hits(e,m).length)hit++});
   const rehab=r.name.startsWith('[재활]')&&tg(m).c.some(c=>r.name.includes(c));

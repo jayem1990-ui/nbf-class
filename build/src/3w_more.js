@@ -39,7 +39,7 @@ const scol=sec=>sec==='웜업'?'#e8a33d':sec==='본운동'?'#53707f':sec==='쿨�
 const IMGSECS=['웜업','본운동','쿨다운','홈과제'];
 // 시트의 '회원 전달용' 표와 같은 행 만들기 (구간 · 운동 · 처방 · 이렇게 해보세요)
 function rowsOf(items,secs,kgShow){return items.filter(i=>i.n).map(i=>{const e=exOf(i.p,i.n),sec=i.s||i.sec;let rx=prescMember({n:i.n,set:i.set,reps:i.reps,sec:i.s?i.sec:i.t});
-  if(kgShow&&sec==='본운동'&&String(i.kg||'').trim()!==''){const k=String(i.kg).trim();rx+=' · '+k+(/\d$/.test(k)?'kg':'')}return{sec,n:i.n.replace(/\+/g,' → '),rx,cue:i.cue||(e?e.c:'')||''}}).filter(r=>!secs||secs[r.sec]!==false)}
+  if(kgShow&&sec==='본운동'&&String(i.kg||'').trim()!==''){const k=String(i.kg).trim();rx+=(rx?' · ':'')+k+(/\d$/.test(k)?'kg':'')}return{sec,n:i.n.replace(/\+/g,' → '),rx,cue:i.cue||(e?e.c:'')||''}}).filter(r=>!secs||secs[r.sec]!==false)}
 const sessRows=(s,secs)=>rowsOf(s.items.concat((s.hw||[]).filter(x=>x.n).map(x=>Object.assign({sec:'홈과제'},x))),secs,true);
 const nextRows=(name,secs)=>{const r=DB().routines.find(x=>x.name===name);return r?rowsOf(r.items,secs,false):[]};
 function drawTable(c,y,title,rows,o){o=o||{};c.fillStyle='#222';c.font='bold 40px sans-serif';c.fillText(title,70,y);y+=24;
