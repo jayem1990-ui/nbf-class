@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2026-12-31b',NEWS=[
+const NEWS_V='2026-12-31c',NEWS=[
+ ['📣 회원 사례를 홍보 글감으로','회원 탭 → ✍️ 글감 맨 위 · 여쭤보는 문구 → 동의 적기 → 이름 가린 글감 복사 → 얼굴 가린 전후 사진 · 동의하신 분만 나오고, 마음이 바뀌시면 내려야 할 글을 알려 줘요','2026-12-27'],
  ['🎯 목표에 맞춰 좋아진 점이 먼저 보여요','회원 화면 위쪽에 목표와 관련된 변화부터 나와요 · 아직 비교할 기록이 없으면 무엇을 적으면 되는지 알려 줘요 · 다이어트는 4주마다 체중, 체형교정은 첫 전신 사진을 수업 때 여쭤봐요','2026-12-27'],
  ['🙋 수업 때 하나씩만 여쭤봐요','조심할 곳이나 목표가 비어 있는 회원은 수업 기록 위쪽에 질문이 하나 나와요 · 한 번 누르면 끝 · [다음에]는 2주 뒤에 다시 · 조심할 곳을 적으면 주의 운동 표시와 추천이 정확해져요','2026-12-27'],
  ['📋 맥·PC에서 카톡으로 보내기 쉬워졌어요','보낼 이미지 창에서 [이미지 복사]를 누르고 카톡 대화창에 붙여넣으면 끝 · 무게·횟수를 안 적은 운동이 있으면 보내기 전에 알려 줘요','2026-12-27'],
@@ -3448,6 +3449,7 @@ const HOW=[['매일 쓰는 것',[
  ['센터 키우기',[
   ['재평가하고 다음 단계 이야기하기',['회원 탭 → [📐 재평가]를 누르세요. 오늘 수업이 있는 분이 맨 위예요.','[시작]을 누르고 화면의 5분 순서대로 하세요.','[✏ 오늘 재평가 적기]를 누르면 날짜가 들어간 재평가 화면이 열려요.']],
   ['처음 사진과 같은 자세로 찍기',['첫 사진은 상담카드의 [📷 촬영]으로 정면 → 측면 → 후면 순서로 찍어 두세요. 노란 가운데선을 몸 가운데에 맞춰요.','예전에 찍어 둔 사진이 있으면 회원 탭 → [📐 재평가] → [시작] → [🖼 처음 사진 고르기]로 사진첩에서 넣으세요.','다음번엔 회원 탭 → [📐 재평가] → [시작] → [📷 처음과 같은 자세로 찍기]를 누르세요.','흐리게 보이는 처음 사진에 발끝과 어깨를 맞추고 찍으세요. 막대로 진하기를 바꿔요. 흐린 사진은 찍힌 사진에 안 들어가요.','잘못 찍었으면 [✕ 방금 사진 빼기]를 누르고 다시 찍으세요. 겹치기 싫은 사진은 고른 뒤 [✕ 빼기]를 누르세요.']],
+  ['회원 사례를 홍보 글감으로 쓰기',['회원 탭 → [✍️ 글감] 맨 위에서 회원을 고르고 [문구 복사]로 먼저 여쭤보세요.','답을 들으면 [글만 괜찮아요]나 [사진도 괜찮아요]를 누르세요.','[글감 복사]를 눌러 쓰고, 올린 뒤에는 어디에 올렸는지 눌러 두세요.']],
   ['재평가 결과 한 장 만들기',['회원 탭 → [📐 재평가] → [시작] → [📄 결과 한 장 만들기]를 누르세요.','처음·지금 사진과 넣을 숫자를 고르고, 회원께 드릴 한마디를 적으세요.','[카톡 등으로 보내기]나 [이미지 저장]을 누르세요.']],
   ['이달의 리포트 보내기',['회원 탭 → [📅 리포트] → [▶ 안 보낸 분부터 보내기]를 누르세요.','이미지를 확인하세요. 한마디는 [추천 문장]을 누르면 바로 들어가고, 직접 적으려면 적은 뒤 [한마디 넣기]를 누르세요.','[보내고 다음 분]을 누르세요. 다른 방법으로 보냈으면 [보냈어요], 이번엔 안 보내면 [건너뛰기]를 누르세요.']],
   ['떨어진 숫자 나만 보기',['회원 탭 → [🔒 나만 보기]에 최근 4주가 그 전보다 떨어진 분이 모여요.','원인과 수업 때 할 일을 읽고, 챙겼으면 [확인했어요]를 누르세요. 2주 동안 숨겨져요.','회원에게 나가는 이미지와 리포트에는 이 내용이 들어가지 않아요.']],
@@ -4056,3 +4058,57 @@ function goalMiss(m){if(nE(m.goal)||duoNames(m))return '';const g=m.goal;
   return hd('📷 처음 전신 사진을 찍어 둘까요?')+`<div class="sub" style="margin:2px 0 8px">지금 찍어 두면 나중에 같은 자세로 나란히 볼 수 있어요 · 찍기 전에 동의를 받아 주세요</div><button class="btn w" data-act="askPh">사진 찍기</button>`}}
 Object.assign(PRO_ACT,{askWt(){const m=askM(),s=curS(),v=wtOk(String(($('#askWt')||{}).value||'').replace(',','.').replace(/kg/i,'').trim());if(!m||!s)return;if(v==null){toast('체중을 숫자로 적어 주세요 (예: 62.5)');return}s.wt=String(v);askEnd(m,'wt','');toast(`오늘 체중 ${fmt(v)}kg을 적었어요`)},
   askPh(){const m=askM();if(m)PRO_ACT.revCam({dataset:{id:m.id}})}});
+
+// EG: 📣 회원 사례 — 홍보 동의 기록 → 이름 가린 글감 → 얼굴 가린 전후 사진 → 올린 곳 기록 (동의 없으면 글감도 사진도 안 나와요)
+// m.pr={s:'t' 글만|'p' 사진도|'n' 원치 않음, d:날짜, q:회원님 말씀, p:[{d,ch}] 올린 곳}
+let CS=null;const CSCH=['블로그','인스타','플레이스','당근'];
+const csOk=m=>!!(m&&m.pr&&/^[tp]$/.test(m.pr.s||'')),csPhOk=m=>csOk(m)&&m.pr.s==='p'&&!consentNo(m);
+const csMask=(m,t)=>{t=String(t||'');String(m.name||'').split(/[,·\s]+/).filter(x=>x.length>1).forEach(n=>{t=t.split(n).join('○○');if(n.length>2)t=t.split(n.slice(1)).join('○○')});return t};
+const csG=m=>duoNames(m)?[]:goalGain(m).map(g=>({k:g.k,t:g.k==='p'?`불편감 점수(회원이 느끼는 정도, 0~10): 처음 ${g.a} → 최근 ${g.b}`:g.k==='w'?`체중 ${g.a} → ${g.b}`:`${g.l.replace(/^\S+\s/,'')} ${g.a} → ${g.b}`}));
+function csFacts(m){const a=sessAsc(m.id),n=a.length,wk=n>1?Math.max(1,Math.round((new Date(a[n-1].date)-new Date(a[0].date))/6048e5)):0,o=[],c={};
+  if(!nE(m.goal))o.push(['goal','목표',`목표: ${m.goal}`,1]);if(wk)o.push(['wk','기간',`함께한 기간: 약 ${wk}주 · ${n<10?n+'회':Math.floor(n/10)*10+'회 남짓'}`,1]);
+  a.forEach(s=>s.items.forEach(i=>{if(i.sec==='본운동'&&i.n)c[i.n]=(c[i.n]||0)+1}));const T=Object.keys(c).sort((x,y)=>c[y]-c[x]).slice(0,3);if(T.length)o.push(['ex','자주 한 운동',`자주 한 운동: ${T.join(', ')}`,1]);
+  csG(m).forEach((g,i)=>o.push(['g'+i,g.k==='w'?'체중':g.k==='p'?'불편감 변화':g.t.split(' ')[0].slice(0,12)+' 변화',`변화: ${g.t}`,g.k==='w'?0:1]));
+  const w=anonOf(m).replace(/\s*회원님$/,'').trim();if(w)o.push(['who','나이대·성별',`회원: ${w}`,0]);
+  const pa=uniq(a.flatMap(s=>txParts(s.pa))).slice(0,3);if(pa.length)o.push(['pa','불편했던 곳',`불편하다고 하신 곳: ${pa.join(', ')}`,0]);return o}
+const csOn=x=>CS&&CS.on[x[0]]!=null?CS.on[x[0]]:!!x[3];
+function csText(m){const F=csFacts(m).filter(csOn),q=String((m.pr||{}).q||'').trim();
+  return csMask(m,['[회원 사례 글감 · 이름 가림]',`센터: ${CENTER} (서산 예천동)`,'','■ 기록에 있는 사실',...F.map(x=>'- '+x[2]),...(q?['','■ 회원님이 하신 말씀',`"${q}"`]:[]),'','■ 글 쓸 때 지킬 것','- 위에 없는 숫자나 사연은 지어내지 않기','- 이름·날짜·직업·사는 곳처럼 누구인지 짐작할 내용 넣지 않기','- 치료·완치·통증이 사라졌다는 표현 쓰지 않기','- "개인마다 차이가 있어요"를 꼭 넣기','- 올리기 전에 대표가 한 번 확인하기'].join('\n'))}
+const csAskT=m=>`${m.name.split(/[,·]/)[0]} 회원님, 꾸준히 운동하신 변화가 좋아서 센터 블로그나 인스타에 소개해도 괜찮을지 여쭤봐요 😊\n\n• 이름은 넣지 않고 운동 기간과 변화만 적어요\n• 사진은 괜찮다고 하신 경우에만, 얼굴을 가리고 써요\n• 언제든 말씀해 주시면 바로 내려 드려요\n\n「글만 괜찮아요 / 사진도 괜찮아요 / 안 할래요」 중에 편하게 답해 주세요. 안 하셔도 정말 괜찮아요!`;
+function csView(id){const m=mem(id);if(!m)return '';const p=m.pr||{},P=p.p||[];
+  if(duoNames(m))return '<div class="bx y">두 분 수업은 기록이 섞일 수 있어서 사례로 만들지 않아요.</div>';
+  const pick=`<div class="card"><div class="nm">회원님이 뭐라고 하셨나요?</div><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px"><button class="btn s ${p.s==='t'?'':'o'}" data-act="csSet" data-v="t">글만 괜찮아요</button><button class="btn s ${p.s==='p'?'':'o'}" data-act="csSet" data-v="p">사진도 괜찮아요</button><button class="btn s ${p.s==='n'?'':'o'}" data-act="csSet" data-v="n">안 하실래요</button></div>${p.d?`<div class="sub" style="margin-top:8px">${md(p.d)}에 적었어요 · 언제든 바꿀 수 있어요</div>`:''}</div>`;
+  if(!csOk(m))return `${P.length&&p.s==='n'?`<div class="bx r"><b>올린 글을 내려 주세요</b><div>${P.map(x=>`${md(x.d)} ${h(x.ch)}`).join(' · ')}</div><button class="btn s" style="margin-top:8px" data-act="csDown">모두 내렸어요</button></div>`:''}${p.s==='n'?'':`<div class="card"><div class="nm">1. 먼저 여쭤보세요</div><pre class="msg" style="white-space:pre-wrap">${h(csAskT(m))}</pre><button class="btn w" data-act="csAsk">문구 복사</button><div class="sub" style="margin-top:6px">카톡 답장은 지우지 말고 남겨 두세요. 나중에 확인할 수 있어요.</div></div>`}${pick}`;
+  const F=csFacts(m),L=csPhOk(m)?mPhotos(m).filter(isBody):[];
+  return `<div class="card"><div class="nm">넣을 내용 <span class="sub">누르면 빠져요</span></div><div class="chips" style="margin-top:6px">${F.map(x=>`<button class="chip ${csOn(x)?'on':''}" data-act="csTg" data-k="${x[0]}">${h(x[1])}</button>`).join('')}</div><div class="fld" style="margin-top:10px"><label>회원님이 하신 말씀 <span class="sub">(그대로 적으면 글이 살아나요)</span></label><textarea rows="2" id="csQ" placeholder="예: 계단 오를 때 한결 편해졌어요">${h(p.q||'')}</textarea></div><div id="csBad">${badWarn(p.q)}</div></div>
+  <div class="card"><div class="nm">글감</div><pre class="msg" id="csPre" style="white-space:pre-wrap">${h(csText(m))}</pre><button class="btn w" data-act="csCopy">글감 복사</button></div>
+  ${L.length>1?`<button class="btn o w" data-act="csPh">📷 얼굴 가린 전후 사진 만들기</button>`:csPhOk(m)?'<div class="note">전신 사진이 두 장 이상 있으면 얼굴 가린 전후 사진도 만들 수 있어요.</div>':''}
+  <div class="card" style="margin-top:10px"><div class="nm">어디에 올렸나요?</div><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">${CSCH.map(c=>`<button class="btn s o" data-act="csPost" data-ch="${c}">${c}</button>`).join('')}</div>${P.length?`<div class="sub" style="margin-top:8px">${P.map(x=>`✅ ${md(x.d)} ${h(x.ch)}`).join(' · ')}</div>`:''}</div>${pick}`}
+function csOpen(id){const m=mem(id);if(!m)return;CS={id,on:{}};openM('📣 회원 사례 · '+m.name,()=>csView(id))}
+const csM=()=>CS&&mem(CS.id),csSave=()=>{try{dirty()}catch(e){}save()};
+function csCard(){const A=D.members.filter(m=>!duoNames(m)&&!(m.pr&&m.pr.s==='n')),Y=A.filter(csOk),N=A.filter(m=>!csOk(m)&&!isLost(m)&&sessAsc(m.id).length>=5).map(m=>({m,g:csG(m)})).filter(x=>x.g.length).sort((a,b)=>b.g.length-a.g.length||sessAsc(b.m.id).length-sessAsc(a.m.id).length),X=D.members.filter(m=>m.pr&&m.pr.s==='n'),dn=X.filter(m=>(m.pr.p||[]).length);
+  const r=(m,s,b)=>hubRow(m,s,`<button class="btn s ${b[1]}" data-act="csO" data-id="${m.id}">${b[0]}</button>`),nr=x=>r(x.m,h(x.g[0].t.replace(/\(.*?\)/,'')),['여쭤보기','o']);
+  return `<div class="card"><div class="nm" style="font-size:16px">📣 회원 사례</div><div class="sub">괜찮다고 하신 분만 써요. 이름은 자동으로 가려요.</div>${dn.length?`<div class="bx r" style="margin-top:8px"><b>내려야 할 글이 있어요</b>${dn.map(m=>r(m,(m.pr.p||[]).map(x=>h(x.ch)).join(' · '),['보기',''])).join('')}</div>`:''}${Y.map(m=>r(m,`${m.pr.s==='p'?'사진도 괜찮아요':'글만 괜찮아요'}${(m.pr.p||[]).length?` · ✅ ${m.pr.p.length}번 올림`:''}`,['글감 보기',''])).join('')}${N.length?`<div class="sub" style="margin-top:12px;font-weight:700">여쭤보기 좋은 분</div>${N.slice(0,3).map(nr).join('')}${N.length>3?`<details><summary class="sub" style="padding:10px 0">${N.length-3}명 더 보기</summary>${N.slice(3).map(nr).join('')}</details>`:''}`:Y.length?'':'<div class="sub" style="margin-top:8px">좋아진 기록이 쌓이면 여기에 나와요.</div>'}${X.length?`<details><summary class="sub" style="padding:10px 0">안 하시겠다고 한 분 ${X.length}명</summary>${X.map(m=>r(m,m.pr.d?md(m.pr.d):'',['바꾸기','o'])).join('')}</details>`:''}</div>`}
+{const o=HUB.idea[3];HUB.idea[3]=function(){const x=o.apply(this,arguments);return csCard()+x}}
+// 얼굴 가린 전후 사진: 사진 위쪽을 모자이크. 이름·날짜 없음
+const csMz=(c,x,y,w,hh)=>{if(hh<2)return;const n=14,t=document.createElement('canvas'),r=Math.max(2,Math.round(n*hh/w));t.width=n;t.height=r;const k=t.getContext('2d');k.imageSmoothingEnabled=true;k.drawImage(c.canvas,x,y,w,hh,0,0,n,r);c.save();c.imageSmoothingEnabled=false;c.drawImage(t,0,0,n,r,x,y,w,hh);c.restore()};
+async function csDraw(){const m=csM(),R=CS.ph,L=R.L,ld=async p=>{const d=await IDB.get(p.id);return d?loadImg(d):null},A=await Promise.all([ld(L[R.i[0]]),ld(L[R.i[1]])]);if(!A[0]||!A[1])return null;
+  const cv=document.createElement('canvas');cv.width=1080;cv.height=1080;const c=cv.getContext('2d',{willReadFrequently:true}),Y=230,H=700;c.fillStyle='#f4f3f0';c.fillRect(0,0,1080,1080);c.fillStyle='#53707f';c.fillRect(0,0,1080,150);c.fillStyle='#ffd84d';c.fillRect(0,150,1080,8);c.fillStyle='#fff';c.font='bold 46px sans-serif';c.fillText('회원님의 운동 기록',50,92);
+  A.forEach((im,i)=>{const x=i?550:40;c.fillStyle='#53707f';c.fillRect(x,180,490,50);c.fillStyle='#fff';c.font='bold 28px sans-serif';c.textAlign='center';c.fillText(i?'최근':'처음',x+245,215);c.textAlign='left';delete im._cap;drawCover(c,im,x,Y,490,H);csMz(c,x,Y,490,Math.round(H*R.h[i]/100))});
+  c.fillStyle='#555';c.font='26px sans-serif';c.fillText('개인마다 차이가 있어요 · 회원님 동의를 받아 올려요',50,985);c.font='bold 28px sans-serif';c.fillStyle='#53707f';c.fillText(CENTER,50,1030);return cv}
+async function csPhShow(){const m=csM();if(!m||!csPhOk(m))return;const R=CS.ph,cv=await csDraw();if(!cv){toast('이 기기에 사진이 아직 없어요. 사진을 찍은 기기에서 열어 주세요.');return}
+  REPIMG={name:'회원',fn:'사례사진',cvs:[cv],sid:''};const u=cv.toDataURL('image/jpeg',.9),st=($('#mb')||{}).scrollTop||0;
+  const ctl=i=>`<div class="card" style="flex:1;min-width:0;padding:10px"><div class="nm">${i?'최근':'처음'}</div><div class="sub">가리는 높이</div><div class="row" style="gap:6px;margin-top:4px"><button class="btn s o grow" data-act="csH" data-i="${i}" data-d="-5" aria-label="덜 가리기">－</button><button class="btn s o grow" data-act="csH" data-i="${i}" data-d="5" aria-label="더 가리기">＋</button></div><button class="btn s o w" style="margin-top:6px" data-act="csPk" data-i="${i}">다른 사진 (${R.i[i]+1}/${R.L.length})</button></div>`;
+  openM('📷 얼굴 가린 전후 사진',()=>`<img src="${u}" alt="얼굴을 가린 전후 사진" style="width:100%;max-width:560px;display:block;margin:0 auto;border-radius:12px"><div class="bx y" style="margin-top:10px"><b>얼굴이 다 가려졌는지 꼭 봐 주세요.</b><div class="sub">문신이나 이름이 적힌 옷, 뒤에 다른 분이 보이면 다른 사진을 골라 주세요.</div></div><div class="row" style="gap:8px;align-items:stretch;margin-top:10px">${ctl(0)}${ctl(1)}</div><div class="row" style="margin-top:10px"><button class="btn grow" data-act="repShare">카톡 등으로 보내기</button><button class="btn o grow" data-act="repSave">이미지 저장</button></div><button class="btn o w" style="margin-top:8px" data-act="csBack">‹ 글감으로</button>`);const mb=$('#mb');if(mb&&R.op)mb.scrollTop=st;R.op=1}
+Object.assign(PRO_ACT,{csO(b){csOpen(b.dataset.id)},csBack(){if(CS)openM('📣 회원 사례 · '+(csM()||{}).name,()=>csView(CS.id))},
+  csAsk(){const m=csM();if(m)copy(csAskT(m),'복사했어요. 회원님 카톡에 붙여 넣으세요')},
+  csSet(b){const m=csM();if(!m)return;const v=b.dataset.v;m.pr=Object.assign({},m.pr,{s:v,d:today()});csSave();render();const mb=$('#mb');if(mb)mb.scrollTop=0;toast(v==='n'?'앞으로 글감에 안 나와요':v==='p'?(consentNo(m)?'상담카드에 사진 촬영 동의가 「아니오」라 글만 쓸 수 있어요':'글과 사진을 쓸 수 있어요'):'글만 쓸 수 있어요')},
+  csTg(b){const m=csM(),x=m&&csFacts(m).find(y=>y[0]===b.dataset.k);if(!x)return;CS.on[x[0]]=!csOn(x);render()},
+  csCopy(){const m=csM();if(m&&csOk(m))copy(csText(m),'글감을 복사했어요. 컨텐츠장에게 붙여 넣으세요')},
+  csPost(b){const m=csM();if(!m||!csOk(m))return;const ch=b.dataset.ch;m.pr.p=(m.pr.p||[]).concat({d:today(),ch});POSTS().push({date:today(),ch,t:`회원 사례 · ${m.goal||'운동 기록'}`});csSave();render();toast(`${ch}에 올린 것으로 적었어요`)},
+  csDown(){const m=csM();if(!m||!m.pr)return;m.pr.p=[];csSave();render();toast('내린 것으로 적었어요')},
+  csPh(){const m=csM();if(!m||!csPhOk(m))return;const L=mPhotos(m).filter(isBody);if(L.length<2)return;CS.ph={L,i:[0,L.length-1],h:[22,22]};return csPhShow()},
+  csH(b){if(!CS||!CS.ph)return;const i=+b.dataset.i;CS.ph.h[i]=Math.max(0,Math.min(60,CS.ph.h[i]+(+b.dataset.d)));return csPhShow()},
+  csPk(b){if(!CS||!CS.ph)return;const R=CS.ph,i=+b.dataset.i,n=R.L.length;R.i[i]=(R.i[i]+1)%n;if(n>2&&R.i[0]===R.i[1])R.i[i]=(R.i[i]+1)%n;return csPhShow()},
+  blogOpen(b){csOpen(b.dataset.id)}});
+document.addEventListener('input',e=>{if(!e.target||e.target.id!=='csQ')return;const m=csM();if(!m||!csOk(m))return;m.pr.q=e.target.value.slice(0,300);save();const p=$('#csPre'),w=$('#csBad');if(p)p.textContent=csText(m);if(w)w.innerHTML=badWarn(m.pr.q)});
