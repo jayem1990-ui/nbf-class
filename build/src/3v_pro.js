@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-06c',NEWS=[
+const NEWS_V='2027-01-06d',NEWS=[
+ ['✅ 마무리 창이 한 화면에 들어와요','좋았던 점 · 다음 수업 · 이번 과제가 한 줄씩 나오고, 앱이 고른 추천을 한 번 누르면 바로 적혀요 · 다른 걸 고르려면 ▾를 누르세요','2026-12-27'],
  ['📒 지난 무게를 한 표로','회원을 누르면 운동마다 최근 3번의 무게와 횟수가 나란히 나와요 · 오른 운동은 ▲ · 숫자를 누르면 그날 수업이 열려요','2026-12-27'],
  ['👤 회원 화면 그림칸을 한 줄로','자주 쓰는 칸만 남기고 달력·메모·가동범위·배지 등은 [🗂 더 보기]에 있어요 · 입력칸은 [👤 기본 정보]를 누를 때만 펴져요','2026-12-27'],
  ['📝 수업 기록, 운동이 바로 보여요','위에 떠 있던 질문·재평가·더 적기를 작은 버튼 한 줄로 모았어요 · 누르면 그 자리에서 펴져요 · 겹치던 버튼과 설명도 치웠어요 · [🧾 전달용]은 맨 아래 「⋯ 이 수업으로 더 하기」에 있어요','2026-12-27'],
@@ -3994,7 +3995,7 @@ Object.assign(PRO_ACT,{finHwT(b){const s=curS(),x=HWK&&HWK.L[+b.dataset.q];if(!s
 // DZ: 📤 마무리 창에서 바로 보내기 · 글로 복사해 보낸 것도 「보냄」으로 남김
 let FSD='';
 const canSd=s=>!s.trial&&s.items.some(i=>i.sec==='본운동'&&i.n);
-const finSend=s=>canSd(s)?`<div class="card"><div class="nm">📤 회원님께 보내기 <span class="sub">${s.sent?`✔ ${md(s.sent)}에 보냈어요`:'(선택)'}</span></div><div class="row" style="gap:8px;margin-top:8px"><button class="btn o grow" data-act="finSd" data-k="img">📷 이미지로</button><button class="btn o grow" data-act="finSd" data-k="txt">💬 글로</button></div><div class="sub" style="margin-top:6px">보낸 뒤 [닫기]를 누르면 수업도 같이 닫혀요</div></div>`:'';
+const finSend=s=>canSd(s)?`<div class="card"><div class="nm">📤 회원님께 보내기 <span class="sub">${s.sent?`✔ ${md(s.sent)}에 보냈어요`:'(선택)'}</span></div><div class="row" style="gap:8px;margin-top:8px"><button class="btn o grow" data-act="finSd" data-k="img">📷 이미지로</button><button class="btn o grow" data-act="finSd" data-k="txt">💬 글로</button></div></div>`:'';
 function sentOk(id){const s=D.sessions.find(x=>x.id===id);if(!s)return;s.sent=today();try{dirty()}catch(e){}save()}
 {const _cm=closeM;closeM=function(){FSD='';return _cm.apply(this,arguments)}}
 {const _ab=appBack;appBack=function(){if(FSD&&MODAL){PRO_ACT.mclose();return true}return _ab.apply(this,arguments)}}
@@ -4011,7 +4012,7 @@ function fw(s,k,html){const t=FT&&FT!==k?fwSum(s,k):'';return t?`<button class="
 PRO_ACT.finOp=function(b){FT=b.dataset.k;render()};
 {const _bk=PRO_ACT.back;PRO_ACT.back=function(){FT='';return _bk.apply(this,arguments)}}
 // 누른 칸이 손가락 아래에서 움직이지 않게 자리를 맞춤
-document.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest&&e.target.closest('#mb')&&e.timeStamp-(e.target.closest('.finb')?FTB:FTT)<350){e.stopPropagation();e.preventDefault();return}const c=e.target.closest&&e.target.closest('#mb [data-fk]');if(!c||!e.target.closest('[data-act]'))return;const ts=e.timeStamp,by=finbY();const k=c.dataset.fk,y=c.getBoundingClientRect().top;FT=k;setTimeout(()=>{const n=document.querySelector(`#mb [data-fk="${k}"]`),m=$('#mb');if(n&&m){m.scrollTop+=n.getBoundingClientRect().top-y;if(Math.abs(n.getBoundingClientRect().top-y)>12)FTT=ts;if(Math.abs(finbY()-by)>12)FTB=ts}},0)},true);
+document.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest&&e.target.closest('#mb')&&e.timeStamp-(e.target.closest('.finb')?FTB:FTT)<350){e.stopPropagation();e.preventDefault();return}const c=e.target.closest&&e.target.closest('#mb [data-fk]');if(!c||!e.target.closest('[data-act]'))return;const ts=e.timeStamp,by=finbY();if(e.isTrusted&&c.classList.contains('fcr')){FTT=ts;FTB=ts}const k=c.dataset.fk,y=c.getBoundingClientRect().top;FT=k;setTimeout(()=>{const n=document.querySelector(`#mb [data-fk="${k}"]`),m=$('#mb');if(n&&m){m.scrollTop+=n.getBoundingClientRect().top-y;if(Math.abs(n.getBoundingClientRect().top-y)>12)FTT=ts;if(Math.abs(finbY()-by)>12)FTB=ts}},0)},true);
 {const st=document.createElement('style');st.textContent='.finf{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;margin:0 0 10px;padding:8px 14px;border:0;border-radius:14px;background:#e6f4f1;color:var(--t,#1f2937);font:inherit;text-align:left;cursor:pointer}.finf b{flex:none;color:var(--b)}.finf span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:14px}.finf i{flex:none;font-style:normal;font-size:12px;color:#5b6b76}';document.head.appendChild(st)}
 
 // EB: 📤 기록 화면·오늘 수업 줄에서 보내기 (다 적으면 마무리 창이 안 떠서 보낼 곳이 없던 것)
@@ -4529,3 +4530,11 @@ function mdFold(g){if(!g)return;const T=MDF.map(k=>g.querySelector(`[data-k="${k
   T[0].insertAdjacentHTML('beforebegin',`<button class="mtile" data-act="mdMo" aria-expanded="${op}"><span class="mti">🗂</span><span class="mtl">${op?'접기 ▴':'더 보기 ▾'}</span></button>`)}
 PRO_ACT.mdMo=function(b){const op=b.getAttribute('aria-expanded')==='true';D.ui.mdMo=op?0:1;if(op&&MDF.includes(D.ui.mdk))delete D.ui.mdk;const y=scrollY;render();scrollTo(0,y)};
 {const st=document.createElement('style');st.textContent='.l3s{display:flex;gap:6px;overflow-x:auto;margin:8px 0;scrollbar-width:none}.l3s button{flex:none;min-height:36px;padding:4px 10px;border:1px solid var(--ln);border-radius:10px;background:#fff;font:inherit;font-size:13px;font-weight:700;color:var(--b)}.l3c table{width:100%;border-collapse:collapse;table-layout:fixed}.l3c th,.l3c td{padding:7px 3px;border-top:1px solid var(--ln);text-align:center;vertical-align:middle;background:none;position:static;white-space:normal}.l3c th{width:34%;text-align:left;font-weight:600;font-size:13px;line-height:1.3;color:var(--t,#1f2937);word-break:keep-all;overflow-wrap:anywhere}.l3c td[data-act]{cursor:pointer}.l3c td b{display:block;font-size:15px;overflow-wrap:anywhere}.l3c td b i{font-style:normal;font-size:11px;font-weight:600}.l3c td small{display:block;color:var(--m);font-size:11.5px;font-weight:400;line-height:1.35}.l3c td.up b{color:#15803d}';document.head.appendChild(st)}
+
+// EX: ✅ 마무리 창 한 화면 — 선택 칸은 한 줄(추천 하나 + ▾)로. 추천을 누르면 바로 적히고 ✔ 한 줄로 접힘. 추천은 오늘 기록에서 나온 것만 (없으면 고르기만)
+const FCL={pg:'😊 좋았던 점',tn:'📌 다음 수업',pw:'🏠 이번 과제'};
+function fcTop(s,k){try{if(k==='pg'){const a=goodAuto(s)[0];return a?a.t:''}if(k==='tn')return tnGet(s)[0]||'';const p=hwPrev(s),L=p&&p.L||[];return L.length?`지난 과제 그대로 · ${L[0].n}${L.length>1?` 외 ${L.length-1}개`:''}`:''}catch(e){errLog&&errLog(e,'fc');return ''}}
+{const _f=fw;fw=function(s,k,html){if(!FCL[k]||FT===k||fwSum(s,k))return _f.apply(this,arguments);const t=fcTop(s,k);
+  return `<div class="card fcr" data-fk="${k}"><b>${FCL[k]}</b>${t?`<button class="chip" data-act="fcP" data-k="${k}" data-v="${h(t)}">${h(t)}</button>`:`<button class="chip no" data-act="finOp" data-k="${k}">눌러서 고르기</button>`}<button class="fcm" data-act="finOp" data-k="${k}" aria-label="${FCL[k]} 다른 것 고르기">▾</button></div>`}}
+PRO_ACT.fcP=function(b){const s=curS(),k=b.dataset.k;if(!s)return;if(k==='pw'){PRO_ACT.finHwP(b)}else{s[k==='pg'?'good':'tnx']=b.dataset.v;try{dirty()}catch(e){}save()}FT='_';render()};
+{const st=document.createElement('style');st.textContent='.fcr{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;margin-bottom:8px;min-height:52px}.fcr>b{flex:none;font-size:14px;width:92px}.fcr>.chip{flex:1;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;min-height:38px;border-color:var(--b);color:var(--b);font-weight:700}.fcr>.chip.no{border-color:var(--ln);color:var(--m);font-weight:500}.fcm{flex:none;width:40px;min-height:38px;border:0;border-radius:10px;background:#f2f5f6;font:inherit;font-size:15px}';document.head.appendChild(st)}
