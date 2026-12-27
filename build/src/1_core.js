@@ -29,11 +29,19 @@ const num=v=>{if(v===''||v==null)return null;const n=Number(String(v).trim());re
 const kgD=v=>{const k=String(v==null?'':v).trim();if(!/^[45]\d{4}$/.test(k))return v;const d=new Date(Date.UTC(1899,11,30)+k*864e5);return (d.getUTCMonth()+1)+'/'+d.getUTCDate()};
 const kgC=v=>{const k=String(kgD(v)==null?'':kgD(v)).trim();return k.replace(/^[+\/\s]+|[+\/\s]+$/g,'')};
 // 푸시업은 바 높이(칸)로 적음: 단위 없이 12 이하 숫자만 있으면 칸으로 보여 줌
-const kanN=(n,v)=>/푸시업/.test(String(n||''))&&!/\+/.test(n)&&/^\d{1,2}(\/\d{1,2})?$/.test(kgC(v))&&kgC(v).split('/').every(x=>+x>0&&+x<=12);
+const kanN=(n,v)=>isExt(n)?/^\d(\/\d)?$/.test(kgC(v))&&kgC(v).split('/').every(x=>+x<=4):/푸시업/.test(String(n||''))&&!/\+/.test(n)&&/^\d{1,2}(\/\d{1,2})?$/.test(kgC(v))&&kgC(v).split('/').every(x=>+x>0&&+x<=12);
 // 스미스머신 바 높이로 하는 푸시업: 숫자가 작을수록 낮아서 어려움 → 무게·운동량·1RM 계산에서 빼고 '높이'로만 비교
-const isBar=n=>/푸시업/.test(String(n||''))&&!/\+|벽|삼두/.test(n);
-const barV=i=>{if(!i||!isBar(i.n))return null;const a=kgC(i.kg).replace(/칸\??/g,'').split('/').map(x=>x.trim());return a.length<=2&&a.every(x=>/^\d{1,2}$/.test(x)&&+x>0&&+x<=12)?a.map(Number):null};
-const kgW=(v,n)=>{if(n&&(kanN(n,v)||isBar(n)&&/^\d+칸/.test(kgC(v))))return (isBar(n)?'바 높이 ':'')+kgC(v)+(/칸/.test(kgC(v))?'':'칸');const k=kgC(v);return k===''||/^0+(\.0+)?$/.test(k)?'':/^[\d.\s\/+x×*~,-]*\d$/.test(k)?k+'kg':k};
+// 백익스텐션·힙익스텐션도 같은 방식 (0칸이 가장 낮음, 숫자만 적은 것은 4 이하만 칸으로 봄 — 그 위는 든 무게일 수 있음)
+const isExt=n=>/백익스텐션|힙익스텐션/.test(String(n||''))&&!/\+|폼/.test(n);
+const isBar=n=>isExt(n)||/푸시업/.test(String(n||''))&&!/\+|벽|삼두/.test(n);
+const barNm=n=>isExt(n)?'높이':'바 높이';
+const barV=i=>{if(!i||!isBar(i.n))return null;const a=kgC(i.kg).replace(/칸\??/g,'').split('/').map(x=>x.trim());return a.length<=2&&a.every(x=>/^\d{1,2}$/.test(x)&&(isExt(i.n)?/칸/.test(i.kg)||+x<=4:+x>0)&&+x<=12)?a.map(Number):null};
+// 세트 운동(1:1): "5칸/5" → 운동마다 [이름, 종류(bar 높이·ast 도움 무게·kg), 숫자]. 값 개수가 운동 수와 다르면 null
+const cmbP=i=>{const P=String(i&&i.n||'').split('+').map(x=>x.trim()).filter(Boolean),k=kgC(i&&i.kg);if(P.length<2||!k)return null;let v=null;for(const sp of ['/','+']){const a=k.split(sp).map(x=>x.trim());if(a.length===P.length&&a.every(Boolean)){v=a;break}}if(!v)return null;
+  if(P.length===2&&/칸$/.test(v[1])&&!/칸/.test(v[0])&&isBar(P[0])&&!isBar(P[1]))v=[v[1],v[0]];
+  return P.map((n,j)=>{const b=isBar(n)&&barV({n,kg:v[j]});if(b&&b.length===1)return {n,t:'bar',x:b[0],v:v[j]};const s=v[j].split('+').map(x=>num(x));return s.every(x=>x!=null&&x>=0)?{n,t:isAst(n)?'ast':'kg',x:s.reduce((a,b)=>a+b,0),v:v[j]}:{n,t:'',x:null,v:v[j]}})};
+const cmbU=q=>q.t==='bar'?q.x+'칸':q.x>0?q.v+'kg':q.x===0?'맨몸':q.v;
+const kgW=(v,n)=>{if(n&&(kanN(n,v)||isBar(n)&&/^\d+칸/.test(kgC(v))))return (isBar(n)?barNm(n)+' ':'')+kgC(v)+(/칸/.test(kgC(v))?'':'칸');if(n&&/\+/.test(n)){const q=cmbP({n,kg:v});if(q&&q.some(x=>x.t==='bar'))return q.map(cmbU).join(' / ')}const k=kgC(v);return k===''||/^0+(\.0+)?$/.test(k)?'':/^[\d.\s\/+x×*~,-]*\d$/.test(k)?k+'kg':k};
 // 회원에게 보여 줄 운동: 본운동이 있으면 본운동, 없으면 릴리즈·스트레칭 등 그날 한 것 · 똑같이 두 번 적은 줄은 하나로
 function sendEx(s){const A=(s.items||[]).filter(i=>i.n),B=A.filter(i=>i.sec==='본운동'),O=[],key=i=>[i.n,kgW(i.kg,i.n),i.reps,i.set,i.t].join('|');(B.length?B:A).forEach(i=>{const x=O.find(o=>key(o.i)===key(i));if(x)x.c++;else O.push({i,c:1})});return O}
 const sendLn=i=>[kgW(i.kg,i.n),i.reps!==''&&i.reps!=null?i.reps+'회':i.t?String(i.t).replace(/s$/,'')+'초':'',i.set?i.set+'세트':''].filter(Boolean).join(' × ');
@@ -97,7 +105,7 @@ const sessAsc=mid=>{if(!SAC||SAC.arr!==D.sessions||SAC.n!==D.sessions.length){SA
 const sessOf=mid=>sessAsc(mid).reverse();
 const noOf=s=>sessAsc(s.mid).findIndex(x=>x.id===s.id)+1;
 const kgNum=i=>kanN(i.n,i.kg)?null:num(i.kg);
-const kgSum=i=>{if(kanN(i.n,i.kg))return null;const k=String(i.kg==null?'':i.kg).trim();if(k==='')return null;const n=num(k);if(n!=null)return n;const p=k.split(/[\/+]/).map(x=>num(x)||0);return p.reduce((a,b)=>a+b,0)};
+const kgSum=i=>{if(kanN(i.n,i.kg))return null;const cq=/\+/.test(i.n||'')?cmbP(i):null;if(cq&&cq.some(x=>x.t==='bar'))return cq.reduce((a,x)=>a+(x.t==='bar'?0:x.x||0),0);const k=String(i.kg==null?'':i.kg).trim();if(k==='')return null;const n=num(k);if(n!=null)return n;const p=k.split(/[\/+]/).map(x=>num(x)||0);return p.reduce((a,b)=>a+b,0)};
 // Volume = SET × KG × REPS · KG에 "20/25/30"처럼 적으면 합계로 계산 · 1000 이상은 제외
 const vol=i=>{if(kanN(i.n,i.kg))return null;const a=num(i.set),c=num(i.reps),k=String(i.kg==null?'':i.kg).trim();if(!a||!c||k==='')return null;const n=num(k);if(n!=null)return n>=1000?null:a*n*c;return a*c*kgSum(i)};
 const rm1s=i=>{const k=kgNum(i),r=num(i.reps);return k&&r!=null&&i.reps!==''?k*(1+(r+(num(i.rir)||0))/30):null};   // 주차 시트: (REPS+RIR)/30
