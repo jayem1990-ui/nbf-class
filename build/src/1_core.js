@@ -25,10 +25,15 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>iso(new Date());
 const num=v=>{if(v===''||v==null)return null;const n=Number(String(v).trim());return isFinite(n)?n:null};
-const kgW=v=>{const k=String(v==null?'':v).trim();return k===''||/^0+(\.0+)?$/.test(k)?'':/^[\d.\s\/+x×*~,-]*\d$/.test(k)?k+'kg':k};
+// 엑셀이 날짜로 바꾼 무게(46181 → 6/8)는 원래 숫자로, 끝에 남은 + / 는 떼고 보여 줌 (저장된 기록은 그대로)
+const kgD=v=>{const k=String(v==null?'':v).trim();if(!/^[45]\d{4}$/.test(k))return v;const d=new Date(Date.UTC(1899,11,30)+k*864e5);return (d.getUTCMonth()+1)+'/'+d.getUTCDate()};
+const kgC=v=>{const k=String(kgD(v)==null?'':kgD(v)).trim();return k.replace(/^[+\/\s]+|[+\/\s]+$/g,'')};
+// 푸시업은 바 높이(칸)로 적음: 단위 없이 12 이하 숫자만 있으면 칸으로 보여 줌
+const kanN=(n,v)=>/푸시업/.test(String(n||''))&&!/\+/.test(n)&&/^\d{1,2}(\/\d{1,2})?$/.test(kgC(v))&&kgC(v).split('/').every(x=>+x>0&&+x<=12);
+const kgW=(v,n)=>{if(n&&kanN(n,v))return kgC(v)+'칸';const k=kgC(v);return k===''||/^0+(\.0+)?$/.test(k)?'':/^[\d.\s\/+x×*~,-]*\d$/.test(k)?k+'kg':k};
 // 회원에게 보여 줄 운동: 본운동이 있으면 본운동, 없으면 릴리즈·스트레칭 등 그날 한 것 · 똑같이 두 번 적은 줄은 하나로
-function sendEx(s){const A=(s.items||[]).filter(i=>i.n),B=A.filter(i=>i.sec==='본운동'),O=[],key=i=>[i.n,kgW(i.kg),i.reps,i.set,i.t].join('|');(B.length?B:A).forEach(i=>{const x=O.find(o=>key(o.i)===key(i));if(x)x.c++;else O.push({i,c:1})});return O}
-const sendLn=i=>[kgW(i.kg),i.reps!==''&&i.reps!=null?i.reps+'회':i.t?String(i.t).replace(/s$/,'')+'초':'',i.set?i.set+'세트':''].filter(Boolean).join(' × ');
+function sendEx(s){const A=(s.items||[]).filter(i=>i.n),B=A.filter(i=>i.sec==='본운동'),O=[],key=i=>[i.n,kgW(i.kg,i.n),i.reps,i.set,i.t].join('|');(B.length?B:A).forEach(i=>{const x=O.find(o=>key(o.i)===key(i));if(x)x.c++;else O.push({i,c:1})});return O}
+const sendLn=i=>[kgW(i.kg,i.n),i.reps!==''&&i.reps!=null?i.reps+'회':i.t?String(i.t).replace(/s$/,'')+'초':'',i.set?i.set+'세트':''].filter(Boolean).join(' × ');
 const fmt=(n,d)=>n==null||n===''?'':(Math.round(n*Math.pow(10,d==null?1:d))/Math.pow(10,d==null?1:d)).toLocaleString('ko-KR');
 const md=d=>d?(+d.slice(5,7))+'/'+(+d.slice(8,10)):'';
 const dow=d=>d?['일','월','화','수','목','금','토'][new Date(d+'T00:00:00').getDay()]+'요일':'';
