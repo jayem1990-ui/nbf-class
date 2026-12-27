@@ -472,7 +472,10 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-08p',NEWS=[
+const NEWS_V='2027-01-08q',NEWS=[
+ ['🙋 회원 등록이 한 화면으로','이름·연락처만 적고 나머지는 눌러서 끝내요 · 운동 목적·불편한 곳·건강 문진·동의·오신 경로 · 자세한 문진은 나중에 이어 적어도 돼요','2026-12-28'],
+ ['🧭 등록하면 다음 할 일이 바로','첫 수업 예약 → 결제 → 문진이 요약 화면 맨 위에 순서대로 떠요 · 첫 수업을 기록하면 사라져요','2026-12-28'],
+ ['📋 상담카드 문진은 고르기로','펼쳐서 고르던 칸을 누르는 단추로 · 자주 쓰는 답을 누르면 적혀요 · 빠진 중요한 항목은 위에 알려 줘요','2026-12-28'],
  ['👥 회원 목록 한눈에','카드를 낮춰 한 화면에 두 배 가까이 보여요 · 오늘 수업 있는 분이 맨 앞에 시간과 함께 · 만기 7일 이내면 카드에 표시','2026-12-28'],
  ['🔎 회원 찾기를 맨 위로','이름·초성(ㅎㄱㄷ)·전화번호 뒷자리로 찾아요 · 찾는 동안 다른 칸은 숨고 결과만 보여요','2026-12-28'],
  ['🔢 회원 숫자 칸을 누르면 그분들만','활동 중·신규·4회 이하·홀딩을 누르면 해당 회원만 나와요 · 한 번 더 누르면 전체','2026-12-28'],
@@ -3515,7 +3518,7 @@ const HOW=[['매일 쓰는 것',[
   ['쉬는 시간 재기',['운동을 기록하는 동안 오른쪽 아래 ⏱를 누르고 시간을 고르세요.']]]],
  ['회원',[
   ['지난 수업 무게 빨리 보기',['회원을 누르면 [📒 지난 무게] 표가 먼저 나와요. 운동마다 최근 3번이고, ▲는 바로 앞 기록보다 무게가 오른 거예요.','숫자를 누르면 그날 수업 기록이 열려요.']],
-  ['새 회원 등록하고 결제 넣기',['회원 탭 → [+ 회원 등록]에서 이름과 연락처를 적으세요.','[✔ 저장하고 요약 화면으로]를 누르세요.','회원 카드의 [💰 결제]를 누르면 결제 창이 바로 열려요.','횟수와 금액을 넣고 저장하면 남은 횟수와 만기일이 회원 카드에 나와요.'],1],
+  ['새 회원 등록하고 결제 넣기',['회원 탭 → [+ 회원 등록]에서 이름과 연락처를 적고, 나머지는 해당하는 단추를 누르세요. 이름만 적어도 돼요.','[✔ 등록하기]를 누르세요.','「🧭 다음 할 일」에서 [📅 예약]으로 첫 수업을 잡고 [💰 결제]를 누르세요. 결제 창이 바로 열려요.','횟수와 금액을 넣고 저장하면 남은 횟수와 만기일이 회원 카드에 나와요.'],1],
   ['남은 횟수 · 만기일 · 미수금 보기',['회원 탭에서 이름을 누르면 맨 위 카드에 있어요.','챙길 회원만 모아 보려면 회원 탭 → [💰 만기·미수]를 누르세요. 수업 탭의 「먼저 할 일」에서도 열려요.','고칠 때는 [💰 결제]를 누르세요.'],1],
   ['홀딩 넣기',['회원 탭에서 이름 → 요약 → 기본 정보를 누르세요.','「⏸ 홀딩」의 [＋ 홀딩 등록]에서 기간을 넣으세요.']],
   ['라카 배정하기',['회원 탭 → [🔑 라카]를 누르세요.','빈 번호를 누르고 회원을 고르세요.']],
@@ -4861,3 +4864,71 @@ function memTop(){if(D.ui.tab!=='mem'||mem(D.ui.mview))return;const M=$('#main')
   else if(String(D.ui.mf||'').startsWith('n:')&&G&&MNUM[D.ui.mf.slice(2)])G.insertAdjacentHTML('beforebegin',`<div class="row msf"><b class="grow">${MNUM[D.ui.mf.slice(2)][0]} ${n}명</b><button class="mini" data-act="mNum" data-k="${D.ui.mf.slice(2)}">✕ 전체 보기</button></div>`)}
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{memTop()}catch(e){errLog&&errLog(e,'memTop')}return r}}
 {const st=document.createElement('style');st.textContent='input[type=search]::-webkit-search-cancel-button{display:none}.msr{margin:0 0 10px}.msc{margin:6px 4px 0}.msf{align-items:center;margin:0 2px 8px}.mnum{display:flex;gap:4px;margin-bottom:8px}.mnum button{flex:1;min-width:0;border:0;background:#fff;border-radius:10px;padding:6px 2px;min-height:48px;font:inherit;color:var(--t);cursor:pointer}.mnum b{display:block;font-size:15px}.mnum span{display:block;font-size:11px;color:#6b7280;white-space:nowrap}.mnum button.on{background:var(--b);color:#fff}.mnum button.on span{color:#fff}.mnum button:disabled{opacity:.55;cursor:default}.mfltc{background:none!important;box-shadow:none!important;border:0!important;padding:0 2px!important;margin-bottom:8px!important}.mfl1{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;margin-top:6px!important;scrollbar-width:none}.mfl1>*{flex:none}.mt{flex-direction:row;align-items:center;text-align:left;padding:9px 8px;gap:8px;border-radius:14px;min-height:74px}.mt .mtx{margin-top:0;flex:1}.mt .mring{flex:none;width:50px;height:50px}.mt .mring>div{width:39px;height:39px}.mt .mring b{font-size:16px}.mt .mring i{font-size:8.5px;margin-top:1px}.mt .mtn{font-size:15px}.mt .mtx>.sub{padding-right:32px}.mtb{top:auto;bottom:5px;right:5px;width:34px;height:34px;font-size:15px}.mgrid{gap:8px}.mtd{color:var(--b)}.mdu{color:#b45309}';document.head.appendChild(st)}
+
+// FS: 🙋 회원 등록 한 화면 · 🧭 등록 뒤 할 일 · 📋 문진 눌러서 적기 (저장 칸은 예전 그대로)
+const RGA=['목','어깨','등','허리','골반·엉덩이','무릎','발목·발','손목·팔꿈치'];
+const RGP=[['p0','심장질환·고혈압'],['p1','운동 중 흉통·어지럼'],['p2','관절·뼈 문제'],['p3','임신·최근 수술']];
+const CQC={q1:[RGA,1],q4:[['앉아서 일함','서서 일함','몸 쓰는 일','운전','육아·가사','학생'],1],q5:[['1개월 이내','1~6개월','6개월 넘음','사고 뒤','출산 뒤','모름'],1],q11:[['주 1회','주 2회','주 3회','평일 오전','평일 오후','평일 저녁','주말'],1]};
+const rgTok=v=>String(v||'').split(/\s*,\s*/).filter(Boolean);
+const rgTog=(v,x)=>{let a=rgTok(v);if(x==='없음')return a.length===1&&a[0]==='없음'?'':'없음';a=a.filter(y=>y!=='없음');return (a.includes(x)?a.filter(y=>y!==x):a.concat(x)).join(', ')};
+const rgCh=(act,k,v,on,t)=>`<button class="chip ${on?'on':''}" data-act="${act}" data-k="${k}" data-v="${h(v)}">${t||h(v)}</button>`;
+const rgKeep=()=>{const y=scrollY;try{dirty()}catch(e){}TC={};save();render();scrollTo(0,y)};
+function rgDup(m){const nq=x=>String(x||'').replace(/\s/g,''),n=nq(m.name),p=telOf(m);const L=D.members.filter(x=>x.id!==m.id&&!x._new&&((n&&nq(x.name)===n)||(p.length>=9&&telOf(x)===p)));return L.length?`<div class="bx y">${L.slice(0,3).map(x=>`<div class="row"><div class="grow">${p.length>=9&&telOf(x)===p?'같은 번호':'같은 이름'}의 회원이 있어요 · <b>${h(x.name)}</b></div><button class="mini" data-act="rgOpen" data-id="${x.id}">그분 열기</button></div>`).join('')}</div>`:''}
+function rgHtml(m){const f=card(m).f,u=D.ui,q=rgTok(f.q1),py=u.rgPy===m.id||parqN(m)>0,pOk=!parqL(m).length&&!parqN(m);
+  return `<div class="card rgc"><div class="nm">🙋 새 회원 <span class="sub">이름만 적어도 등록돼요</span></div>
+  ${fld('성함 <span class="sub">2인 수업은 쉼표로 (홍길동,김철수)</span>',inp(m,'name',{ph:'성함을 먼저 적어 주세요'}))}
+  ${fld('연락처',`<input type="tel" inputmode="tel" data-own="phone" data-id="${m.id}" value="${h(m.phone||'')}" placeholder="010-1234-5678">`)}<div id="rgdup">${rgDup(m)}</div>
+  <div class="fld"><label>운동 목적</label><div class="chips">${GOALS.map(g=>rgCh('rgM','goal',g,m.goal===g)).join('')}</div></div>
+  <div class="fld"><label>불편한 곳 <span class="sub">여러 곳 가능</span></label><div class="chips">${rgCh('rgT','q1','없음',q[0]==='없음','😊 없음')}${RGA.map(x=>rgCh('rgT','q1',x,q.includes(x))).join('')}</div></div>
+  ${q.length&&q[0]!=='없음'?`<div class="fld"><label>지금 불편한 정도 <span class="sub">0 없음 · 10 가장 심함</span></label>${nrs(f,'q3')}</div>`:''}
+  <div class="fld"><label>건강 문진 <span class="sub">심장·혈압 / 흉통·어지럼 / 관절·뼈 / 임신·수술</span></label><div class="chips">${pOk?`<button class="chip on" data-act="rgPn">✔ 네 가지 다 해당 없음</button>`:`<button class="chip" data-act="rgPn">네 가지 다 해당 없음</button>`}<button class="chip ${py&&!pOk?'on':''}" data-act="rgPy">해당 있음</button></div>
+  ${py&&!pOk?`<div class="chips" style="margin-top:6px">${RGP.map(([k,t])=>rgCh('rgP',k,'예',f[k]==='예',t)).join('')}</div>${parqN(m)&&parqL(m).length?`<button class="mini" style="margin-top:6px" data-act="parqAll" data-id="${m.id}">나머지는 여쭤봤고 해당 없음</button>`:''}${parqN(m)?`<div class="bx r" style="margin-top:6px">의료진 소견을 확인한 뒤 진행해 주세요.</div>${fld('의사 소견·주의사항',inp(f,'h6',{ph:'들은 내용을 적어 두세요'}))}`:''}`:''}</div>
+  <div class="fld"><label>개인정보·사진 촬영 동의</label><div class="chips">${rgCh('rgF','cons','예',f.cons==='예','✔ 동의하심')}${rgCh('rgF','cons','아니오',f.cons==='아니오','아직')}</div></div>
+  <div class="fld"><label>어떻게 오셨나요</label><div class="chips">${SRCQ.map(x=>rgCh('rgM','src',x,m.src===x)).join('')}</div></div>
+  <button class="btn w" data-act="newDone" data-id="${m.id}">✔ 등록하기</button><button class="btn o w" style="margin-top:8px" data-act="rgAll">📋 문진 전체 이어 적기 ›</button></div>`}
+const rgCur=()=>mem(D.ui.mview);
+Object.assign(PRO_ACT,{rgM(b){const m=rgCur();if(!m)return;m[b.dataset.k]=m[b.dataset.k]===b.dataset.v?'':b.dataset.v;rgKeep()},
+  rgF(b){const m=rgCur();if(!m)return;const f=card(m).f;f[b.dataset.k]=f[b.dataset.k]===b.dataset.v?'':b.dataset.v;rgKeep()},
+  rgT(b){const m=rgCur();if(!m)return;const f=card(m).f;f[b.dataset.k]=rgTog(f[b.dataset.k],b.dataset.v);if(b.dataset.k==='q1'&&m._new&&(!f.q1||f.q1==='없음'))f.q3='';rgKeep()},
+  rgPn(){const m=rgCur();if(!m)return;const f=card(m).f,un=!parqL(m).length&&!parqN(m);RGP.forEach(([k])=>{f[k]=un?'':'아니오'});D.ui.rgPy='';rgKeep()},
+  rgPy(){const m=rgCur();if(!m)return;const f=card(m).f,op=D.ui.rgPy===m.id;if(parqN(m))return;RGP.forEach(([k])=>{f[k]=''});D.ui.rgPy=op?'':m.id;rgKeep()},
+  rgP(b){const m=rgCur();if(!m)return;const f=card(m).f;f[b.dataset.k]=f[b.dataset.k]==='예'?'':'예';D.ui.rgPy=m.id;rgKeep()},
+  rgAll(){const m=rgCur();if(!m)return;D.ui.rgA=m.id;D.ui.mdk_card='q';render();scrollTo(0,0)},
+  rgOpen(b){const m=rgCur(),x=mem(b.dataset.id);if(!x)return;if(m&&m._new&&!D.sessions.some(s=>s.mid===m.id)){if((m.goal||Object.values(card(m).f).some(Boolean))&&!confirm('지금 적던 새 회원 내용은 지우고 '+x.name+' 회원을 열까요?'))return;D.members.splice(D.members.indexOf(m),1)}D.ui.mview=x.id;D.ui.mid=x.id;D.ui.msub='sum';try{dirty()}catch(e){}save();render();scrollTo(0,0)}});
+{const _nd=PRO_ACT.newDone;PRO_ACT.newDone=function(b){const m=mem(b.dataset.id);if(m&&m._new)D.ui.rgA='';if(m&&m._new&&String(m.name||'').trim())m.name=m.name.split(',').map(x=>x.trim()).filter(Boolean).join(',');return _nd.apply(this,arguments)}}
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.f==='name'&&t.closest('.rgc'))setTimeout(()=>{const m=rgCur(),x=$('#rgdup');if(m&&x)x.innerHTML=rgDup(m)},0)});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.own==='phone'&&t.closest('.rgc'))setTimeout(()=>{const m=rgCur(),x=$('#rgdup');if(m&&x)x.innerHTML=rgDup(m)},0)});
+// 등록 뒤 할 일: 첫 수업 기록 전까지만 (기록이 생기면 기존 「신규」 확인표로)
+const cqN=m=>{const f=cf(m);return ['q1','q3','q4','q5','q6','q7','q9','q11','cons'].filter(k=>!nE(f[k])).length+(parqL(m).length?0:1)};
+const cqMiss=m=>{const f=cf(m);return [[nE(f.q1),'불편한 곳'],[parqL(m).length>0,'건강 문진'],[nE(f.cons),'동의'],[nE(f.q11),'가능한 요일']].filter(x=>x[0]).map(x=>x[1])};
+function rgNext(m){if(m._new||isLost(m)||sessAsc(m.id).length||!m.created||daysSince(m.created)>30)return '';const bk=rgBook(m),c=ctrSum(m),pay=num(m.total)>0||!!(c&&c.r!=null)||!!cm(m),mi=cqMiss(m);
+  const row=(ok,i,t,s,b)=>`<div class="li" style="cursor:default;flex-wrap:nowrap"><div class="grow" style="min-width:0"><b>${ok?'✔':i} ${t}</b><div class="sub">${s}</div></div>${b}</div>`;
+  return `<div class="card rgn"><div class="nm">🧭 다음 할 일 <span class="sub">첫 수업 전까지 보여요</span></div>${row(bk,'①','첫 수업 예약',bk?h(bk):'날짜와 시간을 골라요',bk?'':`<button class="btn s" data-act="rgBk" data-id="${m.id}">📅 예약</button>`)}${row(pay,'②','결제·횟수',pay?'들어가 있어요':inOne()?'매출 쪽으로 바로 넘어가요':'등록 횟수를 적어요',pay||!inOne()?'':`<button class="btn s" data-act="goPay" data-id="${m.id}">💰 결제</button>`)}${row(!mi.length,'③','문진',mi.length?'남은 것: '+mi.join(' · '):'중요한 것은 다 적었어요',mi.length?`<button class="btn s o" data-act="rgCard" data-id="${m.id}">📋 이어 적기</button>`:'')}</div>`}
+function rgBook(m){try{if(m.nx&&m.nx.date>=today())return `${md(m.nx.date)} ${m.nx.time||''}`.trim();for(let i=0;i<14;i++){const d=dAdd(today(),i),r=dayLessons(d).find(x=>x.m.id===m.id&&!rowOff(x));if(r)return `${md(d)} ${r.start||''}`.trim()}}catch(e){}return ''}
+Object.assign(PRO_ACT,{rgBk(b){const m=mem(b.dataset.id);if(m)nxBookOpen(m,null)},rgCard(b){D.ui.msub='card';D.ui.mdk_card='q';render();scrollTo(0,0)}});
+{const _nc=newCheck;newCheck=function(m){return !m._new&&!sessAsc(m.id).length&&rgNext(m)?'':_nc.apply(this,arguments)}}
+// 문진: 고르는 칸 → 단추 · 자주 쓰는 답 · 덜 쓰는 칸 접기
+PRO_ACT.cqS=function(b){const s=b.parentElement.parentElement.querySelector('select');if(!s)return;s.value=s.value===b.dataset.v?'':b.dataset.v;s.dispatchEvent(new Event('change',{bubbles:true}));if(['q2','p0','p1','p2','p3','cons'].includes(s.dataset.f))rgKeep();else b.parentElement.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.v===s.value))};
+function cardViz(){if(D.ui.tab!=='mem'||D.ui.msub==='det')return;const m=mem(D.ui.mview),M=$('#main');if(!m||!M)return;
+  if(D.ui.msub==='sum'){if(M.querySelector('.rgn'))return;const x=rgNext(m);if(x){const a=M.querySelector('.mdkey')||M.querySelector('.mdhero');if(a)a.insertAdjacentHTML('afterend',x)}return}
+  if(D.ui.msub!=='card'||M.querySelector('.rgc,.cqh'))return;
+  if(m._new&&D.ui.rgA!==m.id){const hd=M.firstElementChild;[...M.children].forEach((e,i)=>{if(e!==hd&&e.id!=='side')e.style.display='none'});hd.insertAdjacentHTML('afterend',rgHtml(m));return}
+  const f=card(m).f,F=k=>{const e=M.querySelector(`[data-f="${k}"][data-up="ctags"]`);return e&&e.closest('.fld')};
+  ['q2','q7','q9','p0','p1','p2','p3','cons','h7'].forEach(k=>{const w=F(k),s=w&&w.querySelector('select');if(!s)return;const O=[...s.options].filter(o=>o.value);s.style.display='none';if(O.length>3)w.style.gridColumn='1/-1';s.insertAdjacentHTML('afterend',`<div class="chips cqs">${O.map(o=>`<button class="chip ${s.value===o.value?'on':''}" data-act="cqS" data-v="${h(o.value)}">${h(o.textContent)}</button>`).join('')}</div>`)});
+  Object.keys(CQC).forEach(k=>{const w=F(k),i=w&&w.querySelector('input');if(!i)return;const T=rgTok(f[k]);i.insertAdjacentHTML('beforebegin',`<div class="chips cqs">${CQC[k][0].map(x=>rgCh('rgT',k,x,T.includes(x))).join('')}</div>`);i.placeholder='직접 적기'});
+  const q0=F('q0');if(q0){const l=q0.querySelector('label'),i=q0.querySelector('input');if(l)l.textContent='① 이루고 싶은 것';if(i)i.placeholder='예: 오래 앉아도 편한 자세'}const x2=F('q2x');if(x2){if(f.q2!=='기타'&&!f.q2x)x2.style.display='none';else x2.style.gridColumn='1/-1'}
+  ['n','hn'].forEach(p=>{for(let i=2;i<=4;i++){const w=F(p+i);if(w&&!f[p+i]&&!f[p+(i-1)])w.style.display='none'}});
+  const q4=F('q4'),q8=F('q8');if(q4&&q8&&q4.parentElement===q8.parentElement){const L=[];for(let e=q4;e;e=e.nextElementSibling){L.push(e);if(e===q8)break}const w=document.createElement('div');q4.before(w);L.forEach(e=>w.appendChild(e));const n=['q4','q5','q6','q7','q9','q8'].filter(k=>!nE(f[k])).length;foldBox(w,'cqm',`🗒 생활·습관 더 적기 <span class="sub">${n?n+'/6 적음':'직업 · 시기 · 동작 · 수면'}</span>`)}
+  const nm=M.querySelector('input[data-f=name]'),cd=nm&&nm.closest('.card'),mi=cqMiss(m);if(cd)cd.insertAdjacentHTML('beforeend',`<div class="sub cqh">${mi.length?`아직 안 여쭤본 것: <b>${mi.join(' · ')}</b>`:'✔ 중요한 것은 다 적었어요'}</div>`)}
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{cardViz()}catch(e){errLog&&errLog(e,'cardViz')}return r}}
+{const st=document.createElement('style');st.textContent='.rgc .fld{margin-top:12px}.rgc .chips,.cqs{display:flex;flex-wrap:wrap;gap:6px}.rgc .chip,.cqs .chip{min-height:40px;margin:0}.cqs{margin-bottom:6px}.rgc>.btn{margin-top:14px}.rgn .li .btn{flex:none}.cqh{margin-top:8px}.cqh b{color:#b45309}';document.head.appendChild(st)}
+
+// 첫 예약: 고른 날의 빈 시간을 눌러서 (평소 시간이 아직 없는 분만)
+function nxFree(){const d=($('#nxD')||{}).value,x=$('#nxFr');if(!x||!d)return;let L=[];try{calFreeL(d).forEach(([a,b])=>{for(let t=a;t+3e6<=b;t+=36e5)L.push(hm(t))})}catch(e){}L=[...new Set(L)];const gd=cevG()[wkMon(d)];x.innerHTML=!gd?'<span class="sub">이 주는 일정을 아직 못 불러와서 빈 시간을 알 수 없어요.</span>':L.length?`<div class="sub">${md(d)} ${dow(d)} 빈 시간 · 누르면 시간이 골라져요</div><div class="chips cqs" style="margin-top:6px">${L.map(t=>`<button class="chip" data-act="nxFt" data-v="${t}">${t}</button>`).join('')}</div>`:`<span class="sub">${md(d)}은 비어 있는 시간이 없어요.</span>`}
+PRO_ACT.nxFt=function(b){const t=$('#nxT');if(t)t.value=b.dataset.v;b.parentElement.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b))};
+{const _nb=nxBookOpen;nxBookOpen=function(m,base){const r=_nb.apply(this,arguments);try{if(m&&!base&&!sessAsc(m.id).length&&calOn()&&$('#nxD')){const i=$('#nxD');i.value=dAdd(today(),1);i.closest('.row').insertAdjacentHTML('afterend','<div id="nxFr" style="margin-top:10px"></div>');nxFree()}}catch(e){errLog&&errLog(e,'nxFree')}return r}}
+document.addEventListener('change',async e=>{if(!e.target||e.target.id!=='nxD'||!$('#nxFr'))return;const w=wkMon(e.target.value);try{if(!cevG()[w])await calFetch(w,true)}catch(x){}nxFree()});
+
+// 화면을 다시 그리는 동안, 지워지는 칸이 내는 change 는 무시 (글자는 적을 때 이미 저장됨 · 번호가 새로 매겨져 다른 칸에 들어가는 것 방지)
+let RNDG=0;{const _rd=render;render=function(){RNDG++;try{return _rd.apply(this,arguments)}finally{RNDG--}}}
+addEventListener('change',e=>{const t=e.target;if(RNDG&&t&&t.dataset&&t.dataset.o!=null&&e.isTrusted)e.stopImmediatePropagation()},true);
