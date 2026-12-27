@@ -75,6 +75,7 @@ const tg=m=>{if(!m)return {b:[],c:[],ab:[],ac:[]};if(TC[m.id])return TC[m.id];co
 // 괜찮다고 한 운동은 그때 확인한 부위만 끔 (m.okA={운동명:[부위]}). 나중에 다른 부위가 생기면 다시 알려 줌
 const hits=(e,m)=>{if(!e||!m)return [];const ok=(m.okEx||[]).includes(e.n),A=ok&&m.okA&&m.okA[e.n];if(ok&&!A)return [];return (e.x||[]).filter(x=>tg(m).c.includes(x)&&!(A&&A.includes(x)))};
 const fits=(e,m)=>e&&m?(e.t||[]).filter(x=>tg(m).b.includes(x)):[];
+const parqL=m=>['p0','p1','p2','p3'].filter(k=>!cf(m)[k]);
 const parqN=m=>['p0','p1','p2','p3'].filter(k=>cf(m)[k]==='예').length;
 
 /* ---------- 기록 계산 (시트 주차 시트·기록로그 수식과 같은 규칙) ---------- */

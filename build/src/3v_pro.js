@@ -258,7 +258,7 @@ const qkSetS=it=>{const r=qkL(it,'set',qkSets(it),'SET'),o=ref(it),bt=d=>`<butto
 const qkSub=(it,int)=>qkSetS(it)+qkL(it,'t',['30s','45s','60s','90s','120s'],'시간',x=>/^\d+s$/.test(x)?x.replace('s','초'):x)+qkL(it,'reps',[5,8,10,12,15,20],'횟수')+(int?qkL(it,'int',['약','중','강'],'강도'):'');
 /* 화면 → 카톡용 이미지 (재평가 비교·영양·운동별 기록) */
 const SCRT={rev:'재평가 비교',nut:'영양 · 식단 가이드',log:'운동별 기록 · 주간요약'};
-function scrBlocks(root){const B=[],SKIP='button,.noprint,.subt,#ctabs,#ejump,script,style,.chips,details:not([open])>*:not(summary),summary,[data-act="scrImg"]';
+function scrBlocks(root){const B=[],SKIP='#side,button,.noprint,.subt,#ctabs,#ejump,script,style,.chips,details:not([open])>*:not(summary),summary,[data-act="scrImg"],.noimg,.kv:has(.bad)';
   const hidden=el=>{const cs=getComputedStyle(el);return cs.display==='none'||cs.visibility==='hidden'};
   const txt=el=>{let o='';const go=n=>{if(n.nodeType===3){o+=n.nodeValue;return}if(n.nodeType!==1)return;if(n.matches(SKIP)||hidden(n))return;
       if(n.tagName==='INPUT'){if(n.type==='checkbox'){o+=n.checked?'✔ ':'';return}if(n.value)o+=' '+n.value+' ';return}
@@ -268,7 +268,7 @@ function scrBlocks(root){const B=[],SKIP='button,.noprint,.subt,#ctabs,#ejump,sc
       if(n.classList.contains('fld')){const lb=n.querySelector('label'),c2=n.cloneNode(true);const l=lb?lb.textContent.trim():'';const sv=o;o='';[...n.childNodes].filter(x=>x!==lb).forEach(go);const v=o.replace(/\s+/g,' ').trim();o=sv;if(v)o+=(o&&!o.endsWith('\n')?'\n':'')+(l?l+': ':'')+v+'\n';return}
       if(o&&!/[\s\n]$/.test(o))o+=' ';const blk=/^(DIV|P|LI|H\d|TR|LABEL)$/.test(n.tagName);if(blk&&o&&!o.endsWith('\n'))o+='\n';n.childNodes.forEach(go);if(blk&&!o.endsWith('\n'))o+='\n'};
     go(el);return o.split('\n').map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean).join('\n')};
-  const table=t=>{const rows=[...t.querySelectorAll('tr')].filter(r=>!hidden(r)).map(r=>[...r.children].map(c=>txt(c).replace(/\n/g,' ')));if(!rows.length)return;
+  const table=t=>{const rows=[...t.querySelectorAll('tr')].filter(r=>!hidden(r)&&!r.matches('.noimg')&&!r.querySelector('.bad')).map(r=>[...r.children].map(c=>txt(c).replace(/\n/g,' ')));if(!rows.length)return;
     const hd=t.querySelector('tr')&&t.querySelector('tr').querySelector('th')?rows.shift():null,nc=Math.max(...rows.concat(hd?[hd]:[]).map(r=>r.length));
     const keep=[...Array(nc).keys()].filter(i=>i===0||rows.some(r=>r[i]&&r[i]!=='-'));if(keep.length<2)return;
     const R=rows.filter(r=>keep.slice(1).some(i=>r[i]&&r[i]!=='-'));if(!R.length)return;rows.length=0;R.forEach(r=>rows.push(r));
@@ -307,7 +307,7 @@ function drawScr(m,title,B){const W=1080,PH=2600,pages=[];let c,cv,y;
     if(pages.length>1){c2.fillStyle='#fff';c2.font='bold 36px sans-serif';c2.textAlign='right';c2.fillText(`${i+1} / ${pages.length}`,1010,i?92:95);c2.textAlign='left'}return cv2});
   return out}
 PRO_ACT.scrImg=function(b){const m=mem(b.dataset.id),k=b.dataset.s;if(!m)return;const B=scrBlocks($('#main'));const i0=B.findIndex(x=>x.t!=='p'||!/회원 목록|수업 시작/.test(x.x));
-  const cvs=drawScr(m,SCRT[k]||'',B.slice(Math.max(0,i0)));if(!cvs.length){toast('담을 내용이 없어요.');return}
+  B.forEach(x=>{if(x.t==='p')x.x=x.x.replace(/ · 악화 \d+/,'')});const cvs=drawScr(m,SCRT[k]||'',B.slice(Math.max(0,i0)));if(!cvs.length){toast('담을 내용이 없어요.');return}
   REPIMG={name:m.name,fn:SCRT[k].split(' ')[0],cvs,sid:''};
   openM('📷 '+SCRT[k]+' 이미지',()=>`${cvs.map(cv=>`<img src="${cv.toDataURL('image/png')}" style="width:100%;border-radius:10px;margin-bottom:8px">`).join('')}
    <div class="row" style="margin-top:6px"><button class="btn grow" data-act="repShare">이미지 보내기</button><button class="btn o grow" data-act="repSave">이미지 저장</button></div>
@@ -472,7 +472,11 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-08b',NEWS=[
+const NEWS_V='2027-01-08c',NEWS=[
+ ['🔗 네이버 후기 링크 넣는 칸이 생겼어요','더보기 → 설정 → 🎯 목표·문구 → 맨 아래 「후기 링크」 · 네이버에서 공유한 글을 통째로 붙여 넣어도 주소만 골라 담아요 · 후기 요청 글 끝에 자동으로 붙어요','2026-12-28'],
+ ['📷 카톡용 이미지에서 나빠진 숫자 빼기','재평가·운동별 화면을 이미지로 만들 때 ▼ 떨어진 무게와 「악화」는 들어가지 않아요 · 앱 화면에서는 그대로 보여요','2026-12-28'],
+ ['🔒 넓은 화면 이미지에서 회원 명단 빼기','맥·태블릿에서 카톡용 이미지를 만들면 왼쪽 회원 명단까지 같이 찍히던 것을 막았어요','2026-12-28'],
+ ['🩺 건강 문진 표시 고침','안 적은 회원도 「이상 없음」으로 나오던 것을 「아직 안 적음」으로 고쳤어요 · 상담카드에서 다 여쭤봤으면 [✔ 네 가지 다 여쭤봤고 해당 없음] 한 번으로 적어요','2026-12-28'],
  ['💬 회원에게 보내는 글의 무게 글자 고침','「바/밴드」「5칸」「체어」처럼 적은 무게 뒤에 kg가 붙어 나가던 것을 고쳤어요 · 후기 요청 글에 설정 안내문이 같이 복사되던 것도 고쳤어요','2026-12-28'],
  ['🧹 화면 덜어내기 8가지','메시지 창은 상황별 문구를 한 줄씩 접어 뒀어요(누르면 펼침, 복사는 바로) · 회원의 수업 기록은 월별로 묶고 이름·볼륨을 뺐어요 · 회원 목록의 「목표 미입력」, 회원 카드의 「연락처 없음·진행중」, 0으로 뜨던 운동량, 그대로인 힘 추정 숫자는 안 보여요','2026-12-28'],
  ['📋 내 수업 방식으로 만든 루틴 8개','실제로 하신 수업 기록을 보고 순서·세트·횟수까지 맞췄어요 · 예전 루틴은 지우지 않고 📦 보관함에 접어 뒀어요 · 꺼내고 싶으면 그 루틴을 열고 [📤 보관함에서 꺼내기]','2026-12-28'],
@@ -4618,3 +4622,8 @@ PRO_ACT.rtArcT=function(b){const n=b.dataset.n,g=D.fav.__rtm;if(!g)return;g.old=
 
 // FE: 덜어내기 — 문구 접기·월 묶음 모양
 {const st=document.createElement('style');st.textContent='.mfd{padding:8px 14px}.mfd>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;min-height:44px}.mfd>summary::-webkit-details-marker{display:none}.smo{font-weight:800;font-size:14px;padding:12px 2px 4px}';document.head.appendChild(st)}
+
+// FF: 🔗 네이버 후기 링크 (설정·메시지 창) · 🩺 PAR-Q 한 번에 적기
+function rvUrlHtml(){const u=((D.cfg||{}).reviewUrl||'').trim();return `<div class="fld" style="margin-top:12px"><div class="nm">후기 링크</div><div class="note">네이버 플레이스 주소예요. 후기 요청 글 끝에 붙어요.</div>${u?`<div class="sub" style="overflow-wrap:anywhere;margin-bottom:6px">✅ <a href="${h(u)}" target="_blank" rel="noopener">${h(u)}</a></div>`:''}<button class="btn s o" data-act="rvUrl">${u?'🔗 바꾸기':'🔗 후기 링크 넣기'}</button></div>`}
+PRO_ACT.rvUrl=function(){const v=prompt('네이버 플레이스 주소를 붙여 넣어 주세요 (공유한 글을 통째로 넣어도 돼요 · 비우면 지워져요)',((D.cfg||{}).reviewUrl||''));if(v==null)return;const t=v.trim(),u=(t.match(/https?:\/\/[^\s"'<>]+/)||[])[0]||'';if(t&&!u){toast('주소를 찾지 못했어요. https:// 로 시작하는 주소를 넣어 주세요');return}D.cfg=D.cfg||{};D.cfg.reviewUrl=u;dirty();save();if(MODAL){$('#mb').innerHTML=MODAL.f();hydrate()}else render();toast(u?'후기 링크를 넣었어요':'후기 링크를 지웠어요')};
+PRO_ACT.parqAll=function(b){const m=mem(b.dataset.id);if(!m)return;const f=card(m).f;parqL(m).forEach(k=>{f[k]='아니오'});dirty();save();const y=scrollY;render();scrollTo(0,y);toast('건강 문진을 적었어요')};

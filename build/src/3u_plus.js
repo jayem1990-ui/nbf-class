@@ -5,7 +5,7 @@ const NMED=['해당 없음','임신·수유 중','만성질환(당뇨·신장·�
 const NGOAL=['체중 감량','체중 유지','근육 증량'];
 function lastMeas(m,ix){const r=m.reval;if(!r)return null;let v=null;[r.m0&&r.m0[ix]].concat((r.cols||[]).map(c=>(c.meas||{})[ix])).forEach(x=>{const n=num(x);if(n!=null)v=n});return v}
 function nutCalc(m){const n=m.nut||{};if(n.med&&n.med!=='해당 없음')return{err:`“${n.med}”에 해당하는 회원은 의료진·영양사의 식사 지침을 먼저 확인한 뒤에 진행해야 해요. 앱에서는 칼로리·단백질 숫자를 계산하지 않아요.`};
-  const age=num(m.age),ht=num(n.ht),wt=num(n.wt)||lastMeas(m,9),miss=[];if(!n.sex)miss.push('성별');if(!ht)miss.push('키');if(!wt)miss.push('체중');if(!age)miss.push('나이(회원 요약)');if(!n.goal)miss.push('목표');
+  const age=num(m.age),ht=num(n.ht),wt=num(n.wt)||lastMeas(m,9),miss=[];if(!n.sex)miss.push('성별');if(!ht)miss.push('키');if(!wt)miss.push('체중');if(!age)miss.push('나이');if(!n.goal)miss.push('목표');
   if(miss.length)return{err:'먼저 입력해 주세요: '+miss.join(' · ')};
   if(age<18)return{err:'만 18세 미만은 성인 공식을 그대로 쓰지 않아요. 보호자·전문가와 상의해 주세요.'};
   const bmr=10*wt+6.25*ht-5*age+(n.sex==='남'?5:-161),f=NACT[n.act]||1.375,tdee=bmr*f,floor=Math.max(bmr,n.sex==='여'?1200:1500);
@@ -21,7 +21,7 @@ function nutMsg(m,c){const nm=(m.name?m.name+' ':'')+'회원님, ',n=m.nut||{};
   return nm+`목표에 맞춰 하루 식사 기준을 정리해 드려요 🍚\n\n■ 하루 목표(대략)\n• 에너지: 약 ${c.kcal} kcal\n• 단백질: ${c.pLo}~${c.pHi} g (한 끼에 약 ${c.perMeal} g씩)\n${c.wk?`• 체중 변화는 한 주 ${c.wk[0]}~${c.wk[1]}kg 안쪽이면 무리 없는 속도예요\n`:''}\n처음부터 완벽하게 지키지 않아도 괜찮아요. 일주일에 5일만 비슷하게 맞춰도 충분해요. 식사 사진을 편하게 보내 주시면 다음 계획에 반영할게요 :)\n(개인 상태에 따라 달라질 수 있는 참고 값이에요)`}
 function vNut(m){m.nut=m.nut||{sex:'',ht:'',wt:'',act:'가벼운 활동 (주 1~3회 운동)',goal:'',med:'해당 없음'};const n=m.nut,c=nutCalc(m),lm=lastMeas(m,9);
   const fb=()=>{const g=FB_GOOD.filter((x,i)=>NFB.g[i]),t=FB_TWEAK.filter((x,i)=>NFB.t[i]);return (m.name?m.name+' ':'')+'회원님, 식사 사진 잘 봤어요 😊\n'+(g.length?'\n✔ 좋았던 점\n'+g.map(x=>'• '+x).join('\n'):'')+(t.length?'\n\n💡 이번 주 한 가지만 바꿔 봐요\n'+t.slice(0,2).map(x=>'• '+x).join('\n'):'')+'\n\n완벽보다 꾸준함이 중요해요. 다음 식사 사진도 기다릴게요!'};
-  return `<div class="card"><div class="nm">🍚 영양 설계</div><div class="note">공식(Mifflin-St Jeor)으로 계산한 <b>참고 값</b>이에요. 임신·수유·만성질환·수술 후·섭식 문제가 있으면 계산하지 않고 의료진 소견을 먼저 확인해요.</div>
+  return `<div class="card"><div class="nm">🍚 영양 설계</div><div class="note">공식으로 계산한 <b>참고 값</b>이에요. 임신·만성질환·수술 후 등은 의료진 소견이 먼저예요.</div>
    <div class="grid g2">${fld('성별',sel(n,'sex',['남','여'],'선택'))}${fld('키 (cm)',inp(n,'ht',{im:'numeric',re:1}))}${fld('체중 (kg)'+(lm?` · 측정값 ${lm}`:''),inp(n,'wt',{im:'decimal',re:1,ph:lm?String(lm):''}))}${fld('나이',inp(m,'age',{im:'numeric',re:1}))}${fld('활동량',sel(n,'act',Object.keys(NACT),'',{}))}${fld('목표',sel(n,'goal',NGOAL,'선택'))}</div>${fld('건강 상태 확인',sel(n,'med',NMED,''))}</div>
   ${c.err?`<div class="bx ${n.med&&n.med!=='해당 없음'?'r':'y'}">${h(c.err)}</div>`:`<div class="card"><div class="nm">하루 목표 (참고)</div>${kv('기초대사량 · 하루 소비',c.bmr+' · '+c.tdee+' kcal')}${kv('목표 섭취',`<span class="up">약 ${c.kcal} kcal</span>`)}${kv('단백질',`${c.pLo}~${c.pHi} g (끼니당 약 ${c.perMeal} g)`)}${kv('지방 · 탄수화물',`약 ${c.fat} g · 약 ${c.carb} g`)}${c.wk?kv('권장 감량 속도',`주 ${c.wk[0]}~${c.wk[1]} kg 이내`):''}
    ${c.floored?'<div class="note">감량 폭이 너무 커지지 않도록 하한(기초대사량·최소 섭취)에 맞췄어요.</div>':''}<div class="note">체중 변화를 보며 2~3주마다 조정해요. 급격한 감량·극단적 제한은 권하지 않아요.</div>
