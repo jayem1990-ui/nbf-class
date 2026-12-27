@@ -54,7 +54,8 @@ const nmS=m=>{const n=String(m&&m.name||'');return m&&duoNames(m)?n.split(/[,·&
 const sdPl=n=>isAst(n)?'도움 무게 ':isBar(n)?barNm(n)+' ':'';
 const sdPr=(n,a,dn)=>{const b=isBar(n),v=a.map(x=>b?String(x).replace(/칸/g,'').trim():String(x).trim()),u=b?'칸':'kg',z=x=>x===''||x==='-'?'-':!b&&/^0+(\.0+)?$/.test(x)?'맨몸':x;if(v.every(x=>!x||x==='-'))return '';if(v[0]===v[1])return sdPl(n)+(z(v[0])==='맨몸'?'두 분 모두 맨몸':`두 분 모두 ${v[0]}${u}`);const l=z(v[1]);return `${sdPl(n)}${dn[0]}님 ${z(v[0])}${l==='맨몸'||l==='-'?(/\d/.test(z(v[0]))?u:''):''} · ${dn[1]}님 ${l}${/\d/.test(l)?u:''}`};
 function sdW(i,m,hd){const k=kgC(i.kg),dn=sdDn(m,hd),P=String(i.n||'').split('+').map(x=>x.trim()).filter(Boolean),one=()=>{const w=kgW(i.kg,i.n);return w?[isAst(i.n)&&P.length<2&&/^[\d.]+kg$/.test(w)?'도움 무게 '+w:w]:[]};if(!k)return [];
-  if(dn){const d=duoM(i.n,k);if(d)return d.a.map((x,j)=>{const t=sdPr(d.P[j],x,dn);return t?sdNm(d.P[j])+' '+t:''}).filter(Boolean);
+  if(dn){if(/,/.test(k)&&/\+/.test(k)&&sdNm(i.n).includes('/')){const N=sdNm(i.n).split('/').map(x=>x.trim()).filter(Boolean),A=k.replace(/kg/gi,'').split(',').map(x=>x.split('+').map(y=>y.trim()));return N.length>1&&N.length===A.length&&A.every(a=>a.length===2&&a.every(x=>/^\d+(\.\d+)?$/.test(x)))?N.map((n,j)=>n+' '+sdPr(n,A[j],dn)):one()} // 어시스트 풀업/케이블로우 110+72.5,18+36 = 운동마다 두 분
+    const d=duoM(i.n,k);if(d)return d.a.map((x,j)=>{const t=sdPr(d.P[j],x,dn);return t?sdNm(d.P[j])+' '+t:''}).filter(Boolean);
     if(P.length>1){const v=k.split('/').map(x=>x.trim()),B=P.map(isBar);if(v.length===2&&v.every(x=>/^\d+(\.\d+)?$/.test(x))&&!B.some(Boolean))return [sdPr('',v,dn)];
       if(P.length===2&&v.length===2&&B[0]!==B[1]&&/칸/.test(v[0])!==/칸/.test(v[1])){const w=B[0]===/칸/.test(v[0])?v:[v[1],v[0]];return P.map((n,j)=>sdNm(n)+' '+sdPr(n,[w[j],w[j]],dn))}return one()}
     const bv=barV(i);if(bv&&bv.length===2)return [sdPr(i.n,bv.map(String),dn)];
