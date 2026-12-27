@@ -39,21 +39,23 @@ const scol=sec=>sec==='웜업'?'#e8a33d':sec==='본운동'?'#53707f':sec==='쿨�
 const IMGSECS=['웜업','본운동','쿨다운','홈과제'];
 // 시트의 '회원 전달용' 표와 같은 행 만들기 (구간 · 운동 · 처방 · 이렇게 해보세요)
 function rowsOf(items,secs,kgShow){return hdPack(items).filter(i=>i.n).map(i=>{const e=exOf(i.p,i.n),sec=i.s||i.sec;let rx=i._rx||prescMember({n:i.n,set:i.set,reps:i.reps,sec:i.s?i.sec:i.t});
-  if(kgShow&&sec==='본운동'&&kgW(i.kg,i.n))rx+=(rx?' · ':'')+kgW(i.kg,i.n);return{sec,n:i.n.replace(/\+/g,' → '),rx,cue:i.cue||(e?e.c:'')||''}}).filter(r=>!secs||secs[r.sec]!==false)}
-const sessRows=(s,secs)=>rowsOf(s.items.concat((s.hw||[]).filter(x=>x.n).map(x=>Object.assign({sec:'홈과제'},x))),secs,true);
+  if(kgShow)rx=rx.replace('씩 쉬지 않고 연속',' 연속');const w=kgShow&&sec==='본운동'?sdW(i,kgShow):[];return{sec,n:kgShow?sdNm(i.n):i.n.replace(/\+/g,' → '),rx,w,cue:i.cue||(e?e.c:'')||''}}).filter(r=>!secs||secs[r.sec]!==false)}
+const sessRows=(s,secs)=>rowsOf(s.items.concat((s.hw||[]).filter(x=>x.n).map(x=>Object.assign({sec:'홈과제'},x))),secs,mem(s.mid)||{});
 const nextRows=(name,secs)=>{const r=DB().routines.find(x=>x.name===name);return r?rowsOf(r.items,secs,false):[]};
 function drawTable(c,y,title,rows,o){o=o||{};c.fillStyle='#222';c.font='bold 40px sans-serif';c.fillText(title,70,y);y+=24;
-  const big=o.big,X=big?[60,190,640]:[60,160,430,720,1020],H=big?['구간','운동','처방']:['구간','운동','처방','이렇게 해보세요'];
+  const big=o.big,wd=rows.some(r=>(r.w||[]).some(x=>/님 /.test(x))),X=big?[60,wd?170:190,wd?560:640]:[60,170,520,1020],h3=rows.some(r=>(r.w||[]).length)?'횟수·무게':'횟수',H=['구간','운동',h3];
   c.fillStyle='#53707f';c.fillRect(60,y,960,60);c.fillStyle='#fff';c.font='bold '+(big?30:26)+'px sans-serif';H.forEach((t,i)=>c.fillText(t,X[i]+12,y+41));y+=60;
   const wN=(t,w,font)=>{c.font=font;return Math.max(1,wrapLines(c,t,w).length)};
   const fs=big?{n:'bold 36px sans-serif',r:'34px sans-serif',s:'bold 28px sans-serif',lh:48}:{n:'bold 27px sans-serif',r:'26px sans-serif',s:'bold 25px sans-serif',c:'24px sans-serif',lh:36};
-  const wn=big?X[2]-X[1]-300-24:X[2]-X[1]-24,wr=big?356:X[3]-X[2]-24,wc=big?0:X[4]-X[3]-24;
-  rows.forEach((r,k)=>{const nl=Math.max(wN(r.n,big?420:wn,fs.n),wN(r.rx,wr,fs.r),big?1:wN(r.cue,wc,fs.c),1),rh=Math.max(big?96:70,nl*fs.lh+28);
+  const wn=X[2]-X[1]-24,wr=big?1020-X[2]-30:X[3]-X[2]-24,wc=1020-X[1]-36;
+  // 횟수와 무게가 한 줄에 들어가면 한 줄, 아니면 무게를 굵게 다음 줄로
+  const fb='bold '+fs.r;rows=rows.map(r=>{const w=r.w||[];if(!w.length)return r;c.font=fb;const j=(r.rx?r.rx+' · ':'')+w[0];return w.length===1&&c.measureText(j).width<=wr?Object.assign({},r,{rx:j,w:[]}):r});
+  rows.forEach((r,k)=>{const w=r.w||[],n1=r.rx?wN(r.rx,wr,fs.r):0,nl=Math.max(wN(r.n,wn,fs.n),n1+w.reduce((t,x)=>t+wN(x,wr,fb),0),1),cl=big||!r.cue?0:wN(r.cue,wc,fs.c),rh=Math.max(big?96:70,nl*fs.lh+28)+(cl?cl*34+4:0);
     c.fillStyle=k%2?'#faf9f6':'#fff';c.fillRect(60,y,960,rh);c.fillStyle=scol(r.sec);c.fillRect(60,y,8,rh);
     c.fillStyle=scol(r.sec);c.font=fs.s;c.fillText(r.sec,X[0]+18,y+(big?58:44));
-    c.fillStyle='#222';c.font=fs.n;wrapTxt(c,r.n,X[1]+12,y+(big?58:42),big?420:wn,fs.lh);
-    if(big){c.fillStyle='#53707f';c.font=fs.r;wrapTxt(c,r.rx,X[2]+12,y+58,wr,fs.lh)}
-    else{c.fillStyle='#53707f';c.font=fs.r;wrapTxt(c,r.rx,X[2]+12,y+42,wr,fs.lh);c.fillStyle='#555';c.font=fs.c;wrapTxt(c,r.cue,X[3]+12,y+42,wc,fs.lh)}
+    c.fillStyle='#222';c.font=fs.n;wrapTxt(c,r.n,X[1]+12,y+(big?58:42),wn,fs.lh);
+    if(big){c.fillStyle='#53707f';c.font=fs.r;{let yy=r.rx?wrapTxt(c,r.rx,X[2]+12,y+58,wr,fs.lh):y+58;c.fillStyle='#222';c.font=fb;w.forEach(x=>{yy=wrapTxt(c,x,X[2]+12,yy,wr,fs.lh)})}}
+    else{c.fillStyle='#53707f';c.font=fs.r;let yy=r.rx?wrapTxt(c,r.rx,X[2]+12,y+42,wr,fs.lh):y+42;c.fillStyle='#222';c.font=fb;w.forEach(x=>{yy=wrapTxt(c,x,X[2]+12,yy,wr,fs.lh)});if(cl){c.fillStyle='#777';c.font=fs.c;wrapTxt(c,r.cue,X[1]+12,y+Math.max(70,nl*fs.lh+28)+18,wc,34)}}
     y+=rh});
   if(!rows.length){c.fillStyle='#666';c.font='30px sans-serif';c.fillText('(표시할 운동이 없어요)',90,y+50);y+=80}
   return y+20}
@@ -84,7 +86,7 @@ async function composeImgs(){G.secs=G.secs||{};const m=mem(G.mid),P=report(m),W=
     c.fillStyle='#f4f3f0';c.fillRect(0,0,W,7000);c.fillStyle='#53707f';c.fillRect(0,0,W,300);c.fillStyle='#ffd84d';c.fillRect(0,300,W,10);c.textBaseline='alphabetic';c.fillStyle='#fff';
     const ks=pg.map(p=>p.k),ttl=ks.includes('wsum')&&!ks.includes('mon')&&!ks.includes('sum')?'주차별 변화 리포트':ks.includes('mon')?'월간 변화 리포트':ks.includes('sum')?'운동 기록 요약':(ks.includes('ph')&&!ks.includes('wk'))?'자세 사진 비교':ks.every(k=>k==='nx')?'다음 수업 예고':'수업 정리';
     c.font='bold 40px sans-serif';c.fillText(CENTER+' '+ttl,70,110);if(pages.length>1){c.textAlign='right';c.fillText(`${pi+1} / ${pages.length}`,1010,110);c.textAlign='left'}
-    c.font='bold 76px sans-serif';c.fillText(m.name+' 회원님',70,215);c.font='34px sans-serif';
+    c.font='bold 76px sans-serif';{const t=nmS(m)+' 회원님';let z=76;while(z>44&&c.measureText(t).width>940){z-=4;c.font=`bold ${z}px sans-serif`}c.fillText(t,70,215)};c.font='34px sans-serif';
     const sub=ks.includes('wsum')&&!ks.includes('mon')&&!ks.includes('sum')?`최근 ${Math.min(5,weekly(m).length)}주차 · 수업 6회 = 1주차`:ks.includes('mon')?monLab(G.mon):ks.includes('sum')&&P.n?`${P.from.replace(/-/g,'.')} ~ ${P.to.replace(/-/g,'.')} · ${P.weeks}주 · ${P.n}회 운동`:ks.includes('wk')&&s?s.date.replace(/-/g,'.')+' 수업':ks.every(k=>k==='nx')?G.nx:today().replace(/-/g,'.');c.fillText(sub,70,268);
     let y=390;const notes=[];
     for(const p of pg){if(y>390)y+=30;
@@ -92,7 +94,7 @@ async function composeImgs(){G.secs=G.secs||{};const m=mem(G.mid),P=report(m),W=
       else if(p.k==='mon'){y=drawMon(c,y,m,G.mon);notes.push(NOTE.sum)}
       else if(p.k==='wsum'){y=drawWeeks(c,y,m);notes.push(NOTE.sum,'수업 6회를 1주차로 묶어 회당 운동량으로 비교했어요.')}
       else if(p.k==='ph'){y=drawPair(c,y,pair);notes.push(NOTE.ph)}
-      else if(p.k==='wk'){if(!p.cont&&G.sp&&!consentNo(m))y=await drawSess(c,y,s);y=drawTable(c,y,'오늘 진행한 운동'+(p.cont?' (이어서)':''),p.rows,{big:G.big});if(!p.cont||true){if(p.last)y=drawGood(c,y,s)}notes.push(NOTE.wk)}
+      else if(p.k==='wk'){if(!p.cont&&G.sp&&!consentNo(m))y=await drawSess(c,y,s);y=drawTable(c,y,'오늘 진행한 운동'+(p.cont?' (이어서)':''),p.rows,{big:G.big});if(!p.cont||true){if(p.last)y=drawGood(c,y,s)}notes.push(NOTE.wk);const lw=s?sdLow(s.items.filter(i=>i.sec==='본운동'),m):'';if(lw)notes.unshift(lw)}
       else if(p.k==='nx'){y=drawTable(c,y,'다음 수업 예고'+(p.cont?' (이어서)':''),p.rows,{big:G.big});notes.push(NOTE.nx)}}
     if(y<=390){c.fillStyle='#666';c.font='32px sans-serif';y=wrapTxt(c,'아래 버튼에서 넣을 내용을 골라 주세요.',70,y+50,940,48)}
     c.fillStyle='#888';c.font='25px sans-serif';const fy=wrapTxt(c,'※ '+[...new Set(notes.join(' ').split(/(?<=\.)\s+/).map(x=>x.trim()).filter(Boolean))].join(' '),70,y+50,940,36);

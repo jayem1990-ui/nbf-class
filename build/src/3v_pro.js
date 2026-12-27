@@ -37,9 +37,9 @@ function reviewMsg(m){const n=sessAsc(m.id).length,url=((D.cfg||{}).reviewUrl||'
 const stepRow=ix=>`<div class="row" style="margin-top:6px;flex-wrap:wrap;gap:6px"><span class="sub">KG</span><button class="mini" data-act="step" data-i="${ix}" data-f="kg" data-d="-2.5">−2.5</button><button class="mini" data-act="step" data-i="${ix}" data-f="kg" data-d="2.5">+2.5</button><button class="mini" data-act="step" data-i="${ix}" data-f="kg" data-d="5">+5</button><span class="sub">회</span><button class="mini" data-act="step" data-i="${ix}" data-f="reps" data-d="-1">−1</button><button class="mini" data-act="step" data-i="${ix}" data-f="reps" data-d="1">+1</button><span class="sub">세트</span><button class="mini" data-act="step" data-i="${ix}" data-f="set" data-d="1">+1 ✔</button></div>`;
 // (1)(6) 이미지: 오늘 좋았던 점 · 수업 사진 · 월간 변화
 const lineN=(c,t,w)=>Math.max(1,wrapLines(c,t,w).length);
-function drawGood(c,y,s){if(!s.good)return y;c.font='30px sans-serif';const n=lineN(c,s.good,880),hh=n*44+90;
+function drawGood(c,y,s){if(!s.good)return y;c.font='30px sans-serif';const gt=gdB(s.good),n=lineN(c,gt,880),hh=n*44+90;
   c.fillStyle='#fff';c.fillRect(60,y,960,hh);c.fillStyle='#ffd84d';c.fillRect(60,y,8,hh);c.fillStyle='#222';c.font='bold 34px sans-serif';c.fillText('😊 오늘 좋았던 점',90,y+52);
-  c.fillStyle='#444';c.font='30px sans-serif';wrapTxt(c,s.good,90,y+100,880,44);return y+hh+20}
+  c.fillStyle='#444';c.font='30px sans-serif';wrapTxt(c,gt,90,y+100,880,44);return y+hh+20}
 let drawSess=async function(c,y,s){const L=(s.ph||[]).slice(0,2),ims=[];for(const id of L){try{const v=await IDB.get(id);if(v)ims.push(await loadImg(v))}catch(e){}}
   if(!ims.length)return y;c.fillStyle='#222';c.font='bold 40px sans-serif';c.fillText('오늘의 수업 사진',70,y);y+=24;
   if(ims.length===1){drawCover(c,ims[0],60,y,960,620);y+=640}else{drawCover(c,ims[0],60,y,470,560);drawCover(c,ims[1],550,y,470,560);y+=580}return y+10};
@@ -144,7 +144,7 @@ function planText(m){const P=report(m),pl=planOf(m,PL.st),nm=(m.name?m.name+' ':
   return `${nm}그동안 함께한 기록을 정리해 봤어요 😊\n\n■ 지금까지\n${ch.map(x=>'• '+x).join('\n')||'• 기록 정리 중'}\n\n■ 다음 12주 계획 (주 ${fr}회 · 총 ${fr*12}회)\n${pl.map(x=>`• ${x.w}: ${STG[x.s][0]} — ${STG[x.s][1]}`).join('\n')}${m.goalTxt?`\n\n■ 목표\n${m.goalTxt}`:''}${price?`\n\n■ 등록 안내\n${price}`:''}\n\n몸 상태에 따라 단계는 조절해요. 편하실 때 같이 이야기 나눠요!`}
 function drawPlan(m){const P=report(m),pl=planOf(m,PL.st),W=1080,cv0=document.createElement('canvas');cv0.width=W;cv0.height=4000;const c=cv0.getContext('2d');
   c.fillStyle='#f4f3f0';c.fillRect(0,0,W,4000);c.fillStyle='#53707f';c.fillRect(0,0,W,300);c.fillStyle='#ffd84d';c.fillRect(0,300,W,10);c.fillStyle='#fff';
-  c.font='bold 40px sans-serif';c.fillText(CENTER+' 다음 12주 계획',70,110);c.font='bold 76px sans-serif';c.fillText(m.name+' 회원님',70,215);c.font='34px sans-serif';c.fillText(`주 ${PL.fr}회 · 총 ${PL.fr*12}회 · ${today().replace(/-/g,'.')}`,70,268);
+  c.font='bold 40px sans-serif';c.fillText(CENTER+' 다음 12주 계획',70,110);c.font='bold 76px sans-serif';c.fillText(nmS(m)+' 회원님',70,215);c.font='34px sans-serif';c.fillText(`주 ${PL.fr}회 · 총 ${PL.fr*12}회 · ${today().replace(/-/g,'.')}`,70,268);
   let y=390;const rows=[];if(P.n)rows.push(['운동 기간',`${P.weeks}주 · ${P.n}회`]);if(P.pd>0)rows.push(['불편감 (처음 → 최근)',`${fmt(P.p0)} → ${fmt(P.p1)}`]);if(P.vp>0)rows.push(['회당 운동량',`+${Math.round(P.vp*100)}%`]);if(P.hw>=.6)rows.push(['홈 과제 수행률',pct(P.hw)]);
   c.fillStyle='#222';c.font='bold 40px sans-serif';c.fillText('지금까지',70,y);y+=20;
   rows.forEach(r=>{c.fillStyle='#fff';c.fillRect(60,y+10,960,90);c.fillStyle='#555';c.font='30px sans-serif';c.fillText(r[0],90,y+68);c.textAlign='right';c.fillStyle='#e24840';c.font='bold 38px sans-serif';c.fillText(r[1],990,y+70);c.textAlign='left';y+=104});
@@ -283,8 +283,8 @@ function scrBlocks(root){const B=[],SKIP='#side,button,.noprint,.subt,#ctabs,#ej
 function drawScr(m,title,B){const W=1080,PH=2600,pages=[];let c,cv,y;
   const page=()=>{cv=document.createElement('canvas');cv.width=W;cv.height=PH+400;c=cv.getContext('2d');c.fillStyle='#f4f3f0';c.fillRect(0,0,W,cv.height);
     const first=!pages.length,hh=first?250:150;c.fillStyle='#53707f';c.fillRect(0,0,W,hh);c.fillStyle='#ffd84d';c.fillRect(0,hh,W,10);c.fillStyle='#fff';
-    if(first){c.font='bold 38px sans-serif';c.fillText(CENTER+' '+title,70,95);c.font='bold 66px sans-serif';c.fillText(m.name+' 회원님',70,180);c.font='30px sans-serif';c.fillText(today().replace(/-/g,'.')+' 기준',70,228)}
-    else{c.font='bold 40px sans-serif';c.fillText(m.name+' 회원님 · '+title+' (이어서)',70,92)}
+    if(first){c.font='bold 38px sans-serif';c.fillText(CENTER+' '+title,70,95);c.font='bold 66px sans-serif';c.fillText(nmS(m)+' 회원님',70,180);c.font='30px sans-serif';c.fillText(today().replace(/-/g,'.')+' 기준',70,228)}
+    else{c.font='bold 40px sans-serif';c.fillText(nmS(m)+' 회원님 · '+title+' (이어서)',70,92)}
     y=hh+70;pages.push({cv,c,get y(){return y}})};
   const lines=(t,w,font)=>{c.font=font;return wrapLines(c,t,w)};
   const need=hgt=>{if(y+hgt>PH&&y>400)page()};
@@ -472,7 +472,10 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-08i',NEWS=[
+const NEWS_V='2027-01-08j',NEWS=[
+ ['📤 보내는 글·이미지 읽기 쉽게','2인 수업은 「길동님 107 · 철수님 65kg」처럼 이름이 붙어요 · 묶은 운동은 운동마다 한 줄 · 좋았던 점도 한 줄씩 · 운동 설명은 운동 아래에 넓게 펴서 이미지가 짧아졌어요 · 4컷 홈 과제에 세트와 횟수','2026-12-28'],
+ ['⇄ 보내기 전 순서 확인','두 분 무게 순서가 지난번과 반대로 적힌 운동이 있으면 보내기 칸에 노랗게 떠요 · 맞으면 그냥 보내고, 틀렸으면 ⇄ 한 번','2026-12-28'],
+ ['🙈 홍보용 이름 가리기 보완','2인 수업 4컷에서 이름 가리기를 켜면 무게와 좋았던 점에 나오는 이름도 A님·B님으로 바뀌어요','2026-12-28'],
  ['👥 2인 세트 운동도 칸 나눔','하이로우+미드로우처럼 묶은 운동도 두 분 무게를 따로 눌러요 · 운동마다 무게가 다르면 [운동마다 다르게 적기]로 네 칸 · 전에 메모에 적은 「107/65, 110/57」도 무게로 이어 받아요','2026-12-28'],
  ['👥 두 분 세트도 성장 표시','운동마다, 한 분씩 비교해서 좋았던 점과 회원 화면에 나와요 · 두 분 순서가 지난번과 반대면 ⇄ 단추가 노랗게 알려 줘요','2026-12-28'],
  ['🔗 세트 운동도 하나씩 비교','「5칸/5」처럼 적으면 푸시업은 바 높이, 숄더프레스는 무게로 따로 봐요 · 하이로우+미드로우 같은 세트도 하나만 올라도 좋았던 점·성과·월간 리포트에 나와요','2026-12-28'],
@@ -1331,7 +1334,7 @@ setTimeout(()=>{try{darkApply()}catch(e){}},0);
 // 🔥 연속 출석 주 (이번 주 또는 지난주까지 끊김 없이)
 function streakWk(m){const W=new Set(sessAsc(m.id).filter(s=>daysSince(s.date)>=0).map(s=>{const d=new Date(s.date),w=(d.getDay()+6)%7;return addDays(s.date,-w)}));let w=wkStart();if(!W.has(w))w=addDays(w,-7);let n=0;while(W.has(w)){n++;w=addDays(w,-7)}return n}
 function streakBox(m){const n=streakWk(m);if(n<3)return '';return `<div class="bx g" style="margin-bottom:8px">🔥 ${n}주 연속 출석 중 <button class="mini" data-act="streakMsg" data-id="${m.id}">칭찬 문구</button></div>`}
-PRO_ACT.streakMsg=function(b){const m=mem(b.dataset.id);if(!m)return;const n=streakWk(m),t=`${m.name} 회원님, 벌써 ${n}주 연속으로 빠짐없이 나오셨어요 👏\n꾸준함이 몸을 바꾸는 가장 확실한 방법이에요. 이번 주도 같이 힘내요 😊\n- ${CENTER} PT&헬스 서산점`;MSG=[['칭찬',t]];openM('🔥 칭찬 문구 · '+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">칭찬 문구</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(t)}</pre></div>`)};
+PRO_ACT.streakMsg=function(b){const m=mem(b.dataset.id);if(!m)return;const n=streakWk(m),t=`${nmS(m)} 회원님, 벌써 ${n}주 연속으로 빠짐없이 나오셨어요 👏\n꾸준함이 몸을 바꾸는 가장 확실한 방법이에요. 이번 주도 같이 힘내요 😊\n- ${CENTER} PT&헬스 서산점`;MSG=[['칭찬',t]];openM('🔥 칭찬 문구 · '+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">칭찬 문구</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(t)}</pre></div>`)};
 
 // 💤 90일 넘게 안 온 회원 정리 (재등록 안 함으로 기록)
 
@@ -1479,7 +1482,7 @@ nxCard=function(){if(cOn&&cOn())return '';const t=today(),tm=addDays(t,1);if(isO
   const R=[...bookOn(t).map(x=>Object.assign({d:t},x)),...bookOn(tm).map(x=>Object.assign({d:tm},x))].filter(x=>!(x.d===t&&sessAsc(x.m.id).some(s=>s.date===t)));if(!R.length)return '';
   return `<div class="card"><div class="nm">📅 예약한 수업 <span class="sub">수동 예약·고정 요일</span></div>${R.map(x=>`<div class="li" style="cursor:default"><div class="grow" data-act="memOpen" data-id="${x.m.id}" style="cursor:pointer"><div class="nm" style="font-size:14px">${x.d===t?'오늘':'내일'} ${x.time} · ${h(x.m.name)} ›${x.fx?' <span class="sub">🔁</span>':''}</div></div>${x.d===t?`<button class="mini" data-act="brief" data-id="${x.m.id}">⚡ 브리핑</button>`:`<button class="mini" data-act="remind" data-id="${x.m.id}" data-v="${x.time}">💬 안내</button>`}</div>`).join('')}</div>`};
 // 💬 내일 수업 안내 문구
-PRO_ACT.remind=function(b){const m=mem(b.dataset.id);if(!m)return;const tm=addDays(today(),1),t=`${m.name} 회원님, 내일(${md(tm)} ${DOWS[new Date(tm).getDay()]}) ${b.dataset.v?b.dataset.v+' ':''}수업 안내드려요 😊\n편한 운동복으로 오시고, 몸 상태가 평소와 다르면 미리 말씀해 주세요.\n일정 변경이 필요하시면 오늘 중으로 편하게 연락 주세요!\n- ${CENTER} PT&헬스 서산점`;MSG=[['내일 안내',t]];openM('💬 내일 수업 안내 · '+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">내일 수업 안내</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(t)}</pre></div>`)};
+PRO_ACT.remind=function(b){const m=mem(b.dataset.id);if(!m)return;const tm=addDays(today(),1),t=`${nmS(m)} 회원님, 내일(${md(tm)} ${DOWS[new Date(tm).getDay()]}) ${b.dataset.v?b.dataset.v+' ':''}수업 안내드려요 😊\n편한 운동복으로 오시고, 몸 상태가 평소와 다르면 미리 말씀해 주세요.\n일정 변경이 필요하시면 오늘 중으로 편하게 연락 주세요!\n- ${CENTER} PT&헬스 서산점`;MSG=[['내일 안내',t]];openM('💬 내일 수업 안내 · '+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">내일 수업 안내</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(t)}</pre></div>`)};
 // 📅 예약 지킴 기록: 새 예약을 잡거나 알림을 누를 때 지난 예약 결과를 남김
 const nxLog=m=>{if(!m.nx||daysSince(m.nx.date)<1)return;m.nxLog=(m.nxLog||[]).concat({date:m.nx.date,ok:sessAsc(m.id).some(s=>s.date===m.nx.date)}).slice(-30)};
 {const _ns=PRO_ACT.nxSet;PRO_ACT.nxSet=function(b){const m=mem(b.dataset.id);if(m)nxLog(m);const r=_ns.apply(this,arguments);if(m&&m.nx&&isOff(m.nx.date))toast(`⚠ ${md(m.nx.date)}은 휴무일로 등록돼 있어요`);return r}}
@@ -1553,7 +1556,7 @@ function sessBanner(s){const o=[],pre=num(s.pre),post=num(s.post);
   const pv=!dN&&pre!=null&&painPv(s);if(pv&&pre-nPre(pv)>=2)o.push(`<div class="bx y">⚠ 지난번(${md(pv.date)} ${h(pv.pre)}점)보다 ${pre-nPre(pv)}점 올랐어요. 그 사이 무리한 일이 있었는지 묻고, 무게나 범위를 줄여 시작해 보세요.</div>`);
   const pr=s.date===today()?prOf(s):[];if(pr.length)o.push(`<div class="bx g">🏅 오늘 최고 기록: ${pr.map(h).join(', ')} <button class="mini" data-act="prMsg" data-id="${s.id}">축하 문구</button></div>`);
   return o.length?`<div style="margin-bottom:8px">${o.join('')}</div>`:''}
-PRO_ACT.prMsg=function(b){const s=D.sessions.find(x=>x.id===b.dataset.id),m=s&&mem(s.mid);if(!m)return;const t=`${m.name} 회원님, 오늘 ${prOf(s).join(', ')} 최고 기록 세우셨어요 🎉\n자세를 지키면서 올린 기록이라 더 의미가 있어요. 오늘 정말 수고 많으셨어요!\n- ${CENTER} PT&헬스 서산점`;MSG=[['최고 기록',t]];openM('🏅 최고 기록 축하 · '+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">축하 문구</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(t)}</pre></div>`)};
+PRO_ACT.prMsg=function(b){const s=D.sessions.find(x=>x.id===b.dataset.id),m=s&&mem(s.mid);if(!m)return;const t=`${nmS(m)} 회원님, 오늘 ${prOf(s).join(', ')} 최고 기록 세우셨어요 🎉\n자세를 지키면서 올린 기록이라 더 의미가 있어요. 오늘 정말 수고 많으셨어요!\n- ${CENTER} PT&헬스 서산점`;MSG=[['최고 기록',t]];openM('🏅 최고 기록 축하 · '+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">축하 문구</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(t)}</pre></div>`)};
 {const _ve=vEdit;vEdit=function(s){const r=_ve.apply(this,arguments);try{const mn=$('#main'),b=sessBanner(s);if(b&&mn&&mn.firstElementChild)mn.firstElementChild.insertAdjacentHTML('afterend',b);if(s.date===today()&&s.ct){const mi=Math.floor((Date.now()-s.ct)/60000);if(mi>=0&&mi<180){const hs=$('#hsub');if(hs)hs.textContent+=` · ⏱ ${mi}분째`}}}catch(e){}return r}}
 
 // 🪜 다음 단계로 넘어가는 기준 (현장 참고 기준)
@@ -1672,7 +1675,7 @@ function ygLine(){const y=today().slice(0,4),g=YG()[y];if(!g||!(num(g.nw)||num(g
 // 🎊 회원별 올해 기록 감사 문구 (회원 메시지 창)
 function yrMemText(m){const y=today().slice(0,4),a=sessAsc(m.id).filter(s=>s.date.slice(0,4)===y);if(!a.length)return '';const pr={};a.forEach(s=>s.items.forEach(i=>{const k=kgNum(i);if(i.sec==='본운동'&&k>0){if(!pr[i.n])pr[i.n]=[k,k];pr[i.n][1]=Math.max(pr[i.n][1],k)}}));const best=Object.entries(pr).filter(([n,[a0,b0]])=>b0>a0).sort((x,z)=>(z[1][1]-z[1][0])/z[1][0]-(x[1][1]-x[1][0])/x[1][0])[0];
   const ps=a.map(s=>num(s.pre)).filter(v=>v!=null),p0=ps.slice(0,3),p1=ps.slice(-3),av=x=>x.reduce((q,w)=>q+w,0)/x.length;
-  return `${m.name} 회원님, ${y}년 한 해 정말 수고 많으셨어요 🙏\n\n• 함께한 수업 ${a.length}회 (${md(a[0].date)}~)${best?`\n• ${best[0]} ${fmt(best[1][0])}kg → ${fmt(best[1][1])}kg`:''}${ps.length>=6&&av(p1)<av(p0)?`\n• 수업 전 통증 점수 평균 ${fmt(av(p0))} → ${fmt(av(p1))} (직접 적어 주신 점수 기준)`:''}\n\n꾸준히 나와 주셔서 만든 변화예요. ${+y+1}년에도 다치지 않고 더 편한 몸 만들어 가요!\n새해 복 많이 받으세요 😊\n- ${CENTER} PT&헬스 서산점`}
+  return `${nmS(m)} 회원님, ${y}년 한 해 정말 수고 많으셨어요 🙏\n\n• 함께한 수업 ${a.length}회 (${md(a[0].date)}~)${best?`\n• ${best[0]} ${fmt(best[1][0])}kg → ${fmt(best[1][1])}kg`:''}${ps.length>=6&&av(p1)<av(p0)?`\n• 수업 전 통증 점수 평균 ${fmt(av(p0))} → ${fmt(av(p1))} (직접 적어 주신 점수 기준)`:''}\n\n꾸준히 나와 주셔서 만든 변화예요. ${+y+1}년에도 다치지 않고 더 편한 몸 만들어 가요!\n새해 복 많이 받으세요 😊\n- ${CENTER} PT&헬스 서산점`}
 PRO_ACT.yrMem=function(b){const m=mem(b.dataset.id),t=m&&yrMemText(m);if(!t){toast('올해 수업 기록이 없어요');return}MSG=[['올해 기록',t]];openM('🎊 올해 기록 · '+m.name,()=>`<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">올해 기록 감사 문구</div><button class="btn s" data-act="copyM" data-i="0">복사</button></div><pre class="msg">${h(t)}</pre></div>`)};
 {const _mm=msgModal;msgModal=function(m,s){_mm.apply(this,arguments);const mo=+today().slice(5,7);if(!m||!MODAL||(mo!==12&&mo!==1))return;const f0=MODAL.f;MODAL.f=()=>f0()+`<button class="btn o w" data-act="yrMem" data-id="${m.id}" style="margin-top:8px">🎊 올해 기록 감사 문구</button>`;$('#mb').innerHTML=MODAL.f();hydrate()}}
 
@@ -1731,17 +1734,17 @@ let F4=null;
 const F4OPT=[['ex','오늘 한 운동'],['good','좋았던 점'],['pain','불편감 점수'],['hw','홈 과제'],['hide','이름 가리기(홍보용)']];
 async function drawFour(m,s){const sel=(F4.sel||[]).filter(id=>F4.pool.includes(id)).slice(0,4),ims=[];for(const id of sel){try{const v=await IDB.get(id);if(v){const im=await loadImg(v);im._cap=phCap(id);ims.push(im)}}catch(e){}}
   const o=F4.o,cv=document.createElement('canvas');cv.width=1080;cv.height=3000;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,1080,3000);
-  c.fillStyle='#53707f';c.fillRect(0,0,1080,150);c.fillStyle='#fff';c.font='bold 46px sans-serif';c.fillText(F4.mon?`📸 ${+F4.mon.slice(5)}월의 운동 4컷`:'📸 오늘의 운동 4컷',60,72);c.font='30px sans-serif';const nm=o.hide?nmHide(m.name):m.name;c.fillText(F4.mon?`${nm} 회원님 · ${F4.mon.replace('-','.')} · 이번 달 ${F4.n}회`:`${nm} 회원님 · ${md(s.date)} (${'일월화수목금토'[new Date(s.date).getDay()]}) · ${noOf(s)}회차`,60,122);
+  c.fillStyle='#53707f';c.fillRect(0,0,1080,150);c.fillStyle='#fff';c.font='bold 46px sans-serif';c.fillText(F4.mon?`📸 ${+F4.mon.slice(5)}월의 운동 4컷`:'📸 오늘의 운동 4컷',60,72);c.font='30px sans-serif';const nm=o.hide?nmHide(m.name):nmS(m);c.fillText(F4.mon?`${nm} 회원님 · ${F4.mon.replace('-','.')} · 이번 달 ${F4.n}회`:`${nm} 회원님 · ${md(s.date)} (${'일월화수목금토'[new Date(s.date).getDay()]}) · ${noOf(s)}회차`,60,122);
   let y=190;if(ims.length)y=gridPh(c,ims,60,y,960);else y-=20;
   c.fillStyle='#222';const sec=(t)=>{y+=40;c.font='bold 36px sans-serif';c.fillStyle='#53707f';c.fillText(t,60,y);y+=54;c.fillStyle='#222';c.font='32px sans-serif'};
   if(o.ex&&F4.mon){const MS=sessAsc(m.id).filter(x=>x.date.slice(0,7)===F4.mon),pr=uniq([].concat(...MS.map(prOf)));sec('💪 이번 달');c.fillText(`• 수업 ${MS.length}회${streakWk(m)>=3?` · ${streakWk(m)}주 연속 출석`:''}`,70,y);y+=48;pr.slice(0,3).forEach(p=>{c.fillStyle='#2a9d5c';c.fillText('🏅 '+p,70,y);y+=48});c.fillStyle='#222';y+=6}
-  else if(o.ex){const L0=sendEx(s),L=L0.slice(0,L0.length>7?6:7);if(L.length){sec('💪 오늘 한 운동');L.forEach(({i})=>{const t=sendLn(i);c.fillText(`• ${i.n}${t?'  '+t:''}${lrOf(i)?` (마지막 ${lrOf(i)}회)`:''}`,70,y);y+=48});if(L0.length>L.length){c.fillStyle='#64748b';c.fillText(`외 ${L0.length-L.length}가지`,70,y);y+=48;c.fillStyle='#222'}const pr=prOf(s);if(pr.length){c.fillStyle='#2a9d5c';c.fillText('🏅 최고 기록: '+pr.slice(0,2).join(', '),70,y);y+=48;c.fillStyle='#222'}y+=14}const hd=hdOf(s);if(hd.length){sec('✋ 직접 풀어 드린 곳');y=wrapTxt(c,hd.join(' · '),70,y,940,46)+14}}
+  else if(o.ex){const L0=sendEx(s),L=L0.slice(0,L0.length>7?6:7);if(L.length){sec('💪 오늘 한 운동');L.forEach(({i})=>{const w=sdW(i,m,o.hide),r=sdRp(i),tl=lrOf(i)?` (마지막 ${lrOf(i)}회)`:'';if(w.length>1){y=wrapTxt(c,`• ${sdNm(i.n)}${r?'  '+r:''}${tl}`,70,y,940,46);c.fillStyle='#555';w.forEach(x=>{y=wrapTxt(c,x,100,y,910,44)});c.fillStyle='#222';y+=2}else y=wrapTxt(c,`• ${sdNm(i.n)}${w[0]||r?'  ':''}${[w[0],r].filter(Boolean).join(' × ')}${tl}`,70,y,940,46)+2});if(L0.length>L.length){c.fillStyle='#64748b';c.fillText(`외 ${L0.length-L.length}가지`,70,y);y+=48;c.fillStyle='#222'}const lw=sdLow(L.map(x=>x.i),m);if(lw){c.fillStyle='#888';c.font='26px sans-serif';c.fillText('※ '+lw,70,y);y+=44;c.fillStyle='#222';c.font='32px sans-serif'}const pr=prOf(s).filter(p=>!o.good||!gdL(s.good).some(g=>g.split(' ')[0]===p.split(' ')[0]&&g.includes('→')));if(pr.length){c.fillStyle='#2a9d5c';c.fillText('🏅 최고 기록: '+pr.slice(0,2).join(', '),70,y);y+=48;c.fillStyle='#222'}y+=14}const hd=hdOf(s);if(hd.length){sec('✋ 직접 풀어 드린 곳');y=wrapTxt(c,hd.join(' · '),70,y,940,46)+14}}
   if(!F4.mon&&o.pain&&num(s.pre)!=null&&num(s.post)!=null&&num(s.post)>num(s.pre));
   else if(!F4.mon&&o.pain&&num(s.pre)!=null&&num(s.post)!=null){sec('🩹 통증 점수 (수업 전 → 후)');c.fillText(`${s.pre} → ${s.post}  (직접 적어 주신 점수)`,70,y);y+=62}
   else if(!F4.mon&&o.pain&&dpSplit(m)){const G=dpGain(m,s);if(G.length){sec('🩹 불편감 점수 (처음 → 오늘)');c.fillText(G.map(x=>`${x.w}님 ${fmt(x.a)} → ${fmt(x.b)}`).join(' · ')+'  (직접 적어 주신 점수)',70,y);y+=62}}
   else if(!F4.mon&&o.pain&&nPre(s)!=null){const a=painSt(m.id);if(a&&a.id!==s.id&&nPre(s)<nPre(a)){sec('🩹 불편감 점수 (처음 → 오늘)');c.fillText(`${a.pre} → ${s.pre}  (직접 적어 주신 점수)`,70,y);y+=62}}
-  if(!F4.mon&&o.good&&s.good){sec('😊 오늘 좋았던 점');y=wrapTxt(c,s.good,70,y,940,46)+14}
-  if(!F4.mon&&o.hw){const hw=(s.hw||[]).filter(x=>x.n);if(hw.length){sec('🏠 홈 과제');hw.slice(0,4).forEach(x=>{c.fillText('• '+x.n+(x.r?' · '+x.r:''),70,y);y+=48});y+=14}}
+  if(!F4.mon&&o.good&&s.good){sec('😊 오늘 좋았던 점');y=wrapTxt(c,o.hide?hdDn(gdB(s.good),m):gdB(s.good),70,y,940,46)+14}
+  if(!F4.mon&&o.hw){const hw=(s.hw||[]).filter(x=>x.n);if(hw.length){sec('🏠 홈 과제');hw.slice(0,4).forEach(x=>{y=wrapTxt(c,'• '+x.n+(x.r?' · '+x.r:sdRp(x)?' · '+(x.set?x.set+'세트':'')+(x.reps?(x.set?' × ':'')+x.reps+'회':x.t?(x.set?' × ':'')+String(x.t).replace(/s$/,'')+'초':''):''),70,y,940,46)+2});y+=14}}
   y+=10;c.fillStyle='#eee';c.fillRect(60,y,960,2);y+=50;c.fillStyle='#888';c.font='26px sans-serif';c.fillText(`${CENTER} PT&헬스 서산점`,60,y);y+=40;
   const out=document.createElement('canvas');out.width=1080;out.height=y;out.getContext('2d').drawImage(cv,0,0);return out}
 async function fourShow(){const m=mem(F4.mid),s=D.sessions.find(x=>x.id===F4.sid);if(!m||!s)return;if(F4.mon){const MS=sessAsc(m.id).filter(x=>x.date.slice(0,7)===F4.mon);F4.pool=[].concat(...MS.map(x=>x.ph||[]));F4.n=MS.length}else F4.pool=s.ph||[];const cv=await drawFour(m,s);REPIMG={name:m.name,fn:F4.mon?'월간4컷':'4컷리포트',cvs:[cv],sid:F4.mon?'':s.id};const P=F4.pool;
@@ -2361,7 +2364,7 @@ function nextOf(m,after){const c=[];Object.values(cevG()).forEach(w=>(w.ev||[]).
   if(m.nx&&m.nx.time){const s=new Date(m.nx.date+'T'+m.nx.time+':00').getTime();if(s>after)c.push({d:m.nx.date,t:m.nx.time,s})}return c.sort((a,b)=>a.s-b.s)[0]||null}
 PRO_ACT.attNx=function(b){const m=mem(b.dataset.id);if(!m)return;const r=attRow(b),after=r?new Date(r.d+'T'+r.start+':00').getTime()+60000:Date.now(),nx=nextOf(m,after),c=cm(m),rem=c?c.rem:remain(m);
   const W='일월화수목금토',dd=d=>`${+d.slice(5,7)}월 ${+d.slice(8)}일(${W[new Date(d+'T12:00:00').getDay()]})`;
-  const txt=nx?`${m.name} 회원님, 오늘도 수고 많으셨어요 😊\n다음 수업은 ${dd(nx.d)} ${nx.t}입니다.${rem!=null&&rem>=0?`\n(남은 수업 ${rem}회)`:''}\n\n일정이 바뀌면 미리 편하게 말씀해 주세요!\n- 뉴트럴바디핏 PT&헬스 서산점`:`${m.name} 회원님, 오늘도 수고 많으셨어요 😊\n다음 수업 날짜를 같이 잡아 볼까요?\n편하신 요일·시간 알려 주시면 맞춰 드릴게요.${rem!=null&&rem>=0?`\n(남은 수업 ${rem}회)`:''}\n- 뉴트럴바디핏 PT&헬스 서산점`;
+  const txt=nx?`${nmS(m)} 회원님, 오늘도 수고 많으셨어요 😊\n다음 수업은 ${dd(nx.d)} ${nx.t}입니다.${rem!=null&&rem>=0?`\n(남은 수업 ${rem}회)`:''}\n\n일정이 바뀌면 미리 편하게 말씀해 주세요!\n- 뉴트럴바디핏 PT&헬스 서산점`:`${nmS(m)} 회원님, 오늘도 수고 많으셨어요 😊\n다음 수업 날짜를 같이 잡아 볼까요?\n편하신 요일·시간 알려 주시면 맞춰 드릴게요.${rem!=null&&rem>=0?`\n(남은 수업 ${rem}회)`:''}\n- 뉴트럴바디핏 PT&헬스 서산점`;
   MSG=[['다음 수업 안내',txt]];closeM();openM('📅 다음 수업 안내 · '+m.name,()=>`${nx?'':'<div class="bx y">다음 예약이 아직 없어요. 날짜를 물어보는 문구예요. 정해지면 📅 일정 탭 빈 칸을 눌러 예약하세요.</div>'}<div class="card"><pre class="msg">${h(txt)}</pre></div><button class="btn w" data-act="copyM" data-i="0">복사</button>${nx?'':'<button class="btn o w" style="margin-top:8px" data-act="tab" data-t="cal">📅 일정 탭으로</button>'}`)};
 {const _sc=scheduleCard;scheduleCard=function(){if(calOn()||(cOn()&&cHas()&&CC.ls))return '';return _sc.apply(this,arguments)}}
 {const _q=quickRec;quickRec=function(){return attCard()+_q.apply(this,arguments)}}
@@ -2496,7 +2499,7 @@ function nxNoneList(){const t=today(),now=Date.now(),H=NXH();
 let NXNR=[];
 function nxNoneCard(){const L=nxNoneList();NXNR=L;if(!L.length)return '';const show=D.ui.nxAll?L:L.slice(0,8);
   return `<div class="card"><div class="nm">📅 다음 수업 안 잡은 회원 <span class="sub">${L.length}명 · 예약 없음</span></div>${show.map((x,i)=>{const c=cm(x.m),rem=c?c.rem:remain(x.m);return `<div class="li" style="cursor:default;flex-wrap:wrap"><div class="grow" style="min-width:45%"><b>${h(x.m.name)}</b> <span class="sub">${x.td?'오늘 수업':x.l?Math.floor(daysSince(x.l))+'일 전':'신규 · 수업 전'}${rem!=null?' · 남은 '+rem+'회':''}</span></div><button class="mini" data-act="nxnMsg" data-i="${i}">💬 문구</button><button class="mini" data-act="nxnBook" data-i="${i}">📅 예약</button><button class="mini" data-act="nxnHide" data-i="${i}">안내함</button></div>`}).join('')}${L.length>8?`<button class="mini" style="margin-top:6px" data-act="nxnAll">${D.ui.nxAll?'접기':'나머지 '+(L.length-8)+'명 더 보기'}</button>`:''}<div class="note">진행 중 · 남은 1회 이상 · 마지막 수업 45일 이내(신규 포함) · 고정 요일 회원 제외 · ‘안내함’은 5일 숨김</div></div>`}
-function nxnTxt(m){const c=cm(m),rem=c?c.rem:remain(m);return `${m.name} 회원님, 안녕하세요 😊\n다음 수업 날짜를 같이 잡아 볼까요?\n편하신 요일·시간 알려 주시면 맞춰 드릴게요.${rem!=null&&rem>=0?`\n(남은 수업 ${rem}회)`:''}\n- 뉴트럴바디핏 PT&헬스 서산점`}
+function nxnTxt(m){const c=cm(m),rem=c?c.rem:remain(m);return `${nmS(m)} 회원님, 안녕하세요 😊\n다음 수업 날짜를 같이 잡아 볼까요?\n편하신 요일·시간 알려 주시면 맞춰 드릴게요.${rem!=null&&rem>=0?`\n(남은 수업 ${rem}회)`:''}\n- 뉴트럴바디핏 PT&헬스 서산점`}
 let NXNSEL=null;
 PRO_ACT.nxnMsg=function(b){const x=NXNR[+b.dataset.i];if(!x)return;NXNSEL=x.m;MSG=[['예약 안내',nxnTxt(x.m)]];openM('💬 예약 안내 · '+x.m.name,()=>`<div class="card"><pre class="msg">${h(MSG[0][1])}</pre></div><button class="btn w" data-act="nxnCopy">복사하고 ‘안내함’ 표시 (5일 숨김)</button><button class="btn o w" style="margin-top:8px" data-act="nxnBook2">📅 바로 예약 잡기</button>`)};
 PRO_ACT.nxnCopy=function(){const m=NXNSEL;if(!m)return;copy(MSG[0][1],'복사했어요. 카톡에 붙여 넣으세요.');NXH()[m.id]=today();dirty();save();closeM();render()};
@@ -4022,7 +4025,7 @@ Object.assign(PRO_ACT,{finHwT(b){const s=curS(),x=HWK&&HWK.L[+b.dataset.q];if(!s
 // DZ: 📤 마무리 창에서 바로 보내기 · 글로 복사해 보낸 것도 「보냄」으로 남김
 let FSD='';
 const canSd=s=>!s.trial&&s.items.some(i=>i.sec==='본운동'&&i.n);
-const finSend=s=>canSd(s)?`<div class="card"><div class="nm">📤 회원님께 보내기 <span class="sub">${s.sent?`✔ ${md(s.sent)}에 보냈어요`:'(선택)'}</span></div><div class="row" style="gap:8px;margin-top:8px"><button class="btn o grow" data-act="finSd" data-k="img">📷 이미지로</button><button class="btn o grow" data-act="finSd" data-k="txt">💬 글로</button></div></div>`:'';
+const finSend=s=>canSd(s)?`<div class="card"><div class="nm">📤 회원님께 보내기 <span class="sub">${s.sent?`✔ ${md(s.sent)}에 보냈어요`:'(선택)'}</span></div>${sdSwH(s)}<div class="row" style="gap:8px;margin-top:8px"><button class="btn o grow" data-act="finSd" data-k="img">📷 이미지로</button><button class="btn o grow" data-act="finSd" data-k="txt">💬 글로</button></div></div>`:'';
 function sentOk(id){const s=D.sessions.find(x=>x.id===id);if(!s)return;s.sent=today();try{dirty()}catch(e){}save()}
 {const _cm=closeM;closeM=function(){FSD='';return _cm.apply(this,arguments)}}
 {const _ab=appBack;appBack=function(){if(FSD&&MODAL){PRO_ACT.mclose();return true}return _ab.apply(this,arguments)}}
@@ -4044,7 +4047,7 @@ document.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest&&e.target
 
 // EB: 📤 기록 화면·오늘 수업 줄에서 보내기 (다 적으면 마무리 창이 안 떠서 보낼 곳이 없던 것)
 function txtOpen(m,s){const x=msgs(m,s)[0];MSG=[x];openM('💬 수업 후 메시지 · '+m.name,()=>`<div class="card"><pre class="msg" style="margin-top:0">${h(x[1])}</pre><div class="row" style="gap:8px;margin-top:10px"><button class="btn grow" data-act="txSh">보내기</button><button class="btn o grow" data-act="copyM" data-i="0">복사</button></div></div><div class="note">보내기 전에 한 번 읽어 보세요.</div>`)}
-const sdBtns=s=>`<div class="row" style="gap:6px;margin-top:8px;flex-wrap:nowrap">${[['img','📷 이미지'],['txt','💬 글'],['four','📸 4컷']].map(([k,t])=>`<button class="btn o grow" style="padding-left:6px;padding-right:6px;white-space:nowrap" data-act="sdGo" data-k="${k}" data-id="${s.id}">${t}</button>`).join('')}</div><div class="sub" style="margin-top:6px">이미지: 오늘 운동표${(s.ph||[]).length?'와 사진':''} · 글: 카톡 문구 · 4컷: 사진 모음</div>`;
+const sdBtns=s=>`${sdSwH(s)}<div class="row" style="gap:6px;margin-top:8px;flex-wrap:nowrap">${[['img','📷 이미지'],['txt','💬 글'],['four','📸 4컷']].map(([k,t])=>`<button class="btn o grow" style="padding-left:6px;padding-right:6px;white-space:nowrap" data-act="sdGo" data-k="${k}" data-id="${s.id}">${t}</button>`).join('')}</div><div class="sub" style="margin-top:6px">이미지: 오늘 운동표${(s.ph||[]).length?'와 사진':''} · 글: 카톡 문구 · 4컷: 사진 모음</div>`;
 const sdTag=s=>s.sent?`<span class="tag g">✔ ${md(s.sent)} 보냄</span>`:'';
 Object.assign(PRO_ACT,{sdGo(b){const s=D.sessions.find(x=>x.id===b.dataset.id),m=s&&mem(s.mid);if(!m)return;const k=b.dataset.k;if(MODAL)closeM();if(k==='img')A.lessImg({dataset:{id:m.id,sid:s.id}});else if(k==='four')PRO_ACT.fourO({dataset:{id:m.id,sid:s.id}});else txtOpen(m,s)},
   sdAsk(b){const s=D.sessions.find(x=>x.id===b.dataset.id),m=s&&mem(s.mid);if(!m)return;openM('📤 보내기 · '+m.name,()=>`<div class="card"><div class="row" style="align-items:center"><div class="nm grow">${md(s.date)} 수업</div>${sdTag(s)}</div>${sdBtns(s)}</div>`)}});
@@ -4729,3 +4732,8 @@ function duoBarH(m,s,it){const si=sessAsc(s.mid).findIndex(x=>x.id===s.id),A=log
 {const st=document.createElement('style');st.textContent='.qph{font-size:13px;font-weight:700;color:var(--b);margin-top:10px}.qph+.qp{margin-top:4px}.qps .mini+.mini{margin-left:6px}';document.head.appendChild(st)}
 // 네 칸으로 나눈 카드는 아래에 무게가 다 보이므로 위에는 횟수·세트만
 const qTxC=p=>qTxt(duoM(p.n,p.kg)&&(!nE(p.reps)||!nE(p.set))?Object.assign({},p,{kg:''}):p);
+
+// FL: ⇄ 보내기 전에 두 분 순서 확인 (이 운동의 바로 전 기록과 반대일 때만)
+function sdSwL(s){const m=s&&mem(s.mid);if(!m||!duoNames(m))return [];const si=sessAsc(m.id).findIndex(x=>x.id===s.id),A=logOf(m.id),o=[],V=i=>duoV(i)||(x=>x&&x.length===2?x:null)(barV(i));(s.items||[]).forEach((i,k)=>{if(/\+/.test(i.n||'')||i.sec!=='본운동')return;const v=V(i);if(!v||v[0]===v[1])return;const L=A.filter(x=>x.si<si&&x.i.n===i.n&&V(x.i)).pop();if(!L)return;const a=V(L.i);if(a[0]===a[1])return;const p=duoAl(a,v);if(p&&p[0]===a[1]&&p[1]===a[0]&&(v[0]>v[1])!==(a[0]>a[1]))o.push({k,i,a})});return o}
+function sdSwH(s){try{const L=sdSwL(s),dn=L.length&&duoNames(mem(s.mid));return L.map(x=>`<div class="bx y sdsw" style="margin-top:8px"><b>${h(sdNm(x.i.n))}</b> ${h(sdW(x.i,mem(s.mid)).join(' '))}<br>지난번엔 ${h(dn[0])}님 ${fmt(x.a[0])} · ${h(dn[1])}님 ${fmt(x.a[1])}였어요 <button class="mini" data-act="sdSw" data-id="${s.id}" data-k="${x.k}">⇄ 바꾸기</button></div>`).join('')}catch(e){return ''}}
+PRO_ACT.sdSw=function(b){const s=D.sessions.find(x=>x.id===b.dataset.id),it=s&&s.items[+b.dataset.k];if(!it||!sdSwL(s).some(x=>x.i===it))return;const k=String(it.kg),p=k.includes('/')?'/':k.includes(',')?',':'+',v=k.split(p);it.kg=v[1].trim()+p+v[0].trim();delete LC[s.mid];save();const e=b.closest('.sdsw');if(e){e.className='bx g sdsw';e.innerHTML=`✔ ${h(sdNm(it.n))} ${h(sdW(it,mem(s.mid)).join(' '))}`}};

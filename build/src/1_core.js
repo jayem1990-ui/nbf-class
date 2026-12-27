@@ -47,6 +47,23 @@ const cmbU=q=>q.t==='bar'?q.x+'칸':q.x>0?q.v+'kg':q.x===0?'맨몸':q.v;
 const kgW=(v,n)=>{if(n&&(kanN(n,v)||isBar(n)&&/^\d+칸/.test(kgC(v))))return (isBar(n)?barNm(n)+' ':'')+kgC(v)+(/칸/.test(kgC(v))?'':'칸');if(n&&/\+/.test(n)){const dm=duoM(n,v);if(dm)return dm.a.map((x,j)=>x.some(Boolean)?kgW(x.map(y=>y||'-').join('/'),dm.P[j])||'맨몸':'').filter(Boolean).join(' · ');const q=cmbP({n,kg:v});if(q&&q.some(x=>x.t==='bar'))return q.map(cmbU).join(' / ')}const k=kgC(v);return k===''||/^0+(\.0+)?$/.test(k)?'':/^[\d.\s\/+x×*~,-]*\d$/.test(k)?k+'kg':k};
 // 회원에게 보여 줄 운동: 본운동이 있으면 본운동, 없으면 릴리즈·스트레칭 등 그날 한 것 · 똑같이 두 번 적은 줄은 하나로
 function sendEx(s){const A=(s.items||[]).filter(i=>i.n),B=A.filter(i=>i.sec==='본운동'),O=[],key=i=>[i.n,kgW(i.kg,i.n),i.reps,i.set,i.t].join('|');(B.length?B:A).forEach(i=>{const x=O.find(o=>key(o.i)===key(i));if(x)x.c++;else O.push({i,c:1})});return O}
+// 회원님께 나가는 글·이미지: 2인은 이름을 붙이고, 세트는 운동마다 한 줄 (hd=홍보용 이름 가리기)
+const sdNm=n=>String(n||'').replace(/스탠딩\s*\/\s*시티드\s*/g,'').replace(/\s*\+\s*/g,' → ').trim();
+const sdDn=(m,hd)=>{const d=m&&duoNames(m);return d?(hd?['A','B']:d):null};
+const nmS=m=>{const n=String(m&&m.name||'');return m&&duoNames(m)?n.split(/[,·&\/+]/).map(x=>x.trim()).filter(Boolean).join('·'):n};
+const sdPl=n=>isAst(n)?'도움 무게 ':isBar(n)?barNm(n)+' ':'';
+const sdPr=(n,a,dn)=>{const b=isBar(n),v=a.map(x=>b?String(x).replace(/칸/g,'').trim():String(x).trim()),u=b?'칸':'kg',z=x=>x===''||x==='-'?'-':!b&&/^0+(\.0+)?$/.test(x)?'맨몸':x;if(v.every(x=>!x||x==='-'))return '';if(v[0]===v[1])return sdPl(n)+(z(v[0])==='맨몸'?'두 분 모두 맨몸':`두 분 모두 ${v[0]}${u}`);const l=z(v[1]);return `${sdPl(n)}${dn[0]}님 ${z(v[0])}${l==='맨몸'||l==='-'?(/\d/.test(z(v[0]))?u:''):''} · ${dn[1]}님 ${l}${/\d/.test(l)?u:''}`};
+function sdW(i,m,hd){const k=kgC(i.kg),dn=sdDn(m,hd),P=String(i.n||'').split('+').map(x=>x.trim()).filter(Boolean),one=()=>{const w=kgW(i.kg,i.n);return w?[isAst(i.n)&&P.length<2&&/^[\d.]+kg$/.test(w)?'도움 무게 '+w:w]:[]};if(!k)return [];
+  if(dn){const d=duoM(i.n,k);if(d)return d.a.map((x,j)=>{const t=sdPr(d.P[j],x,dn);return t?sdNm(d.P[j])+' '+t:''}).filter(Boolean);
+    if(P.length>1){const v=k.split('/').map(x=>x.trim()),B=P.map(isBar);if(v.length===2&&v.every(x=>/^\d+(\.\d+)?$/.test(x))&&!B.some(Boolean))return [sdPr('',v,dn)];
+      if(P.length===2&&v.length===2&&B[0]!==B[1]&&/칸/.test(v[0])!==/칸/.test(v[1])){const w=B[0]===/칸/.test(v[0])?v:[v[1],v[0]];return P.map((n,j)=>sdNm(n)+' '+sdPr(n,[w[j],w[j]],dn))}return one()}
+    const bv=barV(i);if(bv&&bv.length===2)return [sdPr(i.n,bv.map(String),dn)];
+    if(!isBar(i.n)&&duoV(i)){const s=k.replace(/kg/gi,''),v=s.split(s.includes('/')?'/':s.includes(',')?',':'+');if(v.length===2)return [sdPr(i.n,v,dn)]}return one()}
+  if(P.length>1){const q=cmbP(i);if(q&&q.length>1)return q.map(x=>`${sdNm(x.n)} ${x.t==='kg'&&x.x===0?'맨몸':sdPl(x.n)+cmbU(x).replace(/^(바 )?높이 /,'')}`)}return one()}
+const sdRp=i=>[i.reps!==''&&i.reps!=null?i.reps+'회':i.t?String(i.t).replace(/s$/,'')+'초':'',i.set?i.set+'세트':''].filter(Boolean).join(' × ');
+const sdLow=(L,m)=>{const a=L.some(i=>isBar(i.n)&&kgC(i.kg)||/\+/.test(i.n||'')&&/칸/.test(kgC(i.kg))),b=L.some(i=>String(i.n||'').split('+').some(isAst)&&kgC(i.kg));return a||b?`${a&&b?'높이(칸)와 도움 무게는':a?'높이(칸)는':'도움 무게는'} 숫자가 작을수록 힘든 운동이에요.`:''};
+const gdL=v=>String(v||'').split(/\s+\/\s+|\n|,\s+(?=[^,]*님 [\d.]+ →)/).map(x=>x.trim()).filter(Boolean),gdB=v=>{const L=gdL(v);return L.length>1?L.map(x=>'• '+x).join('\n'):String(v||'')};
+const hdDn=(t,m)=>{const d=duoNames(m);return d?d.reduce((x,n,j)=>x.split(n+'님').join('AB'[j]+'님'),String(t)):String(t)};
 const sendLn=i=>[kgW(i.kg,i.n),i.reps!==''&&i.reps!=null?i.reps+'회':i.t?String(i.t).replace(/s$/,'')+'초':'',i.set?i.set+'세트':''].filter(Boolean).join(' × ');
 const fmt=(n,d)=>n==null||n===''?'':(Math.round(n*Math.pow(10,d==null?1:d))/Math.pow(10,d==null?1:d)).toLocaleString('ko-KR');
 const md=d=>d?(+d.slice(5,7))+'/'+(+d.slice(8,10)):'';

@@ -88,7 +88,7 @@ const A={
   pkC(){const n=$('#pkc').value.trim();if(!n){toast('운동 이름을 적어 주세요.');return}const cb=PK.cb;closeM();cb('기타(직접입력)',n);render()},
   msg(b){const s=b.dataset.id?D.sessions.find(x=>x.id===b.dataset.id):null,m=mem(s?s.mid:b.dataset.m);if(!m)return;msgModal(m,s||sessOf(m.id)[0])},
   copyM(b){copy(MSG[+b.dataset.i][1],'메시지를 복사했어요.')},copyT(){copy(COPY)},print(){window.print()},
-  hoS(b){const s=D.sessions.find(x=>x.id===b.dataset.id),m=mem(s.mid),items=s.items.concat((s.hw||[]).map(x=>Object.assign({sec:'홈과제'},x))),H=handout((m?m.name+' 회원님 · ':'')+(s.routine||'오늘의 운동'),items,estMin(s.items.map(i=>({s:i.sec,n:i.n,set:i.set}))));COPY=H.txt;openM('🧾 회원 전달용',H.html)},
+  hoS(b){const s=D.sessions.find(x=>x.id===b.dataset.id),m=mem(s.mid),items=s.items.concat((s.hw||[]).map(x=>Object.assign({sec:'홈과제'},x))),H=handout((m?nmS(m)+' 회원님 · ':'')+(s.routine||'오늘의 운동'),items,estMin(s.items.map(i=>({s:i.sec,n:i.n,set:i.set}))));COPY=H.txt;openM('🧾 회원 전달용',H.html)},
   hoR(){const r=DB().routines.find(x=>x.name===D.ui.rt),H=handout(r.name,r.items,estMin(r.items));COPY=H.txt;openM('🧾 회원 전달용',H.html)},
   memNew(){const m={id:uid(),name:'',goal:'',memo:'',body:[],caut:[],age:'',rhr:'',total:'',created:today(),_new:1,card:{date:today(),f:{}}};D.members.push(m);D.ui.tab='mem';D.ui.mview=m.id;D.ui.msub='card';D.ui.mid=m.id;render();scrollTo(0,0);setTimeout(()=>{const i=document.querySelector('#main input[data-f=name]');if(i){i.placeholder='성함을 먼저 적어 주세요';i.focus()}},60)},
   memSave(){const m=A._nm;if(!m.name.trim()){toast('성함을 적어 주세요.');return}m.name=m.name.trim();m.created=today();D.members.push(m);D.ui.mview=m.id;D.ui.msub='card';D.ui.mid=m.id;closeM();render()},
