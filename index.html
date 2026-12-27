@@ -183,7 +183,7 @@ const uniq=a=>[...new Set(a)];
 let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)};
 const copy=(t,ok)=>(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(ok||'복사했어요.'),()=>prompt('아래 내용을 복사하세요',t));
 const mem=id=>D.members.find(m=>m.id===id);
-const exOf=(p,n)=>EX[p+'|'+n]||EXN[n]||null;
+const exOf=(p,n)=>EX[p+'|'+n]||EXN[n]||(n&&typeof exVir==='function'?exVir(n):null);
 const isFav=e=>{const k=e.p+'|'+e.n;return k in D.fav?D.fav[k]:!!e.f};
 const bodyTags=()=>DB().lists.body.filter(x=>!/^[·•]/.test(x));
 const opt=(arr,sel,ph)=>(ph==null?'':`<option value="">${h(ph)}</option>`)+arr.map(x=>`<option ${String(sel)===String(x)?'selected':''}>${h(x)}</option>`).join('')+(sel&&!arr.map(String).includes(String(sel))?`<option selected>${h(sel)}</option>`:'');
@@ -1243,7 +1243,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-01b',NEWS=[
+const NEWS_V='2027-01-02a',NEWS=[
+ ['🔗 줄여 쓴 운동 이름을 이어 줘요','운동 탭 → [이름 잇기] · 볼릴·폼 대흉 릴처럼 줄여 쓴 이름을 원래 운동과 이어요 · 되돌리기도 돼요 · A+B 묶음 운동은 저절로 주의점이 보여요','2026-12-27'],
  ['⚠ 이미 하고 계신 주의 운동은 더 안 물어봐요','알고 시키시는 운동이니 주의점만 작은 한 줄로 보여요 · 처음 하는 주의 운동이거나 조심할 곳이 새로 생겼을 때만 한 번 알려 줘요','2026-12-27'],
  ['⚠ 주의 운동 표시가 조용하고 똑똑해졌어요','빨간 딱지 대신 무엇을 조심할지 한 줄로 보여요 · [조심해서 할게요]나 [이분은 괜찮아요]를 한 번만 누르면 다시 안 물어봐요 · 괜찮다고 한 운동도 다른 부위가 새로 생기면 다시 알려 줘요','2026-12-27'],
  ['📣 회원 사례를 홍보 글감으로','회원 탭 → ✍️ 글감 맨 위 · 여쭤보는 문구 → 동의 적기 → 이름 가린 글감 복사 → 얼굴 가린 전후 사진 · 동의하신 분만 나오고, 마음이 바뀌시면 내려야 할 글을 알려 줘요','2026-12-27'],
@@ -4222,6 +4223,7 @@ const HOW=[['매일 쓰는 것',[
  ['센터 키우기',[
   ['재평가하고 다음 단계 이야기하기',['회원 탭 → [📐 재평가]를 누르세요. 오늘 수업이 있는 분이 맨 위예요.','[시작]을 누르고 화면의 5분 순서대로 하세요.','[✏ 오늘 재평가 적기]를 누르면 날짜가 들어간 재평가 화면이 열려요.']],
   ['처음 사진과 같은 자세로 찍기',['첫 사진은 상담카드의 [📷 촬영]으로 정면 → 측면 → 후면 순서로 찍어 두세요. 노란 가운데선을 몸 가운데에 맞춰요.','예전에 찍어 둔 사진이 있으면 회원 탭 → [📐 재평가] → [시작] → [🖼 처음 사진 고르기]로 사진첩에서 넣으세요.','다음번엔 회원 탭 → [📐 재평가] → [시작] → [📷 처음과 같은 자세로 찍기]를 누르세요.','흐리게 보이는 처음 사진에 발끝과 어깨를 맞추고 찍으세요. 막대로 진하기를 바꿔요. 흐린 사진은 찍힌 사진에 안 들어가요.','잘못 찍었으면 [✕ 방금 사진 빼기]를 누르고 다시 찍으세요. 겹치기 싫은 사진은 고른 뒤 [✕ 빼기]를 누르세요.']],
+  ['줄여 쓴 운동 이름 잇기',['운동 탭 → [🔗 이름 잇기]를 누르세요.','맞는 이름을 누르면 지난 기록까지 이어져요. 없으면 [직접 찾기]나 [그대로 둘게요]를 누르세요.','잘못 이었으면 맨 아래 [이은 이름 되돌리기]에서 돌리세요.']],
   ['회원 사례를 홍보 글감으로 쓰기',['회원 탭 → [✍️ 글감] 맨 위에서 회원을 고르고 [문구 복사]로 먼저 여쭤보세요.','답을 들으면 [글만 괜찮아요]나 [사진도 괜찮아요]를 누르세요.','[글감 복사]를 눌러 쓰고, 올린 뒤에는 어디에 올렸는지 눌러 두세요.']],
   ['재평가 결과 한 장 만들기',['회원 탭 → [📐 재평가] → [시작] → [📄 결과 한 장 만들기]를 누르세요.','처음·지금 사진과 넣을 숫자를 고르고, 회원께 드릴 한마디를 적으세요.','[카톡 등으로 보내기]나 [이미지 저장]을 누르세요.']],
   ['이달의 리포트 보내기',['회원 탭 → [📅 리포트] → [▶ 안 보낸 분부터 보내기]를 누르세요.','이미지를 확인하세요. 한마디는 [추천 문장]을 누르면 바로 들어가고, 직접 적으려면 적은 뒤 [한마디 넣기]를 누르세요.','[보내고 다음 분]을 누르세요. 다른 방법으로 보냈으면 [보냈어요], 이번엔 안 보내면 [건너뛰기]를 누르세요.']],
@@ -4887,7 +4889,7 @@ Object.assign(PRO_ACT,{csO(b){csOpen(b.dataset.id)},csBack(){if(CS)openM('📣 �
 document.addEventListener('input',e=>{if(!e.target||e.target.id!=='csQ')return;const m=csM();if(!m||!csOk(m))return;m.pr.q=e.target.value.slice(0,300);save();const p=$('#csPre'),w=$('#csBad');if(p)p.textContent=csText(m);if(w)w.innerHTML=badWarn(m.pr.q)});
 
 // EH: ⚠ 주의 운동 — 딱지 대신 주의점 한 줄 + 한 번만 답하기. m.cxK={운동명:[부위]} = 조심해서 하기로 한 것
-const cxE=n=>EXN[n]||null,// 이미 해 본 운동은 알고 시키는 것 → 묻지 않음. 처음 하는 운동이거나, 조심할 곳이 새로 생긴 뒤(m.cautAt={부위:날짜}) 아직 안 해 봤을 때만 물어봄
+const cxE=n=>exOf('',n),// 이미 해 본 운동은 알고 시키는 것 → 묻지 않음. 처음 하는 운동이거나, 조심할 곳이 새로 생긴 뒤(m.cautAt={부위:날짜}) 아직 안 해 봤을 때만 물어봄
 cxNew=(m,n,ht)=>{if(!ht.length)return ht;const k=(m.cxK||{})[n]||[],A=sessAsc(m.id).filter(s=>s.date<today()&&(s.items||[]).some(i=>i.n===n));return ht.filter(x=>!k.includes(x)&&!A.some(s=>s.date>((m.cautAt||{})[x]||'')))};
 function cxLine(m,n,e,ht){if(!ht.length)return '';const nw=cxNew(m,n,ht),w=e&&e.w?h(e.w):'가동 범위와 무게를 줄여서 시작해 주세요';
   if(!nw.length)return `<div class="cxs">⚠ <b>${h(ht.join('·'))}</b> · ${w}</div>`;
@@ -4916,6 +4918,41 @@ let CXD=null;{const _r=render;render=function(){if(CXD!==DB().ex){CXD=DB().ex;tr
 // EI: 이미 해 본 주의 운동은 펼친 카드에서도 조용히 (빨간 테두리·딱지·대체 후보 빼고 ⚠만)
 {const _ic=itCard;itCard=function(s,m,it,ix){let r=_ic.apply(this,arguments);try{const e=exOf(it.p,it.n),ht=e&&m?hits(e,m):[];if(!ht.length||cxNew(m,e.n,ht).length)return r;
   r=r.replace('card it hit"','card it"').replace(/🚫 (?=[^<]*<)/,'⚠ ').replace(/<span class="tag r">[^<]*회원 주의 운동 · [^<]*<\/span>(<button[^>]*data-act="okEx"[^>]*>[^<]*<\/button>)?/,'').replace(/<div class="note">대체 후보: [\s\S]*?<\/div>/,'')}catch(x){errLog&&errLog(x,'quiet')}return r}}
+
+// EJ: 🔗 줄여 쓴 운동 이름 잇기
+// ① 묶음(A+B): 운동DB에 묶은 이름이 없어도 각각을 찾아 주의점을 합쳐 씀 (기록은 안 바꿈)
+// ② 줄임말: 비슷한 이름을 보여 주고 누르면 기록 이름을 바꿈. 원래 이름은 it.n0 에 남겨 되돌릴 수 있음. D.fav.__al={줄임말:이름}, D.fav.__alNo=[그대로 둘 이름]
+const AB=[[/다리(?= ?로테)/g,'레그'],[/맽|데드리프$/g,m=>m==='맽'?'리프트':'데드리프트'],[/리리즈|릴리스|릴리즈|릴(?![가-힣])|릴(?=\s|$|[+/,])/g,'릴리즈'],[/스트(?=\s|$|[+/,]|\d)/g,'스트레칭'],[/이알/g,'ER'],[/로테션/g,'로테이션'],[/틸딩/g,'틸팅'],[/스퀏/g,'스쿼트'],[/불스스/g,'불가리안 스플릿스쿼트'],[/스벤/g,'스미스 벤치프레스'],[/익스(?!텐)/g,'익스텐션'],[/트라이셉(?!스)/g,'트라이셉스'],[/대흉(?!근)/g,'대흉근'],[/폼(?!롤)/g,'폼롤러 ']];
+const alX=n=>{let t=String(n||'');AB.forEach(([r,v])=>{t=t.replace(r,v)});return t.replace(/\s+/g,' ').trim()};
+let ALC=null,ALE=null;function alIdx(){if(ALE===DB().ex&&ALC&&ALC.k===DB().ex.length)return ALC;ALE=DB().ex;const M={},V={};ALE.forEach(e=>{[e.n].concat(String(e.a||'').split(/[,·]/)).forEach(x=>{const k=exNorm(x);if(k.length>1&&!M[k])M[k]=e})});return ALC={k:ALE.length,M,V}}
+const alHit=n=>{const M=alIdx().M;return M[exNorm(n)]||M[exNorm(alX(n))]||null};
+// 묶음의 한쪽: 정확한 이름 → 그 말이 들어간 운동들("스티프데드리프트"→"스미스 스티프데드리프트") → 가장 비슷한 것. 주의는 빠뜨리는 것보다 넉넉하게
+function alPart(q){const e=alHit(q);if(e)return [e];const k=exNorm(alX(q));if(k.length<3)return [];const L=DB().ex.filter(x=>!x.n.includes('+')&&exNorm(x.n).includes(k));return L.length?L.slice(0,4):alLike(q).slice(0,1)}
+function exVir(n){if(!/[+&/]/.test(n))return null;const C=alIdx();if(n in C.V)return C.V[n];const P=String(n).split(/\s*[+&/]\s*/).filter(Boolean);let o=null;if(P.length>1){const E=P.flatMap(alPart);if(E.length){const w=uniq(E.filter(e=>(e.x||[]).length&&e.w).map(e=>e.w));o={p:E[0].p,n,c:'',w:w.join(' / '),v:'',t:uniq(E.flatMap(e=>e.t||[])),x:uniq(E.flatMap(e=>e.x||[])),e:'',a:'',_v:1}}}return C.V[n]=o}
+const alMap=()=>D.fav.__al||{},alNo=()=>D.fav.__alNo||[];
+const alCore=t=>exNorm(String(t).replace(/스트레칭|릴리즈|로테이션|운동|폼롤러|스쿼트|세트|볼/g,''));
+function alLike(n){const x=alX(n),L=[],cx=alCore(x);if(!cx||/\d종|[,\-+&/](?=.)/.test(String(n).trim()))return [];DB().ex.forEach(e=>{if(e.n.includes('+')||e.n.includes('/')&&!/스탠딩\/시티드/.test(e.n))return;let v=Math.max(exSim(x,e.n),...String(e.a||'').split(/[,·]/).filter(Boolean).map(a=>exSim(x,a)));if(/^볼 릴리즈/.test(e.p)&&/릴리즈/.test(x))v=Math.max(v,exSim(x.replace(/폼롤러|볼|릴리즈/g,''),e.n));if(v>=.5&&(exSim(cx,alCore(e.n))>=.4||String(e.a||'').split(/[,·]/).some(a=>a&&exSim(cx,alCore(a))>=.5)))L.push([v,e])});const S=new Set();return L.sort((a,b)=>b[0]-a[0]).map(q=>q[1]).filter(e=>!S.has(e.n)&&S.add(e.n)).slice(0,3)}
+const alBall=n=>/^볼릴리즈(전체)?$/.test(exNorm(alX(n)));
+function alList(){const c={};D.sessions.forEach(s=>(s.items||[]).forEach(i=>{const n=i.n;if(!n||EXN[n]||exVir(n))return;const o=c[n]=c[n]||{n,k:0,d:'',m:new Set()};o.k++;o.m.add(s.mid);if(s.date>o.d)o.d=s.date}));
+  const A=Object.values(c).filter(o=>!alNo().includes(o.n)),B=A.filter(o=>alBall(o.n)),R=A.filter(o=>!alBall(o.n)).map(o=>Object.assign(o,{L:alLike(o.n)}));R.sort((a,b)=>(b.L.length>0)-(a.L.length>0)||b.k-a.k||b.d.localeCompare(a.d));return {B:B.length>1?B:[],R}}
+function alMerge(q,to,p){let n=0;D.sessions.forEach(s=>{let hit=0;(s.items||[]).concat(s.hw||[]).forEach(i=>{if(i.n===q){if(!i.n0){i.n0=i.n;i.p0=i.p||''}i.n=to;if(p)i.p=p;n++;hit=1}});if(hit&&s.phn)Object.keys(s.phn).forEach(id=>{if(s.phn[id]===q)s.phn[id]=to})});D.fav.__al=Object.assign({},alMap(),{[q]:to});if(p){D.fav.__alP=Object.assign({},D.fav.__alP,{[q]:p})}D.fav.__exQ=EXQ().filter(x=>x!==q);return n}
+function alUndo(q){const to=alMap()[q];let n=0;D.sessions.forEach(s=>{let hit=0;(s.items||[]).concat(s.hw||[]).forEach(i=>{if(i.n0===q&&i.n===to){i.n=i.n0;i.p=i.p0||'';delete i.n0;delete i.p0;n++;hit=1}});if(hit&&s.phn&&!(s.items||[]).some(i=>i.n===to))Object.keys(s.phn).forEach(id=>{if(s.phn[id]===to)s.phn[id]=q})});const a=Object.assign({},alMap());delete a[q];D.fav.__al=a;return n}
+let ALF='';
+function alHtml(){const {B,R}=alList(),M=Object.entries(alMap()),Y=R.filter(o=>o.L.length),N=R.filter(o=>!o.L.length);
+  const row=o=>`<div class="card"><div class="nm">${h(o.n)} <span class="sub">${o.k}번 · 마지막 ${md(o.d)}</span></div><div class="chips" style="margin-top:8px">${o.L.map(e=>`<button class="chip" data-act="alGo" data-q="${h(o.n)}" data-k="${h(e.p+'|'+e.n)}">${h(e.n)}</button>`).join('')}<button class="chip" data-act="alFind" data-q="${h(o.n)}">🔎 직접 찾기</button><button class="chip" data-act="alSkip" data-q="${h(o.n)}">그대로 둘게요</button></div>${ALF===o.n?`<div style="margin-top:8px"><input id="alQ" placeholder="운동 이름 두 글자 이상" aria-label="운동 찾기"><div class="chips" id="alR" style="margin-top:8px"></div></div>`:''}</div>`;
+  return `<div class="sub" style="margin-bottom:8px">맞는 이름을 누르면 지난 기록까지 한 번에 이어져요. 잘못 눌러도 맨 아래에서 되돌릴 수 있어요.</div>${B.length?`<div class="card"><div class="nm">「볼 릴리즈」를 하나로 모을까요?</div><div class="sub" style="margin-top:4px">${B.map(o=>`${h(o.n)} ${o.k}번`).join(' · ')}</div><button class="btn w" style="margin-top:8px" data-act="alBall">「볼 릴리즈」로 모으기</button></div>`:''}${Y.map(row).join('')}${N.length?`<details class="card"${N.some(o=>o.n===ALF)?' open':''}><summary class="nm">비슷한 이름을 못 찾은 것 <span class="sub">${N.length}개</span></summary><div class="sub" style="margin:6px 0">한 번씩만 쓴 이름이 많아요. 굳이 안 이으셔도 괜찮아요.</div>${N.map(row).join('')}</details>`:''}${!B.length&&!R.length?'<div class="empty">모두 이어져 있어요 👍</div>':''}${M.length?`<details class="card"><summary class="nm">↩ 이은 이름 되돌리기 <span class="sub">${M.length}개</span></summary>${M.map(([q,t])=>`<div class="row" style="align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--ln)"><div class="grow" style="min-width:0"><b>${h(q)}</b><div class="sub">→ ${h(t)}</div></div><button class="btn s o" data-act="alBack" data-q="${h(q)}">되돌리기</button></div>`).join('')}</details>`:''}`}
+const alSt=()=>{const mb=$('#mb'),t=mb?mb.scrollTop:0;try{dirty()}catch(e){}save();render();if(MODAL&&mb)mb.scrollTop=t};
+Object.assign(PRO_ACT,{alO(){ALF='';openM('🔗 줄여 쓴 이름 잇기',alHtml)},
+  alGo(b){const e=EX[b.dataset.k],q=b.dataset.q;if(!e)return;ALF='';const n=alMerge(q,e.n,e.p);alSt();toast(`기록 ${n}개를 「${e.n}」(으)로 이었어요`)},
+  alBall(){const L=alList().B;let n=0;L.forEach(o=>{if(o.n!=='볼 릴리즈')n+=alMerge(o.n,'볼 릴리즈','')});alSt();toast(`기록 ${n}개를 「볼 릴리즈」로 모았어요`)},
+  alSkip(b){D.fav.__alNo=uniq(alNo().concat(b.dataset.q));ALF='';alSt();toast('그대로 두고 다시 안 물어볼게요')},
+  alFind(b){ALF=ALF===b.dataset.q?'':b.dataset.q;const mb=$('#mb'),t=mb?mb.scrollTop:0;render();if(mb)mb.scrollTop=t;const i=$('#alQ');if(i)i.focus({preventScroll:true})},
+  alBack(b){const n=alUndo(b.dataset.q);alSt();toast(`기록 ${n}개를 원래 이름으로 되돌렸어요`)}});
+document.addEventListener('input',e=>{if(!e.target||e.target.id!=='alQ')return;const q=e.target.value.trim().toLowerCase(),r=$('#alR');if(r)r.innerHTML=q.length<2?'':DB().ex.filter(x=>(x.n+' '+(x.a||'')).toLowerCase().includes(q)).slice(0,12).map(x=>`<button class="chip" data-act="alGo" data-q="${h(ALF)}" data-k="${h(x.p+'|'+x.n)}">${h(x.n)} <span class="sub">${h(x.p)}</span></button>`).join('')||'<span class="sub">찾는 운동이 없어요</span>'});
+// 한 번 이은 줄임말은 다음 수업에서도 저절로: 수업을 닫을 때 오늘 기록의 같은 줄임말을 바꿈
+function alToday(s){const M=alMap();if(!s||s.date!==today())return 0;let n=0;(s.items||[]).forEach(i=>{const t=i.n&&!EXN[i.n]&&M[i.n];if(!t)return;const q=i.n,p=(D.fav.__alP||{})[q];i.n0=q;i.p0=i.p||'';i.n=t;if(p)i.p=p;n++;if(s.phn)Object.keys(s.phn).forEach(id=>{if(s.phn[id]===q)s.phn[id]=t})});return n}
+{const _bk=PRO_ACT.back;PRO_ACT.back=function(){try{const s=curS();if(alToday(s)){dirty();save()}}catch(e){errLog&&errLog(e,'al')}return _bk.apply(this,arguments)}}
+{const _ev=exViz;exViz=function(){const had=!!($('#main')||document).querySelector('.ptiles'),r=_ev.apply(this,arguments);try{const row=!had&&$('#main .mtiles');if(row&&!row.querySelector('[data-act=alO]')){const L=alList(),n=(L.B.length?1:0)+L.R.filter(o=>o.L.length).length;if(n||Object.keys(alMap()).length)row.insertAdjacentHTML('beforeend',`<button class="mtile" data-act="alO"><span class="mti">🔗</span>${n?`<b class="mtbd">${n}</b>`:''}<span class="mtl">이름 잇기</span></button>`)}}catch(e){errLog&&errLog(e,'alT')}return r}}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
