@@ -44,7 +44,7 @@ function riskCard(){const L=riskList();if(!L.length)return '';
 
 // ===== 4) 측정값 추이 =====
 const MTR=[[9,'체중','kg',0],[10,'체지방률','%',-1],[11,'골격근량','kg',1],[12,'허리둘레','cm',-1]];
-function measTrend(m){const r=m.reval;if(!r)return [];const out=[];MTR.forEach(t=>{const vals=[r.m0&&r.m0[t[0]]].concat((r.cols||[]).map(c=>(c.meas||{})[t[0]])).map(num),pts=vals.filter(v=>v!=null);if(pts.length<2)return;
+function measTrend(m){const r=m.reval;if(!r)return [];const out=[];MTR.forEach(t=>{const vals=[r.m0&&r.m0[t[0]]].concat(rvOrd(r.cols||[]).map(c=>(c.meas||{})[t[0]])).map(num),pts=vals.filter(v=>v!=null);if(pts.length<2)return;
   const a=pts[0],b=pts[pts.length-1],d=+(b-a).toFixed(1),dir=t[0]===9?(m.goal==='다이어트'?-1:0):t[3];out.push({l:t[1],u:t[2],vals,a,b,d,good:dir!==0&&d*dir>0,bad:dir!==0&&d*dir<0})});return out}
 function measCard(m,ok){const T=measTrend(m).filter(t=>!ok||!t.bad);if(!T.length)return '';
   return `<h3>📏 측정값 추이 (재평가 입력 기준)</h3><div class="card">${T.map(t=>kv(t.l,`${fmt(t.a)} → ${fmt(t.b)} ${t.u}${t.d?` <span class="${t.good?'up':''}">(${t.d>0?'+':''}${t.d})</span>`:''}`)+spark(t.vals,'#53707f')).join('')}<div class="note">체중·체지방·근육량·허리둘레는 재평가 비교 탭에 입력한 값이에요.</div></div>`}

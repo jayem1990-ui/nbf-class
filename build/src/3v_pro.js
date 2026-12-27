@@ -329,7 +329,7 @@ function dateFix(){openM('📅 날짜 확인이 필요한 수업',()=>{const L=o
 Object.assign(PRO_ACT,{dOk(b){const s=D.sessions.find(x=>x.id===b.dataset.id);if(s){s.dok=1;save();render()}}});
 
 // 재등록 상담 준비: 한 화면에서 순서대로 (재평가 → 성과 이미지 → 12주 계획 → 안내 메시지 → 완료)
-function lastRev(m){let d='';rv(m).cols.forEach(c=>{if(c.date)d=c.date});return d}
+function lastRev(m){let d='';rv(m).cols.forEach(c=>{if(c.date&&c.date>d)d=c.date});return d}
 function rrPrepHtml(m){const P=report(m),r=remain(m),ld=lastRev(m),age=ld?Math.round((new Date(today())-new Date(ld))/864e5):null,revOk=age!=null&&age<=30;
   const nums=[];if(P.n)nums.push(`${P.weeks}주 · ${P.n}회 운동`);if(P.p0!=null&&P.p1!=null)nums.push(`불편감 처음 ${fmt(P.p0)} → 최근 ${fmt(P.p1)}`);if(P.vp>0)nums.push(`회당 운동량 +${Math.round(P.vp*100)}%`);if(P.hw!=null)nums.push(`홈 과제 ${pct(P.hw)}`);if(P.imp&&P.imp.length)nums.push(`재평가 개선 ${P.imp.length}개`);
   const st=(ok,t)=>`<span class="bdg ${ok?'g':'y'}" style="margin:0 6px 0 0">${ok?'✔':'!'} ${t}</span>`;
@@ -472,7 +472,9 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-03a',NEWS=[
+const NEWS_V='2027-01-03c',NEWS=[
+ ['✋ 수기 릴리즈는 늘 있는 부위로','부위 목록에서 빠지지 않아요 · 직접 만든 부위도 그 안에 운동이 남아 있으면 저절로 다시 나와요','2026-12-27'],
+ ['⚡ 3분 재평가','불편감 점수와 그 회원에게 맞는 3~4가지만 눌러서 끝 · 처음 기록이 없어도 오늘이 기준이 되고 다음번엔 같은 것만 물어봐요 · 심함→중등도→경도로 줄면 이제 개선으로 세요','2026-12-27'],
  ['🧹 운동 탭 할 일이 줄었어요','새 운동 대기열과 이름 잇기에 겹쳐 나오던 이름을 한 곳으로 · 묶음 운동(A+B)은 저절로 이어지니 숫자에서 뺐어요 · 자주 하는 묶음만 눌러서 넣기','2026-12-27'],
  ['🔎 새로 넣은 운동도 잘 찾아요','띄어쓰기·줄임말이 달라도 검색돼요(발가락 릴 → 발가락 수기 릴리즈) · 이름 잇기에서는 내가 만든 부위 운동이 먼저 나오고, 없으면 그 자리에서 새 운동으로 넣기','2026-12-27'],
  ['📌 이름 잇기 — 보던 자리 그대로','없애거나 이어도 목록이 접히거나 맨 위로 돌아가지 않아요','2026-12-27'],
@@ -3456,7 +3458,7 @@ const HOW=[['매일 쓰는 것',[
   ['라카 배정하기',['회원 탭 → [🔑 라카]를 누르세요.','빈 번호를 누르고 회원을 고르세요.']],
   ['변화 사진 이미지 보내기',['회원 탭에서 이름 → [성과] → [📤 보내기·저장]을 누르세요.','[📷 카톡용 성과 이미지 만들기]를 누르고 보내세요. 사진은 회원 동의를 받은 것만 써 주세요.']]]],
  ['센터 키우기',[
-  ['재평가하고 다음 단계 이야기하기',['회원 탭 → [📐 재평가]를 누르세요. 오늘 수업이 있는 분이 맨 위예요.','[시작]을 누르고 화면의 5분 순서대로 하세요.','[✏ 오늘 재평가 적기]를 누르면 날짜가 들어간 재평가 화면이 열려요.']],
+  ['재평가하고 다음 단계 이야기하기',['회원 탭 → [📐 재평가]를 누르세요. 오늘 수업이 있는 분이 맨 위예요.','[시작]을 누르고 화면의 5분 순서대로 하세요.','[⚡ 3분 재평가]를 누르고 나오는 것만 톡톡 누르세요. 적는 대로 저장돼요.','첫 재평가는 비교 기준이 되고, 다음번엔 같은 항목만 다시 물어봐요.','모든 항목을 적으려면 [✏ 표로 자세히 적기]를 누르세요.']],
   ['처음 사진과 같은 자세로 찍기',['첫 사진은 상담카드의 [📷 촬영]으로 정면 → 측면 → 후면 순서로 찍어 두세요. 노란 가운데선을 몸 가운데에 맞춰요.','예전에 찍어 둔 사진이 있으면 회원 탭 → [📐 재평가] → [시작] → [🖼 처음 사진 고르기]로 사진첩에서 넣으세요.','다음번엔 회원 탭 → [📐 재평가] → [시작] → [📷 처음과 같은 자세로 찍기]를 누르세요.','흐리게 보이는 처음 사진에 발끝과 어깨를 맞추고 찍으세요. 막대로 진하기를 바꿔요. 흐린 사진은 찍힌 사진에 안 들어가요.','잘못 찍었으면 [✕ 방금 사진 빼기]를 누르고 다시 찍으세요. 겹치기 싫은 사진은 고른 뒤 [✕ 빼기]를 누르세요.']],
   ['운동 부위 추가하기 (수기 릴리즈 등)',['운동 탭 → 부위 그림 맨 끝 [＋ 부위 추가]를 누르세요.','이름을 적고, 웜업·쿨다운과 본운동 중 어디에서 고를지 누르세요.','넣을 운동을 고르거나 적고 맨 아래 버튼을 누르세요.','나중에 더 넣으려면 그 부위를 누르고 [＋ 운동 넣기]를 누르세요.','수기 릴리즈는 수업 기록의 웜업에 [✋ 풀어 준 곳] 칸으로 나와요. 오늘 풀어 준 곳만 누르면 돼요.']],
   ['줄여 쓴 운동 이름 잇기',['운동 탭 → [🔗 이름 잇기]를 누르세요.','맞는 이름을 누르면 지난 기록까지 이어져요. 없으면 [직접 찾기]를 누르거나 [없애기]로 목록에서 치우세요. 수업 기록은 그대로 남아요.','잘못 이었으면 맨 아래 [이은 이름 되돌리기]에서 돌리세요.']],
@@ -3564,10 +3566,10 @@ function revHub(){const {near,wait}=revAll();return `<div class="sub" style="mar
 function revFacts(m){const P=report(m),F=[];if(P.n)F.push(['함께한 시간',`${P.weeks||1}주 · ${P.n}회`]);if(P.p0!=null&&P.p1!=null)F.push(['불편감 (처음 → 최근)',`${fmt(P.p0)} → ${fmt(P.p1)}`]);if(P.vp>0)F.push(['회당 운동량',`+${Math.round(P.vp*100)}%`]);(P.imp||[]).slice(0,3).forEach(x=>F.push([x.l,`${x.i} → ${x.v}`]));return{P,F}}
 function revGoHtml(m){const {P,F}=revFacts(m),C=revCmp(m),g=(P.imp||[])[0]?`「${P.imp[0].l}」 항목이 처음보다 좋아졌어요.`:P.p0!=null&&P.p1!=null&&P.p1<P.p0?`수업 때 적은 불편감 점수가 처음 ${fmt(P.p0)}에서 최근 ${fmt(P.p1)}로 낮아졌어요.`:P.vp>0?`한 번에 하는 운동량이 처음보다 ${Math.round(P.vp*100)}% 늘었어요.`:`${P.weeks||1}주 동안 ${P.n}번 꾸준히 나오셨어요.`;
   const st=stgOf(m),i=st?STG2.indexOf(st.s):-1,nx=i>=0&&STG2[i+1]?`「${STG2[i+1]}」 단계로 넘어가 볼게요.`:C.pri[0]?`「${C.pri[0].l}」에 집중해 볼게요.`:m.goal?`「${m.goal}」 목표에 맞춰 한 단계 올려 볼게요.`:'오늘 확인한 부분에 집중해 볼게요.';
-  return `<div class="card"><div class="nm">⏱ 5분 순서</div><ol style="margin:6px 0 0;padding-left:20px;line-height:1.75"><li>지금 불편한 곳과 점수(0~10)를 여쭤보기</li><li>처음과 <b>같은 자리·같은 자세</b>로 사진 찍기 (동의하신 분만)</li><li>처음에 불편했던 움직임 1~2가지만 다시 보기</li><li>처음과 지금을 나란히 보여 드리고 다음 계획 말하기</li></ol><div class="sub" style="margin-top:6px">수술 후이거나 진료 중인 분은 의료진이 허락한 범위에서만 해 주세요.</div></div>
+  return `<button class="btn w" style="margin-bottom:10px;font-size:17px;padding:14px" data-act="rqO" data-id="${m.id}">⚡ 3분 재평가 ${rqCol(m)?'이어서 적기':'시작'}</button><div class="card"><div class="nm">⏱ 5분 순서</div><ol style="margin:6px 0 0;padding-left:20px;line-height:1.75"><li>지금 불편한 곳과 점수(0~10)를 여쭤보기</li><li>처음과 <b>같은 자리·같은 자세</b>로 사진 찍기 (동의하신 분만)</li><li>처음에 불편했던 움직임 1~2가지만 다시 보기</li><li>처음과 지금을 나란히 보여 드리고 다음 계획 말하기</li></ol><div class="sub" style="margin-top:6px">수술 후이거나 진료 중인 분은 의료진이 허락한 범위에서만 해 주세요.</div></div>
   <div class="card"><div class="nm">↔ 처음과 지금</div>${F.length>1?F.map(x=>kv(x[0],h(x[1]))).join(''):`${F.map(x=>kv(x[0],h(x[1]))).join('')}<div class="bx y" style="margin-top:6px">아직 비교할 처음 기록이 적어요. <b>오늘 적는 값이 다음번 비교 기준</b>이 돼요.</div>`}</div>
   <div class="card"><div class="nm">💬 이렇게 말해 보세요</div><div class="bx g" style="margin-top:6px;line-height:1.7">“처음 오셨을 때와 오늘을 같이 볼게요.<br>${h(g)}<br>다음 8주는 ${h(nx)}”</div><div class="sub" style="margin-top:6px">숫자가 나빠진 항목이 있으면 숨기지 말고, 다음 계획의 이유로 말씀해 주세요.</div></div>
-  ${revPh(m)}<button class="btn w" data-act="revCam" data-id="${m.id}">📷 ${mph(m).card.length||mph(m).rv.length?'처음과 같은 자세로 찍기':'기준이 될 첫 사진 찍기'}</button>${mph(m).card.length+mph(m).rv.length>1?`<button class="btn o w" style="margin-top:8px" data-act="baOpen" data-id="${m.id}">↔ 전후 사진 나란히 보기</button>`:''}<button class="btn w" style="margin-top:8px" data-act="rviOpen" data-id="${m.id}">📄 결과 한 장 만들기</button><button class="btn w" style="margin-top:8px" data-act="revStart" data-id="${m.id}">✏ 오늘 재평가 적기</button><button class="btn o w" style="margin-top:8px" data-act="planOpen" data-id="${m.id}">🗺 다음 12주 계획 보여 드리기</button><button class="btn o w" style="margin-top:8px" data-act="revSkip" data-id="${m.id}">이번엔 넘기기 (2주 뒤 다시)</button>`}
+  ${revPh(m)}<button class="btn w" data-act="revCam" data-id="${m.id}">📷 ${mph(m).card.length||mph(m).rv.length?'처음과 같은 자세로 찍기':'기준이 될 첫 사진 찍기'}</button>${mph(m).card.length+mph(m).rv.length>1?`<button class="btn o w" style="margin-top:8px" data-act="baOpen" data-id="${m.id}">↔ 전후 사진 나란히 보기</button>`:''}<button class="btn w" style="margin-top:8px" data-act="rviOpen" data-id="${m.id}">📄 결과 한 장 만들기</button><button class="btn o w" style="margin-top:8px" data-act="revStart" data-id="${m.id}">✏ 표로 자세히 적기</button><button class="btn o w" style="margin-top:8px" data-act="planOpen" data-id="${m.id}">🗺 다음 12주 계획 보여 드리기</button><button class="btn o w" style="margin-top:8px" data-act="revSkip" data-id="${m.id}">이번엔 넘기기 (2주 뒤 다시)</button>`}
 function new4L(){const cal=calOn(),now=Date.now();return hubAct().filter(m=>!isHold(m)&&!isLost(m)).map(m=>{const a=sessAsc(m.id);if(!a.length)return null;const d=daysSince(a[0].date);if(d<0||d>28)return null;const l=daysSince(a[a.length-1].date),c=a.filter(s=>daysSince(s.date)<14).length,nx=cal?nextOf(m,now):null,W=[];
     let ns=0;try{ns=Object.entries(attL()).filter(([k,v])=>v==='noshow'&&k.includes(m.id)).length}catch(e){}
     if(cal&&!nx)W.push(['다음 예약 없음','r']);if(l>=8)W.push([`마지막 수업 ${l}일 전`,nx&&daysSince(nx.d)>=-2?'y':'r']);if(d>=14&&c<3)W.push([`최근 2주 ${c}회`,'y']);if(ns)W.push([`노쇼 ${ns}번`,'y']);return{m,d,n:a.length,nx,W}}).filter(Boolean).sort((a,b)=>b.W.filter(w=>w[1]==='r').length-a.W.filter(w=>w[1]==='r').length||b.W.length-a.W.length||a.d-b.d)}
@@ -3850,7 +3852,7 @@ function cmHide(k){if(!Object.keys(CMB).some(p=>k&&k.startsWith(p+'|')))return;c
   const ix={};d.ex.forEach(e=>{if(!ix[e.n])ix[e.n]=e});const hid=(D.fav||{}).__cbx||[],have=new Set(d.ex.filter(e=>e.n.includes('+')).map(e=>cmSplit(e.n).map(x=>x.replace('스탠딩/시티드 ','')).sort().join('+'))),add=[];
   Object.keys(CMB).forEach(p=>CMB[p].forEach(n=>{const P=n.split('+'),E=P.map(x=>cmFind(ix,x));if(E.some(e=>!e)||have.has(P.slice().sort().join('+'))||hid.includes(p+'|'+n))return;add.push({p,n,c:'',w:'',v:'',t:[],x:[...new Set([].concat(...E.map(e=>e.x||[])))],e:'',a:'',f:false})}));
   const ins=L=>{if(!L)return L;const N=CMNEW.filter(p=>!L.includes(p));let at=L.findIndex(p=>p.startsWith('하체 세트'));if(at<0)at=L.findIndex(p=>p.startsWith('트라이'))-1;if(at<0)return L;const o=L.slice();o.splice(at+1,0,...N);return o};
-  S=d;Z=z;return C=Object.assign({},d,{ex:d.ex.concat(add),lists:ptIn(Object.assign({},d.lists,{parts:ins(d.lists.parts),main:ins(d.lists.main)}))})}}
+  S=d;Z=z;return C=Object.assign({},d,{ex:d.ex.concat(add),lists:ptIn(Object.assign({},d.lists,{parts:ins(d.lists.parts),main:ins(d.lists.main)}),d.ex)})}}
 reindex();
 // 말풍선: 최근 순서는 지키되, 줄에 남는 자리는 뒤에서 들어맞는 운동을 당겨 채움
 const cmShort=k=>k.slice(k.indexOf('|')+1).replace(/스탠딩\/시티드 /g,'');
@@ -4201,9 +4203,10 @@ function alToday(s){const M=alMap();if(!s||s.date!==today())return 0;let n=0;(s.
 {const _ev=exViz;exViz=function(){const had=!!($('#main')||document).querySelector('.ptiles'),r=_ev.apply(this,arguments);try{const row=!had&&$('#main .mtiles');if(row&&!row.querySelector('[data-act=alO]')){const L=alList(),n=(L.B.length?1:0)+L.R.filter(o=>o.L.length).length;if(n||Object.keys(alMap()).length)row.insertAdjacentHTML('beforeend',`<button class="mtile" data-act="alO"><span class="mti">🔗</span>${n?`<b class="mtbd">${n}</b>`:''}<span class="mtl">이름 잇기</span></button>`)}}catch(e){errLog&&errLog(e,'alT')}return r}}
 
 // EK: ✋ 운동 부위 직접 추가 — D.fav.__pt={부위이름:'w'(웜업·쿨다운)|'m'(본운동)|'wm'}. 운동DB 목록 자체는 안 건드려서 DB를 다시 붙여넣어도 남음
-function ptIn(L){const P=((D||{}).fav||{}).__pt;if(!P)return L;const o=Object.assign({},L),K=Object.keys(P),put=(k,N)=>{const a=(o[k]||[]).slice(),n=N.filter(x=>!a.includes(x));if(!n.length)return;let i=a.lastIndexOf('볼 릴리즈 하체');if(k==='main'||i<0){i=a.indexOf('기타(직접입력)');i=i<0?a.length-1:i-1}a.splice(i+1,0,...n);o[k]=a};
+// '수기 릴리즈'는 늘 있는 부위. 부위 목록이 빠져도 그 부위의 운동이 남아 있으면 저절로 되살림
+function ptIn(L,ex){const P={'수기 릴리즈':'w'};(ex||[]).forEach(e=>{if(e.p&&e.p!=='기타(직접입력)'&&!P[e.p]&&!(L.parts||[]).includes(e.p))P[e.p]='wm'});Object.assign(P,((D||{}).fav||{}).__pt);ptIn.p=P;const o=Object.assign({},L),K=Object.keys(P),put=(k,N)=>{const a=(o[k]||[]).slice(),n=N.filter(x=>!a.includes(x));if(!n.length)return;let i=a.lastIndexOf('볼 릴리즈 하체');if(k==='main'||i<0){i=a.indexOf('기타(직접입력)');i=i<0?a.length-1:i-1}a.splice(i+1,0,...n);o[k]=a};
   put('parts',K);put('wu',K.filter(k=>/w/.test(P[k])));put('main',K.filter(k=>/m/.test(P[k])));return o}
-const ptOwn=()=>D.fav.__pt||{};
+const ptOwn=()=>{DB();return ptIn.p||D.fav.__pt||{}};
 let PTF=null;
 const ptRel=()=>/릴리즈|수기|도수|마사지/.test(PTF.n);
 // 볼 릴리즈에 있는 근육 이름을 그대로 빌려 씀
@@ -4233,7 +4236,7 @@ Object.assign(PRO_ACT,{
   ptDel(b){const p=b.dataset.p,n=ownDb().ex.filter(e=>e.p===p).length;if(!(p in ptOwn()))return;if(n){alert(`「${p}」에 운동 ${n}개가 들어 있어요.\n먼저 그 운동들을 다른 부위로 옮기거나 지워 주세요.`);return}if(!confirm(`「${p}」 부위를 지울까요?`))return;const o=Object.assign({},ptOwn());delete o[p];D.fav.__pt=o;if(D.ui.ex)D.ui.ex.p='';reindex();dirty();save();render();toast('부위를 지웠어요')}});
 {const _cm=closeM;closeM=function(){PTF=null;return _cm.apply(this,arguments)}}
 {const _pk=pkHtml;pkHtml=function(){let r=_pk.apply(this,arguments);try{const i=r.indexOf('</div><div id="pkl">');if(i>0)r=r.slice(0,i)+`<button class="chip" style="border-style:dashed" data-act="ptO">＋ 부위</button>`+r.slice(i)}catch(e){}return r}}
-{const _ev=exViz;exViz=function(){const had=!!($('#main')||document).querySelector('.ptiles'),r=_ev.apply(this,arguments);try{const g=!had&&$('#main .ptiles');if(g){g.insertAdjacentHTML('beforeend',`<button class="ptile" style="box-shadow:none;background:transparent;border:1.5px dashed var(--ln,#cbd5e1)" data-act="ptO"><span class="mti">＋</span><span class="ptl">부위 추가</span></button>`);const p=(D.ui.ex||{}).p;if(p&&p in ptOwn())g.insertAdjacentHTML('afterend',`<div class="row" style="gap:8px;margin:0 0 12px"><button class="btn s grow" data-act="ptO" data-p="${h(p)}">＋ ${h(p)}에 운동 넣기</button><button class="btn s o" data-act="ptDel" data-p="${h(p)}">부위 지우기</button></div>`)}}catch(e){errLog&&errLog(e,'pt')}return r}}
+{const _ev=exViz;exViz=function(){const had=!!($('#main')||document).querySelector('.ptiles'),r=_ev.apply(this,arguments);try{const g=!had&&$('#main .ptiles');if(g){g.insertAdjacentHTML('beforeend',`<button class="ptile" style="box-shadow:none;background:transparent;border:1.5px dashed var(--ln,#cbd5e1)" data-act="ptO"><span class="mti">＋</span><span class="ptl">부위 추가</span></button>`);const p=(D.ui.ex||{}).p;if(p&&p in ptOwn())g.insertAdjacentHTML('afterend',`<div class="row" style="gap:8px;margin:0 0 12px"><button class="btn s grow" data-act="ptO" data-p="${h(p)}">＋ ${h(p)}에 운동 넣기</button>${p==='수기 릴리즈'?'':`<button class="btn s o" data-act="ptDel" data-p="${h(p)}">부위 지우기</button>`}</div>`)}}catch(e){errLog&&errLog(e,'pt')}return r}}
 reindex();
 
 // EL: ✋ 수기 릴리즈 — 카드 여러 장 대신 한 칸에서 톡톡 · 회원에게는 한 줄로 묶어서
@@ -4270,3 +4273,47 @@ const sqKeep=()=>{const y=scrollY;dirty();save();render();scrollTo(0,y)};
 Object.assign(PRO_ACT,{
   sqAdd(b){const n=b.dataset.n,p=setGuess(n);if(!p)return;exQAddTo(n,p);sqKeep();toast(`「${n}」을(를) ${pLab(p)}에 넣었어요`)},
   sqHide(){const L=setQ().map(x=>x.n);if(!L.length||!confirm(`${L.length}개를 이 목록에서 없앨까요?\n지난 수업 기록은 지워지지 않아요.`))return;D.fav.__alNo=uniq(alNo().concat(L));sqKeep();toast('목록에서 없앴어요. 수업 기록은 그대로예요')}});
+
+// EN: ⚡ 3분 재평가 — 41개 칸 대신 이 회원에게 맞는 것만. 기존 재평가 칸(cols)에 그대로 저장
+const RQEV={};EV.forEach(e=>{RQEV[e.k]=e});
+const RQA=[[/목|어깨|팔|손목/,['b1_1','b0_1','b2_2'],[0,1]],[/허리|골반|엉덩|고관절/,['b6_1','b5_1','m3'],[6,7]],[/무릎|발|종아리/,['b8_0','b9_2','m1'],[6,7]]];
+const rqG=k=>/^m\d_[lr]$/.test(k)&&k[1]!=='2'?k.slice(0,2):k,rqK=g=>/^m\d$/.test(g)?[g+'_l',g+'_r']:[g];
+const rqCol=m=>(m.reval&&m.reval.cols||[]).find(c=>c&&c.date===today()&&(!nE(c.nrs)||Object.values(c.f||{}).some(Boolean)||Object.values(c.meas||{}).some(x=>!nE(x))));
+let RQ=null;
+function rqPlan(m){const r=rv(m),f=cf(m),K=[],put=k=>{const g=rqG(k);if(RQEV[rqK(g)[0]]&&!K.includes(g))K.push(g)},N=[],pn=i=>{i=+i;if(!N.includes(i))N.push(i)};
+  const P=rvOrd(r.cols);P.slice().reverse().forEach(c=>{Object.keys(c.f||{}).forEach(k=>{if(c.f[k])put(k)});Object.keys(c.meas||{}).forEach(i=>{if(!nE(c.meas[i]))pn(i)})});const re=K.length;
+  EV.forEach(e=>{if(f[e.k]&&f[e.k]!==e.n)put(e.k)});Object.keys(r.m0||{}).forEach(i=>{if(!nE(r.m0[i]))pn(i)});
+  const pa=[...(m.body||[]),...(m.caut||[]),...sessAsc(m.id).slice(-12).map(s=>s.pa||''),String(f.q0||'')].join(' '),A=RQA.map((x,i)=>[(pa.match(new RegExp(x[0].source,'g'))||[]).length,i]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(x=>RQA[x[1]]);
+  if(!K.length){const D0=A.length?A[0][1]:m.goal==='다이어트'?['b6_1','m1']:['b1_1','b6_1','m1'];D0.forEach(put);if(A[1])put(A[1][1][0])}
+  if(!N.length)(m.goal==='다이어트'?[9,12]:A.length?A[0][2]:[6,7]).forEach(pn);
+  return {K:K.slice(0,Math.max(4,re)),N:N.slice(0,4)}}
+function rqSlot(m){const C=rv(m).cols,t=C.findIndex(c=>c.date===today());if(t>=0)return t;const n=sessAsc(m.id).length,e=c=>!c.date&&nE(c.nrs)&&!Object.values(c.f||{}).some(Boolean)&&!Object.values(c.meas||{}).some(x=>!nE(x));let i=Math.max(0,Math.min(3,Math.floor(n/10)-1));while(i<4&&!e(C[i]))i++;return i<4?i:C.findIndex(e)}
+const rqC=()=>rv(mem(RQ.id)).cols[RQ.i];
+function rqPrev(m,k){const L=rvOrd(rv(m).cols).filter(c=>c.date!==today()).map(c=>(c.f||{})[k]).filter(Boolean);return cf(m)[k]||L[0]||''}
+function rqSet(f){const c=rqC();c.f=c.f||{};c.meas=c.meas||{};f(c);const has=!nE(c.nrs)||Object.values(c.f).some(Boolean)||Object.values(c.meas).some(x=>!nE(x));c.date=has?today():'';try{dirty()}catch(e){}save()}
+const rqLb=e=>e.l.replace(/^동작 · /,'').replace(/ — (좌|우)$/,'');
+function rqHtml(){if(!RQ)return '';const m=mem(RQ.id),c=rqC(),cons=consentNo(m);if(RQ.end)return rqEnd(m,c);
+  const q=g=>{const E=rqK(g).map(k=>RQEV[k]),two=E.length>1;return `<div class="card"><div class="nm" style="font-size:15px">${h(rqLb(E[0]))}</div>${E.map((e,j)=>{const p=rqPrev(m,e.k),v=(c.f||{})[e.k];return `${two||p?`<div class="sub" style="margin-top:6px">${two?`<b>${j?'우':'좌'}</b>`:''}${p?`${two?' · ':''}처음 ${h(p)}`:''}</div>`:''}<div class="chips" style="margin-top:6px">${e.o.map(o=>`<button class="chip${v===o?' on':''}" data-act="rqV" data-k="${e.k}" data-v="${h(o)}">${h(o)}</button>`).join('')}</div>`}).join('')}</div>`};
+  return `<div class="sub" style="margin-bottom:8px">누르는 대로 저장돼요. 모르는 건 비워 두세요.</div>
+  <div class="card"><div class="nm" style="font-size:15px">지금 불편한 정도는요? <span class="sub">0 없음 · 10 참기 어려움</span></div><div class="nrs" style="margin-top:8px">${[...Array(11)].map((_,i)=>`<button data-act="rqN" data-v="${i}" class="${String(c.nrs)===String(i)?'on':''}">${i}</button>`).join('')}</div>${RQ.pre!=null&&nE(c.nrs)?`<button class="chip" style="margin-top:8px" data-act="rqN" data-v="${RQ.pre}">오늘 수업에 적은 ${RQ.pre}점 그대로</button>`:''}</div>
+  ${RQ.K.map(q).join('')}
+  <div class="card"><select id="rqAdd" aria-label="다른 항목 더 보기"><option value="">＋ 다른 항목 더 보기</option>${uniq(EV.map(e=>rqG(e.k))).filter(g=>!RQ.K.includes(g)).map(g=>`<option value="${g}">${h(rqLb(RQEV[rqK(g)[0]]))}</option>`).join('')}</select></div>
+  <div class="card"><div class="nm" style="font-size:15px">숫자로 재기 <span class="sub">안 재도 돼요</span></div><div class="grid g2" style="margin-top:8px">${RQ.N.map(i=>{const a=measRow(m,i),p=[a.vals[0]].concat(rvOrd(rv(m).cols).filter(x=>x.date!==today()).map(x=>num((x.meas||{})[i]))).filter(v=>v!=null)[0];return `<div class="fld"><label for="rqM${i}">${h(MEAS[i])}${p!=null?` <span class="sub">처음 ${fmt(p)}</span>`:''}</label><input id="rqM${i}" data-rqm="${i}" inputmode="decimal" value="${h((c.meas||{})[i]??'')}"></div>`}).join('')}</div></div>
+  ${cons?'':`<button class="btn o w" style="margin-top:2px" data-act="revCam" data-id="${m.id}">📷 ${mph(m).card.length||mph(m).rv.length?'처음과 같은 자세로 찍기':'기준이 될 첫 사진 찍기'}</button>`}<button class="btn w" style="margin-top:8px" data-act="rqEnd">다 적었어요</button>`}
+function rqEnd(m,c){const now=k=>(c.f||{})[k],R=revCmp(m).rows.filter(x=>now(x.k)&&x.v),up=R.filter(x=>x.j==='up'),dn=R.filter(x=>x.j==='down'),st=R.filter(x=>x.j==='same'||x.j==='chg'),nn=EV.filter(e=>now(e.k)&&!R.some(x=>x.k===e.k)),n0=[num(cf(m).q3)].concat(rvOrd(rv(m).cols).filter(x=>x.date!==today()).map(x=>num(x.nrs))).filter(v=>v!=null)[0],n1=num(c.nrs),M=MEAS.map((l,i)=>({l,i,r:measRow(m,i)})).filter(x=>!nE((c.meas||{})[x.i])&&x.r.i!=null&&x.r.l!=null&&x.r.i!==x.r.l),dir=x=>x.i===9?(m.goal==='다이어트'?-1:0):MDIR[x.i],good=x=>(x.r.l-x.r.i)*dir(x)>0,bad=x=>(x.r.l-x.r.i)*dir(x)<0,ln=(a,b)=>`<div class="kv"><span>${h(a)}</span><b>${b}</b></div>`,mt=x=>ln(x.l,`${fmt(x.r.i)} → ${fmt(x.r.l)}`),pt=x=>ln(x.l,`${h(x.i)} → ${h(x.v)}`);
+  const U=(n0!=null&&n1!=null&&n1<n0?ln('불편감 점수',`${n0} → ${n1}`):'')+up.map(pt).join('')+M.filter(good).map(mt).join(''),W=(n0!=null&&n1!=null&&n1>n0?ln('불편감 점수',`${n0} → ${n1}`):'')+dn.map(pt).join('')+M.filter(bad).map(mt).join(''),S=st.map(x=>x.j==='same'?ln(x.l,h(x.v)+' 그대로'):pt(x)).join('')+M.filter(x=>!good(x)&&!bad(x)).map(mt).join('');
+  return `<div class="bx g" style="margin-bottom:10px">✅ 재평가를 저장했어요</div>${U?`<div class="card"><div class="nm">▲ 좋아진 것</div>${U}</div>`:''}${W?`<div class="card"><div class="nm">🔒 나만 보기 <span class="sub">처음보다 아쉬운 것</span></div>${W}<div class="sub" style="margin-top:6px">다음 수업에서 더 볼 부분이에요. 보내는 이미지에는 안 들어가요.</div></div>`:''}${S?`<div class="card"><div class="nm">그대로이거나 모양이 달라진 것</div>${S}</div>`:''}${nn.length?`<div class="card"><div class="nm">📌 오늘이 기준이 된 것 <span class="sub">${nn.length}가지</span></div>${nn.map(e=>ln(e.l,h(now(e.k)))).join('')}<div class="sub" style="margin-top:6px">다음 재평가 때 이것만 다시 물어보고 비교해 드려요.</div></div>`:''}
+  <button class="btn w" data-act="rviOpen" data-id="${m.id}">📄 결과 한 장 만들기</button><button class="btn o w" style="margin-top:8px" data-act="rqBack">✏ 고치기</button><button class="btn o w" style="margin-top:8px" data-act="mclose">닫기</button>`}
+const rqRe=()=>alKeep(()=>{$('#mb').innerHTML=rqHtml()});
+Object.assign(PRO_ACT,{
+  rqO(b){const m=mem(b.dataset.id);if(!m)return;const i=rqSlot(m);if(i<0){toast('재평가 칸 4개가 모두 차 있어요. [표로 자세히 적기]에서 오래된 칸을 고쳐 써 주세요.');return}const s=D.sessions.find(x=>x.mid===m.id&&x.date===today());RQ=Object.assign({id:m.id,i,end:0,pre:s?nPre(s):null},rqPlan(m));openM('⚡ 3분 재평가 · '+m.name,rqHtml)},
+  rqN(b){rqSet(c=>{c.nrs=String(c.nrs)===b.dataset.v?'':b.dataset.v});rqRe()},
+  rqV(b){rqSet(c=>{const k=b.dataset.k,v=b.dataset.v;if(c.f[k]===v)delete c.f[k];else c.f[k]=v});rqRe()},
+  rqEnd(){if(!rqCol(mem(RQ.id))){toast('하나만이라도 눌러 주세요');return}RQ.end=1;$('#mb').innerHTML=rqHtml();$('#mb').scrollTop=0;render()},
+  rqBack(){RQ.end=0;$('#mb').innerHTML=rqHtml();$('#mb').scrollTop=0},
+  rqLater(b){const m=mem(b.dataset.id);if(!m)return;m.revSkip=today();try{dirty()}catch(e){}save();render();toast('2주 동안 안 보여 드릴게요')}});
+document.addEventListener('input',e=>{const i=RQ&&e.target&&e.target.dataset&&e.target.dataset.rqm;if(i==null||i===false)return;const v=e.target.value.trim().replace(',','.');rqSet(c=>{if(v===''||num(v)==null)delete c.meas[i];else c.meas[i]=v})});
+document.addEventListener('change',e=>{if(!RQ||!e.target||e.target.id!=='rqAdd'||!e.target.value)return;RQ.K.push(e.target.value);rqRe()});
+{const _cm=closeM;closeM=function(){RQ=null;return _cm.apply(this,arguments)}}
+// 수업 기록 화면: 재평가할 때가 된 회원만 한 줄로 조용히
+{const _qv=qView;qView=function(s){const r=_qv.apply(this,arguments);try{const q=$('#qmore'),m=mem(s.mid);if(q&&m&&s.date===today()&&!$('#rqln')){const c=rqCol(m),A=c?null:revAll();if(!c&&A.near.concat(A.wait).some(x=>x.m.id===m.id))q.insertAdjacentHTML('beforebegin',`<div class="row" id="rqln" style="align-items:center;gap:6px;margin:0 0 10px;flex-wrap:nowrap"><button class="btn s o grow" data-act="rqO" data-id="${m.id}">📐 재평가할 때예요 · 3분</button><button class="mini" data-act="rqLater" data-id="${m.id}">다음에</button></div>`)}}catch(e){errLog&&errLog(e,'rq')}return r}}

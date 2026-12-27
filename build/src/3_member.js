@@ -73,21 +73,25 @@ function vReport(m){const P=report(m);if(!P.n)return '<div class="empty">수업 
   ${areaCard(m)}${stgCard(m)}<button class="btn w noprint" data-act="repImg" data-id="${m.id}">📷 카톡용 성과 이미지 만들기</button><button class="btn o w noprint" style="margin-top:8px" data-act="monImg" data-id="${m.id}">📅 월간 변화 리포트 이미지</button><button class="btn o w noprint" style="margin-top:8px" data-act="planOpen" data-id="${m.id}">🗺 다음 12주 계획 (재등록 상담용)</button><button class="btn o w noprint" style="margin-top:8px" data-act="blogOpen" data-id="${m.id}">📝 블로그·인스타 사례 글 초안 (익명)</button><button class="btn o w noprint" style="margin-top:8px" data-act="csvOne" data-id="${m.id}">📤 기록로그 엑셀(CSV) 받기 · 시트 대조용</button><button class="btn o w noprint" style="margin-top:8px" data-act="baOpen" data-id="${m.id}">📸 전후 사진 비교 이미지</button><button class="btn o w noprint" style="margin-top:8px" data-act="print">인쇄 · PDF 저장</button>`}
 
 /* ---------- 재평가 비교 ---------- */
+// 적은 날짜순 (칸 순서와 날짜 순서가 다를 수 있음). 날짜 빠진 칸이 있으면 칸 순서 그대로
+function rvOrd(C){const L=C.filter(c=>c.date||c.nrs||Object.values(c.f||{}).some(Boolean)||Object.values(c.meas||{}).some(x=>x!==''&&x!=null));return L.every(c=>c.date)?L.slice().sort((a,b)=>a.date.localeCompare(b.date)):L}
+// 같은 말의 정도 차이: 줄면 -1, 늘면 1, 비교할 수 없으면 0
+function evGr(a,b){const G=[/ ?경도$/,/ ?중등도$/,/ ?심함$/],p=x=>{x=String(x||'');for(let i=0;i<3;i++)if(G[i].test(x))return [x.replace(G[i],''),i];return x==='불안정'?['~',0]:x==='수행 불가'?['~',1]:null},A=p(a),B=p(b);return A&&B&&A[0]===B[0]?Math.sign(B[1]-A[1]):0}
 const MDIR=[1,1,1,1,1,1,1,1,-1,0,-1,1,-1];
 function revCmp(m){const r=rv(m),f=cf(m),rows=[],li=(()=>{let x=-1;r.cols.forEach((c,i)=>{if(c.date||Object.keys(c.f||{}).some(k=>c.f[k])||c.nrs!=='')x=i});return x})();
-  EV.forEach(e=>{const i=f[e.k]||'';let v='';r.cols.forEach(c=>{if(c.f&&c.f[e.k])v=c.f[e.k]});
-    const j=!i||!v?'':v===i?'same':v===e.n?'up':i===e.n?'down':'chg';rows.push({k:e.k,l:e.l,n:e.n,i,v,j})});
+  EV.forEach(e=>{const i0=f[e.k]||'',L=rvOrd(r.cols).map(c=>(c.f||{})[e.k]).filter(Boolean),i=i0||L[0]||'';let v='';if(i0?L.length:L.length>1)v=L[L.length-1];
+    const g=evGr(i,v),j=!i||!v?'':v===i?'same':v===e.n?'up':i===e.n?'down':g<0?'up':g>0?'down':'chg';rows.push({k:e.k,l:e.l,n:e.n,i,v,j,i0})});
   const cnt=j=>rows.filter(x=>x.j===j).length;
   return {rows,li,sum:`개선 ${cnt('up')} · 악화 ${cnt('down')} · 그대로 ${cnt('same')} · 변화 ${cnt('chg')}`,pri:rows.filter(x=>x.j==='down'||x.j==='chg'||(x.j==='same'&&x.v!==x.n))}}
 const JT={up:'<span class="up">▲ 개선</span>',down:'<span class="bad">▼ 악화</span>',same:'동일',chg:'<span class="dn">변화</span>','':''};
 function blockStat(m,i){const ss=sessAsc(m.id).slice(i*10,i*10+10);if(!ss.length)return null;const a=f=>avg(ss.map(f).filter(x=>x!=null));
   return {pre:a(s=>num(s.pre)),post:a(s=>num(s.post)),rpe:a(s=>RPEMID[s.rpe]||null),rir:a(sessRir),vol:ss.reduce((t,s)=>t+sessVol(s),0)}}
-function measRow(m,ix){const r=rv(m),vals=[r.m0[ix]].concat(r.cols.map(c=>(c.meas||{})[ix])).map(num),i=vals[0];let l=null;vals.slice(1).forEach(v=>{if(v!=null)l=v});
+function measRow(m,ix){const r=rv(m),vals=[r.m0[ix]].concat(r.cols.map(c=>(c.meas||{})[ix])).map(num),P=rvOrd(r.cols).map(c=>num((c.meas||{})[ix])).filter(v=>v!=null),i=vals[0]!=null?vals[0]:P.length>1?P[0]:null;let l=P.length?P[P.length-1]:null;
   let ch='';if(i!=null&&l!=null){const d=l-i,dr=MDIR[ix];ch=d===0?'동일':dr===0?(d>0?'+':'')+fmt(d):(d*dr>0?`<span class="up">▲ 개선 (${d>0?'+':''}${fmt(d)})</span>`:`<span class="bad">▼ 악화 (${d>0?'+':''}${fmt(d)})</span>`)}
   return {vals,i,l,ch}}
 function vReval(m){const r=rv(m),f=cf(m),n=sessAsc(m.id).length,C=revCmp(m),st=strength(m),H=['초기(상담)','10회','20회','30회','40회'];
   const shown=C.rows.filter(x=>x.i||x.v||r.cols.some(c=>c.f&&c.f[x.k]));
-  let nl='';r.cols.forEach(c=>{if(c.nrs!==''&&c.nrs!=null)nl=c.nrs});const n0=f.q3,nd=n0!==''&&n0!=null&&nl!==''?num(nl)-num(n0):null;
+  let nl='';rvOrd(r.cols).forEach(c=>{if(c.nrs!==''&&c.nrs!=null)nl=c.nrs});const n0=f.q3,nd=n0!==''&&n0!=null&&nl!==''?num(nl)-num(n0):null;
   const gi=r.gi===''||r.gi==null?null:+r.gi,gm=gi==null?null:measRow(m,gi),gt=num(r.gt);let gtxt='';
   if(gm&&gm.i!=null&&gm.l!=null&&gt!=null&&gt!==gm.i){const rate=Math.max(0,(gm.l-gm.i)/(gt-gm.i));gtxt=`${fmt(gm.i)} → ${fmt(gm.l)} (${gt<gm.i?'줄이기':'늘리기'}) · 달성률 ${Math.round(rate*100)}%${rate>=1?' 🎉 달성':''}`}
   return `<div class="card"><div class="nm">재평가 비교 <span class="sub">10회 간격</span></div><div class="bx">${h(C.sum)}</div>
@@ -98,8 +102,8 @@ function vReval(m){const r=rv(m),f=cf(m),n=sessAsc(m.id).length,C=revCmp(m),st=s
   <h3>통증 · 운동 요약 (자동)</h3><div class="card"><div class="tw"><table><tr><th></th>${H.map(x=>`<th>${x}</th>`).join('')}<th>변화</th></tr>
    <tr><td>통증 강도 NRS</td><td>${h(n0==null?'':n0)}</td>${r.cols.map(c=>`<td>${h(c.nrs==null?'':c.nrs)}</td>`).join('')}<td>${nd==null?'':nd<0?`<span class="up">▲ 개선 (${nd})</span>`:nd>0?`<span class="bad">▼ 악화 (+${nd})</span>`:'동일'}</td></tr>
    ${[['평균 통증 (전)','pre',1],['평균 통증 (후)','post',1],['평균 RPE','rpe',1],['평균 RIR','rir',1],['총 볼륨','vol',0]].map(k=>`<tr><td>${k[0]}</td><td>-</td>${[0,1,2,3].map(i=>{const b=blockStat(m,i);return `<td>${b&&b[k[1]]!=null?fmt(b[k[1]],k[2]):''}</td>`}).join('')}<td></td></tr>`).join('')}</table></div><div class="note">각 칸은 해당 10회 구간(1~10회, 11~20회 …)의 수업 기록에서 자동 계산돼요.</div></div>
-  <h3>체형 · 동작 비교</h3><div class="card">${shown.length?`<div class="tw"><table><tr><th>항목</th>${H.map(x=>`<th>${x}</th>`).join('')}<th>최근값</th><th>변화</th></tr>${shown.map(x=>`<tr><td>${h(x.l)}</td><td>${h(x.i)}</td>${r.cols.map(c=>`<td>${h((c.f||{})[x.k]||'')}</td>`).join('')}<td>${h(x.v)}</td><td>${JT[x.j]}</td></tr>`).join('')}</table></div>`:'<div class="note">상담카드의 체형분석·동작 검사를 채우고, 10회마다 재평가를 입력하면 자동으로 비교돼요.</div>'}
-   <div class="note">판정 규칙: 최근값이 처음과 같으면 동일 · 정상(양호/없음)이 되면 ▲ 개선 · 정상이었다가 달라지면 ▼ 악화 · 그 밖은 변화</div></div>
+  <h3>체형 · 동작 비교</h3><div class="card">${shown.length?`<div class="tw"><table><tr><th>항목</th>${H.map(x=>`<th>${x}</th>`).join('')}<th>최근값</th><th>변화</th></tr>${shown.map(x=>`<tr><td>${h(x.l)}</td><td>${h(x.i0)}</td>${r.cols.map(c=>`<td>${h((c.f||{})[x.k]||'')}</td>`).join('')}<td>${h(x.v)}</td><td>${JT[x.j]}</td></tr>`).join('')}</table></div>`:'<div class="note">상담카드의 체형분석·동작 검사를 채우고, 10회마다 재평가를 입력하면 자동으로 비교돼요.</div>'}
+   <div class="note">판정 규칙: 최근값이 처음과 같으면 동일 · 정상(양호/없음)이 되면 ▲ 개선 · 심함→중등도→경도로 줄면 ▲ 개선 · 정상이었다가 달라지면 ▼ 악화 · 그 밖은 변화</div></div>
   <h3>🎯 다음 사이클 우선 과제</h3><div class="card">${C.pri.length?C.pri.map(x=>`<div class="kv"><span>${h(x.l)}</span><b>${h(x.v)} ${JT[x.j]}</b></div>`).join(''):'<div class="note">재평가를 입력하면 남은 과제가 자동으로 정리돼요.</div>'}</div>
   <h3>측정 수치</h3><div class="card"><div class="tw"><table><tr><th>지표</th>${H.map(x=>`<th>${x}</th>`).join('')}<th>최근값</th><th>변화</th></tr>${MEAS.map((nm,ix)=>{const q=measRow(m,ix);return `<tr><td>${h(nm)}</td>${q.vals.map(v=>`<td>${v==null?'':fmt(v)}</td>`).join('')}<td>${q.l==null?'':fmt(q.l)}</td><td>${q.ch}</td></tr>`}).join('')}</table></div></div>
   <h3>목표 지표</h3><div class="card"><div class="grid g2">${fld('지표 선택',`<select data-o="${ref(r)}" data-f="gi" data-re="1"><option value="">선택</option>${MEAS.map((x,i)=>`<option value="${i}" ${String(r.gi)===String(i)?'selected':''}>${h(x)}</option>`).join('')}</select>`)}${fld('목표값',inp(r,'gt',{im:'decimal',re:1}))}</div>${gtxt?`<div class="bx">${gtxt}</div>`:'<div class="note">지표와 목표값을 넣고, 초기·최근 수치가 있으면 달성률이 나와요.</div>'}
