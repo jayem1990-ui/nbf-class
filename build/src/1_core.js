@@ -132,10 +132,10 @@ const presc=i=>[i.set?i.set+'세트':'',i.reps?i.reps+'회':'',(i.sec||i.t)?(Str
 const prescMember=i=>i.n.includes('+')&&i.reps?`각 ${i.reps}회씩 쉬지 않고 연속${i.set?` × ${i.set}세트`:''}`:[i.set?`${i.set}세트`:'',i.reps?`${i.reps}회`:(i.sec||i.t)?`${String(i.sec||i.t).replace(/s$/,'')}초`:''].filter(Boolean).join(' × ');
 /* 루틴 추천: 체형 맞춤 +2/개, 주의 -5/개(본운동), 주의 부위의 [재활] 루틴은 +10(감점 없음) */
 function rtScore(r,m){const main=r.items.filter(i=>i.s==='본운동');let fit=0,hit=0;main.forEach(i=>{const e=exOf(i.p,i.n);if(fits(e,m).length)fit++;if(hits(e,m).length)hit++});
-  const rehab=r.name.startsWith('[재활]')&&tg(m).c.some(c=>r.name.includes(c));
+  const rehab=(r.name.startsWith('[재활]')||r.name.endsWith('조심하는 날'))&&tg(m).c.some(c=>r.name.includes(c));
   const memo=rehab?'🎯 주의 부위 재활 전용 루틴'+(hit?` (🚫 ${hit}개는 범위·강도 조절 전제)`:''):hit?`⚠ 주의 운동 ${hit}개 포함 → 루틴 보기에서 대체 후보 확인`:fit?`✅ 체형 맞춤 ${fit}개 · 주의 없음`:'✅ 주의 걸리는 운동 없음';
   return {name:r.name,fit,hit,rehab,n:main.length,score:rehab?fit*2+10:fit*2-hit*5,memo}}
-const rtRank=m=>DB().routines.map((r,i)=>Object.assign(rtScore(r,m),{i})).sort((a,b)=>b.score-a.score||b.fit-a.fit||a.i-b.i);
+const rtRank=m=>DB().routines.map((r,i)=>Object.assign(rtScore(r,m),{i})).sort((a,b)=>rtArc(a.name)-rtArc(b.name)||b.score-a.score||b.fit-a.fit||a.i-b.i);
 // 체형 태그별 추천 운동 (주의 운동 제외)
 function recoEx(m){const out={};tg(m).b.forEach(t=>{const g=[[],[],[]];DB().ex.forEach(e=>{if(!(e.t||[]).includes(t)||hits(e,m).length)return;
   const k=/^(볼 릴리즈|스트레칭)/.test(e.p)?0:/^(기능|코어)/.test(e.p)?1:/^(하체전면|하체후면|가슴|등|어깨|팔|전완|전신)/.test(e.p)?2:-1;if(k>=0&&!g[k].includes(e.n))g[k].push(e.n)});out[t]=g});return out}
