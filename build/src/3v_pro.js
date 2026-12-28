@@ -472,7 +472,9 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-08u',NEWS=[
+const NEWS_V='2027-01-08v',NEWS=[
+ ['👥 두 분 수업은 [✏ 고치기]에서도 무게 칸이 따로','무게가 비었거나 하나만 적힌 운동도 두 분 칸으로 나와요','2026-12-28'],
+ ['📷 보낼 사진을 고를 때 화면이 안 움직여요','4컷에서 사진을 빼고 넣어도 그 자리 그대로 · 수업 이미지에서도 넣을 사진 4장을 고를 수 있어요','2026-12-28'],
  ['📒 수업 기록 목록에 그날 운동 이름이 다 나와요','회원 → 수업 기록 · 「외 3」으로 줄지 않아서 열어 보지 않아도 돼요','2026-12-28'],
  ['⏰ 「7일 미루기」가 다른 줄을 숨기던 문제를 고쳤어요','회원 탭 → 📌 오늘 챙길 것 · 누른 줄만 7일 뒤에 다시 보여요','2026-12-28'],
  ['📅 캘린더에서 옮긴 수업이 옛 날짜에도 뜨던 문제를 고쳤어요','구글 캘린더에서 옮기거나 지우면 옛 자리는 사라져요 · 캘린더를 고치고 앱으로 돌아오면 바로 새로 읽어요','2026-12-28'],
@@ -1758,7 +1760,7 @@ document.addEventListener('focusin',e=>{const t=e.target;if(t.tagName==='INPUT'&
 
 // ===== Batch P: 📸 4컷 운동 리포트 · ↔ 전후 사진 간단 보내기 =====
 // 기존 수업정리 이미지 ‘오늘의 수업 사진’: 최대 4장(2×2)
-drawSess=async function(c,y,s){const L=(s.ph||[]).slice(0,4),ims=[];for(const id of L){try{const v=await IDB.get(id);if(v){const im=await loadImg(v);im._cap=phCap(id);ims.push(im)}}catch(e){}}
+drawSess=async function(c,y,s){const L=spSel(s),ims=[];for(const id of L){try{const v=await IDB.get(id);if(v){const im=await loadImg(v);im._cap=phCap(id);ims.push(im)}}catch(e){}}
   if(!ims.length)return y;c.fillStyle='#222';c.font='bold 40px sans-serif';c.fillText('오늘의 수업 사진',70,y);y+=24;return gridPh(c,ims,60,y,960)+60};
 function gridPh(c,ims,x,y,W){const g=20,n=ims.length;if(n===1){drawCover(c,ims[0],x,y,W,Math.round(W*0.66));return y+Math.round(W*0.66)+g}const w=(W-g)/2,hh=Math.round(w*1.15);
   if(n===2){drawCover(c,ims[0],x,y,w,hh);drawCover(c,ims[1],x+w+g,y,w,hh);return y+hh+g}
@@ -1782,20 +1784,26 @@ async function drawFour(m,s){const sel=(F4.sel||[]).filter(id=>F4.pool.includes(
   if(!F4.mon&&o.hw){const hw=(s.hw||[]).filter(x=>x.n);if(hw.length){sec('🏠 홈 과제');hw.slice(0,4).forEach(x=>{y=wrapTxt(c,'• '+x.n+(x.r?' · '+x.r:sdRp(x)?' · '+(x.set?x.set+'세트':'')+(x.reps?(x.set?' × ':'')+x.reps+'회':x.t?(x.set?' × ':'')+String(x.t).replace(/s$/,'')+'초':''):''),70,y,940,46)+2});y+=14}}
   y+=10;c.fillStyle='#eee';c.fillRect(60,y,960,2);y+=50;c.fillStyle='#888';c.font='26px sans-serif';c.fillText(`${CENTER} PT&헬스 서산점`,60,y);y+=40;
   const out=document.createElement('canvas');out.width=1080;out.height=y;out.getContext('2d').drawImage(cv,0,0);return out}
-async function fourShow(){const m=mem(F4.mid),s=D.sessions.find(x=>x.id===F4.sid);if(!m||!s)return;if(F4.mon){const MS=sessAsc(m.id).filter(x=>x.date.slice(0,7)===F4.mon);F4.pool=[].concat(...MS.map(x=>x.ph||[]));F4.n=MS.length}else F4.pool=s.ph||[];const cv=await drawFour(m,s);REPIMG={name:m.name,fn:F4.mon?'월간4컷':'4컷리포트',cvs:[cv],sid:F4.mon?'':s.id};const P=F4.pool;
-  const thumbs=await Promise.all(P.map(async id=>{try{return [id,await IDB.get(id)]}catch(e){return [id,'']}}));
-  openM('📸 4컷 운동 리포트 · '+m.name,()=>`<img src="${cv.toDataURL('image/png')}" style="width:100%;border-radius:10px">
+// 이미지에 넣을 사진: 고른 것을 두 창(수업 이미지·4컷)이 같이 씀 (저장 안 함)
+const SPS={};const spSel=s=>SPS[s.id]?SPS[s.id].filter(id=>(s.ph||[]).includes(id)).slice(0,4):(s.ph||[]).slice(0,4);
+function spPick(a,v){return a.includes(v)?a.filter(x=>x!==v):a.length>=4?(toast('4장까지예요. 먼저 하나를 눌러 빼 주세요'),a):a.concat(v)}
+const spHtml=s=>{const P=s&&s.ph||[],S=s?spSel(s):[];return P.length<2?'':`<div class="note noimg" style="margin-top:4px">사진 고르기 (최대 4장 · 누른 순서대로)</div><div class="spg noimg">${P.map(id=>{const i=S.indexOf(id);return `<div class="${i>=0?'on':''}" data-act="gPh" data-v="${id}"><img data-ph="${id}" alt="">${i>=0?`<span>${i+1}</span>`:''}</div>`}).join('')}</div>`};
+PRO_ACT.gPh=function(b){const s=G&&D.sessions.find(x=>x.id===G.wk);if(!s)return;b.style.opacity=.5;SPS[s.id]=spPick(spSel(s),b.dataset.v);showImg()};
+let FSQ=0;
+async function fourShow(){const fq=++FSQ;const m=mem(F4.mid),s=D.sessions.find(x=>x.id===F4.sid);if(!m||!s)return;if(F4.mon){const MS=sessAsc(m.id).filter(x=>x.date.slice(0,7)===F4.mon);F4.pool=[].concat(...MS.map(x=>x.ph||[]));F4.n=MS.length}else F4.pool=s.ph||[];const cv=await drawFour(m,s);if(fq!==FSQ)return;REPIMG={name:m.name,fn:F4.mon?'월간4컷':'4컷리포트',cvs:[cv],sid:F4.mon?'':s.id};const P=F4.pool;
+  const thumbs=await Promise.all(P.map(async id=>{try{return [id,await IDB.get(id)]}catch(e){return [id,'']}}));if(fq!==FSQ)return;
+  openM('📸 4컷 운동 리포트 · '+m.name,()=>`<img src="${cv.toDataURL('image/png')}" style="width:100%;aspect-ratio:${cv.width}/${cv.height};border-radius:10px">
    ${consentNo(m)?'<div class="bx y">상담카드 사진 촬영 동의가 ‘아니오’예요. 사진은 회원 본인에게만 보내고, 홍보에는 쓰지 마세요.</div>':''}
    <div class="chips" style="margin-top:6px"><button class="chip ${F4.mon?'':'on'}" data-act="f4Mon" data-v="">이 수업</button><button class="chip ${F4.mon?'on':''}" data-act="f4Mon" data-v="${s.date.slice(0,7)}">${+s.date.slice(5,7)}월 전체 사진</button></div><div class="note" style="margin-top:6px">${P.length?'':'<b>사진이 없어서 글만 들어가요.</b> 아래 [📷 이 수업에 사진 추가]로 넣으면 4컷이 돼요. '}사진 고르기 (최대 4장 · 누른 순서대로) — ${F4.mon?'이달':'이 수업'} 사진 ${P.length}장</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${thumbs.map(([id,v])=>{const i=(F4.sel||[]).indexOf(id);return `<div data-act="f4Pick" data-v="${id}" style="position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:3px solid ${i>=0?'#2a9d5c':'transparent'}">${v?`<img src="${v}" style="width:100%;height:100%;object-fit:cover">`:''}${i>=0?`<span style="position:absolute;left:4px;top:4px;background:#2a9d5c;color:#fff;border-radius:10px;padding:0 7px;font-size:12px">${i+1}</span>`:''}</div>`}).join('')}</div>
    <button class="btn o w" style="margin-top:8px" data-act="phAdd" data-t="s:${s.id}">📷 이 수업에 사진 추가</button>
    <div class="note" style="margin-top:6px">넣을 내용</div><div class="chips">${F4OPT.map(([k,t])=>`<button class="chip ${F4.o[k]?'on':''}" data-act="f4Tog" data-k="${k}">${t}</button>`).join('')}</div>
    <div class="row" style="margin-top:10px"><button class="btn grow" data-act="repShare">카톡 등으로 보내기</button><button class="btn o grow" data-act="repSave">이미지 저장</button></div>`)}
-function fourOpen(m,s){F4={mid:m.id,sid:s.id,mon:'',pool:[],sel:(s.ph||[]).slice(0,4),o:{ex:true,good:true,pain:true,hw:true,hide:false}};fourShow()}
+function fourOpen(m,s){F4={mid:m.id,sid:s.id,mon:'',pool:[],sel:spSel(s),o:{ex:true,good:true,pain:true,hw:true,hide:false}};fourShow()}
 Object.assign(PRO_ACT,{
   fourO(b){const m=mem(b.dataset.id),s=b.dataset.sid?D.sessions.find(x=>x.id===b.dataset.sid):sessOf(b.dataset.id)[0];if(!m||!s){toast('수업 기록이 먼저 있어야 해요');return}fourOpen(m,s)},
-  f4Pick(b){const v=b.dataset.v,a=F4.sel||[];F4.sel=a.includes(v)?a.filter(x=>x!==v):a.length>=4?(toast('4장까지 고를 수 있어요'),a):a.concat(v);fourShow()},
+  f4Pick(b){b.style.opacity=.5;F4.sel=spPick(F4.sel||[],b.dataset.v);if(!F4.mon)SPS[F4.sid]=F4.sel.slice();fourShow()},
   f4Tog(b){F4.o[b.dataset.k]=!F4.o[b.dataset.k];fourShow()},
-  f4Mon(b){F4.mon=b.dataset.v;const m=mem(F4.mid);if(F4.mon){const all=[].concat(...sessAsc(m.id).filter(x=>x.date.slice(0,7)===F4.mon).map(x=>x.ph||[]));const k=all.length;F4.sel=k<=4?all.slice():[all[0],all[Math.floor(k/3)],all[Math.floor(2*k/3)],all[k-1]]}else{const s=D.sessions.find(x=>x.id===F4.sid);F4.sel=(s.ph||[]).slice(0,4)}fourShow()}});
+  f4Mon(b){F4.mon=b.dataset.v;const m=mem(F4.mid);if(F4.mon){const all=[].concat(...sessAsc(m.id).filter(x=>x.date.slice(0,7)===F4.mon).map(x=>x.ph||[]));const k=all.length;F4.sel=k<=4?all.slice():[all[0],all[Math.floor(k/3)],all[Math.floor(2*k/3)],all[k-1]]}else{const s=D.sessions.find(x=>x.id===F4.sid);F4.sel=spSel(s)}fourShow()}});
 // 사진을 추가하면 열려 있던 4컷 창을 새로 그림
 {const _ap=addPhotos;addPhotos=async function(){const t=PHT,r=await _ap.apply(this,arguments);try{if(F4&&MODAL&&String(MODAL.t).startsWith('📸 4컷')&&t==='s:'+F4.sid){const s=D.sessions.find(x=>x.id===F4.sid);(s.ph||[]).forEach(id=>{if(!F4.sel.includes(id)&&F4.sel.length<4)F4.sel.push(id)});fourShow()}}catch(e){}return r}}
 // ↔ 전후 사진만 간단히 (사진 2장 이상일 때)
@@ -3962,11 +3970,13 @@ Object.assign(PRO_ACT,{
 {const st=document.createElement('style');st.textContent='.pkc>.chip{flex:1 1 auto;text-align:center;min-height:40px}#mb .li.on{background:#e6f4f1;box-shadow:inset 4px 0 0 var(--b)}#mb .li.on .nm::before{content:"✔ ";color:var(--b)}#pkb{position:sticky;bottom:0;padding:8px 0;z-index:3}#pkb:empty{display:none}';document.head.appendChild(st)}
 
 // DQ: ⚖ 세트 운동·2인 수업 무게를 하나씩 — 저장은 지금처럼 "57/50"(또는 "4+12") 그대로, 화면에서만 나눔
-function qPt(s,m,it){const P=String(it.n||'').split('+').map(x=>x.trim()).filter(Boolean),dn=duoNames(m);if(dn&&P.length>1)return duoQ(s,it,P,dn);const L=dn||(P.length>1?P:null);if(!L)return null;const k=String(qPlan(s,it).kg||'').trim();if(!k)return null;
-  for(const sep of ['/','+']){const v=k.split(sep).map(x=>x.trim());if(v.length===L.length&&v.every(x=>x&&!/[\/+,]/.test(x)))return {L,v,sep}}return null}
+function qPt(s,m,it){const P=String(it.n||'').split('+').map(x=>x.trim()).filter(Boolean),dn=duoNames(m);if(dn&&P.length>1)return duoQ(s,it,P,dn);const L=dn||(P.length>1?P:null);if(!L)return null;const k=String(qPlan(s,it).kg||'').trim();if(!k)return dn?{L:dn,v:['',''],sep:'/',em:1}:null;
+  for(const sep of ['/','+']){const v=k.split(sep).map(x=>x.trim());if(v.length===L.length&&v.every(x=>x&&!(dn&&sep==='/'?/[\/,]/:/[\/+,]/).test(x)))return {L,v:v.map(x=>x==='-'?'':x),sep}}return dn&&QN1.test(k)?{L:dn,v:['',''],sep:'/',n1:kgC(k)}:null}
+const QN1=/^\d+(\.\d+)?\s*(kg|칸)?\s*[+\/]?$/;
 const qPu=v=>/^\d+(\.\d+)?$/.test(v)?(+v<10?1:2.5):/^\d+(\.\d+)?\D+$/.test(v)?1:0;
-function qPtRows(s,m,it,ix){const q=qPt(s,m,it);if(!q)return '';return `<div class="qps">${q.v.map((v,j)=>{const u=qPu(v),b=(d,t)=>u?`<button data-act="qPs" data-i="${ix}" data-j="${j}" data-d="${d}" aria-label="${h(q.L[j])} ${t}${u}">${t}${u}${isBar(q.N?q.N[j]:duoNames(m)?it.n:q.L[j])?'칸':''}</button>`:'<i></i>';return `${q.mx&&j%2===0?`<div class="qph">${h(q.N[j])}</div>`:''}<div class="qp"><span>${h(q.L[j].replace('스탠딩/시티드 ',''))}</span>${b(-1,'−')}<input class="qpi" data-i="${ix}" data-j="${j}" inputmode="${u||!v?'decimal':'text'}" value="${h(v)}" aria-label="${h(q.L[j])} 무게">${b(1,'＋')}</div>`}).join('')}${duoNames(m)&&!q.mx&&q.v[0]!==q.v[1]?`<button class="mini" style="margin-top:6px${duoFlip(s,it)?';background:#fff3cd':''}" data-act="qSw" data-i="${ix}">⇄ ${duoFlip(s,it)?'지난 두 번이 서로 반대예요 · 바꾸기':`두 분 ${isBar(it.n)?'높이':'무게'} 서로 바꾸기`}</button>`:''}${q.sh||q.mx&&q.eq?`<button class="mini" style="margin-top:6px" data-act="qMx" data-i="${ix}">${q.sh?'운동마다 다르게 적기':'두 운동 같은 무게로'}</button>`:''}${q.me?'<div class="sub" style="margin-top:6px">📝 지난 메모에 적어 두신 숫자예요</div>':''}</div>`}
-function qPut(s,it,j,val){const q=qPt(s,mem(s.mid),it);if(!q)return false;val=String(val).replace(/[\/+,]/g,'').trim();if(!val)return false;q.v[j]=val;qFill(s,it);it.kg=q.mx?duoJ(q.v):q.v.join(q.sep);QN.cur=it;return true}
+function qPtRows(s,m,it,ix,open){const q=qPt(s,m,it);if(!q||q.em&&!open)return '';return `<div class="qps">${q.v.map((v,j)=>{const u=qPu(v),b=(d,t)=>u?`<button data-act="qPs" data-i="${ix}" data-j="${j}" data-d="${d}" aria-label="${h(q.L[j])} ${t}${u}">${t}${u}${isBar(q.N?q.N[j]:duoNames(m)?it.n:q.L[j])?'칸':''}</button>`:'<i></i>';return `${q.mx&&j%2===0?`<div class="qph">${h(q.N[j])}</div>`:''}<div class="qp"><span>${h(q.L[j].replace('스탠딩/시티드 ',''))}</span>${b(-1,'−')}<input class="qpi" data-i="${ix}" data-j="${j}" inputmode="${u||!v?'decimal':'text'}" value="${h(v)}" aria-label="${h(q.L[j])} 무게">${b(1,'＋')}</div>`}).join('')}${duoNames(m)&&!q.mx&&q.v.every(Boolean)&&q.v[0]!==q.v[1]?`<button class="mini" style="margin-top:6px${duoFlip(s,it)?';background:#fff3cd':''}" data-act="qSw" data-i="${ix}">⇄ ${duoFlip(s,it)?'지난 두 번이 서로 반대예요 · 바꾸기':`두 분 ${isBar(it.n)?'높이':'무게'} 서로 바꾸기`}</button>`:''}${q.sh||q.mx&&q.eq?`<button class="mini" style="margin-top:6px" data-act="qMx" data-i="${ix}">${q.sh?'운동마다 다르게 적기':'두 운동 같은 무게로'}</button>`:''}${q.me?'<div class="sub" style="margin-top:6px">📝 지난 메모에 적어 두신 숫자예요</div>':''}${q.n1?`<div class="sub" style="margin-top:6px">지금은 ${h(q.n1)} 하나만 적혀 있어요. 위 칸에 나눠 적어 주세요.</div>${q.mx?'':`<button class="mini" style="margin-top:6px" data-act="qEv" data-i="${ix}">두 분 모두 ${h(q.n1)}</button>`}`:''}</div>`}
+PRO_ACT.qEv=function(b){const [s,it]=qIt(b),q=it&&qPt(s,mem(s.mid),it);if(!q||!q.n1)return;qFill(s,it);it.kg=q.n1+'/'+q.n1;QN.cur=it;qSave()};
+function qPut(s,it,j,val){const q=qPt(s,mem(s.mid),it);if(!q)return false;val=String(val).replace(duoNames(mem(s.mid))&&!q.mx&&q.sep==='/'?/[\/,]/g:/[\/+,]/g,'').trim();if(!val)return false;q.v[j]=val;qFill(s,it);it.kg=q.mx?duoJ(q.v):q.v.map(x=>x||'-').join(q.sep);QN.cur=it;return true}
 PRO_ACT.qPs=function(b){const [s,it]=qIt(b),j=+b.dataset.j,q=it&&qPt(s,mem(s.mid),it);if(!q)return;const x=/^(\d+(?:\.\d+)?)(.*)$/.exec(q.v[j]),u=qPu(q.v[j]);if(!x||!u)return;qPut(s,it,j,Math.max(0,Math.round((+x[1]+u*b.dataset.d)*4)/4)+x[2]);qSave()};
 document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('qpi'))return;const [s,it]=qIt(t);if(!it||!qPut(s,it,+t.dataset.j,t.value))return;const c=t.closest('.qcur');if(c){const v=c.querySelector('.qv b'),o=c.querySelector('.qok');if(v)v.innerHTML=qTxC(qPlan(s,it));if(o)o.textContent='✔ 저장됨 · 다음 운동'}});
 document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('qpi')){try{dirty()}catch(x){}save()}});
@@ -4747,14 +4757,14 @@ PRO_ACT.qCmUp=function(b){const [s,it]=qIt(b),m=it&&mem(s.mid),o=it&&cmbNx(m,s,i
   Object.values(g).filter(a=>a.length>=3).sort((a,b)=>b.length-a.length).forEach(a=>a[0].forEach((x,j)=>{const y=a[a.length-1][j];if(cmbHard(x,y)>0&&x.x>0)o.push({k:y.t==='bar'?'b':'k',l:`💪 ${y.n}${y.t==='bar'?' '+barNm(y.n):y.t==='ast'?' (도움 무게)':' (세트)'}`,a:fmt(x.x),b:fmt(y.x)+(y.t==='bar'?'칸':'kg')})}));return o.slice(0,3)}catch(e){errLog&&errLog(e,'cmb');return o}}}
 {const st=document.createElement('style');st.textContent='.qst button+button{margin-top:6px}';document.head.appendChild(st)}
 // 고치기 안에서도 높이+무게 세트는 운동마다 따로 (한 칸에 −2.5는 뜻이 없음)
-{const _v=qView;qView=function(s){const r=_v.apply(this,arguments);try{const it=QN&&QN.open&&QN.cur,m=mem(s.mid);if(!it||!m)return r;if(duoNames(m)){if(!/\+/.test(it.n))return r}else{const q=cmbP({n:it.n,kg:qPlan(s,it).kg});if(!q||!q.some(x=>x.t==='bar'))return r}const k=document.querySelector('#qcur .kgr'),t=k&&qPtRows(s,m,it,s.items.indexOf(it));if(!t)return r;const p=k.previousElementSibling;if(p&&/^①/.test(p.textContent))p.style.display='none';k.insertAdjacentHTML('afterend',t);k.style.display='none'}catch(e){errLog&&errLog(e,'cmbv')}return r}}
+{const _v=qView;qView=function(s){const r=_v.apply(this,arguments);try{const it=QN&&QN.open&&QN.cur,m=mem(s.mid);if(!it||!m)return r;if(!duoNames(m)){const q=cmbP({n:it.n,kg:qPlan(s,it).kg});if(!q||!q.some(x=>x.t==='bar'))return r}const k=document.querySelector('#qcur .kgr'),t=k&&qPtRows(s,m,it,s.items.indexOf(it),1);if(!t)return r;const p=k.previousElementSibling;if(p&&/^①/.test(p.textContent))p.style.display='none';k.insertAdjacentHTML('afterend',t);k.style.display='none'}catch(e){errLog&&errLog(e,'cmbv')}return r}}
 
 // FK: 👥 두 분 세트 운동 — 57/50 은 두 분 무게(두 운동 같게), "107/65, 110/57" 은 운동마다
 const duoJ=v=>{const o=[];for(let j=0;j<v.length;j+=2)o.push(v[j]+'/'+v[j+1]);return o.join(', ')};
 const duoMx=(P,dn,a,x)=>({L:P.flatMap(()=>dn),N:P.flatMap(n=>[n,n]),v:a.flat(),mx:1,eq:a.every(r=>r.join()===a[0].join()),...x});
 // 무게 칸은 비고 메모에만 적은 날: "107/65, 110/57"
 function duoMe(s,it,l){if(!l||!nE(l.kg)||!/\+/.test(it.n||'')||!duoNames(mem(s.mid)))return '';const t=String(l.memo||'').trim();return /^\d+(\.\d+)?\/\d+(\.\d+)?(\s*,\s*\d+(\.\d+)?\/\d+(\.\d+)?)+$/.test(t)&&duoM(it.n,t)?duoM(it.n,t).a.map(x=>x.join('/')).join(', '):''}
-function duoQ(s,it,P,dn){const p=qPlan(s,it),k=String(p.kg||'').trim();if(!k)return P.length===2?duoMx(P,dn,P.map(()=>['','']),{eq:0}):null;const d=duoM(it.n,k);if(d)return duoMx(P,dn,d.a,{me:nE(it.kg)&&p.x&&nE(p.x.i.kg)?1:0});
+function duoQ(s,it,P,dn){const p=qPlan(s,it),k=String(p.kg||'').trim();if(!k)return P.length===2?duoMx(P,dn,P.map(()=>['','']),{eq:0}):null;const d=duoM(it.n,k);if(d)return duoMx(P,dn,d.a,{me:nE(it.kg)&&p.x&&nE(p.x.i.kg)?1:0});if(P.length===2&&QN1.test(k))return duoMx(P,dn,P.map(()=>['','']),{eq:0,n1:kgC(k)});
   const v=k.split('/').map(x=>x.trim());if(v.length!==2||!v.every(Boolean)||v.some(x=>/[+,]/.test(x)))return null;
   const b=P.map(n=>isBar(n)),c=v.map(x=>/칸/.test(x));if(P.length===2&&b[0]!==b[1]&&c[0]!==c[1])return duoMx(P,dn,(b[0]===c[0]?v:[v[1],v[0]]).map(x=>[x,x]),{eq:0}); // 5칸/5 = 푸시업 5칸, 숄더프레스 5kg (두 분 같게)
   return {L:dn,N:[it.n,it.n],v,sep:'/',sh:b.some(Boolean)?0:1}}
@@ -5130,3 +5140,10 @@ function csStale(l){if(!l.g||l.date<today()||!calOn()||!(l.state==='booked'||l.s
 function csLs(){const L=CC.ls||[];try{return L.filter(l=>!csStale(l))}catch(e){return L}}
 // 다른 앱(캘린더)에서 고치고 돌아오면 바로 새로 읽기 — 수업·홈 화면도
 document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='visible'&&calOn()&&D.ui&&D.ui.tab==='cls'&&!D.ui.sid){const w=wkMon(today()),c=cevG()[w];if(!c||Date.now()-c.at>15000)calFetch(w,true)}}catch(e){}});
+
+// FZ: 📌 보낼 이미지·4컷 창 — 누른 자리가 화면에서 안 움직이게
+let STY=null;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#mb [data-act]');STY=t&&MODAL&&/^(📷 보낼 이미지|📸 4컷)/.test(MODAL.t)?{t:MODAL.t,a:t.dataset.act,k:t.dataset.k,v:t.dataset.v,top:t.getBoundingClientRect().top}:null},true);
+{const _om=openM;openM=function(t){const B=$('#mb'),on=MODAL&&$('#modal').classList.contains('on')&&MODAL.t===t&&/^(📷 보낼 이미지|📸 4컷)/.test(t),y=on?B.scrollTop:0,r=_om.apply(this,arguments);
+  if(on){B.scrollTop=y;const q=STY&&STY.t===t?STY:null,e=q&&[...B.querySelectorAll('[data-act]')].find(x=>x.dataset.act===q.a&&x.dataset.k===q.k&&x.dataset.v===q.v);if(e){const d=e.getBoundingClientRect().top-q.top,w=B.scrollTop+d;if(w<0&&B.firstElementChild){B.firstElementChild.style.marginTop=-w+'px'}B.scrollTop=Math.max(0,w)}}return r}}
+{const st=document.createElement('style');st.textContent='.spg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 8px}.spg>div{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:3px solid transparent;background:#e6ebed;cursor:pointer}.spg>div.on{border-color:#2a9d5c}.spg img{width:100%;height:100%;object-fit:cover}.spg span{position:absolute;left:4px;top:4px;background:#2a9d5c;color:#fff;border-radius:10px;padding:0 7px;font-size:12px}';document.head.appendChild(st)}
