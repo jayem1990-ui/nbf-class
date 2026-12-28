@@ -472,7 +472,9 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-10b',NEWS=[
+const NEWS_V='2027-01-10c',NEWS=[
+ ['📅 맥에서 일정이 지난주에 멈추던 문제','날이 바뀌면 이번 주로 넘어가요 · 창을 계속 켜 둬도 3분마다 새로 읽어요 · 🔄를 누르면 몇 개 불러왔는지, 안 되면 이유가 나와요','2026-12-28'],
+ ['📌 웜업 누를 때 화면이 안 움직여요','✔ 했어요를 누르거나 운동을 넣어도 보던 자리에 그대로 있어요 · 마지막 웜업을 눌러도 칸이 갑자기 접히지 않아요','2026-12-28'],
  ['🧭 영양 상담 순서','회원 → 🍚 영양 → 하루 목표 맨 위 · ① 키·나이 ② 먹은 것 ③ 하루 식단 ④ 약속을 누르면 그 자리로 가요 · 일주일 안에 한 것은 ✔','2026-12-28'],
  ['🗓 일주일 식단표 · 장보기 목록','회원 → 🍚 영양 → 하루 목표 → 하루 식단 만들기 아래 · 집밥 위주 / 평일 점심은 사 먹기 · 이미지로 보내고 장보기는 글로 복사','2026-12-28'],
  ['🍱 메뉴 바로 고르기','하루 식단에서 메뉴 이름을 누르면 목록에서 골라요 · 국밥·비빔밥·김밥·도시락처럼 사 먹는 메뉴도 추가 · 외식·상황에 운동 전후·카페·명절 추가','2026-12-28'],
@@ -2333,19 +2335,22 @@ function calMatch(t){const T=String(t||'').replace(/\s+/g,'');let best=null;D.me
   const SEP=/[,·&\/+]/,part=x=>T.includes(x)||(x.length>=3&&T.includes(x.slice(1)));let sc=0;D.members.forEach(m=>{if(isLost(m))return;const ps=String(m.name||'').replace(/\s+/g,'').split(SEP).filter(x=>x.length>=2);if(ps.length<2||!ps.every(part))return;const v=ps.join('').length;if(v>sc){sc=v;best=m}});if(best)return best;
   const K=T.replace(/[^가-힣]/g,'');if(K.length>=2){const c=D.members.filter(m=>{if(isLost(m))return false;const n=String(m.name||'').replace(/\s+/g,'');return !SEP.test(n)&&n.length>=3&&n.slice(1)===K});if(c.length===1)return c[0]}
   return null}
-async function calFetch(wk,force){if(!calOn()||calBusy)return;const c=cevG()[wk];if(!force&&c&&Date.now()-c.at<120000)return;calBusy=true;
-  try{const a=new Date(wk+'T00:00:00').getTime(),b=a+7*864e5;const r=await api({action:'calget',from:a,to:b});if(r.ok){CALERR='';const old=JSON.stringify((cevG()[wk]||{}).ev||null);cevG()[wk]={at:Date.now(),ev:r.ev||[]};const ks=Object.keys(cevG()).sort();while(ks.length>8)delete cevG()[ks.shift()];lsSet(CALK,cevG());if(D.ui.tab==='cal'||(D.ui.tab==='cls'&&!D.ui.sid&&!MODAL&&old!==JSON.stringify(r.ev||[])))render()}else if(r.error==='unknown action'){SY.v=2;syncSave();if(D.ui.tab==='cal')render()}}
-  catch(e){CALERR=navigator.onLine===false?'off':'perm';if(D.ui.tab==='cal')render()}calBusy=false}
+let calQ=null,CALT=0;
+async function calFetch(wk,force){if(!calOn())return;if(calBusy&&Date.now()-CALT<45000){calQ=[wk,force||(calQ&&calQ[1])];return}const c=cevG()[wk];if(!force&&c&&Date.now()-c.at<120000)return;calBusy=true;const my=CALT=Date.now(),re=()=>{if(D.ui.tab==='cal'&&!MODAL)render()};
+  try{const a=new Date(wk+'T00:00:00').getTime(),b=a+7*864e5;const r=await Promise.race([api({action:'calget',from:a,to:b}),new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),40000))]);if(r.ok){CALERR='';const old=JSON.stringify((cevG()[wk]||{}).ev||null);cevG()[wk]={at:Date.now(),ev:r.ev||[]};const ks=Object.keys(cevG()).sort();while(ks.length>8)delete cevG()[ks.shift()];lsSet(CALK,cevG());if(D.ui.tab==='cls'&&!D.ui.sid&&!MODAL&&old!==JSON.stringify(r.ev||[]))render();else re()}else if(r.error==='unknown action'){SY.v=2;syncSave();re()}else{CALERR='srv';re()}}
+  catch(e){CALERR=navigator.onLine===false?'off':e&&e.message==='slow'?'slow':e instanceof TypeError&&cevG()[wk]?'net':'perm';re()}if(CALT===my){calBusy=false;const q=calQ;calQ=null;if(q&&(q[0]!==wk))await calFetch(q[0],q[1])}}
 // 하루 블록: 구글 일정 + 앱 예약(캘린더에 없는 것) + 기록 여부
 function calDay(d,wk){const ev=calEvs(cevG()[wk]),t0=new Date(d+'T00:00:00').getTime(),t1=t0+864e5,out=[],allday=[];
   ev.forEach(e=>{if(e.s>=t1||e.e<=t0)return;if(e.ad){allday.push(e.t);return}const m=calMatch(e.t);out.push({k:'g',id:e.id,app:e.app,t:e.t,s0:e.s,s:Math.max(e.s,t0),e:Math.min(e.e,t1),m})});
   bookOn(d).forEach(x=>{if(out.some(o=>o.m&&o.m.id===x.m.id))return;const tm=x.time||'';if(!tm)return;const s=new Date(d+'T'+tm+':00').getTime();out.push({k:'a',t:x.m.name+(x.fx?' (고정)':''),s,e:s+lessonLen()*6e4,m:x.m,fx:x.fx})});
   out.forEach(o=>{o.done=!!(o.m&&D.sessions.some(s=>s.mid===o.m.id&&s.date===d))});return {out:out.sort((a,b)=>a.s-b.s),allday}}
-function vCal(){const wk=D.ui.calW||wkMon(today());D.ui.calW=wk;calFetch(wk);$('#hsub').textContent='';
+// 날이 바뀌면 지난주에 멈춰 있지 않고 이번 주로 (오늘 직접 넘겨 본 주는 그대로)
+function calNow(){const w=wkMon(today());if(D.ui.calW&&D.ui.calW<w&&D.ui.calWt!==today()){D.ui.calW=w;if(!D.ui.calD||D.ui.calD<today())D.ui.calD=today()}}
+function vCal(){calNow();const wk=D.ui.calW||wkMon(today());D.ui.calW=wk;calFetch(wk);$('#hsub').textContent='';
   const days=[...Array(7)].map((_,i)=>dAdd(wk,i)),DD=days.map(d=>calGrid(d,wk,1)),RH=52,td=today();
   let oh=+(D.cfg.oh||9),ch=+(D.cfg.ch||22);DD.forEach(x=>x.out.forEach(o=>{const a=new Date(o.s).getHours(),b=Math.ceil((new Date(o.e).getHours()*60+new Date(o.e).getMinutes())/60);if(a<oh)oh=a;if(b>ch)ch=Math.min(24,b)}));
   const H=(ch-oh)*RH,y=t=>{const x=new Date(t);return ((x.getHours()-oh)*60+x.getMinutes())/60*RH};
-  const c=cevG()[wk],st=calOn()&&CALERR==='perm'?`<div class="bx r"><b>구글 캘린더 권한이 아직 없어요 (PC 1분)</b><ol style="padding-left:18px;margin:6px 0;line-height:1.7"><li>script.google.com → <b>뉴바핏 수업노트 연동</b> 열기</li><li>위쪽 함수 선택 칸에서 <b>setup</b> 고르기 → <b>▶ 실행</b></li><li>권한 검토 → 내 계정 → (고급 → 이동) → <b>허용</b></li><li>여기서 [🔄] 누르기</li></ol><span class="sub">배포는 다시 안 해도 돼요. 그래도 안 되면 배포 관리에서 ‘새 버전’으로 배포했는지 확인해 주세요.</span></div>`:calOn()&&CALERR==='off'?'<div class="bx y">인터넷이 끊겨서 캘린더를 못 불러왔어요.</div>':!syncOn()?'<div class="bx y">☁ 연동(설정 탭)을 먼저 켜면 구글 캘린더와 이어져요. 지금은 앱 예약(다음 수업·고정 요일)만 보여요.</div>':!calOn()?`<div class="bx y"><b>구글 캘린더 연결이 한 번 필요해요 (PC 5분)</b><ol style="padding-left:18px;margin:6px 0;line-height:1.7"><li>PC 수업노트 → 설정 → [스크립트 복사]</li><li>script.google.com → 기존 수업노트 프로젝트 → 코드 전체 지우고 붙여넣기 → 저장</li><li>배포 → <b>배포 관리</b> → ✏ 수정 → 버전: <b>새 버전</b> → 배포</li><li>‘권한 검토’가 뜨면 내 계정 → 허용 (캘린더 권한)</li><li>앱으로 돌아와 [🔄] 누르기</li></ol><span class="sub">주소(URL)는 그대로라 핸드폰은 다시 연결할 필요 없어요.</span></div>`:'';
+  const c=cevG()[wk],st=calOn()&&CALERR==='perm'?`<div class="bx r"><b>구글 캘린더 권한이 아직 없어요 (PC 1분)</b><ol style="padding-left:18px;margin:6px 0;line-height:1.7"><li>script.google.com → <b>뉴바핏 수업노트 연동</b> 열기</li><li>위쪽 함수 선택 칸에서 <b>setup</b> 고르기 → <b>▶ 실행</b></li><li>권한 검토 → 내 계정 → (고급 → 이동) → <b>허용</b></li><li>여기서 [🔄] 누르기</li></ol><span class="sub">배포는 다시 안 해도 돼요. 그래도 안 되면 배포 관리에서 ‘새 버전’으로 배포했는지 확인해 주세요.</span></div>`:calOn()&&CALERR&&CALEW[CALERR]?`<div class="bx y">캘린더를 새로 못 불러왔어요. ${CALEW[CALERR]}. 아래는 전에 받아 둔 일정이에요.</div>`:!syncOn()?'<div class="bx y">☁ 연동(설정 탭)을 먼저 켜면 구글 캘린더와 이어져요. 지금은 앱 예약(다음 수업·고정 요일)만 보여요.</div>':!calOn()?`<div class="bx y"><b>구글 캘린더 연결이 한 번 필요해요 (PC 5분)</b><ol style="padding-left:18px;margin:6px 0;line-height:1.7"><li>PC 수업노트 → 설정 → [스크립트 복사]</li><li>script.google.com → 기존 수업노트 프로젝트 → 코드 전체 지우고 붙여넣기 → 저장</li><li>배포 → <b>배포 관리</b> → ✏ 수정 → 버전: <b>새 버전</b> → 배포</li><li>‘권한 검토’가 뜨면 내 계정 → 허용 (캘린더 권한)</li><li>앱으로 돌아와 [🔄] 누르기</li></ol><span class="sub">주소(URL)는 그대로라 핸드폰은 다시 연결할 필요 없어요.</span></div>`:'';
   const now=Date.now(),nowY=days.includes(td)&&new Date().getHours()>=oh&&new Date().getHours()<ch?y(now):-1;
   let o=`<div class="row" style="margin-bottom:8px;align-items:center"><button class="btn s o" data-act="calW" data-d="-7">‹</button><div class="grow" style="text-align:center;font-weight:800">${md(days[0])} ~ ${md(days[6])}</div><button class="btn s o" data-act="calW" data-d="7">›</button><button class="btn s o" data-act="calW" data-d="0">이번 주</button>${calOn()?`<button class="btn s o" data-act="calRf">🔄</button>`:''}</div>${st}${calHidBar(wk)}
   ${calOn()?`<div class="sub" style="margin-bottom:6px">📅 구글 캘린더 ${c?'· '+hm(c.at)+' 불러옴':'불러오는 중…'} · 빈 칸을 누르면 예약 추가</div>`:'<div class="sub" style="margin-bottom:6px">빈 칸을 누르면 예약 추가</div>'}
@@ -2358,8 +2363,9 @@ function vCal(){const wk=D.ui.calW||wkMon(today());D.ui.calW=wk;calFetch(wk);$('
     ${d===td&&nowY>=0?`<div style="position:absolute;left:0;right:0;top:${nowY}px;border-top:2px solid var(--r);z-index:3"></div>`:''}</div>`).join('')}
   </div><div class="sub" style="margin-top:6px">■ 진한색 = 회원 수업(캘린더) · ■ 초록 = 출석·기록 · ■ 빨강 = 노쇼 · ▢ 점선 = 앱 예약·매출 쪽 일정(캘린더에 없음) · ■ 회색 = 회원이 아닌 일정</div>`;
   $('#main').innerHTML=o}
-PRO_ACT.calW=function(b){const n=+b.dataset.d;D.ui.calW=n?dAdd(D.ui.calW||wkMon(today()),n):wkMon(today());render()};
-PRO_ACT.calRf=function(){calFetch(D.ui.calW||wkMon(today()),true);toast('캘린더 새로 불러오는 중…')};
+PRO_ACT.calW=function(b){const n=+b.dataset.d;D.ui.calWt=today();D.ui.calW=n?dAdd(D.ui.calW||wkMon(today()),n):wkMon(today());render()};
+const CALEW={off:'인터넷이 끊겨 있어요',slow:'구글이 늦게 답하고 있어요. 1분 뒤 다시 눌러 주세요',net:'구글에 연결하지 못했어요. 인터넷이나 광고 차단 프로그램을 확인해 주세요',perm:'구글 캘린더 권한을 확인해 주세요',srv:'연결 코드가 맞지 않아요. 설정 → 기기 연동을 확인해 주세요'};
+PRO_ACT.calRf=async function(){toast('캘린더 새로 불러오는 중…');const w=D.ui.calW||wkMon(today()),t=Date.now();await calFetch(w,true);let n=0;while(calBusy&&n++<150)await new Promise(z=>setTimeout(z,300));const c=cevG()[w];if(c&&c.at>=t)toast(`✔ ${md(w)} 주 일정 ${c.ev.length}개를 불러왔어요`);else toast('못 불러왔어요. '+(CALEW[CALERR]||'잠시 뒤 다시 눌러 주세요'))};
 let CALSEL=null;
 PRO_ACT.calEv=function(b){const d=b.dataset.d,wk=D.ui.calW,x=calGrid(d,wk,b.dataset.all?0:1).out[+b.dataset.j];if(!x)return;CALSEL={d,x};const m=x.m,canEd=calOn()&&x.k==='g'&&x.app;
   openM(`${md(d)} ${hm(x.s)} · ${x.m?x.m.name:x.t}`,()=>`${x.k==='g'?`<div class="sub">📅 구글 캘린더: ${h(x.t)} (${hm(x.s)}~${hm(x.e)})${x.app?' · 수업노트에서 잡은 예약':''}</div>`:x.k==='c'?'<div class="sub">💰 매출 쪽 일정에만 있는 수업이에요 · 구글 캘린더엔 없어요</div>':`<div class="sub">앱 예약 (${x.fx?'고정 요일':'다음 수업'}) · 구글 캘린더엔 없어요</div>`}
@@ -2385,7 +2391,10 @@ PRO_ACT.calLen=function(b){const t=$('#cnT');if(t)CALSEL.tm=t.value||CALSEL.tm;C
 PRO_ACT.calBook=async function(b){const c=CALSEL,m=mem(b.dataset.id);if(!c||!m)return;const tm=(($('#cnT')||{}).value||c.tm),s=new Date(c.d+'T'+tm+':00').getTime();closeM();
   if(c.d>=today()&&(!m.nx||daysSince(m.nx.date)>0||m.nx.date>=c.d)){m.nx={date:c.d,time:tm};save()}
   if(calOn()){const id=await calPut({t:'PT '+m.name,s,e:s+c.len*6e4,d:m.id});if(id)toast(`${m.name} ${md(c.d)} ${tm} 예약 · 구글 캘린더에 넣었어요.`)}else{render();toast(`${m.name} ${md(c.d)} ${tm} 예약했어요.`)}};
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&D.ui&&D.ui.tab==='cal')calFetch(D.ui.calW||wkMon(today()))});
+const calWake=()=>{try{if(document.visibilityState==='hidden'||!D.ui||D.ui.tab!=='cal')return;const w=D.ui.calW;calNow();if(D.ui.calW!==w&&!MODAL)render();calFetch(D.ui.calW||wkMon(today()))}catch(e){}};
+document.addEventListener('visibilitychange',calWake);addEventListener('focus',calWake);
+// 맥처럼 창을 계속 켜 두는 기기: 3분마다 새로 읽기 (입력 중이거나 창이 떠 있으면 쉼)
+setInterval(()=>{if(MODAL||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return;if(D.ui&&D.ui.tab==='cls'&&!D.ui.sid&&document.visibilityState==='visible')calFetch(wkMon(today()));else calWake()},180000);
 
 function calTodayMap(){const d=today(),M={};try{calDay(d,wkMon(d)).out.forEach(o=>{if(o.m&&(!M[o.m.id]||o.s<M[o.m.id].s))M[o.m.id]={s:o.s}})}catch(e){}return M}
 {const _vc=vCls;vCls=function(){const r=_vc.apply(this,arguments);try{if(calOn()&&!D.ui.sid)calFetch(wkMon(today()))}catch(e){}return r}}
@@ -4864,7 +4873,7 @@ function calUsual(d,tm){const w=new Date(d+'T12:00:00').getDay(),mn=t=>{const x=
 function calFreeL(d){if(d<today()||isOff(d))return [];const T=m=>new Date(d+'T00:00:00').getTime()+m*6e4,o=[];let a=T((+(D.cfg.oh)||9)*60);const z=T((+(D.cfg.ch)||22)*60);if(d===today())a=Math.max(a,Math.ceil(Date.now()/18e5)*18e5);
   calGrid(d,wkMon(d)).out.filter(x=>x.st!=='cancel').concat({s:z,e:z}).forEach(x=>{const e=Math.min(x.s,z);if(e-a>=36e5)o.push([a,e]);a=Math.max(a,x.e)});return o.map(([p,q])=>[Math.ceil(p/18e5)*18e5,q]).filter(([p,q])=>q-p>=30e5)}
 PRO_ACT.calFr=function(b){CALSEL={d:b.dataset.d,tm:b.dataset.v,len:lessonLen()};calNewOpen()};
-PRO_ACT.calDv=function(b){const d=dAdd(b.dataset.d,+b.dataset.n);D.ui.calD=d;D.ui.calW=wkMon(d);D.ui.cdpX=d;const y=scrollY;render();scrollTo(0,y)};
+PRO_ACT.calDv=function(b){const d=dAdd(b.dataset.d,+b.dataset.n);D.ui.calD=d;D.ui.calW=wkMon(d);D.ui.calWt=today();D.ui.cdpX=d;const y=scrollY;render();scrollTo(0,y)};
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='cnT'&&MODAL&&CALSEL&&e.target.value){CALSEL.tm=e.target.value;calNewOpen()}});
 function cdpMore(){const P=document.querySelector('#main .cdp');if(!P||P.dataset.fp)return;P.dataset.fp=1;const d=D.ui.calD,hd=P.firstElementChild,fb=hd.querySelector('button')||hd.lastElementChild,L=ATTR,now=Date.now();
   const nav=n=>`<button class="mini cdv" data-act="calDv" data-d="${d}" data-n="${n}" aria-label="${n<0?'전날':'다음 날'}">${n<0?'‹':'›'}</button>`;fb.insertAdjacentHTML('beforebegin',nav(-1)+nav(1));
@@ -5449,3 +5458,21 @@ const ncSt=(m,p,q)=>{const r=d=>d&&daysSince(d)<=7,c=plCur(m),x=pdL(p.n).slice(-
 {const _v=vNut;vNut=function(m){const o=_v.apply(this,arguments);try{const p=nuP(m,NU.i),q=nuPro(p,m);if(nuNo(m)||!q)return o;return `<div class="card noimg noprint ncs"><div class="nm">🧭 상담 순서 <span class="sub">누르면 그 자리로 가요</span></div><div class="ncr">${ncSt(m,p,q).map((x,i)=>`<button class="${x[1]?'on':''}" data-act="ncGo" data-i="${i}"><b>${x[1]?'✔':i+1}</b>${x[0]}</button>`).join('')}</div></div>`+o}catch(e){errLog&&errLog(e,'ncs');return o}}}
 PRO_ACT.ncGo=function(b){const i=+b.dataset.i;if(!i)return PRO_ACT.nuHt();if(i===3&&D.cfg)D.ui.mdk_nut='k';render();const e=i===1?document.querySelector('.nug'):i===2?document.querySelector('.dml'):[...document.querySelectorAll('#main .card')].find(x=>/이번 주 약속/.test(x.textContent)&&x.offsetParent);const c=e&&(e.closest('.card')||e);if(c)scrollTo(0,Math.max(0,c.getBoundingClientRect().top+scrollY-((document.querySelector('header')||{}).offsetHeight||70)-14))};
 {const st=document.createElement('style');st.textContent='.ncr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.ncr button{border:1px solid var(--ln);background:#fff;border-radius:12px;padding:8px 2px;font:inherit;font-size:13px;font-weight:600;color:inherit;cursor:pointer;min-height:56px}.ncr b{display:block;color:#64748b;font-size:16px}.ncr .on{background:#e6f4f1;border-color:#9cc9c2}.ncr .on b{color:#0f766e}';document.head.appendChild(st)}
+
+// GK: 📌 웜업·쿨다운을 눌러도 화면이 안 움직이게 — 누른 운동을 그 자리에 두고, 추가한 운동은 안 보일 때만 조금 내려가 보여 줌
+const skTop=()=>{const H=document.querySelector('header'),j=$('#jmpb');return (H?H.offsetHeight:0)+(j&&getComputedStyle(j).position==='sticky'?j.offsetHeight:0)+8},skBot=()=>{const q=[...document.querySelectorAll('nav,.bnav')].map(e=>e.getBoundingClientRect()).filter(r=>r.height>0&&r.height<140&&r.bottom>=innerHeight-4&&r.width>innerWidth*.6);return innerHeight-(q.length?Math.max(...q.map(r=>r.height)):0)-12};
+function skNear(c){if(!c||!c.offsetParent)return;const r=c.getBoundingClientRect(),t=skTop(),b=skBot();let d=0;if(r.top<t)d=r.top-t;else if(r.bottom>b)d=Math.min(r.bottom-b,r.top-t);if(Math.abs(d)>2)scrollBy(0,d)}
+const skMark=c=>{c.style.transition='box-shadow .3s';c.style.boxShadow='0 0 0 3px #2f8f5b';setTimeout(()=>{c.style.boxShadow=''},1600)};
+const skCard=it=>{const i=R.indexOf(it),e=i<0?null:document.querySelector(`#main [data-o="${i}"]`);return e&&e.closest('.it')};
+itFocus=function(it){const c=(QN&&QN.cur===it&&$('#qcur'))||skCard(it);if(it.sec==='웜업'||it.sec==='쿨다운'){const g=n=>s.items.filter(i=>i.sec===it.sec&&i.n).length,s=curS();if(c&&c.offsetParent)skMark(c);const r=c&&c.getBoundingClientRect();if(!r||r.top>skBot()-40||r.bottom<skTop()+20)toast(`＋ ${it.n} · ${it.sec} 맨 아래에 넣었어요 (${g()}개)`);return}if(!c||!c.offsetParent)return;skNear(c);skMark(c)};
+goItem=function(){};
+const skSec=e=>{const c=e.closest('#main .it,#main .sec');let x=c;while(x&&!/^es_[02]$/.test(x.id||'')){if(/^es_/.test(x.id||'')||x.id==='qend')return '';x=x.previousElementSibling}return x?x.id:''};
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#main [data-act]');if(!t||D.ui.tab!=='cls'||!D.ui.sid||MODAL)return;const a=t.dataset.act;if(!/^(pick|wxT|doneAll|qWu|step|sdT|setDone|hdT|hdAll)$/.test(a))return;const k=skSec(t);if(!k)return;const s=curS(),cd=t.closest('.it');if(!s)return;
+  let it=null;if(cd){const o=cd.querySelector('[data-o]'),x=cd.querySelector('[data-act=wxT][data-i]');it=o?R[+o.dataset.o]:x?s.items[+x.dataset.i]:null}
+  // 하나씩 눌러 다 끝냈을 때는 칸을 접지 않음 (다음에 열 때는 접혀 있음)
+  if(it&&a==='pick'&&t.dataset.f==='done'&&QN){const I=s.items.filter(i=>i.sec===it.sec&&i.n);if(!it.done&&I.every(i=>i===it||i.done))QN.wu[k]=true}
+  const y=(cd||$('#'+k)).getBoundingClientRect().top,fix=()=>{if(D.ui.sid!==s.id||MODAL)return;let c=it&&skCard(it);if(!c||!c.offsetParent)c=cd?null:$('#'+k);if(!c)return;const d=c.getBoundingClientRect().top-y;if(Math.abs(d)>1)scrollBy(0,d)};
+  setTimeout(fix,0);requestAnimationFrame(fix)},true);
+
+// [지금 동기화]를 누르면 캘린더도 같이
+PRO_ACT.syncNow=function(){const r=SYNC_ACT.syncNow.apply(this,arguments);try{if(calOn())calFetch(wkMon(today()),true)}catch(e){}return r};
