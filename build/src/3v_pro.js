@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-11a',NEWS=[
+const NEWS_V='2027-01-11b',NEWS=[
+ ['⇄ 세트 안의 운동 하나만 바꾸기','수업 기록에서 운동 이름(⇄)을 누르면 그 운동만 바꾸거나 뺄 수 있어요 · 나머지 운동의 무게와 횟수는 그대로예요','2026-12-28'],
  ['📆 한 달 식단표','회원 → 영양 → 하루 식단 아래 [📆 한 달 식단표] · 4주 점심·저녁이 한 장에 나와요 · 주마다 밥 양과 장보기가 든 자세한 표를 보내요 · 보낼 차례인 회원은 [🍚 식단 챙길 회원]에 떠요','2026-12-28'],
  ['🍱 메뉴 15가지 추가','닭갈비 · 김치찌개 · 청국장 · 카레 · 월남쌈 · 참치 샐러드 등','2026-12-28'],
  ['📅 맥에서 일정이 지난주에 멈추던 문제','날이 바뀌면 이번 주로 넘어가요 · 창을 계속 켜 둬도 3분마다 새로 읽어요 · 🔄를 누르면 몇 개 불러왔는지, 안 되면 이유가 나와요','2026-12-28'],
@@ -5510,3 +5511,35 @@ const _g=PRO_ACT.nimGo;PRO_ACT.nimGo=function(){const x=NIM,m=x&&mem(x.id);if(m&
 // 한 달 표를 보낸 회원: 이번 주 식단표 보낼 차례 · 4주가 끝난 뒤 일주일 동안은 다음 한 달
 function mdCare(){return D.members.filter(m=>!isLost(m)&&!isHold(m)&&!nuNo(m)&&(m.nut||{}).ms).map(m=>{const s=m.nut.ms,o=mdOn(m);if(o)return today()>=dAdd(s,-1)&&!mdSn(m,'일주일 식단',dAdd(s,o.i*7-(o.i?1:10)))?{m,t:`${o.i+1}주차 · ${mdT(m,o.i).d}`}:null;return today()>dAdd(s,27)&&today()<=dAdd(s,34)&&mdSn(m,'한 달 식단',dAdd(s,-10))?{m,e:1,t:'4주가 끝났어요 · 다음 한 달 만들기'}:null}).filter(Boolean)}
 {const _h=nuCareH;nuCareH=function(){const o=_h.apply(this,arguments);let L=[];try{L=mdCare()}catch(e){errLog&&errLog(e,'mdCare')}if(!L.length)return o;const X=`<h3>🗓 이번 주 식단표 보낼 회원 ${L.length}명</h3><div class="card">${L.map(x=>`<div class="li" data-act="mdG" data-id="${x.m.id}" data-e="${x.e||0}"><div class="grow"><div class="nm">${h(x.m.name)}</div><div class="sub">${x.t}</div></div><span class="sub">보기 ›</span></div>`).join('')}</div>`,i=o.search(/<h3>[^<]*(식단 이미지 보낼|잘 이어 가는 중)/);return i<0?o+X:o.slice(0,i)+X+o.slice(i)}}
+
+// GM: ⇄ 세트(묶음) 안의 운동 하나만 바꾸기·빼기 — 나머지 운동의 무게·횟수·세트는 그대로. it.fk = 아직 안 적은 운동에서 이어받은 지난 숫자
+const spP=n=>String(n||'').split('+').map(x=>x.trim()).filter(Boolean);
+{const _l=qLast;qLast=function(s,it){const x=_l.apply(this,arguments);return x||!it.fk||it.fk.n!==it.n?x:{s:{id:'',date:it.fk.d,mid:s.mid},i:{n:it.n,p:it.p,kg:it.fk.kg,reps:it.fk.reps,set:it.fk.set},fk:1}}}
+{const _f=qFill;qFill=function(s,it){const r=_f.apply(this,arguments);delete it.fk;return r}}
+// 바꿔 넣을 운동의 최근 무게: 그 운동만 한 날이나 다른 세트에서 한 날
+function spKg(s,n,duo){const si=sessAsc(s.mid).findIndex(x=>x.id===s.id),L=logOf(s.mid);for(let j=L.length-1;j>=0;j--){const x=L[j];if(si>=0&&x.si>=si)continue;const i=x.i,k=kgC(i.kg);if(!k)continue;
+  if(duo){if(i.n===n){const v=k.split('/').map(y=>y.trim());if(v.length===2&&v.every(y=>y&&!/[+,]/.test(y)))return v}const d=duoM(i.n,i.kg),q=d?d.P.indexOf(n):-1;if(q>=0&&d.a[q].every(Boolean))return d.a[q];continue}
+  if(i.n===n&&/^\d+(\.\d+)?(칸)?$/.test(k))return [k];const c=/\+/.test(i.n)&&cmbP(i),z=c&&c.find(y=>y.n===n&&y.x!=null);if(z)return [z.v]}return duo?['','']:['']}
+function spPart(P,old){if(P.length>3)return '자이언트세트(4종 연속)';if(P.length===3)return '트라이세트(3종 연속)';const n=P.join('+'),e=DB().ex.find(x=>x.n===n)||P.length===1&&exOf('',n);if(e)return e.p;
+  const G=P.map(x=>cmPG((exOf('',x)||{}).p||'')),leg=G.filter(x=>x==='하').length,p=leg===2?'하체 세트(하체 2종)':leg?(G.includes('코')?'하체·복부 세트':'상체+하체 세트'):G.includes('밀')?'상체 세트(가슴·등)':G.some(Boolean)?'상체 세트(어깨·팔·코어)':'';return p||old}
+function spSet(s,it,j,n){const m=mem(s.mid),P=spP(it.n),duo=!!duoNames(m),was=it.n,dn=qDone(s,it),pl=qPlan(s,it),q=qPt(s,m,it),w=duo?2:1,on=q&&(duo?q.mx:q.v.length===P.length),v=on?q.v.slice():null;if(!P[j]||P.length<2)return;
+  if(it.pf&&!qPfOn(it)&&!it.ok)['kg','reps','set'].forEach((f,k)=>{it[f]=it.pf.o[k]});delete it.pf;
+  if(v)v.splice(j*w,w,...(n?spKg(s,n,duo):[]));if(n)P[j]=n;else P.splice(j,1);
+  const one=P.length===1,sh=q&&q.sh,kg=v?(v.some(Boolean)?(duo?(one?v.map(x=>x||'-').join('/'):duoJ(v.map(x=>x||'-'))):v.map(x=>x||(one?'':'-')).join(q.sep)):''):duo&&sh&&!P.some(isBar)?q.v.join('/'):'';
+  it.n=P.join('+');it.p=spPart(P,it.p);delete it.lr;delete it.fk;
+  if(dn){if(kg||v)it.kg=kg}else{it.kg='';if(kg&&pl.x)it.fk={n:it.n,d:pl.x.s.date,kg,reps:pl.reps,set:pl.set};else if(kg){it.kg=kg;it.ok=0}}
+  phRen(s,was,it.n);if(QN){if(QN.cur===it||!dn)QN.cur=it;if(it.fk||!P.length)QN.open=0}try{dirty()}catch(e){}save()}
+let SPT=null;
+PRO_ACT.spO=function(b){const [s,it]=qIt(b),j=+b.dataset.j,P=it&&spP(it.n);if(!it||!P[j])return;SPT={s:s.id,it,j,n:P[j]};const e=exOf('',P[j]);
+  picker('본운동',(p,n)=>{if(curS()!==s||!s.items.includes(it))return;if(/\+/.test(n)){toast('운동을 하나만 골라 주세요');return}if(P.includes(n)){toast('이미 이 세트에 있는 운동이에요');return}spSet(s,it,j,n);toast(`${P[j]} → ${n}(으)로 바꿨어요`)});
+  PK.sp=SPT;if(e&&DB().lists.main.includes(e.p))PK.p=e.p;$('#mb').innerHTML=pkHtml();const t=document.querySelector('#modal .mh b,#modal .mh .grow');if(t&&/운동 고르기/.test(t.textContent))t.textContent='⇄ '+P[j]+' 바꾸기'};
+PRO_ACT.spX=function(){const x=SPT,s=curS();if(!x||!s||s.id!==x.s||!s.items.includes(x.it))return;closeM();spSet(s,x.it,x.j,'');render();toast(`${x.n}만 뺐어요`)};
+{const _pk=pkHtml;pkHtml=function(){const r=_pk.apply(this,arguments);return PK&&PK.sp?`<div class="card" style="margin-bottom:10px"><div class="row" style="align-items:center"><div class="grow"><b>${h(PK.sp.n)}</b><div class="sub">아래에서 고르면 이 운동만 바뀌어요</div></div><button class="mini d" data-act="spX">🗑 이 운동만 빼기</button></div></div>`+r:r}}
+{const _l=pkList;pkList=function(){const r=_l.apply(this,arguments);if(!PK||!PK.sp)return r;const d=document.createElement('div');d.innerHTML=r;d.querySelectorAll('[data-act=pk]').forEach(x=>{const n=(x.dataset.k||'').split('|').slice(1).join('|');if(/\+/.test(n)||spP(PK.sp.it.n).includes(n))x.remove()});const c=d.querySelectorAll('[data-act=pk]').length,t=d.querySelector('.note');if(t&&c&&!/60개만/.test(t.textContent))t.textContent=c+'개';return d.innerHTML}}
+// 운동마다 무게 칸이 있으면 그 이름을, 없으면 이름표 줄을 눌러요
+const spB=(ix,j,n,c)=>`<button class="${c}" data-act="spO" data-i="${ix}" data-j="${j}" aria-label="${h(n)} 바꾸기">${h(n.replace('스탠딩/시티드 ',''))} <i>⇄</i></button>`;
+{const _q=qPtRows;qPtRows=function(s,m,it,ix){let r=_q.apply(this,arguments);const P=spP(it.n);if(!r||P.length<2)return r;const q=qPt(s,m,it);if(!q)return r;r=r.replace(/value="-"/g,'value=""');let k=0;if(q.mx)return r.replace(/<div class="qph">[^<]*<\/div>/g,()=>`<div class="qph">${spB(ix,k,P[k++],'spn')}</div>`);return duoNames(m)||q.v.length!==P.length?r:r.replace(/<div class="qp"><span>[^<]*<\/span>/g,()=>`<div class="qp">${spB(ix,k,P[k++],'spn')}`)}}
+{const _v=qView;qView=function(s){const r=_v.apply(this,arguments);try{const c=$('#qcur'),it=QN&&QN.cur;if(!c||!it)return r;const P=spP(it.n),ix=s.items.indexOf(it);
+  if(it.fk&&!QN.open){const l=c.querySelector('.qv .sub'),o=c.querySelector('.qok');if(l)l.textContent=md(it.fk.d)+' 숫자를 이어받았어요';if(o)o.textContent='✔ 이대로 했어요'}
+  if(P.length<2||c.querySelector('[data-act=spO]'))return r;const t=`<div class="spr"><span class="sub">바꿀 운동:</span>${P.map((n,j)=>spB(ix,j,n,'chip')).join('')}</div>`,a=QN.open?c.querySelector(':scope>.row'):c.querySelector('.qb');if(a)a.insertAdjacentHTML(QN.open?'afterend':'beforebegin',t)}catch(e){errLog&&errLog(e,'spv')}return r}}
+{const st=document.createElement('style');st.textContent='#main .qp>.spn,#main .qph>.spn{height:auto;min-height:44px;width:100%;border:0;background:none;text-align:left;padding:4px 0;font:inherit;font-size:14px;font-weight:700;line-height:1.25;word-break:keep-all;color:inherit;cursor:pointer}.spn i,.spr i{font-style:normal;color:#0f766e;font-size:13px;white-space:nowrap}.spr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}';document.head.appendChild(st)}
