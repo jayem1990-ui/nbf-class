@@ -1296,7 +1296,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-08w',NEWS=[
+const NEWS_V='2027-01-08x',NEWS=[
+ ['📸 사진을 8컷까지 넣을 수 있어요','4컷 리포트와 수업 이미지 · 처음엔 앞 4장이 들어가 있고, 더 넣을 사진을 누르면 8장까지','2026-12-28'],
  ['🙈 수업 아닌 일정은 숨길 수 있어요','📅 일정에서 그 칸을 눌러 [수업 아니에요] · 한 번에 숨기려면 [회원 수업만 보기] · 구글 캘린더는 그대로예요','2026-12-28'],
  ['👥 두 분 수업은 [✏ 고치기]에서도 무게 칸이 따로','무게가 비었거나 하나만 적힌 운동도 두 분 칸으로 나와요','2026-12-28'],
  ['📷 보낼 사진을 고를 때 화면이 안 움직여요','4컷에서 사진을 빼고 넣어도 그 자리 그대로 · 수업 이미지에서도 넣을 사진 4장을 고를 수 있어요','2026-12-28'],
@@ -2590,13 +2591,14 @@ drawSess=async function(c,y,s){const L=spSel(s),ims=[];for(const id of L){try{co
 function gridPh(c,ims,x,y,W){const g=20,n=ims.length;if(n===1){drawCover(c,ims[0],x,y,W,Math.round(W*0.66));return y+Math.round(W*0.66)+g}const w=(W-g)/2,hh=Math.round(w*1.15);
   if(n===2){drawCover(c,ims[0],x,y,w,hh);drawCover(c,ims[1],x+w+g,y,w,hh);return y+hh+g}
   if(n===3){drawCover(c,ims[0],x,y,w,hh);drawCover(c,ims[1],x+w+g,y,w,hh);drawCover(c,ims[2],x,y+hh+g,W,Math.round(w*0.8));return y+hh+g+Math.round(w*0.8)+g}
-  const h2=Math.round(w*1.0);ims.slice(0,4).forEach((im,i)=>drawCover(c,im,x+(i%2)*(w+g),y+Math.floor(i/2)*(h2+g),w,h2));return y+2*(h2+g)}
+  const h2=Math.round(w*1.0);ims.forEach((im,i)=>{const wd=i===n-1&&n%2;drawCover(c,im,x+(i%2)*(w+g),y+Math.floor(i/2)*(h2+g),wd?W:w,h2)});return y+Math.ceil(n/2)*(h2+g)}
+const PHM=8;
 // 📸 4컷 운동 리포트 (사진 최대 4장 + 오늘 운동 요약 한 장)
 let F4=null;
 const F4OPT=[['ex','오늘 한 운동'],['good','좋았던 점'],['pain','불편감 점수'],['hw','홈 과제'],['hide','이름 가리기(홍보용)']];
-async function drawFour(m,s){const sel=(F4.sel||[]).filter(id=>F4.pool.includes(id)).slice(0,4),ims=[];for(const id of sel){try{const v=await IDB.get(id);if(v){const im=await loadImg(v);im._cap=phCap(id);ims.push(im)}}catch(e){}}
-  const o=F4.o,cv=document.createElement('canvas');cv.width=1080;cv.height=3000;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,1080,3000);
-  c.fillStyle='#53707f';c.fillRect(0,0,1080,150);c.fillStyle='#fff';c.font='bold 46px sans-serif';c.fillText(F4.mon?`📸 ${+F4.mon.slice(5)}월의 운동 4컷`:'📸 오늘의 운동 4컷',60,72);c.font='30px sans-serif';const nm=o.hide?nmHide(m.name):nmS(m);c.fillText(F4.mon?`${nm} 회원님 · ${F4.mon.replace('-','.')} · 이번 달 ${F4.n}회`:`${nm} 회원님 · ${md(s.date)} (${'일월화수목금토'[new Date(s.date).getDay()]}) · ${noOf(s)}회차`,60,122);
+async function drawFour(m,s){const sel=(F4.sel||[]).filter(id=>F4.pool.includes(id)).slice(0,PHM),ims=[];for(const id of sel){try{const v=await IDB.get(id);if(v){const im=await loadImg(v);im._cap=phCap(id);ims.push(im)}}catch(e){}}
+  const o=F4.o,cv=document.createElement('canvas');cv.width=1080;cv.height=4600;const c=cv.getContext('2d'),nc=Math.max(4,ims.length);c.fillStyle='#fff';c.fillRect(0,0,1080,4600);
+  c.fillStyle='#53707f';c.fillRect(0,0,1080,150);c.fillStyle='#fff';c.font='bold 46px sans-serif';c.fillText(F4.mon?`📸 ${+F4.mon.slice(5)}월의 운동 ${nc}컷`:`📸 오늘의 운동 ${nc}컷`,60,72);c.font='30px sans-serif';const nm=o.hide?nmHide(m.name):nmS(m);c.fillText(F4.mon?`${nm} 회원님 · ${F4.mon.replace('-','.')} · 이번 달 ${F4.n}회`:`${nm} 회원님 · ${md(s.date)} (${'일월화수목금토'[new Date(s.date).getDay()]}) · ${noOf(s)}회차`,60,122);
   let y=190;if(ims.length)y=gridPh(c,ims,60,y,960);else y-=20;
   c.fillStyle='#222';const sec=(t)=>{y+=40;c.font='bold 36px sans-serif';c.fillStyle='#53707f';c.fillText(t,60,y);y+=54;c.fillStyle='#222';c.font='32px sans-serif'};
   if(o.ex&&F4.mon){const MS=sessAsc(m.id).filter(x=>x.date.slice(0,7)===F4.mon),pr=uniq([].concat(...MS.map(prOf)));sec('💪 이번 달');c.fillText(`• 수업 ${MS.length}회${streakWk(m)>=3?` · ${streakWk(m)}주 연속 출석`:''}`,70,y);y+=48;pr.slice(0,3).forEach(p=>{c.fillStyle='#2a9d5c';c.fillText('🏅 '+p,70,y);y+=48});c.fillStyle='#222';y+=6}
@@ -2610,16 +2612,16 @@ async function drawFour(m,s){const sel=(F4.sel||[]).filter(id=>F4.pool.includes(
   y+=10;c.fillStyle='#eee';c.fillRect(60,y,960,2);y+=50;c.fillStyle='#888';c.font='26px sans-serif';c.fillText(`${CENTER} PT&헬스 서산점`,60,y);y+=40;
   const out=document.createElement('canvas');out.width=1080;out.height=y;out.getContext('2d').drawImage(cv,0,0);return out}
 // 이미지에 넣을 사진: 고른 것을 두 창(수업 이미지·4컷)이 같이 씀 (저장 안 함)
-const SPS={};const spSel=s=>SPS[s.id]?SPS[s.id].filter(id=>(s.ph||[]).includes(id)).slice(0,4):(s.ph||[]).slice(0,4);
-function spPick(a,v){return a.includes(v)?a.filter(x=>x!==v):a.length>=4?(toast('4장까지예요. 먼저 하나를 눌러 빼 주세요'),a):a.concat(v)}
-const spHtml=s=>{const P=s&&s.ph||[],S=s?spSel(s):[];return P.length<2?'':`<div class="note noimg" style="margin-top:4px">사진 고르기 (최대 4장 · 누른 순서대로)</div><div class="spg noimg">${P.map(id=>{const i=S.indexOf(id);return `<div class="${i>=0?'on':''}" data-act="gPh" data-v="${id}"><img data-ph="${id}" alt="">${i>=0?`<span>${i+1}</span>`:''}</div>`}).join('')}</div>`};
+const SPS={};const spSel=s=>SPS[s.id]?SPS[s.id].filter(id=>(s.ph||[]).includes(id)).slice(0,PHM):(s.ph||[]).slice(0,4);
+function spPick(a,v){return a.includes(v)?a.filter(x=>x!==v):a.length>=PHM?(toast(PHM+'장까지예요. 먼저 하나를 눌러 빼 주세요'),a):a.concat(v)}
+const spHtml=s=>{const P=s&&s.ph||[],S=s?spSel(s):[];return P.length<2?'':`<div class="note noimg" style="margin-top:4px">사진 고르기 (최대 ${PHM}장 · 누른 순서대로)</div><div class="spg noimg">${P.map(id=>{const i=S.indexOf(id);return `<div class="${i>=0?'on':''}" data-act="gPh" data-v="${id}"><img data-ph="${id}" alt="">${i>=0?`<span>${i+1}</span>`:''}</div>`}).join('')}</div>`};
 PRO_ACT.gPh=function(b){const s=G&&D.sessions.find(x=>x.id===G.wk);if(!s)return;b.style.opacity=.5;SPS[s.id]=spPick(spSel(s),b.dataset.v);showImg()};
 let FSQ=0;
 async function fourShow(){const fq=++FSQ;const m=mem(F4.mid),s=D.sessions.find(x=>x.id===F4.sid);if(!m||!s)return;if(F4.mon){const MS=sessAsc(m.id).filter(x=>x.date.slice(0,7)===F4.mon);F4.pool=[].concat(...MS.map(x=>x.ph||[]));F4.n=MS.length}else F4.pool=s.ph||[];const cv=await drawFour(m,s);if(fq!==FSQ)return;REPIMG={name:m.name,fn:F4.mon?'월간4컷':'4컷리포트',cvs:[cv],sid:F4.mon?'':s.id};const P=F4.pool;
   const thumbs=await Promise.all(P.map(async id=>{try{return [id,await IDB.get(id)]}catch(e){return [id,'']}}));if(fq!==FSQ)return;
   openM('📸 4컷 운동 리포트 · '+m.name,()=>`<img src="${cv.toDataURL('image/png')}" style="width:100%;aspect-ratio:${cv.width}/${cv.height};border-radius:10px">
    ${consentNo(m)?'<div class="bx y">상담카드 사진 촬영 동의가 ‘아니오’예요. 사진은 회원 본인에게만 보내고, 홍보에는 쓰지 마세요.</div>':''}
-   <div class="chips" style="margin-top:6px"><button class="chip ${F4.mon?'':'on'}" data-act="f4Mon" data-v="">이 수업</button><button class="chip ${F4.mon?'on':''}" data-act="f4Mon" data-v="${s.date.slice(0,7)}">${+s.date.slice(5,7)}월 전체 사진</button></div><div class="note" style="margin-top:6px">${P.length?'':'<b>사진이 없어서 글만 들어가요.</b> 아래 [📷 이 수업에 사진 추가]로 넣으면 4컷이 돼요. '}사진 고르기 (최대 4장 · 누른 순서대로) — ${F4.mon?'이달':'이 수업'} 사진 ${P.length}장</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${thumbs.map(([id,v])=>{const i=(F4.sel||[]).indexOf(id);return `<div data-act="f4Pick" data-v="${id}" style="position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:3px solid ${i>=0?'#2a9d5c':'transparent'}">${v?`<img src="${v}" style="width:100%;height:100%;object-fit:cover">`:''}${i>=0?`<span style="position:absolute;left:4px;top:4px;background:#2a9d5c;color:#fff;border-radius:10px;padding:0 7px;font-size:12px">${i+1}</span>`:''}</div>`}).join('')}</div>
+   <div class="chips" style="margin-top:6px"><button class="chip ${F4.mon?'':'on'}" data-act="f4Mon" data-v="">이 수업</button><button class="chip ${F4.mon?'on':''}" data-act="f4Mon" data-v="${s.date.slice(0,7)}">${+s.date.slice(5,7)}월 전체 사진</button></div><div class="note" style="margin-top:6px">${P.length?'':'<b>사진이 없어서 글만 들어가요.</b> 아래 [📷 이 수업에 사진 추가]로 넣으면 4컷이 돼요. '}사진 고르기 (최대 ${PHM}장 · 누른 순서대로) — ${F4.mon?'이달':'이 수업'} 사진 ${P.length}장</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${thumbs.map(([id,v])=>{const i=(F4.sel||[]).indexOf(id);return `<div data-act="f4Pick" data-v="${id}" style="position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:3px solid ${i>=0?'#2a9d5c':'transparent'}">${v?`<img src="${v}" style="width:100%;height:100%;object-fit:cover">`:''}${i>=0?`<span style="position:absolute;left:4px;top:4px;background:#2a9d5c;color:#fff;border-radius:10px;padding:0 7px;font-size:12px">${i+1}</span>`:''}</div>`}).join('')}</div>
    <button class="btn o w" style="margin-top:8px" data-act="phAdd" data-t="s:${s.id}">📷 이 수업에 사진 추가</button>
    <div class="note" style="margin-top:6px">넣을 내용</div><div class="chips">${F4OPT.map(([k,t])=>`<button class="chip ${F4.o[k]?'on':''}" data-act="f4Tog" data-k="${k}">${t}</button>`).join('')}</div>
    <div class="row" style="margin-top:10px"><button class="btn grow" data-act="repShare">카톡 등으로 보내기</button><button class="btn o grow" data-act="repSave">이미지 저장</button></div>`)}
@@ -2630,7 +2632,7 @@ Object.assign(PRO_ACT,{
   f4Tog(b){F4.o[b.dataset.k]=!F4.o[b.dataset.k];fourShow()},
   f4Mon(b){F4.mon=b.dataset.v;const m=mem(F4.mid);if(F4.mon){const all=[].concat(...sessAsc(m.id).filter(x=>x.date.slice(0,7)===F4.mon).map(x=>x.ph||[]));const k=all.length;F4.sel=k<=4?all.slice():[all[0],all[Math.floor(k/3)],all[Math.floor(2*k/3)],all[k-1]]}else{const s=D.sessions.find(x=>x.id===F4.sid);F4.sel=spSel(s)}fourShow()}});
 // 사진을 추가하면 열려 있던 4컷 창을 새로 그림
-{const _ap=addPhotos;addPhotos=async function(){const t=PHT,r=await _ap.apply(this,arguments);try{if(F4&&MODAL&&String(MODAL.t).startsWith('📸 4컷')&&t==='s:'+F4.sid){const s=D.sessions.find(x=>x.id===F4.sid);(s.ph||[]).forEach(id=>{if(!F4.sel.includes(id)&&F4.sel.length<4)F4.sel.push(id)});fourShow()}}catch(e){}return r}}
+{const _ap=addPhotos;addPhotos=async function(){const t=PHT,r=await _ap.apply(this,arguments);try{if(F4&&MODAL&&String(MODAL.t).startsWith('📸 4컷')&&t==='s:'+F4.sid){const s=D.sessions.find(x=>x.id===F4.sid);(s.ph||[]).forEach(id=>{if(!F4.sel.includes(id)&&F4.sel.length<PHM)F4.sel.push(id)});fourShow()}}catch(e){}return r}}
 // ↔ 전후 사진만 간단히 (사진 2장 이상일 때)
 PRO_ACT.baQuick=function(b){const m=mem(b.dataset.id);if(!m)return;if(baPhotos(m).length<2){toast('전후 비교는 체형 사진(정면·측면)이 2장 이상 있어야 해요. 수업 화면 사진 칸 [🧍 체형 사진]으로 찍어 두세요.');return}if(consentNo(m)){toast('사진 촬영 동의가 ‘아니오’라 전후 사진을 만들 수 없어요');return}G=newG(m,{ph:true});showImg()};
 // 회원 메시지 창 · 수업 화면에 바로가기
