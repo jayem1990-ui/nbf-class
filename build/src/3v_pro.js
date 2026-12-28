@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-08z',NEWS=[
+const NEWS_V='2027-01-09a',NEWS=[
+ ['🏠 하루 1분 루틴 카드를 홈 과제로 보내요','수업 기록 → 이번 홈 과제 → [🗞 하루 1분 루틴 카드로 보내기] · 보내면 홈 과제에도 적혀요','2026-12-28'],
  ['🗞 식단 카드뉴스를 앱에서 바로 보내요','회원 → 🍚 영양 → [🗞 식단 카드뉴스 보내기] · 12장 중 골라서 한 번에','2026-12-28'],
  ['📱 영양에서 인아웃 기록을 같이 봐요','회원 → 🍚 영양 · 쓰는 법 문구 복사 · 하루 평균만 적으면 목표와 비교하고 보낼 문구까지','2026-12-28'],
  ['📸 사진을 8컷까지 넣을 수 있어요','4컷 리포트와 수업 이미지 · 처음엔 앞 4장이 들어가 있고, 더 넣을 사진을 누르면 8장까지','2026-12-28'],
@@ -5215,19 +5216,42 @@ const cdSent=m=>{const o=new Set();(m.calls||[]).forEach(c=>{const x=/^카드뉴
 function cdLoad(){for(let n=1;n<=12;n++)if(!CD.b[n])CD.b[n]=fetch(cdU(n)).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>CD.b[n]=b).catch(()=>{delete CD.b[n]})}
 function cdH(){const m=mem(CD.id);if(!m)return '';const S=cdSent(m),L=CD.on,n=L.length,pc=isPc(),one=pc&&canCp()&&n===1;
   return `<div class="chips">${CDS.map(([t,a],i)=>`<button class="chip ${a.length===n&&a.every(x=>L.includes(x))?'on':''}" data-act="cdS" data-i="${i}">${t}</button>`).join('')}</div>
+  <button class="mini" style="margin-top:10px" data-act="rcO" data-m="${m.id}">🏠 하루 1분 루틴 카드 보기</button>
   <div class="cdg">${CDN.map((t,i)=>{const k=i+1,o=L.includes(k);return `<button class="${o?'on':''}" data-act="cdT" data-i="${k}" aria-pressed="${o}"><img src="${cdU(k)}" alt="" loading="lazy">${o?'<i>✔</i>':''}<span>${k}. ${t}</span>${S.has(k)?'<em>보냈어요</em>':''}</button>`}).join('')}</div>
   <div class="cdf"><button class="btn w" ${n?'':'disabled style="opacity:.45"'} data-act="cdGo">${!n?'보낼 장을 골라 주세요':one?'📋 복사 → 카톡에 붙여넣기':pc?`이미지 ${n}장 저장`:`카톡 등으로 ${n}장 보내기`}</button></div>`}
 const cdRe=()=>{const B=$('#mb'),y=B.scrollTop;B.innerHTML=cdH();B.scrollTop=y};
 const cdDone=(m,L)=>{addCall(m,'식단 피드백','카드뉴스 '+L.join('·'));CD.on=[];if(MODAL&&/^🗞/.test(MODAL.t))cdRe()};
-function cdSave(L){L.forEach((n,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(CD.b[n]);a.download=`식단카드_${String(n).padStart(2,'0')}.jpg`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},i*350))}
+function cdSave(L){L.forEach(([b,n],i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},i*350))}
+// 카드 묶음 보내기: L=[[blob,파일이름]] · 휴대폰은 공유창, PC는 한 장이면 복사 / 여러 장이면 저장 · 취소하면 done을 부르지 않음
+async function cdOut(L,done){
+  if(isPc()){if(L.length===1&&canCp())try{await navigator.clipboard.write([new ClipboardItem({'image/png':cdPng(L[0][0])})]);done();toast(`복사했어요. 카톡 대화창에서 ${vKey()}를 누르세요`);return}catch(e){}
+    cdSave(L);done();toast('이미지로 저장했어요. 카톡 창에 끌어다 놓으세요');return}
+  const fs=L.map(([b,n])=>new File([b],n,{type:'image/jpeg'}));
+  try{if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs});done();return}}catch(e){if(e&&e.name==='AbortError')return}
+  cdSave(L);done();toast('이 기기에서는 바로 보내기가 안 돼서 이미지로 저장했어요')}
 async function cdPng(b){const u=URL.createObjectURL(b);try{const im=await loadImg(u),c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);return await new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(new Error('png')),'image/png'))}finally{URL.revokeObjectURL(u)}}
 Object.assign(PRO_ACT,{cdO(){const m=mem(D.ui.mview);if(!m)return;CD.id=m.id;CD.on=[];cdLoad();openM('🗞 식단 카드뉴스 · '+m.name,cdH)},
   cdS(b){const a=CDS[+b.dataset.i][1];CD.on=a.length===CD.on.length&&a.every(x=>CD.on.includes(x))?[]:a.slice();cdRe()},
   cdT(b){const k=+b.dataset.i;CD.on=CD.on.includes(k)?CD.on.filter(x=>x!==k):CD.on.concat(k).sort((x,y)=>x-y);cdRe()},
   async cdGo(){const m=mem(CD.id),L=CD.on.slice();if(!m||!L.length)return;if(!L.every(n=>CD.b[n] instanceof Blob)){cdLoad();toast('카드를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요');return}
-    if(isPc()){if(L.length===1&&canCp())try{await navigator.clipboard.write([new ClipboardItem({'image/png':cdPng(CD.b[L[0]])})]);toast(`복사했어요. 카톡 대화창에서 ${vKey()}를 누르세요`);cdDone(m,L);return}catch(e){}
-      cdSave(L);toast('이미지로 저장했어요. 카톡 창에 끌어다 놓으세요');cdDone(m,L);return}
-    const fs=L.map(n=>new File([CD.b[n]],`식단카드_${String(n).padStart(2,'0')}.jpg`,{type:'image/jpeg'}));
-    try{if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs});cdDone(m,L);return}}catch(e){if(e&&e.name==='AbortError')return}
-    cdSave(L);toast('이 기기에서는 바로 보내기가 안 돼서 이미지로 저장했어요');cdDone(m,L)}});
+    return cdOut(L.map(n=>[CD.b[n],`식단카드_${String(n).padStart(2,'0')}.jpg`]),()=>cdDone(m,L))}});
 {const st=document.createElement('style');st.textContent='.cdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:12px 0}.cdg button{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;border:3px solid transparent;background:#fff;border-radius:12px;padding:0 0 6px;overflow:hidden;font:inherit;color:inherit;cursor:pointer;text-align:center}.cdg button.on{border-color:#0f766e}.cdg img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#e6ebed}.cdg span{display:block;font-size:12.5px;font-weight:700;line-height:1.3;padding:6px 4px 0}.cdg em{display:block;font-style:normal;font-size:11.5px;color:#64748b}.cdg i{position:absolute;right:6px;top:6px;background:#0f766e;color:#fff;border-radius:50%;width:26px;height:26px;line-height:26px;font-style:normal}.cdf{position:sticky;bottom:-20px;background:#eceff1;padding:10px 0 26px;margin-bottom:-20px;z-index:2}';document.head.appendChild(st)}
+
+// GD: 🏠 하루 1분 루틴 카드 5종을 홈 과제로 보내기 — 이미지는 cards/rt-*.jpg · 수업에서 보내면 이번 홈 과제에도 적힘
+const RCL=[['neck','거북목',6,['목'],'뒤통수 아래 풀기 · 목 늘리기 · 턱 당기기 · 가슴 펴기'],['shoulder','굽은 어깨',6,['어깨'],'가슴 앞 풀기 · 문틀 가슴 늘리기 · 벽에 팔 올리기 · 목 옆 늘리기'],['back','허리 뻐근',6,['허리','고관절'],'엉덩이 풀기 · 고관절 앞 늘리기 · 엉덩이 들기 · 무릎 안기'],['leg','다리 꼬는 습관',7,['고관절'],'엉덩이 옆 풀기 · 4자 늘리기 · 무릎 열기 · 옆구리 늘리기'],['calf','종아리',7,['발목'],'종아리 풀기 · 늘리기 · 천천히 까치발 · 발목 돌리기']];
+const RCT='🏠 하루 1분 루틴 카드',rcU=(k,n)=>`cards/rt-${k}-${n}.jpg`,rcN=x=>`하루 1분 ${x[1]} 루틴`,rcBtn='<button class="btn w o noimg" style="margin:10px 0" data-act="rcO">🗞 하루 1분 루틴 카드로 보내기</button>';
+let RC=null;const RCB={};
+const rcRe=()=>{if(!RC||!MODAL||MODAL.t!==RC.t)return;const B=$('#mb'),y=B.scrollTop;B.innerHTML=rcH();B.scrollTop=y};
+function rcLoad(x){const L=RCB[x[0]]=RCB[x[0]]||[];return Promise.all([...Array(x[2])].map((_,i)=>L[i]||fetch(rcU(x[0],i+1)).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{L[i]=b}))).then(rcRe,()=>toast('카드를 못 불러왔어요. 인터넷 연결을 확인해 주세요'))}
+const rcOk=x=>{const L=RCB[x[0]]||[];for(let i=0;i<x[2];i++)if(!L[i])return false;return true};
+function rcH(){const m=RC&&mem(RC.mid);if(!m)return '';const ca=tg(m).c,x=RCL[RC.i],ok=x&&rcOk(x),pc=isPc();
+  return `<div class="rcl">${RCL.map((y,i)=>{const c=(m.calls||[]).filter(z=>z.memo==='루틴 카드 '+y[1]).slice(-1)[0],w=y[3].filter(z=>ca.includes(z));return `<button class="${i===RC.i?'on':''}" data-act="rcT" data-i="${i}" aria-pressed="${i===RC.i}"><img src="${rcU(y[0],1)}" alt=""><span><b>${y[1]}</b><small>${y[4]}</small>${w.length||c?`<em>${[w.length?'주의 부위 '+w.join('·'):'',c?md(c.date)+' 보냈어요':''].filter(Boolean).join(' · ')}</em>`:''}</span></button>`}).join('')}</div>
+  <div class="cdf">${!x?'<button class="btn w" disabled style="opacity:.45">루틴을 골라 주세요</button>':!ok?'<button class="btn w" disabled style="opacity:.6">카드를 불러오는 중…</button>':`<div class="row" style="gap:8px"><button class="btn grow" data-act="rcGo">${pc?`${x[2]}장 모두 저장`:`${x[2]}장 모두 보내기`}</button><button class="btn o" data-act="rcGo" data-one="1">${pc?'첫 장만 복사':'첫 장만'}</button></div>`}</div>`}
+Object.assign(PRO_ACT,{rcO(b){const s=b.dataset.m?null:curS(),id=s?s.mid:b.dataset.m,m=mem(id);if(!m)return;const bk=MODAL&&$('#modal').classList.contains('on')?MODAL:null;RC={mid:id,sid:s?s.id:'',i:-1,t:RCT+' · '+m.name,back:bk};openM(RC.t,rcH)},
+  rcT(b){if(!RC)return;RC.i=+b.dataset.i;rcRe();const x=RCL[RC.i];if(!rcOk(x))rcLoad(x)},
+  rcGo(b){const x=RC&&RCL[RC.i],m=RC&&mem(RC.mid),sid=RC&&RC.sid;if(!x||!m||!rcOk(x))return;const L=RCB[x[0]].slice(0,b.dataset.one?1:x[2]).map((f,i)=>[f,`${x[1].replace(/ /g,'')}루틴_${i+1}.jpg`]);
+    return cdOut(L,()=>{const s=sid&&D.sessions.find(z=>z.id===sid);let ad=0;if(s){s.hw=s.hw||[];if(!s.hw.some(z=>z.n===rcN(x))){s.hw.push(Object.assign(hwItem('카드뉴스',rcN(x)),{t:'60s'}));ad=1;try{dirty()}catch(e){}}}
+      addCall(m,'기타','루틴 카드 '+x[1]);closeM();render();toast(ad?'이번 홈 과제에도 적었어요':'보낸 기록을 남겼어요')})}});
+{const _c=closeM;closeM=function(){if(RC&&MODAL&&MODAL.t===RC.t){const b=RC.back;RC=null;if(b){openM(b.t,b.f);return}}return _c.apply(this,arguments)}}
+{const _f=finHw;finHw=function(){return _f.apply(this,arguments).replace('<button class="mini" style="margin-top:8px" data-act="finHwG">','<button class="mini" style="margin:8px 6px 0 0" data-act="rcO">🗞 1분 루틴 카드</button><button class="mini" style="margin-top:8px" data-act="finHwG">')}}
+{const st=document.createElement('style');st.textContent='.rcl{display:grid;gap:8px}.rcl button{display:flex;gap:12px;align-items:center;text-align:left;border:3px solid transparent;background:#fff;border-radius:14px;padding:8px;font:inherit;color:inherit;cursor:pointer}.rcl button.on{border-color:#0f766e}.rcl img{width:84px;aspect-ratio:4/5;object-fit:cover;border-radius:8px;background:#e6ebed;flex:none}.rcl b{display:block;font-size:16px}.rcl small{display:block;font-size:13px;line-height:1.45;color:#475569;margin-top:3px;word-break:keep-all}.rcl em{display:block;font-style:normal;font-size:12.5px;color:#0f766e;margin-top:4px}.rcl+.cdf .btn{white-space:nowrap}.rcl+.cdf .row{display:flex}.rcl+.cdf .row .grow{flex:1 1 auto;width:auto;max-width:none}';document.head.appendChild(st)}
