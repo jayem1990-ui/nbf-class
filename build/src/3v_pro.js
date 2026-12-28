@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-12b',NEWS=[
+const NEWS_V='2027-01-13a',NEWS=[
+ ['⚖ 체중 보고 밥 양 바꾸기 (2주 점검)','회원 → 영양 → 매주 관리 · 줄일지 그대로 갈지 늘릴지 추천해 줘요 · 누르면 식단표와 이미지에도 반영돼요 · 보낼 문구도 있어요','2026-12-28'],
  ['🍚 한 달 식단: 집밥 그대로','따로 요리하지 않고 가족 반찬 그대로, 내 밥 양과 단백질 양만 정해요 · 요리를 주 2번만 하는 방식도 있어요 · 한 달 식단표 맨 위에서 골라요','2026-12-28'],
  ['✕ 세트에서 운동 빼기 · ＋ 더하기','운동 이름 옆 ✕로 빼고, [↩]로 다시 넣고, [＋ 세트에 운동 더하기]로 더 넣어요 · 무게도 같이 돌아와요','2026-12-28'],
  ['🏋 운동하는 날 먹기','회원 → 영양 → 운동 전후 · 수업 시간에 맞춰 언제 무엇을 먹을지 나와요 · 이미지·글로 보내기 · 보충제 답변도 있어요','2026-12-28'],
@@ -3338,7 +3339,7 @@ memDViz=function(){};
 const MSEC={card:[['q','📝','문진',/^문진/],['h','🏥','과거력',/^과거력/],['b','🧍','체형분석',/^체형분석/],['m','🤸','동작 검사',/^동작 검사/],['e','✏️','기타',/^기타/],['p','📷','상담 사진',/상담 사진/],['a','🎯','분석·추천',/자동 분석|^루틴 추천/]],
   rep:[['s','📈','한눈에',/^$/],['g','📉','그래프',/^통증 변화|^회당 운동량/],['w','🏋','늘어난 무게',/^주요 운동/],['n','🎯','목표',/좋아진 항목|다음 목표/],['x','🗂','그 밖에',/^$/]],
   rev:[['s','📐','한눈에',/^재평가 비교/],['p','😣','통증·운동',/^통증 · 운동/],['b','🧍','체형·동작',/^체형 · 동작/],['m','📐','측정 수치',/^측정 수치/],['g','🎯','과제·목표',/다음 사이클|^목표 지표/],['o','📷','메모·사진',/^종합 메모|사진 비교/]],
-  nut:[['s','🍚','하루 목표',/하루 목표|하루 식단|먹은 단백질/],['k','🤝','매주 관리',/이번 주 약속|체중 흐름|인아웃/],['c','🏪','편의점',/편의점/],['d','🍽','외식·상황',/외식/],['w','🏋','운동 전후',/^운동하는 날|^보충제/],['f','📸','식단 피드백',/식단 사진/]],
+  nut:[['s','🍚','하루 목표',/하루 목표|하루 식단|먹은 단백질/],['k','🤝','매주 관리',/이번 주 약속|체중 흐름|2주 점검|인아웃/],['c','🏪','편의점',/편의점/],['d','🍽','외식·상황',/외식/],['w','🏋','운동 전후',/^운동하는 날|^보충제/],['f','📸','식단 피드백',/식단 사진/]],
   log:[['x','🏋','운동별 기록',/^운동별 기록/],['b','💪','부위별 세트',/^부위별/],['s','📊','주간 요약',/^주간요약/]]};
 function heroLine(m){const a=[];const tl=String(m.phone||'').trim();a.push(tl?`<a href="tel:${h(tl.replace(/[^\d+]/g,''))}" style="color:inherit;font-weight:700">📱 ${h(tl)}</a>`:'');a.push(isHold(m)?'⏸ 홀딩 중':mStat(m)==='진행중'?'':h(mStat(m)));if(String(m.locker||'').trim())a.push('🔑 '+h(m.locker));
   const at=a.filter(Boolean).join(' · ');return `<div class="sub hrl" style="margin-top:6px${at?'':';display:none'}">${at}</div>${String(m.memo||'').trim()?`<div class="hrm">📌 ${h(m.memo)}</div>`:''}`}
@@ -5619,3 +5620,37 @@ function hmDraw(m,w){const wk=w!=null,P=hmP(m),ok=hmOk(m),o=nuCv(wk?`한 달 식
 const hmMsg=(m,w)=>`${nmA(m)} 회원님, ${mdT(m,w).d} 장보기예요 🛒\n아침과 간식만 챙기면 돼요. 점심·저녁은 집 반찬 그대로 드세요.\n\n${hmBuy(m,w).map(g=>`${g[0]}\n${g[1].map(t=>'• '+t).join('\n')}`).join('\n\n')}\n\n${hmAsk(m)}`;
 function hmShow(m){return nuShow('🗓 일주일 식단 · '+m.name,hmDraw(m,DWK),'일주일식단',m,'일주일 식단',{top:`<div class="chips" style="margin-bottom:8px"><button class="chip" data-act="mdO">‹ 한 달</button>${[0,1,2,3].map(i=>`<button class="chip ${i===DWK?'on':''}" data-act="mdK" data-i="${i}">${i+1}주</button>`).join('')}</div>`,bot:`<div class="card" style="margin-top:12px"><div class="nm">🛒 장보기 <span class="sub">아침·간식만</span></div>${hmBuy(m,DWK).map(g=>`<div class="dwb"><b>${g[0]}</b><span>${g[1].map(h).join(' · ')}</span></div>`).join('')}<button class="btn o w" style="margin-top:10px" data-act="dwCp">📋 장보기 목록 복사</button></div>`})}
 {const st=document.createElement('style');st.textContent='.ezs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}.ezs button{border:1px solid var(--ln);background:#fff;border-radius:12px;padding:10px 4px;font:inherit;font-size:12px;color:#64748b;cursor:pointer;word-break:keep-all;line-height:1.4}.ezs b{display:block;font-size:14px;color:#1f2937}.ezs .on{background:#e6f4f1;border-color:#0f766e;box-shadow:inset 0 0 0 1px #0f766e}.ezs .on b{color:#0f766e}';document.head.appendChild(st)}
+
+// GP: ⚖ 2주 점검 — 체중 흐름을 보고 하루 양을 밥 반 공기(150kcal)씩 조절. n.adj={k:더하고 뺀 kcal,d:점검한 날,g:그때 목표,p:그 전 값,v:이번에 고른 것}
+const AJS=150,ajK=n=>n.adj&&n.adj.g===n.goal?Math.max(-300,Math.min(450,num(n.adj.k)||0)):0;
+{const _n=nutCalc;nutCalc=function(m){const c=_n.apply(this,arguments),n=m.nut||{};if(c.err)return c;const lo=Math.round(Math.max(c.bmr,n.sex==='여'?1200:1500)/10)*10,k=ajK(n);c.lo=lo;c.k0=c.kcal;if(k){c.kcal=k<0?Math.min(c.kcal,Math.max(lo,c.kcal+k)):c.kcal+k;c.fat=Math.round(c.kcal*.25/9);c.carb=Math.max(0,Math.round((c.kcal-(c.pLo+c.pHi)/2*4-c.fat*9)/4));c.adj=c.kcal-c.k0}return c}}
+// 판단: v=-1 줄이기 · 0 그대로 · 1 늘리기 · null 아직 모름. 줄이기 전에 기록·약속부터, 하한 밑으로는 안 내림
+function ajSee(m,p){const q=nuPro(p,m),c=q&&q.c;if(!c)return null;const n=p.n,a=n.adj&&n.adj.g===n.goal?n.adj:null,A=wtAll(m,duoNames(m)?n:null).filter(x=>wtOk(x.wt)!=null),l=A[A.length-1],day=a?Math.round(daysSince(a.d)):99,can=c.kcal-AJS>=c.lo&&ajK(n)>-300,up=ajK(n)<450,o={c,a,day,can,up,v:null,s:''};
+  if(a&&day<14){o.s=day?`점검한 지 ${day}일 됐어요. ${md(dAdd(a.d,14))}부터 다시 봐요`:'오늘 점검했어요. 2주 뒤에 다시 봐요';return o}
+  if(!l||daysSince(l.date)>14){o.s=l?`마지막 체중이 ${md(l.date)}이에요. 새로 재면 판단해 드려요`:'체중을 2주 넘게 두 번 재면 판단해 드려요';o.w=1;return o}
+  const x=wlRate(a?A.filter(y=>y.date>=dAdd(a.d,-2)):A);if(!x){o.s='2주 넘게 두 번 재면 판단해 드려요';o.w=1;return o}
+  const r=x.r,g=n.goal,D=plL(m).filter(y=>y.r&&y.rd>=dAdd(today(),-28)),bad=D.length>1&&D.filter(y=>y.r==='✔').length*2<D.length,S=(v,t)=>{o.v=v;o.s=t;return o};
+  const less=t=>bad?S(0,t+' 다만 약속을 절반도 못 지켰어요. 양을 줄이기보다 약속을 더 쉬운 것으로 바꿔 보세요'):can?S(-1,t+' 빠뜨린 간식·음료가 없는지 먼저 여쭤보고, 없으면 줄여요'):S(0,t+' 이미 가장 적은 양이라 더 줄이지 않아요. 하루 10분 더 걷기를 권해 보세요');
+  if(g==='체중 감량'){if(-r>x.b*.01)return S(1,'조금 빨라요. 양을 늘려 천천히 가요');if(r<=-.1)return S(0,'무리 없는 속도예요. 지금 양 그대로 가요');if(r>=.1)return less('체중이 늘고 있어요.');return x.w<3?S(0,'아직 짧아요. 한 주 더 지켜봐요'):less('3주 넘게 비슷해요.')}
+  if(g==='근육 증량'){if(r>x.b*.005)return can?S(-1,'조금 빨라요. 양을 살짝 줄여요'):S(0,'조금 빨라요. 간식부터 살펴봐요');if(r>=.1)return S(0,'무리 없는 속도예요. 지금 양 그대로 가요');return x.w<3?S(0,'아직 짧아요. 한 주 더 지켜봐요'):S(1,'3주 넘게 늘지 않았어요. 양을 늘려요')}
+  return r>=.25?less('조금씩 늘고 있어요.'):r<=-.25?S(1,'조금씩 줄고 있어요. 양을 늘려요'):S(0,'잘 유지하고 있어요. 지금 양 그대로 가요')}
+const ajB=[[-1,'밥 반 공기 줄이기'],[0,'지금 양 그대로'],[1,'밥 반 공기 늘리기']];
+const ajToday=m=>[0].concat(duoNames(m)?[1]:[]).map(i=>nuP(m,i)).filter(p=>p.n.adj&&p.n.adj.d===today()&&p.n.adj.g===p.n.goal&&nuPro(p,m));
+function ajMsg(m){const P=ajToday(m),d=duoNames(m),T={'-1':['하루에 밥을 반 공기쯤 덜어요. 저녁밥부터 줄이면 쉬워요','단백질 반찬과 채소는 그대로 드세요'],0:['지금 드시는 양 그대로 이어 가면 돼요'],1:['하루에 밥을 반 공기쯤 더 드세요. 운동한 날은 운동 뒤 끼니에 더하면 좋아요','단백질 반찬은 끼니마다 그대로 챙겨 주세요']};
+  return `${nmA(m)} 회원님, 식단 양을 점검해 봤어요 🍚\n\n${P.map(p=>`${d&&P.length>1||p.who?`■ ${p.who}님\n`:''}${T[p.n.adj.v].map(t=>'• '+t).join('\n')}`).join('\n\n')}\n\n2주 뒤에 다시 맞춰 볼게요. 체중은 아침에 일주일에 한두 번만 재서 알려 주세요 :)`}
+const ajWm=m=>`${nmA(m)} 회원님, 식단 양을 맞추려고 체중을 여쭤봐요 ⚖\n\n• 아침에 일어나 화장실 다녀온 뒤, 먹기 전에\n• 일주일에 한두 번이면 충분해요\n\n하루하루 숫자는 물이나 짠 음식 때문에 오르내려요. 2주 흐름만 볼 거라 편하게 알려 주세요 :)`;
+function ajH(m,p){const q=nuPro(p,m);if(!q)return '';const n=p.n,o=ajSee(m,p),T='<div class="nm">⚖ 2주 점검 <span class="sub">🔒 나만 보기</span></div>'+nuWhoH(m);if(!o)return `<div class="card noimg">${T}<div class="note">키·나이·성별·목표를 넣으면 체중을 보고 밥 양을 조절해 드려요.</div><button class="btn s o w" style="margin-top:8px" data-act="ajHt">📏 넣으러 가기</button></div>`;
+  const a=o.a,t=a&&a.d===today(),k=ajK(n);return `<div class="card noimg ajc">${T}${kv('지금 하루 목표',`약 ${o.c.kcal} kcal${o.c.adj?` <span class="sub">처음보다 ${o.c.adj>0?'+':'−'}${Math.abs(o.c.adj)}</span>`:''}`)}<div class="bx ${o.v===0?'g':'y'}" style="margin-top:8px">${o.s}</div>
+  <div class="ajb">${ajB.map(([v,l])=>`<button class="${t&&a.v===v?'on':''}" data-act="ajS" data-v="${v}" ${(t?a.v===v:v<0?!o.can:v>0?!o.up:0)?'disabled':''}>${!t&&o.v===v?'⭐ ':t&&a.v===v?'✔ ':''}${l}</button>`).join('')}</div>${!o.can&&!t?'<div class="note">가장 적은 양이라 더 줄일 수 없게 막아 뒀어요.</div>':''}
+  ${t?`<button class="btn w" style="margin-top:10px" data-act="ajC">📋 바뀐 양 문구 복사</button><div class="row" style="gap:6px;margin-top:8px"><button class="btn o grow" data-act="mdO">📆 새 양으로 한 달 식단</button><button class="btn o" data-act="ajU">↩ 되돌리기</button></div>`:''}${o.w?'<button class="btn s o w" style="margin-top:8px" data-act="ajW">📋 체중 여쭤보는 문구 복사</button>':''}${k&&!t?`<div class="note">${md(a.d)}에 점검한 양이에요. 식단표와 이미지에 같이 반영돼요.</div>`:''}</div>`}
+{const _v=vNut;vNut=function(m){const o=_v.apply(this,arguments);try{if(nuNo(m))return o;const x=ajH(m,nuP(m,NU.i)),i=o.indexOf('<div class="card noimg"><div class="nm">📱 인아웃');return i<0?o+x:o.slice(0,i)+x+o.slice(i)}catch(e){errLog&&errLog(e,'aj');return o}}}
+Object.assign(PRO_ACT,{ajS(b){const [m,p]=ioP();if(!m)return;const n=p.n,v=+b.dataset.v,a=n.adj&&n.adj.g===n.goal?n.adj:null,t=a&&a.d===today(),p0=t?a.p:a?{k:a.k,d:a.d,g:a.g,v:a.v}:null,k0=p0?num(p0.k)||0:0,k=k0+v*AJS;n.adj={k:Math.max(-300,Math.min(450,k)),d:today(),g:n.goal,v,p:p0};const c=nutCalc(p.m);if(v<0&&!c.err&&c.kcal>c.k0+k){n.adj=p0||undefined;if(!p0)delete n.adj;plSv();nuRe();toast('가장 적은 양이라 더 줄이지 않아요');return}plSv();nuRe();toast(v?'하루 양을 바꿨어요. 식단표에도 반영돼요':'지금 양 그대로 2주 더 가요')},
+  ajU(){const [m,p]=ioP(),a=m&&p.n.adj;if(!a||a.d!==today())return;if(a.p)p.n.adj=a.p;else delete p.n.adj;plSv();nuRe();toast('점검 전으로 되돌렸어요')},
+  ajC(){const m=mem(D.ui.mview);if(!m||!ajToday(m).length)return;copy(ajMsg(m),'문구를 복사했어요. 카톡에 붙여 넣으세요.');addCall(m,'식단 피드백','양 점검')},
+  ajW(){const m=mem(D.ui.mview);if(m)copy(ajWm(m),'문구를 복사했어요. 카톡에 붙여 넣으세요.')},
+  ajHt(){D.ui.mdk_nut='s';PRO_ACT.nuHt()}});
+// 식단 챙길 회원 목록에: 양을 바꿔 볼 회원만
+const ajCare=()=>D.members.filter(m=>m.nut&&actv(m)&&!isHold(m)&&!nuNo(m)).map(m=>{const i=[0].concat(duoNames(m)&&m.nut.d2?[1]:[]).find(i=>{const o=ajSee(m,nuP(m,i));return o&&o.v});return i==null?null:{m,i,v:ajSee(m,nuP(m,i)).v}}).filter(Boolean);
+PRO_ACT.ajG=function(b){NU.i=+b.dataset.i;PRO_ACT.nuGo(b);const e=document.querySelector('.ajc');if(e)e.scrollIntoView({block:'center'})};
+{const _h=nuCareH;nuCareH=function(){const o=_h.apply(this,arguments);let L=[];try{L=ajCare()}catch(e){errLog&&errLog(e,'ajCare')}if(!L.length)return o;const X=`<h3>⚖ 밥 양을 바꿔 볼 회원 ${L.length}명</h3><div class="card">${L.map(x=>`<div class="li" data-act="ajG" data-id="${x.m.id}" data-i="${x.i}"><div class="grow"><div class="nm">${h(x.m.name)}</div><div class="sub">${x.v<0?'줄여 볼 때예요':'늘려 볼 때예요'}</div></div><span class="sub">보기 ›</span></div>`).join('')}</div>`,i=o.search(/<h3>[^<]*(이번 주 식단표|식단 이미지 보낼|잘 이어 가는 중)/);return i<0?o+X:o.slice(0,i)+X+o.slice(i)}}
+{const st=document.createElement('style');st.textContent='.ajb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.ajb button{border:1px solid var(--ln);background:#fff;border-radius:12px;padding:12px 4px;min-height:58px;font:inherit;font-size:14px;font-weight:700;color:#1f2937;cursor:pointer;word-break:keep-all;line-height:1.35}.ajb button:disabled{opacity:.4;cursor:default}.ajb .on,.ajb .on:disabled{opacity:1;background:#e6f4f1;border-color:#0f766e;color:#0f766e}';document.head.appendChild(st)}
