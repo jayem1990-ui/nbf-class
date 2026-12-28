@@ -20,7 +20,7 @@ function cSnap(D0){const P=D0.passes||[],L=D0.lessons||[],M=D0.members||[];
       passes:ps.filter(p=>!p.hist).map(p=>({date:String(p.date||''),count:+p.count||0}))}});
   const t=today(),bk=L.filter(l=>l.state==='booked'&&l.date>=t&&l.date<=shiftDay(t,7)).map(l=>({date:l.date,start:l.start||'',cids:l.mids||[]}));
   const leads=(D0.leads||[]).map(l=>({name:String(l.name||''),st:l.status||'',prob:l.prob||'',next:l.next||'',when:l.when||''}));
-  const ls=L.filter(l=>l.date>=shiftDay(t,-3)&&l.date<=shiftDay(t,14)).map(l=>({id:String(l.id),date:l.date,start:l.start||'',len:+l.len||50,state:l.state||'booked',cids:l.mids||[],kind:l.kind||''}));
+  const ls=L.filter(l=>l.date>=shiftDay(t,-3)&&l.date<=shiftDay(t,14)).map(l=>({id:String(l.id),date:l.date,start:l.start||'',len:+l.len||50,state:l.state||'booked',cids:l.mids||[],kind:l.kind||'',g:l.gsrc==='gcal'?String(l.gid||''):''}));
   return{mem,bk,leads,ls}}
 function shiftDay(d,n){const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return iso(x)}
 async function cPull(quiet){if(!cOn())return false;
