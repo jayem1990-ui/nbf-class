@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-14a',NEWS=[
+const NEWS_V='2027-01-14b',NEWS=[
+ ['🧭 식단, 지금 할 것 하나만','회원 → 영양 맨 위 · 상담 → 한 달 식단 → 운동 전후 → 2주 점검 중에 지금 할 것을 알려 줘요 · 누르면 바로 그 화면으로 가요','2026-12-28'],
  ['🙋 이거 먹어도 돼요?','회원 → 영양 → 외식·상황 맨 위 · 떡볶이·치킨·소주 같은 음식을 찾아 누르면 답장이 돼요 · 회원 목표에 맞춰 말이 달라져요','2026-12-28'],
  ['💬 1분 식단 상담','회원 → 영양 → 하루 목표 맨 위 · 여섯 가지를 묻고 누르면 그 회원에게 맞는 한 달 식단이 나와요 · 어려운 것을 누른 순서대로 주마다 목표가 돼요','2026-12-28'],
  ['⚖ 체중 보고 밥 양 바꾸기 (2주 점검)','회원 → 영양 → 매주 관리 · 줄일지 그대로 갈지 늘릴지 추천해 줘요 · 누르면 식단표와 이미지에도 반영돼요 · 보낼 문구도 있어요','2026-12-28'],
@@ -5464,9 +5465,17 @@ Object.assign(PRO_ACT,{dwO(){const [m]=ioP();if(!m)return;const o=mdOn(m);DWK=o?
 {const st=document.createElement('style');st.textContent='.dmp{cursor:pointer;text-decoration:underline dotted #9cc9c2;text-underline-offset:5px;padding:6px 0}.dwb{margin-top:10px;line-height:1.6;word-break:keep-all}.dwb b{display:block;color:#0f766e;font-size:14px}';document.head.appendChild(st)}
 
 // GJ: 🧭 영양 상담 순서 — 누르면 그 자리로, 일주일 안에 한 것은 ✔
-const ncSt=(m,p,q)=>{const r=d=>d&&daysSince(d)<=7,c=plCur(m),x=pdL(p.n).slice(-1)[0];return [['키·나이',!!q&&!!q.c],['먹은 것',!!x&&r(x.d)],['하루 식단',(m.calls||[]).some(z=>/^(하루|일주일|한 달) 식단$/.test(z.memo||'')&&r(z.date))],['약속',!!c&&r(c.d)]]};
-{const _v=vNut;vNut=function(m){const o=_v.apply(this,arguments);try{const p=nuP(m,NU.i),q=nuPro(p,m);if(nuNo(m)||!q)return o;return `<div class="card noimg noprint ncs"><div class="nm">🧭 상담 순서 <span class="sub">누르면 그 자리로 가요</span></div><div class="ncr">${ncSt(m,p,q).map((x,i)=>`<button class="${x[1]?'on':''}" data-act="ncGo" data-i="${i}"><b>${x[1]?'✔':i+1}</b>${x[0]}</button>`).join('')}</div></div>`+o}catch(e){errLog&&errLog(e,'ncs');return o}}}
-PRO_ACT.ncGo=function(b){const i=+b.dataset.i;if(!i)return PRO_ACT.nuHt();if(i===3&&D.cfg)D.ui.mdk_nut='k';render();const e=i===1?document.querySelector('.nug'):i===2?document.querySelector('.dml'):[...document.querySelectorAll('#main .card')].find(x=>/이번 주 약속/.test(x.textContent)&&x.offsetParent);const c=e&&(e.closest('.card')||e);if(c)scrollTo(0,Math.max(0,c.getBoundingClientRect().top+scrollY-((document.querySelector('header')||{}).offsetHeight||70)-14))};
+// 🧭 식단 순서: 지금 할 것 하나 + 네 단계 (g280에서 새 기능 기준으로 바꿈)
+const ncCall=(m,t,d)=>(m.calls||[]).some(z=>z.memo===t&&z.date>=dAdd(today(),-d)),ncPs=m=>[0].concat(duoNames(m)?[1]:[]).map(i=>[i,nuP(m,i)]);
+function ncSt(m){const P=ncPs(m),A=P.map(([i,p])=>[i,ajSee(m,p)]),o=mdOn(m);return {base:P.every(([i,p])=>{const q=nuPro(p,m);return q&&q.c}),mon:!!o&&mdSn(m,'한 달 식단',dAdd(m.nut.ms,-10)),wo:ncCall(m,'운동 전후 식사',90),adj:A.every(x=>x[1]&&x[1].a&&x[1].day<14),A,o}}
+function ncNx(m,s){const c=plCur(m),a=s.A.find(x=>x[1]&&x[1].v),w=s.A.find(x=>x[1]&&x[1].w),k=mdCare().find(x=>x.m.id===m.id);
+  if(!s.base)return ['0','1분 식단 상담부터 해요','여섯 가지만 여쭤보고 눌러요'];if(k&&!k.e)return ['w','이번 주 식단표를 보낼 차례예요',k.t];if(!s.mon)return ['1',k?'다음 한 달 식단을 보내요':'한 달 식단표를 보내요',k?'지난 4주가 끝났어요':'방식을 고르면 바로 나와요'];
+  if(a)return ['3','밥 양을 바꿔 볼 때예요',a[1].v<0?'줄이기를 추천해요':'늘리기를 추천해요',a[0]];if(c&&!c.r&&plDay(c)>=5)return ['p','약속을 지켰는지 여쭤봐요',c.t];if(w&&m.nut.ms<=dAdd(today(),-10))return ['3','체중을 여쭤볼 때예요','체중을 알아야 밥 양을 맞춰요',w[0]];if(!s.wo)return ['2','운동하는 날 먹기를 보내요','수업 시간에 맞춰 나와요'];return null}
+{const _v=vNut;vNut=function(m){const o=_v.apply(this,arguments);try{if(nuNo(m)||!nuPro(nuP(m,NU.i),m))return o;const s=ncSt(m),x=ncNx(m,s);return `<div class="card noimg noprint ncs">${x?`<button class="ncn" data-act="ncGo" data-i="${x[0]}" data-p="${x[3]==null?'':x[3]}"><span class="sub">🧭 지금 할 것</span><b>${h(x[1])} ›</b><span>${h(x[2])}</span></button>`:'<div class="ncn ok"><b>✔ 지금 챙길 식단 일은 없어요</b><span>때가 되면 여기에 알려 드려요</span></div>'}<div class="ncr">${[['상담',s.base],['한 달 식단',s.mon],['운동 전후',s.wo],['2주 점검',s.adj]].map((y,i)=>`<button class="${y[1]?'on':''}" data-act="ncGo" data-i="${i}"><b>${y[1]?'✔':i+1}</b>${y[0]}</button>`).join('')}</div></div>`+o}catch(e){errLog&&errLog(e,'ncs');return o}}}
+PRO_ACT.ncGo=function(b){const m=mem(D.ui.mview),i=b.dataset.i,to=(t,f)=>{if(b.dataset.p)NU.i=+b.dataset.p;D.ui.mdk_nut=t;render();const c=f();if(c)scrollTo(0,Math.max(0,c.getBoundingClientRect().top+scrollY-((document.querySelector('header')||{}).offsetHeight||70)-14))};if(!m)return;
+  if(i==='0')return PRO_ACT.cqO();if(i==='1')return PRO_ACT.mdO();if(i==='w'){DWK=null;return PRO_ACT.mdG({dataset:{id:m.id,e:0}})}if(i==='2')return to('w',()=>document.querySelector('.wnc'));if(i==='3')return to('k',()=>document.querySelector('.ajc'));
+  to('k',()=>[...document.querySelectorAll('#main .card')].find(x=>/이번 주 약속/.test(x.textContent)&&!x.classList.contains('ncs')&&x.offsetParent))};
+{const st=document.createElement('style');st.textContent='.ncn{display:block;width:100%;text-align:left;border:0;border-radius:14px;background:#e6f4f1;color:#1f2937;padding:12px 14px;margin-bottom:10px;font:inherit;cursor:pointer;line-height:1.45;word-break:keep-all}.ncn b{display:block;font-size:17px;color:#0f766e}.ncn span{display:block;font-size:13px;color:#64748b}.ncn.ok{cursor:default;background:#f4f6f7}.ncn.ok b{font-size:15px}';document.head.appendChild(st)}
 {const st=document.createElement('style');st.textContent='.ncr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.ncr button{border:1px solid var(--ln);background:#fff;border-radius:12px;padding:8px 2px;font:inherit;font-size:13px;font-weight:600;color:inherit;cursor:pointer;min-height:56px}.ncr b{display:block;color:#64748b;font-size:16px}.ncr .on{background:#e6f4f1;border-color:#9cc9c2}.ncr .on b{color:#0f766e}';document.head.appendChild(st)}
 
 // GK: 📌 웜업·쿨다운을 눌러도 화면이 안 움직이게 — 누른 운동을 그 자리에 두고, 추가한 운동은 안 보일 때만 조금 내려가 보여 줌
