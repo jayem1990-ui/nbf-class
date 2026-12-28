@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-08v',NEWS=[
+const NEWS_V='2027-01-08w',NEWS=[
+ ['🙈 수업 아닌 일정은 숨길 수 있어요','📅 일정에서 그 칸을 눌러 [수업 아니에요] · 한 번에 숨기려면 [회원 수업만 보기] · 구글 캘린더는 그대로예요','2026-12-28'],
  ['👥 두 분 수업은 [✏ 고치기]에서도 무게 칸이 따로','무게가 비었거나 하나만 적힌 운동도 두 분 칸으로 나와요','2026-12-28'],
  ['📷 보낼 사진을 고를 때 화면이 안 움직여요','4컷에서 사진을 빼고 넣어도 그 자리 그대로 · 수업 이미지에서도 넣을 사진 4장을 고를 수 있어요','2026-12-28'],
  ['📒 수업 기록 목록에 그날 운동 이름이 다 나와요','회원 → 수업 기록 · 「외 3」으로 줄지 않아서 열어 보지 않아도 돼요','2026-12-28'],
@@ -2321,17 +2322,17 @@ async function calFetch(wk,force){if(!calOn()||calBusy)return;const c=cevG()[wk]
   try{const a=new Date(wk+'T00:00:00').getTime(),b=a+7*864e5;const r=await api({action:'calget',from:a,to:b});if(r.ok){CALERR='';const old=JSON.stringify((cevG()[wk]||{}).ev||null);cevG()[wk]={at:Date.now(),ev:r.ev||[]};const ks=Object.keys(cevG()).sort();while(ks.length>8)delete cevG()[ks.shift()];lsSet(CALK,cevG());if(D.ui.tab==='cal'||(D.ui.tab==='cls'&&!D.ui.sid&&!MODAL&&old!==JSON.stringify(r.ev||[])))render()}else if(r.error==='unknown action'){SY.v=2;syncSave();if(D.ui.tab==='cal')render()}}
   catch(e){CALERR=navigator.onLine===false?'off':'perm';if(D.ui.tab==='cal')render()}calBusy=false}
 // 하루 블록: 구글 일정 + 앱 예약(캘린더에 없는 것) + 기록 여부
-function calDay(d,wk){const ev=((cevG()[wk]||{}).ev||[]),t0=new Date(d+'T00:00:00').getTime(),t1=t0+864e5,out=[],allday=[];
-  ev.forEach(e=>{if(e.s>=t1||e.e<=t0)return;if(e.ad){allday.push(e.t);return}const m=calMatch(e.t);out.push({k:'g',id:e.id,app:e.app,t:e.t,s:Math.max(e.s,t0),e:Math.min(e.e,t1),m})});
+function calDay(d,wk){const ev=calEvs(cevG()[wk]),t0=new Date(d+'T00:00:00').getTime(),t1=t0+864e5,out=[],allday=[];
+  ev.forEach(e=>{if(e.s>=t1||e.e<=t0)return;if(e.ad){allday.push(e.t);return}const m=calMatch(e.t);out.push({k:'g',id:e.id,app:e.app,t:e.t,s0:e.s,s:Math.max(e.s,t0),e:Math.min(e.e,t1),m})});
   bookOn(d).forEach(x=>{if(out.some(o=>o.m&&o.m.id===x.m.id))return;const tm=x.time||'';if(!tm)return;const s=new Date(d+'T'+tm+':00').getTime();out.push({k:'a',t:x.m.name+(x.fx?' (고정)':''),s,e:s+lessonLen()*6e4,m:x.m,fx:x.fx})});
   out.forEach(o=>{o.done=!!(o.m&&D.sessions.some(s=>s.mid===o.m.id&&s.date===d))});return {out:out.sort((a,b)=>a.s-b.s),allday}}
 function vCal(){const wk=D.ui.calW||wkMon(today());D.ui.calW=wk;calFetch(wk);$('#hsub').textContent='';
-  const days=[...Array(7)].map((_,i)=>dAdd(wk,i)),DD=days.map(d=>calGrid(d,wk)),RH=52,td=today();
+  const days=[...Array(7)].map((_,i)=>dAdd(wk,i)),DD=days.map(d=>calGrid(d,wk,1)),RH=52,td=today();
   let oh=+(D.cfg.oh||9),ch=+(D.cfg.ch||22);DD.forEach(x=>x.out.forEach(o=>{const a=new Date(o.s).getHours(),b=Math.ceil((new Date(o.e).getHours()*60+new Date(o.e).getMinutes())/60);if(a<oh)oh=a;if(b>ch)ch=Math.min(24,b)}));
   const H=(ch-oh)*RH,y=t=>{const x=new Date(t);return ((x.getHours()-oh)*60+x.getMinutes())/60*RH};
   const c=cevG()[wk],st=calOn()&&CALERR==='perm'?`<div class="bx r"><b>구글 캘린더 권한이 아직 없어요 (PC 1분)</b><ol style="padding-left:18px;margin:6px 0;line-height:1.7"><li>script.google.com → <b>뉴바핏 수업노트 연동</b> 열기</li><li>위쪽 함수 선택 칸에서 <b>setup</b> 고르기 → <b>▶ 실행</b></li><li>권한 검토 → 내 계정 → (고급 → 이동) → <b>허용</b></li><li>여기서 [🔄] 누르기</li></ol><span class="sub">배포는 다시 안 해도 돼요. 그래도 안 되면 배포 관리에서 ‘새 버전’으로 배포했는지 확인해 주세요.</span></div>`:calOn()&&CALERR==='off'?'<div class="bx y">인터넷이 끊겨서 캘린더를 못 불러왔어요.</div>':!syncOn()?'<div class="bx y">☁ 연동(설정 탭)을 먼저 켜면 구글 캘린더와 이어져요. 지금은 앱 예약(다음 수업·고정 요일)만 보여요.</div>':!calOn()?`<div class="bx y"><b>구글 캘린더 연결이 한 번 필요해요 (PC 5분)</b><ol style="padding-left:18px;margin:6px 0;line-height:1.7"><li>PC 수업노트 → 설정 → [스크립트 복사]</li><li>script.google.com → 기존 수업노트 프로젝트 → 코드 전체 지우고 붙여넣기 → 저장</li><li>배포 → <b>배포 관리</b> → ✏ 수정 → 버전: <b>새 버전</b> → 배포</li><li>‘권한 검토’가 뜨면 내 계정 → 허용 (캘린더 권한)</li><li>앱으로 돌아와 [🔄] 누르기</li></ol><span class="sub">주소(URL)는 그대로라 핸드폰은 다시 연결할 필요 없어요.</span></div>`:'';
   const now=Date.now(),nowY=days.includes(td)&&new Date().getHours()>=oh&&new Date().getHours()<ch?y(now):-1;
-  let o=`<div class="row" style="margin-bottom:8px;align-items:center"><button class="btn s o" data-act="calW" data-d="-7">‹</button><div class="grow" style="text-align:center;font-weight:800">${md(days[0])} ~ ${md(days[6])}</div><button class="btn s o" data-act="calW" data-d="7">›</button><button class="btn s o" data-act="calW" data-d="0">이번 주</button>${calOn()?`<button class="btn s o" data-act="calRf">🔄</button>`:''}</div>${st}
+  let o=`<div class="row" style="margin-bottom:8px;align-items:center"><button class="btn s o" data-act="calW" data-d="-7">‹</button><div class="grow" style="text-align:center;font-weight:800">${md(days[0])} ~ ${md(days[6])}</div><button class="btn s o" data-act="calW" data-d="7">›</button><button class="btn s o" data-act="calW" data-d="0">이번 주</button>${calOn()?`<button class="btn s o" data-act="calRf">🔄</button>`:''}</div>${st}${calHidBar(wk)}
   ${calOn()?`<div class="sub" style="margin-bottom:6px">📅 구글 캘린더 ${c?'· '+hm(c.at)+' 불러옴':'불러오는 중…'} · 빈 칸을 누르면 예약 추가</div>`:'<div class="sub" style="margin-bottom:6px">빈 칸을 누르면 예약 추가</div>'}
   <div style="display:grid;grid-template-columns:30px repeat(7,1fr);background:#fff;border-radius:12px;overflow:hidden;font-size:11px;position:relative">
   <div></div>${days.map((d,i)=>`<div style="text-align:center;padding:4px 0;border-left:1px solid var(--ln);${d===td?'background:var(--b);color:#fff;font-weight:800':''}">${'월화수목금토일'[i]}<br>${+d.slice(8)}${(n=>n?`<div style="font-size:10px;opacity:.8">${n}건</div>`:'')(DD[i].out.filter(o=>o.m&&o.st!=='cancel').length)}</div>`).join('')}
@@ -2345,9 +2346,9 @@ function vCal(){const wk=D.ui.calW||wkMon(today());D.ui.calW=wk;calFetch(wk);$('
 PRO_ACT.calW=function(b){const n=+b.dataset.d;D.ui.calW=n?dAdd(D.ui.calW||wkMon(today()),n):wkMon(today());render()};
 PRO_ACT.calRf=function(){calFetch(D.ui.calW||wkMon(today()),true);toast('캘린더 새로 불러오는 중…')};
 let CALSEL=null;
-PRO_ACT.calEv=function(b){const d=b.dataset.d,wk=D.ui.calW,x=calGrid(d,wk).out[+b.dataset.j];if(!x)return;CALSEL={d,x};const m=x.m,canEd=calOn()&&x.k==='g'&&x.app;
+PRO_ACT.calEv=function(b){const d=b.dataset.d,wk=D.ui.calW,x=calGrid(d,wk,b.dataset.all?0:1).out[+b.dataset.j];if(!x)return;CALSEL={d,x};const m=x.m,canEd=calOn()&&x.k==='g'&&x.app;
   openM(`${md(d)} ${hm(x.s)} · ${x.m?x.m.name:x.t}`,()=>`${x.k==='g'?`<div class="sub">📅 구글 캘린더: ${h(x.t)} (${hm(x.s)}~${hm(x.e)})${x.app?' · 수업노트에서 잡은 예약':''}</div>`:x.k==='c'?'<div class="sub">💰 매출 쪽 일정에만 있는 수업이에요 · 구글 캘린더엔 없어요</div>':`<div class="sub">앱 예약 (${x.fx?'고정 요일':'다음 수업'}) · 구글 캘린더엔 없어요</div>`}
-   ${m?`<button class="btn w" style="margin-top:10px;padding:14px;font-size:16px" data-act="calRec">${x.done?'✏ 기록 열기':'✏ 운동 기록 시작'}</button><button class="btn o w" style="margin-top:8px" data-act="memOpen" data-id="${m.id}">👤 회원 화면</button>`:'<div class="note">일정 제목에 회원 이름이 들어가면 회원과 연결돼요. (예: PT 김정아)</div>'}
+   ${m?`<button class="btn w" style="margin-top:10px;padding:14px;font-size:16px" data-act="calRec">${x.done?'✏ 기록 열기':'✏ 운동 기록 시작'}</button><button class="btn o w" style="margin-top:8px" data-act="memOpen" data-id="${m.id}">👤 회원 화면</button>`:'<div class="note">일정 제목에 회원 이름이 들어가면 회원과 연결돼요. (예: PT 홍길동)</div>'}
    ${x.k==='a'&&calOn()?`<button class="btn o w" style="margin-top:8px" data-act="calPush">📅 구글 캘린더에 넣기</button>`:''}
    ${canEd?`<div class="row" style="margin-top:8px"><button class="btn o grow" data-act="calMove">🕐 시간 바꾸기</button><button class="btn d grow" data-act="calDel">🗑 예약 지우기</button></div>`:''}
    ${x.k==='g'&&!x.app?'<div class="note">구글 캘린더에서 직접 만든 일정은 보기만 해요. 바꾸거나 지우는 건 캘린더 앱에서 해 주세요.</div>':''}`)};
@@ -2402,7 +2403,7 @@ PRO_ACT.attSet=async function(b){const r=attRow(b),st=b.dataset.s;if(!r||attBusy
   const msg={done:`${nm} ${r.start} 출석 처리할까요?${r.m.cid?'\n(센터 앱이 가져가서 횟수 1회 차감해요)':''}`,noshow:`${nm} 노쇼로 기록할까요? (횟수는 차감 안 해요)`,cancel:`${nm} ${r.start} 수업을 취소로 기록할까요?${r.src==='g'?'\n(구글 캘린더 일정은 그대로예요)':''}`,booked:`${nm} 기록을 ‘예정’으로 되돌릴까요?`}[st];if(!confirm(msg))return;
   const k=attKey(r.d,r.start,r.m.id);if(st==='booked'){delete attL()[k];attX()[k]=1}else{attL()[k]=st;delete attX()[k]}dirty();save();if(MODAL&&b.dataset.sc==='c')closeM();render();
   if(st==='done'){toast(`✔ ${nm} 출석${r.rec?'':' · ✏ 수업하기로 기록하세요'}`)}else toast(st==='cancel'?'취소로 기록했어요.':st==='noshow'?'노쇼로 기록했어요.':'되돌렸어요.')};
-function nextOf(m,after){const c=[];Object.values(cevG()).forEach(w=>(w.ev||[]).forEach(e=>{if(!e.ad&&calMatch(e.t)===m&&e.s>after)c.push({d:iso(new Date(e.s)),t:hm(e.s),s:e.s})}));
+function nextOf(m,after){const c=[];Object.values(cevG()).forEach(w=>calEvs(w).forEach(e=>{if(!e.ad&&calMatch(e.t)===m&&e.s>after)c.push({d:iso(new Date(e.s)),t:hm(e.s),s:e.s})}));
   csLs().forEach(l=>{if(l.state==='booked'&&m.cid&&l.cids.includes(m.cid)){const s=new Date(l.date+'T'+(l.start||'00:00')+':00').getTime();if(s>after)c.push({d:l.date,t:l.start,s})}});
   if(m.nx&&m.nx.time){const s=new Date(m.nx.date+'T'+m.nx.time+':00').getTime();if(s>after)c.push({d:m.nx.date,t:m.nx.time,s})}return c.sort((a,b)=>a.s-b.s)[0]||null}
 PRO_ACT.attNx=function(b){const m=mem(b.dataset.id);if(!m)return;const r=attRow(b),after=r?new Date(r.d+'T'+r.start+':00').getTime()+60000:Date.now(),nx=nextOf(m,after),c=cm(m),rem=c?c.rem:remain(m);
@@ -2423,7 +2424,7 @@ const calKey=t=>String(t||'').replace(/\s+/g,'').toLowerCase();
 {const _ce=PRO_ACT.calEv;PRO_ACT.calEv=function(b){_ce.apply(this,arguments);try{const c=CALSEL;if(!c||!MODAL||c.x.k!=='g')return;const f0=MODAL.f,mapped=CALMAP()[calKey(c.x.t)];
   if(!c.x.m){const act=D.members.filter(m=>!isLost(m)),sc=m=>{const l=sessOf(m.id)[0];return l?(l.ct||Date.parse(l.date)||0):0},L=act.slice().sort((a,b)=>sc(b)-sc(a));
     MODAL.f=()=>f0()+`<div class="card" style="margin-top:10px"><div class="nm" style="font-size:14px">👤 누구 수업인가요?</div><div class="sub">한 번 고르면 ‘${h(c.x.t)}’ 일정은 앞으로 자동으로 이 회원과 연결돼요.</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${L.map(m=>`<button class="btn s o" data-act="calMap" data-id="${m.id}">${h(m.name)}</button>`).join('')}</div></div>`}
-  else if(mapped)MODAL.f=()=>f0()+`<button class="mini" style="margin-top:10px" data-act="calUnmap">🔗 ‘${h(c.x.t)}’ ↔ ${h(c.x.m.name)} 연결 풀기</button>`;
+  else if(mapped&&mem(mapped))MODAL.f=()=>f0()+`<button class="mini" style="margin-top:10px" data-act="calUnmap">🔗 ‘${h(c.x.t)}’ ↔ ${h(c.x.m.name)} 연결 풀기</button>`;
   $('#mb').innerHTML=MODAL.f();hydrate()}catch(e){}}}
 PRO_ACT.calMap=function(b){const c=CALSEL,m=mem(b.dataset.id);if(!c||!m)return;CALMAP()[calKey(c.x.t)]=m.id;dirty();save();closeM();render();toast(`앞으로 ‘${c.x.t}’ 일정은 ${m.name} 회원으로 연결돼요.`)};
 PRO_ACT.calUnmap=function(){const c=CALSEL;if(!c||!confirm('이 일정 제목과 회원 연결을 풀까요?'))return;delete CALMAP()[calKey(c.x.t)];dirty();save();closeM();render();toast('연결을 풀었어요.')};
@@ -2431,7 +2432,7 @@ PRO_ACT.calUnmap=function(){const c=CALSEL;if(!c||!confirm('이 일정 제목과
 // AJ: ① 다음 수업 바로 잡기
 async function bookAt(m,d,tm,len){len=len||lessonLen();const s=new Date(d+'T'+tm+':00').getTime();if(d>=today()&&(!m.nx||daysSince(m.nx.date)>0||m.nx.date>=d)){m.nx={date:d,time:tm};save()}
   if(calOn()){const id=await calPut({t:'PT '+m.name,s,e:s+len*6e4,d:m.id});return !!id}render();return true}
-function calEvAll(){const o=[];Object.values(cevG()).forEach(w=>(w.ev||[]).forEach(e=>{if(!e.ad&&!o.some(x=>x.id===e.id))o.push(e)}));return o}
+function calEvAll(){const o=[];Object.values(cevG()).forEach(w=>calEvs(w).forEach(e=>{if(!e.ad&&!o.some(x=>x.id===e.id))o.push(e)}));return o}
 function nxCands(m,base){const W='일월화수목금토',now=Date.now(),seen=new Set(),pat=[];
   calEvAll().filter(e=>calMatch(e.t)===m).sort((a,b)=>b.s-a.s).forEach(e=>{const dt=new Date(e.s),k=dt.getDay()+'|'+hm(e.s);if(!seen.has(k)){seen.add(k);pat.push([dt.getDay(),hm(e.s)])}});
   if(base&&!seen.has(new Date(base.s).getDay()+'|'+base.t)){pat.unshift([new Date(base.s).getDay(),base.t])}
@@ -4831,7 +4832,7 @@ function memTidy(){const H=document.querySelector('#main .mdhero');if(!H)return;
 {const st=document.createElement('style');st.textContent='.mdhero{flex-wrap:wrap}.mdhero>.kgn{flex:1 0 100%;margin:0}.hst{gap:2px 12px!important;margin:4px 0 0!important}.hst>div{flex:none!important;padding:0!important;align-items:baseline}.hst>div:not([style*="none;"]):not(.hls){display:flex;flex-direction:row-reverse;gap:4px}.hst>.hls{font-size:12.5px;color:var(--m)}.hrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.hrow>.pyl:empty{display:none}.mgh{cursor:pointer;display:flex;align-items:center;gap:6px;min-height:40px}.mgh>b{margin-left:auto}.l3c th[data-act]{cursor:pointer}.l3d{display:block;white-space:nowrap;font-size:14px;line-height:1.35}.l3d.u{color:#15803d}.l3d>i{color:var(--m)}.l3y{background:#fff3cd!important}.l3r{display:flex;gap:10px;align-items:center;min-height:44px}.l3r small{flex:none;width:58px;color:var(--m)}.l3r i{font-style:normal;color:var(--m)}';document.head.appendChild(st)}
 
 // FP: 📅 주간 표 — 센터 앱에만 있는 수업도 보이고, 겹친 시간은 위아래로 (calDay 자체는 그대로 · 보기만)
-function calGrid(d,wk){const R=calDay(d,wk),O=R.out.slice();try{csLs().filter(l=>l.date===d&&l.start).forEach(l=>{const m=l.cids.map(cMem).find(Boolean);if(!m||O.some(o=>o.m&&o.m.id===m.id&&(hm(o.s)===l.start||!attFind(d,hm(o.s),m)||attFind(d,hm(o.s),m)===l)))return;
+function calGrid(d,wk,vw){const R=calDay(d,wk),oy=vw&&D.cfg.calOnly,O=R.out.filter(o=>!oy||o.m);if(oy)R.allday=[];try{csLs().filter(l=>l.date===d&&l.start).forEach(l=>{const m=l.cids.map(cMem).find(Boolean);if(!m||O.some(o=>o.m&&o.m.id===m.id&&(hm(o.s)===l.start||!attFind(d,hm(o.s),m)||attFind(d,hm(o.s),m)===l)))return;
     const t=new Date(d+'T'+l.start+':00').getTime();if(isNaN(t))return;const k=attKey(d,l.start,m.id);O.push({k:'c',t:m.name,s:t,e:t+(+l.len>0&&+l.len<=120?+l.len:lessonLen())*6e4,m,done:sameDay(m.id,d).length>0,st:attL()[k]||(attX()[k]?'':l.state==='done'?'done':ctrOff(l,l.start,sameDay(m.id,d).length>0))})})}catch(e){errLog&&errLog(e,'calGrid')}
   // 거의 같은 시각(20분 안)끼리는 칸을 위아래로 나누고, 뒤 수업과 겹치면 거기까지만 그림
   O.sort((a,b)=>a.s-b.s);const G=[];O.forEach(o=>{const g=G[G.length-1];g&&o.s-g[0].s<12e5&&o.s<Math.max(...g.map(x=>x.e))?g.push(o):G.push([o])});
@@ -5135,8 +5136,8 @@ PRO_ACT.pvO=function(b){const m=mem(b.dataset.id);if(!m)return;openM('📋 지�
 
 // FY: 구글 캘린더에서 옮기거나 지운 수업 — 센터앱에 남은 옛 사본(예정·취소)은 빼고 봄. 구글 일정이 원본, 출석·노쇼 기록은 그대로
 const gBase=x=>String(x||'').replace(/@google\.com$/,'').replace(/_\d{8}(T\d{6}Z)?$/,'');
-function csStale(l){if(!l.g||l.date<today()||!calOn()||!(l.state==='booked'||l.state==='cancel'))return false;const w=cevG()[wkMon(l.date)];if(!w||!Array.isArray(w.ev))return false;
-  return !w.ev.some(e=>{if(e.ad||iso(new Date(e.s))!==l.date||hm(e.s)!==l.start)return false;if(gBase(e.id)===gBase(l.g))return true;const m=calMatch(e.t);return !!m&&l.cids.includes(m.cid)})}
+function csStale(l){if(csSk(l))return true;if(!l.g||l.date<today()||!calOn()||!(l.state==='booked'||l.state==='cancel'))return false;const w=cevG()[wkMon(l.date)];if(!w||!Array.isArray(w.ev))return false;
+  return !calEvs(w).some(e=>{if(e.ad||iso(new Date(e.s))!==l.date||hm(e.s)!==l.start)return false;if(gBase(e.id)===gBase(l.g))return true;const m=calMatch(e.t);return !!m&&l.cids.includes(m.cid)})}
 function csLs(){const L=CC.ls||[];try{return L.filter(l=>!csStale(l))}catch(e){return L}}
 // 다른 앱(캘린더)에서 고치고 돌아오면 바로 새로 읽기 — 수업·홈 화면도
 document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='visible'&&calOn()&&D.ui&&D.ui.tab==='cls'&&!D.ui.sid){const w=wkMon(today()),c=cevG()[w];if(!c||Date.now()-c.at>15000)calFetch(w,true)}}catch(e){}});
@@ -5147,3 +5148,25 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 {const _om=openM;openM=function(t){const B=$('#mb'),on=MODAL&&$('#modal').classList.contains('on')&&MODAL.t===t&&/^(📷 보낼 이미지|📸 4컷)/.test(t),y=on?B.scrollTop:0,r=_om.apply(this,arguments);
   if(on){B.scrollTop=y;const q=STY&&STY.t===t?STY:null,e=q&&[...B.querySelectorAll('[data-act]')].find(x=>x.dataset.act===q.a&&x.dataset.k===q.k&&x.dataset.v===q.v);if(e){const d=e.getBoundingClientRect().top-q.top,w=B.scrollTop+d;if(w<0&&B.firstElementChild){B.firstElementChild.style.marginTop=-w+'px'}B.scrollTop=Math.max(0,w)}}return r}}
 {const st=document.createElement('style');st.textContent='.spg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 8px}.spg>div{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:3px solid transparent;background:#e6ebed;cursor:pointer}.spg>div.on{border-color:#2a9d5c}.spg img{width:100%;height:100%;object-fit:cover}.spg span{position:absolute;left:4px;top:4px;background:#2a9d5c;color:#fff;border-radius:10px;padding:0 7px;font-size:12px}';document.head.appendChild(st)}
+
+// GA: 🙈 수업 아닌 일정(메모처럼 쓰는 것) 숨기기 — 화면에서만. 구글 일정·출결 기록은 그대로
+// D.fav.__calmap 에 같이 기억: [제목]='-제목' 같은 제목 모두 · ['#id|시각']='-제목' 그 일정만
+const calSkK=e=>{const M=CALMAP(),a=calKey(e.t),b='#'+e.id+'|'+e.s;return /^-/.test(M[a]||'')?a:/^-/.test(M[b]||'')?b:''};
+function calEvs(w){return ((w&&w.ev)||[]).filter(e=>!calSkK(e))}
+function csSk(l){if(!l.g||!(l.state==='booked'||l.state==='cancel'))return false;const w=cevG()[wkMon(l.date)];return !!w&&(w.ev||[]).some(e=>calSkK(e)&&gBase(e.id)===gBase(l.g)&&iso(new Date(e.s))===l.date&&hm(e.s)===l.start)}
+// 제목이 회원 이름뿐이면(보통 수업) 같은 제목을 다 숨기면 안 되니 그 일정만
+function calOne(x){if(!x.m)return false;let t=calKey(x.t);String(x.m.name||'').split(/[,·&\/+]/).map(calKey).filter(Boolean).forEach(n=>{t=t.split(n).join('');if(n.length>=3)t=t.split(n.slice(1)).join('')});return !t.replace(/pt|피티|수업|체험|회원|님|\d+회(차)?|[^가-힣a-z0-9]/g,'')}
+function calHidL(wk){const a=new Date(wk+'T00:00:00').getTime(),b=new Date(dAdd(wk,7)+'T00:00:00').getTime();return ((cevG()[wk]||{}).ev||[]).filter(e=>e.s<b&&e.e>a).map(e=>({e,k:calSkK(e)})).filter(x=>x.k||(D.cfg.calOnly&&(x.e.ad||!calMatch(x.e.t)))).sort((x,y)=>x.e.s-y.e.s)}
+function calHidBar(wk){if(!calOn())return '';const n=calHidL(wk).length,any=n||Object.values(CALMAP()).some(v=>/^-/.test(v));return `<div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap"><button class="btn s${D.cfg.calOnly?'':' o'}" data-act="calOnly">${D.cfg.calOnly?'✔ ':''}회원 수업만 보기</button>${any?`<button class="btn s o" data-act="calHid">🙈 숨긴 일정 ${n}개</button>`:''}</div>`}
+const calRe=()=>{const y=scrollY;render();scrollTo(0,y)};
+PRO_ACT.calOnly=function(){D.cfg.calOnly=!D.cfg.calOnly;if(!D.cfg.calOnly)delete D.cfg.calOnly;dirty();save();calRe()};
+function calHidH(){const wk=D.ui.calW||wkMon(today()),L=calHidL(wk),in1=new Set(L.map(x=>x.k)),M=CALMAP(),O=Object.keys(M).filter(k=>/^-/.test(M[k])&&k[0]!=='#'&&!in1.has(k)),W='일월화수목금토',
+  row=(t,sub,bt)=>`<div class="row" style="align-items:center;border-top:1px solid var(--ln);padding:9px 0;gap:8px"><div class="grow" style="min-width:0"><b>${h(t)}</b><div class="sub">${sub}</div></div>${bt}</div>`,re=k=>`<button class="btn s o" style="flex:none" data-act="calSkX" data-k="${h(k)}">다시 보이기</button>`;
+  return `<div class="note">화면에서만 숨겼어요. 구글 캘린더에는 그대로 있어요.</div><div class="card"><div class="nm">이번 주에 숨긴 일정 ${L.length}개</div>${L.length?L.map(({e,k})=>{const d=iso(new Date(e.s)),w=`${md(d)}(${W[new Date(e.s).getDay()]}) ${e.ad?'하루 종일':hm(e.s)+'~'+hm(e.e)}`;return row(e.t,w,k?re(k):e.ad?'':`<button class="btn s o" style="flex:none" data-act="calHidO" data-d="${d}" data-id="${h(e.id)}" data-s="${e.s}">수업이에요</button>`)}).join(''):'<div class="sub">없어요</div>'}</div>${O.length?`<div class="card"><div class="nm">다른 주에 숨긴 제목</div>${O.map(k=>row(M[k].slice(1),'같은 제목 모두',re(k))).join('')}</div>`:''}`}
+PRO_ACT.calHid=function(){openM('🙈 숨긴 일정',calHidH)};
+PRO_ACT.calSkX=function(b){delete CALMAP()[b.dataset.k];dirty();save();calRe();const B=$('#mb'),y=B.scrollTop;B.innerHTML=calHidH();B.scrollTop=y;toast('다시 보여요')};
+// 이름을 못 찾아 숨은 새 회원 수업 → 바로 회원 고르기
+PRO_ACT.calHidO=function(b){const d=b.dataset.d,i=calGrid(d,wkMon(d)).out.findIndex(o=>o.k==='g'&&o.id===b.dataset.id&&o.s===+b.dataset.s);if(i<0)return;PRO_ACT.calEv({dataset:{d,j:i,all:1}})};
+PRO_ACT.calSk=function(){const x=CALSEL&&CALSEL.x;if(!x||x.k!=='g')return;const s=x.s0||x.s;CALMAP()[calOne(x)?'#'+x.id+'|'+s:calKey(x.t)]='-'+x.t;dirty();save();closeM();calRe();toast('숨겼어요. [🙈 숨긴 일정]에서 다시 볼 수 있어요')};
+{const _ce=PRO_ACT.calEv;PRO_ACT.calEv=function(){_ce.apply(this,arguments);try{const x=CALSEL&&CALSEL.x;if(!x||!MODAL||x.k!=='g'||x.app)return;const f0=MODAL.f,b=`<button class="btn o w" style="${x.m?'margin-top:10px':'margin-bottom:10px'}" data-act="calSk">🙈 수업 아니에요 · 숨기기</button><div class="sub" style="margin:${x.m?'4px 0 0':'-4px 0 10px'}">${calOne(x)?'이 일정 하나만 숨겨요.':`‘${h(x.t)}’ 일정은 앞으로도 안 보여요.`} 구글 캘린더는 그대로예요.</div>`;
+  MODAL.f=()=>x.m?f0()+b:b+f0();$('#mb').innerHTML=MODAL.f();hydrate()}catch(e){errLog&&errLog(e,'calSk')}}}
