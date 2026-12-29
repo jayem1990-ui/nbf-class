@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-14c',NEWS=[
+const NEWS_V='2027-01-14d',NEWS=[
+ ['🎉 모임·여행 있는 날 먹기','회원 → 영양 → 외식·상황 · 회식·명절·여행 가기 전에 보낼 안내가 나와요 · 다녀온 다음 날 안부 문구도 챙겨 줘요','2026-12-29'],
  ['📸 식단 사진 빠른 답장','회원 → 영양 → 식단 피드백 맨 위 · 단백질·밥·채소를 보이는 대로 누르면 답장이 나와요 · 세 끼가 쌓이면 한 주 정리 문구도 만들어요','2026-12-29'],
  ['🧭 식단, 지금 할 것 하나만','회원 → 영양 맨 위 · 상담 → 한 달 식단 → 운동 전후 → 2주 점검 중에 지금 할 것을 알려 줘요 · 누르면 바로 그 화면으로 가요','2026-12-28'],
  ['🙋 이거 먹어도 돼요?','회원 → 영양 → 외식·상황 맨 위 · 떡볶이·치킨·소주 같은 음식을 찾아 누르면 답장이 돼요 · 회원 목표에 맞춰 말이 달라져요','2026-12-28'],
@@ -3343,7 +3344,7 @@ memDViz=function(){};
 const MSEC={card:[['q','📝','문진',/^문진/],['h','🏥','과거력',/^과거력/],['b','🧍','체형분석',/^체형분석/],['m','🤸','동작 검사',/^동작 검사/],['e','✏️','기타',/^기타/],['p','📷','상담 사진',/상담 사진/],['a','🎯','분석·추천',/자동 분석|^루틴 추천/]],
   rep:[['s','📈','한눈에',/^$/],['g','📉','그래프',/^통증 변화|^회당 운동량/],['w','🏋','늘어난 무게',/^주요 운동/],['n','🎯','목표',/좋아진 항목|다음 목표/],['x','🗂','그 밖에',/^$/]],
   rev:[['s','📐','한눈에',/^재평가 비교/],['p','😣','통증·운동',/^통증 · 운동/],['b','🧍','체형·동작',/^체형 · 동작/],['m','📐','측정 수치',/^측정 수치/],['g','🎯','과제·목표',/다음 사이클|^목표 지표/],['o','📷','메모·사진',/^종합 메모|사진 비교/]],
-  nut:[['s','🍚','하루 목표',/하루 목표|하루 식단|먹은 단백질/],['k','🤝','매주 관리',/이번 주 약속|체중 흐름|2주 점검|인아웃/],['c','🏪','편의점',/편의점/],['d','🍽','외식·상황',/외식|먹어도 돼요/],['w','🏋','운동 전후',/^운동하는 날|^보충제/],['f','📸','식단 피드백',/식단 사진/]],
+  nut:[['s','🍚','하루 목표',/하루 목표|하루 식단|먹은 단백질/],['k','🤝','매주 관리',/이번 주 약속|체중 흐름|2주 점검|인아웃/],['c','🏪','편의점',/편의점/],['d','🍽','외식·상황',/외식|먹어도 돼요|모임/],['w','🏋','운동 전후',/^운동하는 날|^보충제/],['f','📸','식단 피드백',/식단 사진/]],
   log:[['x','🏋','운동별 기록',/^운동별 기록/],['b','💪','부위별 세트',/^부위별/],['s','📊','주간 요약',/^주간요약/]]};
 function heroLine(m){const a=[];const tl=String(m.phone||'').trim();a.push(tl?`<a href="tel:${h(tl.replace(/[^\d+]/g,''))}" style="color:inherit;font-weight:700">📱 ${h(tl)}</a>`:'');a.push(isHold(m)?'⏸ 홀딩 중':mStat(m)==='진행중'?'':h(mStat(m)));if(String(m.locker||'').trim())a.push('🔑 '+h(m.locker));
   const at=a.filter(Boolean).join(' · ');return `<div class="sub hrl" style="margin-top:6px${at?'':';display:none'}">${at}</div>${String(m.memo||'').trim()?`<div class="hrm">📌 ${h(m.memo)}</div>`:''}`}
@@ -5758,3 +5759,35 @@ Object.assign(PRO_ACT,{fpqS(b){FPQT.s=+b.dataset.i;re()},fpqA(b){const i=+b.data
 // ⚡ 브리핑: 식단을 이미 시작한 회원만, 지금 할 것 한 줄
 {const _b=brNut;brNut=function(m){const o=_b.apply(this,arguments)||'';try{if(!m.nut||nuNo(m)||!m.nut.ms)return o;const s=ncSt(m),x=ncNx(m,s);if(!x||x[0]==='p'||!s.mon&&!mdSn(m,'한 달 식단',dAdd(m.nut.ms,-10)))return o;return o+`<button class="ncn" style="margin-top:8px" data-act="ncB" data-id="${m.id}"><span class="sub">🧭 식단 · 지금 할 것</span><b>${h(x[1])} ›</b></button>`}catch(e){errLog&&errLog(e,'ncb');return o}}}
 {const st=document.createElement('style');st.textContent='.fpqr{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:center;margin-top:10px}.fpqr>b{font-size:14px;color:#475569;word-break:keep-all}.fpqr>div{display:flex;gap:6px;flex-wrap:wrap}.fpqr button{flex:1 1 auto;min-height:44px;border:1px solid var(--ln);background:#fff;border-radius:12px;padding:6px 8px;font:inherit;font-size:14px;color:#1f2937;cursor:pointer;white-space:nowrap}.fpqr .on{background:#0f766e;border-color:#0f766e;color:#fff;font-weight:700}.fpqp{white-space:pre-wrap;background:#f4f6f7;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.55;word-break:keep-all}';document.head.appendChild(st)}
+
+// GT: 🎉 모임·여행 있는 날 먹기 — 가기 전·그 자리·다음 날 + 뒤에 안부 문구. m.nut.moi={t:무엇,d:날짜,a:안부 보낸 날}
+const MOI=[
+ {t:'회식·술자리',al:1,s:['가기 전','그 자리','다음 날'],a:[['점심은 평소대로 드세요. 굶고 가면 더 많이 먹게 돼요','가기 전에 {F} 먼저 드세요'],['안주는 {P}부터 드세요','술 한 잔에 물 한 잔','마무리 라면이나 볶음밥은 나눠 먹기'],['아침을 거르지 말고 가볍게 드세요','물을 자주 마셔요','몸이 무거우면 운동 대신 천천히 걷기만']]},
+ {t:'고깃집 모임',s:['가기 전','그 자리','다음 날'],a:[['점심은 평소대로, 간식은 건너뛰기'],['고기는 쌈 채소와 같이 천천히 드세요','냉면·볶음밥·된장찌개 밥은 하나만 골라 나눠 먹기','음료는 물이나 무가당으로'],['평소 식단 그대로. 일부러 굶지 않아요','채소 반찬을 하나 더해요']]},
+ {t:'뷔페·잔치',s:['가기 전','그 자리','다음 날'],a:[['앞 끼니는 가볍게라도 꼭 드세요'],['첫 접시는 채소와 {P}로','밥·면·전은 둘째 접시에 조금씩','디저트는 가장 먹고 싶은 것 하나만'],['평소 식단 그대로 이어 가요','저녁이 늦었다면 아침은 가볍게']]},
+ {t:'명절',s:['명절 전날','명절 당일','명절 다음 날'],a:[['장 볼 때 {F}도 같이 사 두세요'],['전과 떡은 접시에 덜어서 드세요','{P}와 나물을 먼저 드세요','떡국이나 송편을 드신 끼니에는 밥을 빼도 돼요','식사 뒤에 가족과 20분 걷기'],['남은 음식은 한 끼 양만 덜어 드세요','다음 수업에서 몸을 가볍게 풀어요']]},
+ {t:'여행',s:['떠나기 전','여행 중','다녀와서'],a:[['{F}처럼 간편한 단백질을 하나 챙겨요'],['하루 한 끼만 단백질을 챙기면 충분해요','맛집은 마음껏, 간식은 하루 하나만','많이 걷는 날은 물을 자주 마셔요'],['다음 끼니부터 평소대로. 굶어서 되돌리지 않아요','첫 수업은 가볍게 시작해요']]},
+ {t:'생일·기념일',s:['가기 전','그 자리','다음 날'],a:[['앞 끼니는 평소대로 드세요'],['먹고 싶던 음식을 맛있게 드세요','케이크는 한 조각을 나눠 먹기','음료는 달지 않은 것으로'],['남은 케이크는 작게 나눠 두고 간식으로','평소 식단 그대로 이어 가요']]}];
+const MOS={mid:'',t:0,d:''},moNo=m=>uniq([m.nut].concat(duoNames(m)?[m.nut.d2]:[]).filter(Boolean).flatMap(dmNo)),moWd=d=>`${md(d)}(${'일월화수목금토'[new Date(d+'T12:00').getDay()]})`;
+function moTx(m,t){const no=moNo(m),F=HME.filter(x=>!no.some(k=>x[1].includes(String(DMNO.indexOf(k))))).slice(0,2).map(x=>x[0]).join('나 '),P=[['고기','고기'],['생선','생선·해산물'],['계란','계란'],['두부','']].filter(x=>!no.includes(x[1])).map(x=>x[0]).join('·');
+  if(no.includes('고기')&&/^고기는/.test(t))return '드실 수 있는 반찬을 쌈 채소와 같이 천천히 드세요';return t.replace('{F}',F).replace('{P}',P)}
+const moL=(m,x)=>x.s.map((t,i)=>[t,x.a[i].map(y=>moTx(m,y))]);
+const moFt=x=>`${x.al?'드시는 약이 있으면 술은 피해 주세요. ':''}다음 날 체중이 늘어 보여도 대부분 물과 음식 무게예요. 며칠 뒤에 다시 재 보세요.`;
+function moMsg(m,x,d){return `${nmA(m)} 회원님, ${moWd(d)} ${x.t} 잘 ${moV(x)}세요 🎉\n이렇게만 해 보세요.\n\n${moL(m,x).map(y=>`■ ${y[0]}\n${y[1].map(t=>'• '+t).join('\n')}`).join('\n\n')}\n\n${moFt(x)}`}
+function moDraw(m,x,d){const o=nuCv(`${x.t} 있는 날 먹기`,`${rvNm(m)} 회원님, 잘 ${moV(x)}세요`,`${moWd(d)} · ${x.t}`),c=o.c;o.y+=26;moL(m,x).forEach((y,i)=>{c.font=o.F(33);const N=y[1].map(t=>wrapLines(c,t,820)),H=84+N.reduce((t,a)=>t+a.length*46+10,0)+16;o.RR(60,o.y,960,H,22,'#fff');o.RR(60,o.y,960,70,22,i===1?'#b45309':'#0f766e');c.fillStyle=i===1?'#b45309':'#0f766e';c.fillRect(60,o.y+40,960,30);c.fillStyle='#fff';c.font=o.F(34,1);c.fillText(y[0],92,o.y+47);let Y=o.y+124;N.forEach(a=>{c.fillStyle='#0f766e';c.beginPath();c.arc(102,Y-11,7,0,7);c.fill();c.fillStyle='#1f2937';c.font=o.F(33);a.forEach(t=>{c.fillText(t,128,Y);Y+=46});Y+=10});o.y+=H+16});return o.end(moFt(x))}
+const moV=x=>/명절|생일/.test(x.t)?'보내':'다녀오',moDays=()=>{const t=today(),w=new Date(t+'T12:00').getDay(),s=dAdd(t,(6-w+7)%7);return uniq([t,dAdd(t,1),dAdd(t,2),s,dAdd(s,1)]).filter(d=>d>=t)};
+const moG=m=>{const v=(m.nut||{}).moi;return v&&!v.a&&today()>v.d&&today()<=dAdd(v.d,4)?v:null};
+function moAf(m){const v=moG(m),x=v&&MOI.find(y=>y.t===v.t);if(!x)return '';return `${nmA(m)} 회원님, ${moWd(v.d)} ${x.t} 잘 ${moV(x)==='보내'?'보내':'다녀오'}셨어요? 😊\n\n많이 드셨어도 괜찮아요. 오늘부터 평소대로만 이어 가면 돼요.\n${x.a[2].slice(0,2).map(t=>'• '+moTx(m,t)).join('\n')}\n\n체중은 며칠 뒤에 재 보세요. 하루이틀은 물과 음식 무게로 오르내려요 :)`}
+function moH(m){if(MOS.mid!==m.id)Object.assign(MOS,{mid:m.id,t:0,d:dAdd(today(),1)});if(MOS.d<today())MOS.d=today();const x=MOI[MOS.t],D=moDays(),g=moG(m);
+  return `<div class="card noimg moc"><div class="nm">🎉 모임·여행 있는 날 먹기 <span class="sub">가기 전에 보내요</span></div>${g?`<button class="ncn" style="margin-top:10px" data-act="moA"><span class="sub">${moWd(g.d)} ${h(g.t)} 지났어요</span><b>📋 안부 문구 복사 ›</b></button>`:''}<div class="chips" style="margin-top:8px">${MOI.map((y,i)=>`<button class="chip ${MOS.t===i?'on':''}" data-act="moT" data-i="${i}">${y.t}</button>`).join('')}</div><div class="chips" style="margin-top:8px">${D.map((d,i)=>`<button class="chip ${MOS.d===d?'on':''}" data-act="moD" data-v="${d}">${i<2?['오늘','내일'][i]+' ':''}${moWd(d)}</button>`).join('')}<label class="chip ${D.includes(MOS.d)?'':'on'}" style="position:relative">${D.includes(MOS.d)?'📅 다른 날':moWd(MOS.d)}<input type="date" id="moi" min="${today()}" value="${MOS.d}" aria-label="다른 날 고르기" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label></div>
+  <div class="wnl">${moL(m,x).map(y=>`<div><b>${y[0]}</b><span>${y[1].map(t=>'• '+h(t)).join('<br>')}</span></div>`).join('')}</div><div class="row" style="gap:6px"><button class="btn grow" data-act="moI">📷 이미지로</button><button class="btn o grow" data-act="moC">📋 글로 복사</button></div><div class="note">보내면 그 다음 날 [🧭 지금 할 것]에 안부 문구가 떠요.</div></div>`}
+document.addEventListener('change',e=>{if(e.target.id==='moi'&&e.target.value>=today()){MOS.d=e.target.value;nuRe()}});
+{const put=m=>{m.nut.moi={t:MOI[MOS.t].t,d:MOS.d};plSv()};Object.assign(PRO_ACT,{moT(b){MOS.t=+b.dataset.i;nuRe()},moD(b){MOS.d=b.dataset.v;nuRe()},
+  moC(){const m=mem(D.ui.mview);if(!m)return;copy(moMsg(m,MOI[MOS.t],MOS.d),'글을 복사했어요. 카톡에 붙여 넣으세요.');put(m);addCall(m,'식단 피드백','모임 식단')},
+  moI(){const m=mem(D.ui.mview);if(!m)return;return nuShow('🎉 모임 있는 날 먹기 · '+m.name,moDraw(m,MOI[MOS.t],MOS.d),'모임식단',m,'모임 식단')},
+  moA(){const m=mem(D.ui.mview),t=m&&moAf(m);if(!t)return;copy(t,'안부 문구를 복사했어요. 카톡에 붙여 넣으세요.');m.nut.moi.a=today();plSv();addCall(m,'식단 피드백','모임 뒤 안부');nuRe()}});
+const _g=PRO_ACT.nimGo;PRO_ACT.nimGo=function(){const m=NIM&&mem(NIM.id);if(m&&NIM.memo==='모임 식단'&&MOS.mid===m.id)put(m);return _g.apply(this,arguments)}}
+{const _n=ncNx;ncNx=function(m,s){const v=moG(m);return v?['v','모임 뒤 안부를 전해요',`${moWd(v.d)} ${v.t} · 누르면 문구가 복사돼요`]:_n.apply(this,arguments)};const _g=PRO_ACT.ncGo;PRO_ACT.ncGo=function(b){return b.dataset.i==='v'?PRO_ACT.moA():_g.apply(this,arguments)}}
+{const _v=vNut;vNut=function(m){const o=_v.apply(this,arguments);try{if(nuNo(m)||!m.nut)return o;const i=o.search(/<div class="card"><div class="nm">🍽 외식/);return i<0?o+moH(m):o.slice(0,i)+moH(m)+o.slice(i)}catch(e){errLog&&errLog(e,'mo');return o}}}
+// 식단 한 달 이미지에 사진 기록도
+{const _k=nmKeys;nmKeys=function(m){const n=m.nut||{};return uniq(_k.apply(this,arguments).concat([n,n.d2||{}].flatMap(x=>fpqL(x).map(y=>y.d.slice(0,7))))).sort()};const _f=nmFacts;nmFacts=function(m,k){const o=_f.apply(this,arguments);[0].concat(duoNames(m)?[1]:[]).forEach(i=>{const p=nuP(m,i),L=fpqL(p.n).filter(x=>nmIn(k,x.d)),a=L.filter(x=>x.s!==2&&x.a[0]===2).length;if(L.length)o.push({k:'f'+i,l:(p.who?p.who+'님 ':'')+'보내 주신 식단 사진',v:L.length+'장',s:a?`단백질 넉넉한 끼니 ${a}번`:'꾸준히 보내 주셔서 고마워요',g:L.length>=4?1:0})});return o}}
