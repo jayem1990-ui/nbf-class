@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-14l',NEWS=[
+const NEWS_V='2027-01-14m',NEWS=[
+ ['😮‍💨 식단이 힘들다고 하실 때','회원 → 영양 → 매주 관리 · 배고파요·밤에 당겨요·주말에 무너져요 같은 말씀을 누르면 답장과 이번 주 약속이 나와요','2026-12-29'],
  ['🧷 접어도, 요일을 눌러도 그 자리','칸을 접거나 다른 칸으로 바꿔도 누른 버튼이 그대로 있어요 · 일정에서 요일을 눌러도 표가 오르내리지 않아요','2026-12-29'],
  ['🧷 운동을 넣거나 했어요를 눌러도 그 자리','운동을 추가하면 보던 줄이 그대로 있고 바로 아래에 새 운동이 떠요 · [했어요]를 누르면 다음 운동이 같은 자리에 나와요','2026-12-29'],
  ['➕ 가벼운 무게는 1kg씩','한 종목 운동도 10kg 미만은 −1/+1, 10kg부터는 −2.5/+2.5로 움직여요 · 묶음 운동 칸과 같은 규칙','2026-12-29'],
@@ -3355,7 +3356,7 @@ memDViz=function(){};
 const MSEC={card:[['q','📝','문진',/^문진/],['h','🏥','과거력',/^과거력/],['b','🧍','체형분석',/^체형분석/],['m','🤸','동작 검사',/^동작 검사/],['e','✏️','기타',/^기타/],['p','📷','상담 사진',/상담 사진/],['a','🎯','분석·추천',/자동 분석|^루틴 추천/]],
   rep:[['s','📈','한눈에',/^$/],['g','📉','그래프',/^통증 변화|^회당 운동량/],['w','🏋','늘어난 무게',/^주요 운동/],['n','🎯','목표',/좋아진 항목|다음 목표/],['x','🗂','그 밖에',/^$/]],
   rev:[['s','📐','한눈에',/^재평가 비교/],['p','😣','통증·운동',/^통증 · 운동/],['b','🧍','체형·동작',/^체형 · 동작/],['m','📐','측정 수치',/^측정 수치/],['g','🎯','과제·목표',/다음 사이클|^목표 지표/],['o','📷','메모·사진',/^종합 메모|사진 비교/]],
-  nut:[['s','🍚','하루 목표',/하루 목표|하루 식단|먹은 단백질/],['k','🤝','매주 관리',/이번 주 약속|체중 흐름|2주 점검|인아웃/],['c','🏪','편의점',/편의점/],['d','🍽','외식·상황',/외식|먹어도 돼요|모임|집에 있는/],['w','🏋','운동 전후',/^운동하는 날|^보충제/],['f','📸','식단 피드백',/식단 사진/]],
+  nut:[['s','🍚','하루 목표',/하루 목표|하루 식단|먹은 단백질/],['k','🤝','매주 관리',/이번 주 약속|체중 흐름|2주 점검|인아웃|힘들다고/],['c','🏪','편의점',/편의점/],['d','🍽','외식·상황',/외식|먹어도 돼요|모임|집에 있는/],['w','🏋','운동 전후',/^운동하는 날|^보충제/],['f','📸','식단 피드백',/식단 사진/]],
   log:[['x','🏋','운동별 기록',/^운동별 기록/],['b','💪','부위별 세트',/^부위별/],['s','📊','주간 요약',/^주간요약/]]};
 function heroLine(m){const a=[];const tl=String(m.phone||'').trim();a.push(tl?`<a href="tel:${h(tl.replace(/[^\d+]/g,''))}" style="color:inherit;font-weight:700">📱 ${h(tl)}</a>`:'');a.push(isHold(m)?'⏸ 홀딩 중':mStat(m)==='진행중'?'':h(mStat(m)));if(String(m.locker||'').trim())a.push('🔑 '+h(m.locker));
   const at=a.filter(Boolean).join(' · ');return `<div class="sub hrl" style="margin-top:6px${at?'':';display:none'}">${at}</div>${String(m.memo||'').trim()?`<div class="hrm">📌 ${h(m.memo)}</div>`:''}`}
@@ -5920,3 +5921,26 @@ let CDH={w:'',h:0};
 const _r=render;render=function(){const r=_r.apply(this,arguments);try{const p=D.ui.tab==='cal'&&D.ui.calD&&document.querySelector('#main .cdp');if(p&&CDH.h&&wkMon(D.ui.calD)===CDH.w){p.style.boxSizing='border-box';p.style.minHeight=CDH.h+'px'}}catch(e){}return r}}
 // 눌러서 펴고 접는 칸(summary)도 누른 줄이 그 자리
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('#main summary');if(!m||e.target.closest('button,input,a'))return;const y=m.getBoundingClientRect().top,c=flCx(),fix=()=>{if(!m.isConnected||MODAL||flCx()!==c)return;const d=m.getBoundingClientRect().top-y;if(Math.abs(d)>1)byF(d)};setTimeout(fix,0);requestAnimationFrame(fix)},true);
+
+// HC: 😮‍💨 식단이 힘들다고 하실 때 — 하신 말씀을 누르면 답장 + 이번 주 약속. 저장은 약속(pl)만
+const HRD=[
+ {t:'자꾸 배고파요',w:'배고픔은 의지 문제가 아니라 끼니가 가벼웠다는 신호일 때가 많아요.',a:['끼니마다 {P} 중 하나는 꼭 드세요','나물이나 쌈 채소를 한 접시 먼저 드세요','그래도 배고프면 {F} 정도는 드셔도 돼요'],p:'끼니마다 단백질 하나, 채소 한 접시 먹기'},
+ {t:'밤에 자꾸 당겨요',w:'낮에 적게 드신 날일수록 밤에 더 당기기 쉬워요.',a:['저녁을 너무 가볍게 드시지 마세요','당기면 물 한 잔 마시고 10분만 기다려 보세요','그래도 드시고 싶으면 {F} 정도로 드세요'],p:'저녁 거르지 않고 단백질 챙겨 먹기'},
+ {t:'단 게 자꾸 당겨요',w:'단 것을 아예 끊으면 오히려 더 생각날 수 있어요.',a:['하루 하나만, 식사 바로 뒤에 드세요','단 음료부터 물이나 무가당으로 바꿔 보세요','큰 봉지 말고 작은 포장으로 사 두세요'],p:'단 간식은 하루 하나, 식사 뒤에만 먹기'},
+ {t:'바빠서 자꾸 걸러요',w:'완벽한 한 끼보다 거르지 않는 게 먼저예요.',a:['{F}처럼 바로 먹는 것을 집과 직장에 사 두세요','한 끼를 다 못 드시면 반만이라도 드세요','제일 자주 거르는 한 끼만 먼저 챙겨요'],p:'제일 자주 거르는 한 끼, 간단히라도 먹기'},
+ {t:'주말에 무너져요',w:'주말 한두 끼로 평일에 하신 게 다 사라지지는 않아요.',a:['주말에는 하루 한 끼만 자유롭게 드세요','나머지 끼니는 평소처럼 {P}부터 드세요','월요일에 굶지 말고 평소대로 이어 가요'],p:'주말 자유식은 하루 한 끼만'},
+ {t:'가족이랑 먹어서 어려워요',w:'따로 차리지 않으셔도 돼요. 같은 반찬에서 양만 정하면 돼요.',a:['내 밥그릇에 정한 양만 먼저 담으세요','{P} 반찬을 내 접시에 먼저 덜어 두세요','국이나 찌개는 건더기 위주로 드세요'],p:'가족 반찬 그대로, 내 밥과 반찬 먼저 덜어 먹기'},
+ {t:'똑같은 것만 먹어 지겨워요',w:'메뉴를 외우실 필요는 없어요. 단백질 하나만 있으면 다 괜찮은 한 끼예요.',a:['단백질 반찬만 {P} 중에서 돌려 드세요','양념이나 조리법만 바꿔도 돼요','일주일에 한 끼는 드시고 싶은 것을 드세요'],p:'단백질 반찬을 이틀 연속 같은 것 먹지 않기'},
+ {t:'체중이 그대로예요',g:'체중 감량',w:'체중은 물과 염분 때문에 하루에 1~2kg도 오르내려요. 2주 평균으로 보는 게 맞아요.',a:['아침에 화장실 다녀온 뒤 같은 조건으로 재 보세요','음료·간식·한 입 먹은 것까지 3일만 적어 보세요','허리둘레와 옷 맞음새도 같이 봐요'],p:'먹은 것 3일만 빠짐없이 적기',n:'🔒 밥 양을 바꿀지는 위 [2주 점검]에서 정하세요.'},
+ {t:'많이 먹는 게 힘들어요',g:'근육 증량',w:'한 번에 많이 드시기보다 나눠 드시는 게 편해요.',a:['세 끼는 그대로, 간식을 한 번 더 넣어요','{F}처럼 부담 없는 것을 더해요','운동한 날 밥을 반 공기만 더 드세요'],p:'간식 한 번 더 먹기'},
+ {t:'기록이 귀찮아요',w:'매일 다 적지 않으셔도 돼요. 대략만 알아도 충분히 도와드릴 수 있어요.',a:['평일 이틀, 주말 하루만 적어 보세요','적기 어려우면 사진만 찍어 보내 주세요','양은 어림으로 적으셔도 돼요'],p:'일주일에 3일만 적거나 사진 보내기'},
+ {t:'기운이 없어요',w:'너무 적게 드시고 있을 수 있어요. 지금은 더 줄이지 않는 게 좋아요.',a:['거르는 끼니가 있으면 그것부터 챙겨요','밥을 아예 빼지 말고 끼니마다 조금씩 드세요','어지럽거나 며칠째 이어지면 병원에서 먼저 확인해 보세요'],p:'세 끼 거르지 않기, 밥 빼지 않기',n:'🔒 다음 수업은 강도를 낮추고, 어지럽다고 하시면 운동보다 병원 확인을 먼저 권해 주세요.'}];
+const HRS={mid:'',s:[]},hrGo=m=>[nuP(m,0)].concat(duoNames(m)?[nuP(m,1)]:[]).map(p=>nuGoal(p.n,p.m)),hrL=m=>{const g=hrGo(m);return HRD.map((x,i)=>[x,i]).filter(([x])=>!x.g||g.includes(x.g))},hrSel=m=>HRS.s.map(i=>HRD[i]);
+const hrA3=(m,x,two)=>x.a.slice(0,two&&!/병원/.test(x.a[2])?2:3).map(t=>{const one=!moTx(m,'{P}').includes('·');return moTx(m,one?t.replace('{P} 중 하나는','단백질 반찬 하나는').replace('{P} 중에서 돌려','드실 수 있는 것으로 돌려'):t)});
+function hrMsg(m){const c=plCur(m),S=hrSel(m),g=S.find(x=>c&&!c.r&&c.t===x.p)||S[0],two=S.length>1;return `${nmA(m)} 회원님, 말씀해 주셔서 고마워요 🙂\n\n${S.map(x=>`${two?`■ “${x.t}”\n`:''}${x.w}\n${hrA3(m,x,two).map(t=>'• '+t).join('\n')}`).join('\n\n')}\n\n다 하지 않으셔도 돼요. 이번 주는 이것 하나만 해 봐요.\n👉 ${g.p}`}
+function hrH(m){if(HRS.mid!==m.id)Object.assign(HRS,{mid:m.id,s:[]});const S=hrSel(m),c=plCur(m);
+  return `<div class="card noimg hrc"><div class="nm">😮‍💨 식단이 힘들다고 하실 때 <span class="sub">하신 말씀을 누르세요 (2개까지)</span></div><div class="chips" style="margin-top:8px">${hrL(m).map(([x,i])=>`<button class="chip ${HRS.s.includes(i)?'on':''}" data-act="hrT" data-i="${i}">${x.t}</button>`).join('')}</div>${S.length?`<div class="wnl">${S.map(x=>`<div style="display:block"><b>${x.t}</b><span style="display:block">${h(x.w)}</span><span style="display:block;margin-top:6px">${hrA3(m,x,S.length>1).map(t=>'• '+h(t)).join('<br>')}</span>${x.n?`<span class="sub" style="display:block;margin-top:6px">${x.n}</span>`:''}</div>`).join('')}</div><button class="btn w" data-act="hrC">📋 답장 복사</button>${S.map((x,k)=>{const on=c&&!c.r&&c.t===x.p;return `<button class="btn o w" style="margin-top:8px;white-space:normal;line-height:1.4" data-act="hrP" data-i="${HRD.indexOf(x)}" ${on?'disabled':''}>${on?'✔ 이번 주 약속이에요':'🤝 이번 주 약속으로'}<br><b>${h(x.p)}</b></button>`}).join('')}`:''}</div>`}
+Object.assign(PRO_ACT,{hrT(b){const i=+b.dataset.i,k=HRS.s.indexOf(i);if(k>=0)HRS.s.splice(k,1);else{HRS.s.push(i);if(HRS.s.length>2)HRS.s.shift()}nuRe()},
+  hrC(){const m=mem(D.ui.mview);if(!m||!HRS.s.length)return;copy(hrMsg(m),'답장을 복사했어요. 카톡에 붙여 넣으세요.');addCall(m,'식단 피드백','힘든 점: '+hrSel(m).map(x=>x.t).join(', '))},
+  hrP(b){const m=mem(D.ui.mview),x=HRD[+b.dataset.i];if(m&&x)plPut(m,x.p)}});
+{const _v=vNut;vNut=function(m){const o=_v.apply(this,arguments);try{if(nuNo(m)||!m.nut)return o;const i=o.indexOf('<div class="card noimg"><div class="nm">📱 인아웃');return i<0?o+hrH(m):o.slice(0,i)+hrH(m)+o.slice(i)}catch(e){errLog&&errLog(e,'hr');return o}}}
