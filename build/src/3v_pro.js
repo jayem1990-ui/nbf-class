@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-14g',NEWS=[
+const NEWS_V='2027-01-14h',NEWS=[
+ ['📌 숫자를 눌러도 화면이 안 움직여요','수업 기록에서 SET·KG·REPS를 누를 때 화면이 덜컥거리던 것을 고쳤어요 · 누른 버튼이 그 자리에 그대로 있어요','2026-12-29'],
  ['🧊 집에 있는 걸로 한 끼','회원 → 영양 → 외식·상황 · 집에 있는 재료를 누르면 만들 수 있는 끼니 3가지와 그분 양이 나와요 · 이미지나 글로 보내기','2026-12-29'],
  ['💾 바꾼 세트를 바로 루틴으로','세트에서 운동을 빼거나 바꾸면 [💾 바꾼 세트를 루틴으로]가 떠요 · 운동 고르기에도 나와요 · 처음 하는 세트도 운동마다 최근 무게로 채워져요','2026-12-29'],
  ['🥗 수업 마무리에서 식단 한마디','수업 마치기 창에서 운동 뒤 한 끼 문구를 바로 복사하고, 식단 다음 할 것으로 이동해요','2026-12-29'],
@@ -3167,7 +3168,7 @@ const CUEO={};
   const set=o=>{d.open=o;d.style.display=o?'':'none';if(bt.classList.contains('tlb'))bt.classList.toggle('on',o);else{bt.style.background=o?'var(--b)':'';bt.style.color=o?'#fff':''}};if(sm)sm.style.display='none';set(!!CUEO[k]);bt.onclick=e=>{e.stopPropagation();CUEO[k]=!CUEO[k];set(CUEO[k])};last.after(bt)})}catch(e){}return r}}
 
 // BU: 세트·횟수 ±1 을 누르면 칩을 다시 그려서 지금 값이 항상 보이게 (5세트·15회를 넘겨도)
-{const _st=PRO_ACT.step;PRO_ACT.step=function(b){const f=b.dataset.f,y=scrollY;const r=_st.apply(this,arguments);if(f==='set'||f==='reps'){try{render();scrollTo(0,y)}catch(e){}}return r}}
+{const _st=PRO_ACT.step;PRO_ACT.step=function(b){const f=b.dataset.f;const r=_st.apply(this,arguments);if(f==='set'||f==='reps'){try{render()}catch(e){}}return r}}
 {const st=document.createElement('style');st.textContent='.qk.setr .chips{flex-wrap:nowrap;gap:4px;flex:1;min-width:0}.qk.setr .chips>button{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;text-align:center}';document.head.appendChild(st)}
 
 // BV: 웜업·쿨다운·과제 SET 줄도 1~5 + −1·+1
@@ -5871,3 +5872,10 @@ function frH(m){if(FRS.mid!==m.id)Object.assign(FRS,{mid:m.id,on:[]});const I=fr
 {const M=()=>mem(D.ui.mview);Object.assign(PRO_ACT,{frT(b){const n=b.dataset.n;FRS.on=FRS.on.includes(n)?FRS.on.filter(x=>x!==n):FRS.on.concat(n);nuRe()},frX(){FRS.on=[];nuRe()},
   frC(){const m=M();if(!m||!frM(m).length)return;copy(frMsg(m),'글을 복사했어요. 카톡에 붙여 넣으세요.');addCall(m,'식단 피드백','집에 있는 걸로 한 끼')},
   frI(){const m=M();if(!m||!frM(m).length)return;return nuShow('🧊 집에 있는 걸로 한 끼 · '+m.name,frDraw(m),'집재료한끼',m,'집에 있는 걸로 한 끼')}})}
+
+// GX: 수업 기록에서 버튼을 눌러도 화면이 안 밀리게 — 다시 그리는 동안 페이지가 짧아지지 않게 잡고, 누른 버튼을 같은 자리에 둠
+let STB=null;const stK=e=>JSON.stringify([e.dataset.act,...Object.keys(e.dataset).filter(k=>k!=='act').sort().map(k=>k+e.dataset[k])]),stF=k=>{const L=[...document.querySelectorAll('#main [data-act]')].filter(e=>stK(e)===k&&e.getClientRects().length);return L.length===1?L[0]:null},stS=()=>D.ui.tab==='cls'&&D.ui.sid||'';
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#main [data-act]');STB=b?{k:stK(b),y:b.getBoundingClientRect().top,sid:stS(),t:performance.now()}:null},true);
+{const _r=render;render=function(){const sid=stS(),H=document.documentElement;if(!sid)return _r.apply(this,arguments);const y=scrollY,q0=$('#qcur'),c0=QN&&QN.cur,r0=q0&&q0.getBoundingClientRect(),p=STB&&STB.sid===sid&&performance.now()-STB.t<400?STB:null,old=document.body.style.minHeight;let a=p&&stF(p.k),ay=a?a.getBoundingClientRect().top:0,pv=document.querySelector('#main .pvs'),pl=pv?pv.scrollLeft:0,r;
+  document.body.style.minHeight=H.scrollHeight+'px';try{r=_r.apply(this,arguments)}finally{try{if(stS()===sid){const v=pl>20&&document.querySelector('#main .pvs');if(v&&v!==pv)v.scrollLeft=pl;const b=a&&stF(p.k),q=$('#qcur');let d=null;if(b)d=b.getBoundingClientRect().top-ay;else if(q&&r0&&c0&&QN&&QN.cur===c0&&r0.bottom>0&&r0.top<innerHeight)d=q.getBoundingClientRect().top-r0.top;const to=d==null?y:scrollY+d;if(Math.abs(to-scrollY)>=1)scrollTo(0,to)}}catch(e){}document.body.style.minHeight=old}return r}}
+{const st=document.createElement('style');st.textContent='body.insess{overflow-anchor:none}';document.head.appendChild(st)}
