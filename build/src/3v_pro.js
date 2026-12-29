@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-14b',NEWS=[
+const NEWS_V='2027-01-14c',NEWS=[
+ ['📸 식단 사진 빠른 답장','회원 → 영양 → 식단 피드백 맨 위 · 단백질·밥·채소를 보이는 대로 누르면 답장이 나와요 · 세 끼가 쌓이면 한 주 정리 문구도 만들어요','2026-12-29'],
  ['🧭 식단, 지금 할 것 하나만','회원 → 영양 맨 위 · 상담 → 한 달 식단 → 운동 전후 → 2주 점검 중에 지금 할 것을 알려 줘요 · 누르면 바로 그 화면으로 가요','2026-12-28'],
  ['🙋 이거 먹어도 돼요?','회원 → 영양 → 외식·상황 맨 위 · 떡볶이·치킨·소주 같은 음식을 찾아 누르면 답장이 돼요 · 회원 목표에 맞춰 말이 달라져요','2026-12-28'],
  ['💬 1분 식단 상담','회원 → 영양 → 하루 목표 맨 위 · 여섯 가지를 묻고 누르면 그 회원에게 맞는 한 달 식단이 나와요 · 어려운 것을 누른 순서대로 주마다 목표가 돼요','2026-12-28'],
@@ -5722,3 +5723,38 @@ Object.assign(PRO_ACT,{fqK(b){FQS.c=+b.dataset.i;FQS.q='';const e=$('#fqq');if(e
   fqC(){const m=mem(D.ui.mview);if(!m||!FQS.on.length)return;copy(fqMsg(m),'답장을 복사했어요. 카톡에 붙여 넣으세요.');addCall(m,'식단 피드백','음식 질문')},fqX(){const m=mem(D.ui.mview),t=FQS.q.trim().slice(0,20);if(!m||!t)return;copy(fqAny(m,t),'답장을 복사했어요. 카톡에 붙여 넣으세요.');addCall(m,'식단 피드백','음식 질문')}});
 {const _v=vNut;vNut=function(m){const o=_v.apply(this,arguments);try{if(nuNo(m))return o;const i=o.search(/<div class="card"><div class="nm">🍽 외식/);return i<0?o+fqH(m):o.slice(0,i)+fqH(m)+o.slice(i)}catch(e){errLog&&errLog(e,'fq');return o}}}
 {const st=document.createElement('style');st.textContent='.fqi{width:100%;height:48px;margin-top:10px;font-size:16px;border:1px solid var(--ln);border-radius:12px;padding:0 14px;background:#fff}#fqb{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:2}';document.head.appendChild(st)}
+
+// GS: 📸 식단 사진 빠른 답장 — 단백질·밥·채소·더 있는 것만 누르면 답장. n.ph=[{d,s:끼니,a:[단백질,밥·면,채소],x:[더 있는 것]}] 하루·끼니마다 하나
+const FPQS=['아침','점심','간식','저녁'],FPQA=[['단백질',['없어요','조금','넉넉해요']],['밥·면',['없어요','적당해요','많아요']],['채소',['없어요','조금','넉넉해요']]],FPQX=['국물·소스 많음','튀김','단 음료·간식','술'];
+const FPQT={k:'',s:1,a:[null,null,null],x:[]},fpqL=n=>Array.isArray(n.ph)?n.ph:[];
+const fpqNew=k=>{const t=new Date().getHours();Object.assign(FPQT,{k,s:t<10?0:t<15?1:t<18?2:3,a:[null,null,null],x:[]})};
+const fpqFood=n=>[['계란 2개','1'],['두부 반 모',''],['닭가슴살 1팩','3'],['두유 1팩','']].filter(x=>dmOk(n,['',0,0,x[1]])).slice(0,2).map(x=>x[0]).join('나 ').replace('개나','개나');
+// 약속과 이 끼니가 맞았는지 (분명한 것만)
+function fpqPl(m,e){const c=plCur(m);if(!c||c.r)return '';const t=c.t,sn=e.s===2;return /단백질/.test(t)&&e.a[0]===2||/채소/.test(t)&&!sn&&e.a[2]===2||/국물|소스/.test(t)&&!sn&&!e.x.includes(0)||/단 음료/.test(t)&&!e.x.includes(2)||/밥/.test(t)&&!/더 먹기/.test(t)&&!sn&&e.a[1]===1?t:''}
+function fpqSay(m,p,e){const n=p.n,g=nuGoal(n,m),[a,b,v]=e.a,sn=e.s===2,G=[],T=[],food=fpqFood(n);
+  if(a===2)G.push('단백질을 넉넉히 챙기셨어요');if(!sn&&v===2)G.push('채소가 충분해요');if(!sn&&b===1)G.push('밥 양이 딱 좋아요');if(sn&&!e.x.length)G.push('간식을 가볍게 잘 고르셨어요');
+  if(!sn&&a===0)T.push(`다음 끼니에 ${food}처럼 단백질을 하나 더해 봐요`);if(e.x.includes(3))T.push('술은 물과 번갈아 천천히, 다음 날 끼니는 거르지 말고 드세요');if(!sn&&b===2&&g!=='근육 증량')T.push('다음에는 밥이나 면을 두세 숟갈만 덜어 놓고 시작해 봐요');if(!sn&&b===0&&g==='근육 증량')T.push('밥도 같이 드시면 운동할 힘이 나요');
+  if(!sn&&a===1)T.push(`${food} 정도만 더하면 단백질이 더 든든해요`);if(!sn&&v===0)T.push('다음에는 나물이나 쌈 채소를 한 가지 곁들여 봐요');if(e.x.includes(2))T.push('단 음료나 간식은 하루 하나까지만 해 봐요');if(e.x.includes(0))T.push('국물과 소스는 조금 남겨 봐요');if(e.x.includes(1))T.push('튀김은 두세 개만 덜어서 드셔 봐요');if(!sn&&v===1)T.push('채소를 한 젓가락씩 더 드셔 봐요');
+  return {g:G.slice(0,2),t:T[0]||'',pl:fpqPl(m,e)}}
+const fpqNm=(m,p)=>p.who?`${p.who}님`:`${nmA(m)} 회원님`;
+function fpqMsg(m,p,e){const r=fpqSay(m,p,e);return `${fpqNm(m,p)}, ${FPQS[e.s]} 사진 잘 봤어요 😊\n\n${(r.g.length?r.g:['바쁜 중에도 사진 보내 주신 것부터 잘하셨어요']).map(x=>'👍 '+x).join('\n')}${r.pl?`\n🤝 이번 주 약속 ‘${r.pl}’도 이 끼니에서 지키셨어요`:''}\n\n${r.t?'💡 하나만 바꾼다면: '+r.t:'지금처럼만 이어 가면 돼요'}`}
+// 최근 7일
+function fpqWk(n,k){const t=dAdd(today(),-7*(k||0)),L=fpqL(n).filter(x=>x.d<=t&&x.d>dAdd(t,-7)),M=L.filter(x=>x.s!==2);return {L,M,n:M.length,p:M.filter(x=>x.a[0]===2).length,r:M.filter(x=>x.a[1]===1).length,v:M.filter(x=>x.a[2]===2).length}}
+function fpqWm(m,p){const w=fpqWk(p.n),o=fpqWk(p.n,1),up=[],G=[['p','단백질을 넉넉히 챙긴 끼니'],['v','채소가 충분한 끼니'],['r','밥 양이 적당한 끼니']].filter(x=>w[x[0]]*2>=w.n);if(o.n>=3)[['p','단백질'],['v','채소']].forEach(x=>{if(w[x[0]]/w.n-o[x[0]]/o.n>=.15)up.push(x[1])});
+  const low=[['p',`끼니마다 ${fpqFood(p.n)}처럼 단백질 하나`],['v','채소 반찬 한 가지 곁들이기'],['r','밥 양을 먼저 정해 두고 먹기']].sort((a,b)=>w[a[0]]-w[b[0]])[0];
+  return `${fpqNm(m,p)}, 이번 주 식단 사진 정리예요 📸\n\n사진 ${w.L.length}장 보내 주셨어요. 꾸준히 보내 주셔서 고마워요!\n${G.map(x=>`👍 ${x[1]} ${w[x[0]]}번`).join('\n')}${up.length?`\n📈 지난주보다 ${up.join('과 ')} 챙긴 끼니가 늘었어요`:''}\n\n💡 다음 주는 이것 하나만: ${low[1]}`.replace(/\n\n\n+/g,'\n\n').replace(/고마워요!\n\n💡/,'고마워요!\n\n💡')}
+function fpqH(m){const p=nuP(m,NU.i),n=p.n,k=m.id+'_'+NU.i;if(FPQT.k!==k)fpqNew(k);const e=FPQT,rd=e.a[0]!=null,sn=e.s===2,w=fpqWk(n),al=fpqL(n).find(x=>x.d===today()&&x.s===e.s);
+  return `<div class="card noimg fpqc"><div class="nm">📸 식단 사진 빠른 답장 <span class="sub">보이는 대로 누르세요</span></div>${nuWhoH(m)}<div class="fpqr"><b>끼니</b><div>${FPQS.map((t,i)=>`<button class="${e.s===i?'on':''}" data-act="fpqS" data-i="${i}">${t}</button>`).join('')}</div></div>
+  ${FPQA.map((x,i)=>sn&&i?'':`<div class="fpqr"><b>${x[0]}</b><div>${x[1].map((t,j)=>`<button class="${e.a[i]===j?'on':''}" data-act="fpqA" data-i="${i}" data-j="${j}">${t}</button>`).join('')}</div></div>`).join('')}<div class="fpqr"><b>더 있는 것</b><div>${FPQX.map((t,i)=>`<button class="${e.x.includes(i)?'on':''}" data-act="fpqX" data-i="${i}">${t}</button>`).join('')}</div></div>
+  ${rd?`<div class="fpqp">${h(fpqMsg(m,p,e))}</div>${al?'<div class="note">오늘 이 끼니는 이미 답했어요. 복사하면 새 내용으로 바뀌어요.</div>':''}<button class="btn w" style="margin-top:8px" data-act="fpqC">📋 답장 복사</button>`:'<div class="note">단백질부터 누르면 답장이 나와요.</div>'}
+  ${w.L.length?`<details class="qd"><summary>🔒 최근 7일 ${w.L.length}장${w.n?` · 단백질 넉넉 ${w.p}/${w.n}`:''}</summary>${w.n?kv('단백질 넉넉',`${w.p} / ${w.n}끼`)+kv('밥 양 적당',`${w.r} / ${w.n}끼`)+kv('채소 넉넉',`${w.v} / ${w.n}끼`):''}${w.L.slice().sort((a,b)=>a.d===b.d?b.s-a.s:a.d<b.d?1:-1).map(x=>`<div class="row" style="align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--ln)"><b>${md(x.d)}</b><span class="grow">${FPQS[x.s]} <span class="sub">단백질 ${FPQA[0][1][x.a[0]]}</span></span><button class="mini" data-act="fpqD" data-d="${x.d}" data-s="${x.s}" aria-label="기록 지우기">✕</button></div>`).join('')}${w.n>=3?'<button class="btn s o w" style="margin-top:8px" data-act="fpqW">📋 이번 주 정리 문구 복사</button>':'<div class="note">간식 빼고 세 끼가 쌓이면 한 주 정리 문구를 만들 수 있어요.</div>'}</details>`:''}</div>`}
+{const re=()=>{const d=document.querySelector('.fpqc details'),o=d&&d.open;nuRe();if(o){const e=document.querySelector('.fpqc details');if(e)e.open=true}};
+Object.assign(PRO_ACT,{fpqS(b){FPQT.s=+b.dataset.i;re()},fpqA(b){const i=+b.dataset.i,j=+b.dataset.j;FPQT.a[i]=FPQT.a[i]===j?null:j;re()},fpqX(b){const i=+b.dataset.i;FPQT.x=FPQT.x.includes(i)?FPQT.x.filter(x=>x!==i):FPQT.x.concat(i).sort();re()},
+  fpqC(){const [m,p]=ioP();if(!m||FPQT.a[0]==null)return;const e={d:today(),s:FPQT.s,a:FPQT.s===2?[FPQT.a[0],null,null]:FPQT.a.slice(),x:FPQT.x.slice()};copy(fpqMsg(m,p,e),'답장을 복사했어요. 카톡에 붙여 넣으세요.');p.n.ph=fpqL(p.n).filter(x=>!(x.d===e.d&&x.s===e.s)).concat(e).slice(-150);if(!ncCall(m,'식단 사진',0))addCall(m,'식단 피드백','식단 사진');const s=FPQT.s;fpqNew(FPQT.k);FPQT.s=s;plSv();re()},
+  fpqD(b){const [m,p]=ioP();if(!m)return;p.n.ph=fpqL(p.n).filter(x=>!(x.d===b.dataset.d&&x.s===+b.dataset.s));plSv();re();toast('지웠어요')},
+  fpqW(){const [m,p]=ioP();if(!m||fpqWk(p.n).n<3)return;copy(fpqWm(m,p),'문구를 복사했어요. 카톡에 붙여 넣으세요.');addCall(m,'식단 피드백','사진 한 주 정리')},
+  ncB(b){const m=mem(b.dataset.id);if(!m)return;NU.i=0;PRO_ACT.nuGo(b);D.ui.mdk_nut='s';render();const e=document.querySelector('.ncs');if(e)scrollTo(0,Math.max(0,e.getBoundingClientRect().top+scrollY-90))}})}
+{const _v=vNut;vNut=function(m){const o=_v.apply(this,arguments);try{if(nuNo(m))return o;const i=o.indexOf('<div class="card noimg"><div class="nm">📸 식단 사진 피드백');return i<0?o+fpqH(m):o.slice(0,i)+fpqH(m)+o.slice(i).replace('📸 식단 사진 피드백','📸 식단 사진 피드백 <span class="sub">문구를 직접 고르기</span>')}catch(e){errLog&&errLog(e,'ph');return o}}}
+// ⚡ 브리핑: 식단을 이미 시작한 회원만, 지금 할 것 한 줄
+{const _b=brNut;brNut=function(m){const o=_b.apply(this,arguments)||'';try{if(!m.nut||nuNo(m)||!m.nut.ms)return o;const s=ncSt(m),x=ncNx(m,s);if(!x||x[0]==='p'||!s.mon&&!mdSn(m,'한 달 식단',dAdd(m.nut.ms,-10)))return o;return o+`<button class="ncn" style="margin-top:8px" data-act="ncB" data-id="${m.id}"><span class="sub">🧭 식단 · 지금 할 것</span><b>${h(x[1])} ›</b></button>`}catch(e){errLog&&errLog(e,'ncb');return o}}}
+{const st=document.createElement('style');st.textContent='.fpqr{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:center;margin-top:10px}.fpqr>b{font-size:14px;color:#475569;word-break:keep-all}.fpqr>div{display:flex;gap:6px;flex-wrap:wrap}.fpqr button{flex:1 1 auto;min-height:44px;border:1px solid var(--ln);background:#fff;border-radius:12px;padding:6px 8px;font:inherit;font-size:14px;color:#1f2937;cursor:pointer;white-space:nowrap}.fpqr .on{background:#0f766e;border-color:#0f766e;color:#fff;font-weight:700}.fpqp{white-space:pre-wrap;background:#f4f6f7;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.55;word-break:keep-all}';document.head.appendChild(st)}
