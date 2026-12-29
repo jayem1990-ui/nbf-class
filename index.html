@@ -1296,7 +1296,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-14m',NEWS=[
+const NEWS_V='2027-01-14n',NEWS=[
+ ['⚡ 브리핑에서 약속을 더 쉬운 걸로','식단 약속을 △·✕로 누르면 뭐가 힘드셨는지 고르는 칸이 나와요 · 누르면 할 말과 더 쉬운 약속이 바로 나와요','2026-12-29'],
  ['😮‍💨 식단이 힘들다고 하실 때','회원 → 영양 → 매주 관리 · 배고파요·밤에 당겨요·주말에 무너져요 같은 말씀을 누르면 답장과 이번 주 약속이 나와요','2026-12-29'],
  ['🧷 접어도, 요일을 눌러도 그 자리','칸을 접거나 다른 칸으로 바꿔도 누른 버튼이 그대로 있어요 · 일정에서 요일을 눌러도 표가 오르내리지 않아요','2026-12-29'],
  ['🧷 운동을 넣거나 했어요를 눌러도 그 자리','운동을 추가하면 보던 줄이 그대로 있고 바로 아래에 새 운동이 떠요 · [했어요]를 누르면 다음 운동이 같은 자리에 나와요','2026-12-29'],
@@ -6768,6 +6769,17 @@ Object.assign(PRO_ACT,{hrT(b){const i=+b.dataset.i,k=HRS.s.indexOf(i);if(k>=0)HR
   hrC(){const m=mem(D.ui.mview);if(!m||!HRS.s.length)return;copy(hrMsg(m),'답장을 복사했어요. 카톡에 붙여 넣으세요.');addCall(m,'식단 피드백','힘든 점: '+hrSel(m).map(x=>x.t).join(', '))},
   hrP(b){const m=mem(D.ui.mview),x=HRD[+b.dataset.i];if(m&&x)plPut(m,x.p)}});
 {const _v=vNut;vNut=function(m){const o=_v.apply(this,arguments);try{if(nuNo(m)||!m.nut)return o;const i=o.indexOf('<div class="card noimg"><div class="nm">📱 인아웃');return i<0?o+hrH(m):o.slice(0,i)+hrH(m)+o.slice(i)}catch(e){errLog&&errLog(e,'hr');return o}}}
+
+// HD: ⚡브리핑에서 약속을 △·✕로 누르면 그 자리에서 이유 → 더 쉬운 약속. 저장은 약속(pl)만
+const HRB={id:'',i:-1};
+function hbH(m,c){if(nuNo(m)||!m.nut)return '';if(c.d===today()&&!c.r)return `<div class="card hbn" style="padding:12px 14px"><div class="sub">🤝 이번 주 식단 약속 · 오늘 정했어요</div><b>${h(c.t)}</b><div class="row" style="gap:6px;margin-top:8px"><button class="btn s grow" data-act="hbC" data-id="${m.id}">📋 약속 문구 복사</button><button class="btn s o" data-act="hbX" data-id="${m.id}">↩ 취소</button></div></div>`;
+  if(c.r!=='✕'&&c.r!=='△')return '';if(HRB.id!==m.id)Object.assign(HRB,{id:m.id,i:-1});const x=HRD[HRB.i];
+  return `<div class="card hbn" style="padding:12px 14px"><b>뭐가 힘드셨대요?</b><div class="chips" style="margin-top:8px">${hrL(m).map(([y,i])=>`<button class="chip ${HRB.i===i?'on':''}" data-act="hbT" data-id="${m.id}" data-i="${i}">${y.t}</button>`).join('')}</div>${x?`<div style="margin-top:10px;line-height:1.5">${h(x.w)}<div style="margin-top:6px">${hrA3(m,x,1).map(t=>'• '+h(t)).join('<br>')}</div>${x.n&&!/위 \[/.test(x.n)?`<div class="sub" style="margin-top:6px">${x.n}</div>`:''}</div>${x.p===c.t?'<div class="sub" style="margin-top:8px">지금 약속과 같아요. 위 [↩ 같은 약속 한 주 더]를 누르거나 다른 이유를 골라 보세요.</div>':`<button class="btn w" style="margin-top:10px;white-space:normal;line-height:1.4" data-act="hbP" data-id="${m.id}">🤝 이번 주는 이걸로<br><b>${h(x.p)}</b></button>`}`:''}</div>`}
+{const _b=brNut;brNut=function(m){const o=_b.apply(this,arguments)||'';try{const c=plCur(m);const x=c?hbH(m,c):'';return x?c.r?o+x:x+o:o}catch(e){errLog&&errLog(e,'hb');return o}}}
+Object.assign(PRO_ACT,{hbT(b){const i=+b.dataset.i;HRB.id=b.dataset.id;HRB.i=HRB.i===i?-1:i;brRe()},
+  hbP(b){const m=mem(b.dataset.id),x=HRD[HRB.i],c=m&&plCur(m);if(!x||!c||!c.r)return;m.nut.pl=plL(m).concat({d:today(),t:x.p}).slice(-40);HRB.i=-1;plSv();brRe();toast('이번 주 약속으로 정했어요')},
+  hbC(b){const m=mem(b.dataset.id),c=m&&plCur(m);if(!c)return;copy(plMsg(m,c),'문구를 복사했어요. 카톡에 붙여 넣으세요.');addCall(m,'식단 피드백','약속')},
+  hbX(b){const m=mem(b.dataset.id),c=m&&plCur(m);if(!c||c.r||c.d!==today())return;m.nut.pl=plL(m).slice(0,-1);plSv();brRe();toast('방금 정한 약속을 취소했어요')}});
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
