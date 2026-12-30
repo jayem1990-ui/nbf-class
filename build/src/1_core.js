@@ -130,7 +130,10 @@ const noOf=s=>sessAsc(s.mid).findIndex(x=>x.id===s.id)+1;
 const kgNum=i=>kanN(i.n,i.kg)?null:num(i.kg);
 const kgSum=i=>{if(kanN(i.n,i.kg))return null;const dm=duoM(i.n,i.kg);if(dm)return dm.a.reduce((t,x,j)=>t+(x.some(y=>kanS0(dm.P[j],y))?0:x.reduce((p,y)=>p+(num(y)||0),0)),0);const cq=/\+/.test(i.n||'')?cmbP(i):null;if(cq&&cq.some(x=>x.t==='bar'))return cq.reduce((a,x)=>a+(x.t==='bar'?0:x.x||0),0);const k=String(i.kg==null?'':i.kg).trim();if(k==='')return null;const n=num(k);if(n!=null)return n;const p=k.split(/[\/+]/).map(x=>num(x)||0);return p.reduce((a,b)=>a+b,0)};
 // Volume = SET × KG × REPS · KG에 "20/25/30"처럼 적으면 합계로 계산 · 1000 이상은 제외
-const vol=i=>{if(kanN(i.n,i.kg))return null;const a=num(i.set),c=num(i.reps),k=String(i.kg==null?'':i.kg).trim();if(!a||!c||k==='')return null;const n=num(k);if(n!=null)return n>=1000?null:a*n*c;return a*c*kgSum(i)};
+// 묶은 운동의 횟수 '15/12' = 운동 순서대로. rpA: 나눠 적은 목록 · rpN: 비교용 한 숫자(적은 쪽)
+const rpA=v=>{const s=String(v==null?'':v);return /^\s*(\d+|-)(\s*\/\s*(\d+|-))+\s*$/.test(s)?s.split('/').map(x=>num(x)):null},rpN=v=>{const a=rpA(v),b=a&&a.filter(x=>x!=null);return a?b.length?Math.min(...b):null:num(v)};
+const rpVol=i=>{const r=rpA(i.reps),a=num(i.set),b=r.filter(x=>x!=null);if(!a||!b.length)return null;const dm=duoM(i.n,i.kg),w=dm?dm.a.map((x,j)=>x.some(y=>kanS0(dm.P[j],y))?0:x.reduce((p,y)=>p+(num(y)||0),0)):(q=>q&&q.map(x=>x.t==='bar'?0:x.x||0))(cmbP(i));if(w&&w.length===r.length)return a*w.reduce((t,x,j)=>t+x*(r[j]||0),0);const k=kgSum(i);return k==null||k>=1000?null:a*k*b.reduce((x,y)=>x+y,0)/b.length};
+const vol=i=>{if(kanN(i.n,i.kg))return null;if(rpA(i.reps))return rpVol(i);const a=num(i.set),c=num(i.reps),k=String(i.kg==null?'':i.kg).trim();if(!a||!c||k==='')return null;const n=num(k);if(n!=null)return n>=1000?null:a*n*c;return a*c*kgSum(i)};
 const rm1s=i=>{const k=kgNum(i),r=num(i.reps);return k&&r!=null&&i.reps!==''?k*(1+(r+(num(i.rir)||0))/30):null};   // 주차 시트: (REPS+RIR)/30
 /* 어시스트 풀업·친업·딥스: 숫자가 클수록 쉬움 → 늘어난 무게로 세지 않음 */
 const isAst=n=>/어시스트\s*(풀업|친업|딥스)/.test(String(n||''));
@@ -139,7 +142,7 @@ const lrOf=i=>i&&i.lr&&String(i.kg)===i.lr.k&&String(i.reps)===i.lr.b&&+i.lr.r>+
 /* 🔎 이상한 숫자: 엑셀이 날짜로 바꾼 값 · 너무 큰 값 · 갑자기 2배 이상 뛴 무게. 고치기 전에는 추천·성과 계산에서 뺌. it.okn=1 이면 맞는 숫자로 확인한 것 */
 let ODC=null;
 function oddMap(){if(ODC&&ODC.a===D.sessions&&ODC.n===D.sessions.length)return ODC.m;const m=new Map(),me=ODC={a:D.sessions,n:D.sessions.length,m};setTimeout(()=>{if(ODC===me)ODC=null},0);
-  D.members.forEach(mb=>{const by={};sessAsc(mb.id).forEach(s=>s.items.forEach(i=>{if(i.sec!=='본운동'||!i.n||i.okn)return i.okn&&kgNum(i)>0?void (by[i.n]=by[i.n]||[]).push({i,s,k:kgNum(i),ok:1}):0;const k=kgNum(i),st=num(i.set),r=num(i.reps),put=(f,why,sug)=>m.set(i,{s,mb,i,f,why,sug});
+  D.members.forEach(mb=>{const by={};sessAsc(mb.id).forEach(s=>s.items.forEach(i=>{if(i.sec!=='본운동'||!i.n||i.okn)return i.okn&&kgNum(i)>0?void (by[i.n]=by[i.n]||[]).push({i,s,k:kgNum(i),ok:1}):0;const k=kgNum(i),st=num(i.set),r=rpN(i.reps),put=(f,why,sug)=>m.set(i,{s,mb,i,f,why,sug});
       if(k>=40000&&k<60000&&k%1===0){const d=new Date(Date.UTC(1899,11,30)+k*864e5),t=(d.getUTCMonth()+1)+'/'+d.getUTCDate();return put('kg',`엑셀이 ${t}를 날짜로 바꾼 값 같아요`,{t:`${t}(으)로 바꾸기`,p:{kg:t}})}
       if(k>400)return put('kg','무게가 너무 커요');if(st>10)return put('set','세트 수가 너무 많아요',k==null?{t:`${st}을(를) 무게로 옮기기`,p:{kg:String(st),set:''}}:null);if(r>100)return put('reps','횟수가 너무 많아요');
       if(k>0)(by[i.n]=by[i.n]||[]).push({i,s,k})}));
