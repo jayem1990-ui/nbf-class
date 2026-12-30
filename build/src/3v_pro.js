@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-15n',NEWS=[
+const NEWS_V='2027-01-15o',NEWS=[
+ ['📊 월간 리포트를 더 알기 쉽게','회원님께 보내는 이미지에서 「1주차」 대신 「1~6회」처럼 나와요 · 바로 전보다 줄어든 구간은 숫자 대신 「함께 운동했어요」로 나와요 (숫자는 앱의 주간요약에서만 보여요) · 「통증」은 「불편감」으로 맞췄어요','2026-12-30'],
  ['🏋 무게를 1씩, 2.5씩 바로 바꿔요','운동 카드의 횟수·세트 바로 위에 [−1 ＋1] 칸과 [−2.5 ＋2.5] 칸이 늘 같은 자리에 있어요 · [↩ 체크 취소]는 오른쪽 빈 곳으로 옮겨서 눌러도 버튼이 안 밀려요 · 2인 수업과 묶음 운동도 태블릿·맥에서는 네 개가 다 나와요','2026-12-30'],
  ['📝 운동별 메모가 크게 보여요','운동 카드에서 지난번에 적은 메모와 오늘 적은 메모가 큰 글씨에 노란 바탕으로 나와요 · 누르면 그 운동에 적었던 메모를 5개까지 펴 볼 수 있어요','2026-12-30'],
  ['🔍 운동 검색칸이 눈에 띄어요','운동 고르기에서 검색칸만 초록색으로 칠해서 목록과 바로 구분돼요','2026-12-30'],
@@ -1873,7 +1874,7 @@ async function drawFour(m,s){const sel=(F4.sel||[]).filter(id=>F4.pool.includes(
   if(o.ex&&F4.mon){const MS=sessAsc(m.id).filter(x=>x.date.slice(0,7)===F4.mon),pr=uniq([].concat(...MS.map(prOf)));sec('💪 이번 달');c.fillText(`• 수업 ${MS.length}회${streakWk(m)>=3?` · ${streakWk(m)}주 연속 출석`:''}`,70,y);y+=48;pr.slice(0,3).forEach(p=>{c.fillStyle='#2a9d5c';c.fillText('🏅 '+p,70,y);y+=48});c.fillStyle='#222';y+=6}
   else if(o.ex){const L0=sendEx(s),L=L0.slice(0,L0.length>7?6:7);if(L.length){sec('💪 오늘 한 운동');L.forEach(({i})=>{const w=sdW(i,m,o.hide),r=sdRp(i),tl=lrOf(i)?` (마지막 ${lrOf(i)}회)`:'';if(w.length>1){y=wrapTxt(c,`• ${sdNm(i.n)}${r?'  '+r:''}${tl}`,70,y,940,46);c.fillStyle='#555';w.forEach(x=>{y=wrapTxt(c,x,100,y,910,44)});c.fillStyle='#222';y+=2}else y=wrapTxt(c,`• ${sdNm(i.n)}${w[0]||r?'  ':''}${[w[0],r].filter(Boolean).join(' × ')}${tl}`,70,y,940,46)+2});if(L0.length>L.length){c.fillStyle='#64748b';c.fillText(`외 ${L0.length-L.length}가지`,70,y);y+=48;c.fillStyle='#222'}const lw=sdLow(L.map(x=>x.i),m);if(lw){c.fillStyle='#888';c.font='26px sans-serif';c.fillText('※ '+lw,70,y);y+=44;c.fillStyle='#222';c.font='32px sans-serif'}const pr=prOf(s).filter(p=>!o.good||!gdL(s.good).some(g=>g.split(' ')[0]===p.split(' ')[0]&&g.includes('→')));if(pr.length){c.fillStyle='#2a9d5c';c.fillText('🏅 최고 기록: '+pr.slice(0,2).join(', '),70,y);y+=48;c.fillStyle='#222'}y+=14}const hd=hdOf(s);if(hd.length){sec('✋ 직접 풀어 드린 곳');y=wrapTxt(c,hd.join(' · '),70,y,940,46)+14}}
   if(!F4.mon&&o.pain&&num(s.pre)!=null&&num(s.post)!=null&&num(s.post)>num(s.pre));
-  else if(!F4.mon&&o.pain&&num(s.pre)!=null&&num(s.post)!=null){sec('🩹 통증 점수 (수업 전 → 후)');c.fillText(`${s.pre} → ${s.post}  (직접 적어 주신 점수)`,70,y);y+=62}
+  else if(!F4.mon&&o.pain&&num(s.pre)!=null&&num(s.post)!=null){sec('😊 불편감 점수 (수업 전 → 후)');c.fillText(`${s.pre} → ${s.post}  (직접 적어 주신 점수)`,70,y);y+=62}
   else if(!F4.mon&&o.pain&&dpSplit(m)){const G=dpGain(m,s);if(G.length){sec('🩹 불편감 점수 (처음 → 오늘)');c.fillText(G.map(x=>`${x.w}님 ${fmt(x.a)} → ${fmt(x.b)}`).join(' · ')+'  (직접 적어 주신 점수)',70,y);y+=62}}
   else if(!F4.mon&&o.pain&&nPre(s)!=null){const a=painSt(m.id);if(a&&a.id!==s.id&&nPre(s)<nPre(a)){sec('🩹 불편감 점수 (처음 → 오늘)');c.fillText(`${a.pre} → ${s.pre}  (직접 적어 주신 점수)`,70,y);y+=62}}
   if(!F4.mon&&o.good&&s.good){sec('😊 오늘 좋았던 점');y=wrapTxt(c,o.hide?hdDn(gdB(s.good),m):gdB(s.good),70,y,940,46)+14}

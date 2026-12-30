@@ -84,7 +84,7 @@ async function composeImgs(){G.secs=G.secs||{};const m=mem(G.mid),P=report(m),W=
   const out=[];
   for(let pi=0;pi<pages.length;pi++){const pg=pages[pi],cv0=document.createElement('canvas');cv0.width=W;cv0.height=7000;const c=cv0.getContext('2d');
     c.fillStyle='#f4f3f0';c.fillRect(0,0,W,7000);c.fillStyle='#53707f';c.fillRect(0,0,W,300);c.fillStyle='#ffd84d';c.fillRect(0,300,W,10);c.textBaseline='alphabetic';c.fillStyle='#fff';
-    const ks=pg.map(p=>p.k),ttl=ks.includes('wsum')&&!ks.includes('mon')&&!ks.includes('sum')?'주차별 변화 리포트':ks.includes('mon')?'월간 변화 리포트':ks.includes('sum')?'운동 기록 요약':(ks.includes('ph')&&!ks.includes('wk'))?'자세 사진 비교':ks.every(k=>k==='nx')?'다음 수업 예고':'수업 정리';
+    const ks=pg.map(p=>p.k),ttl=ks.includes('wsum')&&!ks.includes('mon')&&!ks.includes('sum')?'수업 변화 리포트':ks.includes('mon')?'월간 변화 리포트':ks.includes('sum')?'운동 기록 요약':(ks.includes('ph')&&!ks.includes('wk'))?'자세 사진 비교':ks.every(k=>k==='nx')?'다음 수업 예고':'수업 정리';
     c.font='bold 40px sans-serif';c.fillText(CENTER+' '+ttl,70,110);if(pages.length>1){c.textAlign='right';c.fillText(`${pi+1} / ${pages.length}`,1010,110);c.textAlign='left'}
     c.font='bold 76px sans-serif';{const t=nmS(m)+' 회원님';let z=76;while(z>44&&c.measureText(t).width>940){z-=4;c.font=`bold ${z}px sans-serif`}c.fillText(t,70,215)};c.font='34px sans-serif';
     const sub=ks.includes('wsum')&&!ks.includes('mon')&&!ks.includes('sum')?`최근 ${Math.min(5,weekly(m).length)}주차 · 수업 6회 = 1주차`:ks.includes('mon')?monLab(G.mon):ks.includes('sum')&&P.n?`${P.from.replace(/-/g,'.')} ~ ${P.to.replace(/-/g,'.')} · ${P.weeks}주 · ${P.n}회 운동`:ks.includes('wk')&&s?s.date.replace(/-/g,'.')+' 수업':ks.every(k=>k==='nx')?G.nx:today().replace(/-/g,'.');c.fillText(sub,70,268);
@@ -92,7 +92,7 @@ async function composeImgs(){G.secs=G.secs||{};const m=mem(G.mid),P=report(m),W=
     for(const p of pg){if(y>390)y+=30;
       if(p.k==='sum'){y=drawSum(c,y,m);notes.push(NOTE.sum)}
       else if(p.k==='mon'){y=drawMon(c,y,m,G.mon);notes.push(NOTE.sum)}
-      else if(p.k==='wsum'){y=drawWeeks(c,y,m);notes.push(NOTE.sum,'수업 6회를 1주차로 묶어 회당 운동량으로 비교했어요.')}
+      else if(p.k==='wsum'){y=drawWeeks(c,y,m);notes.push(NOTE.sum,'수업 6회씩 묶어 회당 운동량으로 비교했어요.')}
       else if(p.k==='ph'){y=drawPair(c,y,pair);notes.push(NOTE.ph)}
       else if(p.k==='wk'){if(!p.cont&&G.sp&&!consentNo(m))y=await drawSess(c,y,s);y=drawTable(c,y,'오늘 진행한 운동'+(p.cont?' (이어서)':''),p.rows,{big:G.big});if(!p.cont||true){if(p.last)y=drawGood(c,y,s)}notes.push(NOTE.wk);const lw=s?sdLow(s.items.filter(i=>i.sec==='본운동'),m):'';if(lw)notes.unshift(lw)}
       else if(p.k==='nx'){y=drawTable(c,y,'다음 수업 예고'+(p.cont?' (이어서)':''),p.rows,{big:G.big});notes.push(NOTE.nx)}}
