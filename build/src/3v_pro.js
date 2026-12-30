@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-15k',NEWS=[
+const NEWS_V='2027-01-15l',NEWS=[
+ ['🏋 횟수·세트도 카드에서 바로 바꿔요','지금 하는 운동 카드에서 [고치기]를 열지 않고 횟수와 세트의 − ＋를 누르면 바로 저장돼요 · 잘못 눌렀으면 [↩ 체크 취소]','2026-12-30'],
  ['📍 꼭 기억할 메모는 고정하세요','수업 기록에서 지난 메모를 펴고 [📍 고정]을 누르면 수업마다 맨 위 노란 줄에 계속 보여요 · 오늘 메모는 📌를 펴서 [📍 오늘 메모 고정] · ✏를 누르면 고치거나 지울 수 있어요','2026-12-30'],
  ['⚡ 브리핑에서 지난 메모도 봐요','수업 전 브리핑에 고정 메모와 최근 메모 두 개가 날짜와 함께 나와요','2026-12-30'],
  ['💌 영양도 보내고 바로 목록으로','회원 → [💌 보내기] → 영양 [열기]로 들어가면 [‹ 보내기 목록으로]가 보여서 다음 분께 이어서 보낼 수 있어요','2026-12-30'],
@@ -6472,3 +6473,10 @@ let SNDN='';const sndBkH=()=>'<button class="btn o w" id="sndbk" style="margin:0
 {const _n=nuShow;nuShow=function(t,cv,fn,m,memo,body){return _n.call(this,t,cv,fn,m,memo,SNDN&&m&&m.id===SNDN?Object.assign({},body,{bot:(body&&body.bot||'')+sndBkH().replace(' id="sndbk"','').replace('0 0 10px','12px 0 0')}):body)}}
 const brNt=m=>{const L=sessAsc(m.id).filter(s=>s.date<today()&&String(s.note||'').trim()).slice(-2).reverse();return L.length?`<div class="bx">📝 지난 메모${L.map(s=>`<div style="margin-top:3px"><b>${md(s.date)}</b> ${h(s.note.trim())}</div>`).join('')}</div>`:''};
 {const st=document.createElement('style');st.textContent='#mmo .mpn{display:flex;gap:6px;align-items:center;background:#fff8e8;border:1px solid #f0c36a;border-radius:10px;padding:3px 4px 3px 10px;margin-bottom:6px;font-size:14px;font-weight:700;line-height:1.4}#mmo .mpn>span{flex:1;min-width:0;word-break:keep-all;cursor:pointer}#mmo .mpn input{flex:1;min-width:0;margin:0}#mmo .mpn .mini{flex:none;margin:0;min-height:36px}#mmo .mmp .mpb{display:none}#mmo .mmp.on .mpb{display:block;flex:none;margin:0;min-height:32px;padding:2px 9px}#mmo .mmp.on{padding-right:0}#mmo .mmp.on>div:first-child{padding-right:66px}@media(max-width:480px){#mmo .mpn{order:-2;flex:1 1 100%;margin:0}}';document.head.appendChild(st)}
+
+// IC: 지금 운동 카드에서 횟수·세트도 바로 − ＋ ([고치기]를 안 열어도 됨). 숫자가 하나일 때만(운동마다·사람마다 따로면 고치기에서)
+const qrsN=v=>/^\d{1,3}$/.test(String(v??'').trim());
+function qrsH(s,it,ix){const p=qPlan(s,it),B=(f,t,v,u)=>qrsN(v)&&+v>0?`<div><span>${t}</span><button data-act="qRs" data-i="${ix}" data-f="${f}" data-d="-1" aria-label="${t} 하나 줄이기"${+v<=1?' disabled':''}>−</button><b>${+v}<small>${u}</small></b><button data-act="qRs" data-i="${ix}" data-f="${f}" data-d="1" aria-label="${t} 하나 늘리기">＋</button></div>`:'';const o=B('reps','횟수',p.reps,'회')+B('set','세트',p.set,'');return o?`<div class="qrs">${o}</div>`:''}
+PRO_ACT.qRs=function(b){const [s,it]=qIt(b);if(!it)return;const f=b.dataset.f==='set'?'set':'reps',v=qPlan(s,it)[f];if(!qrsN(v))return;if(!qDone(s,it)&&!it.pf)QSN.set(it,JSON.stringify(it));qFill(s,it);it[f]=String(Math.max(1,+v+ +b.dataset.d));QN.cur=it;QN.none=0;qSave()};
+{const _q=qCurCard;qCurCard=function(s,m,it,ix){const r=_q.apply(this,arguments),k=r.lastIndexOf('<div class="qb">');return k<0?r:r.slice(0,k)+qrsH(s,it,ix)+r.slice(k)}}
+{const st=document.createElement('style');st.textContent='.qrs{display:flex;gap:8px;margin-top:8px}.qrs>div{flex:1 1 0;min-width:0;display:flex;align-items:center;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:#fff}.qrs span{font-size:12px;color:#64748b;padding-left:8px;flex:none}.qrs b{flex:1;text-align:center;font-size:16px;white-space:nowrap}.qrs small{font-size:12px;font-weight:600}.qrs button{flex:none;width:44px;height:46px;border:0;background:#f2f5f6;font:inherit;font-size:19px;font-weight:700;color:var(--b);padding:0;touch-action:manipulation}.qrs span+button{margin-left:6px}.qrs button:disabled{opacity:.35}';document.head.appendChild(st)}
