@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-15t',NEWS=[
+const NEWS_V='2027-01-15u',NEWS=[
+ ['🔁 그 전 수업으로도 바로 시작','수업 시작에서 회원을 고르면 지난 수업과 그 전 수업이 한 운동 이름과 함께 나와요. 상체·하체를 번갈아 하는 회원은 누르면 바로 시작돼요','2026-12-31'],
  ['💰 수업 기록에서 바로 결제','남은 횟수가 1회 이하이거나 등록 횟수를 넘긴 회원은 수업 기록 맨 위 이름 옆에 [💰 결제]가 나와요. 누르면 그 회원 결제 창으로 바로 가요','2026-12-31'],
  ['📤 여러 분께 이어서 보내기','홈 [메시지]·[운동 리포트]·[변화 리포트]·[전후 사진]에서 한 분을 보낸 뒤 위쪽 [‹ 다른 회원]을 누르면 바로 다음 분을 고를 수 있어요. 방금 연 회원은 ✓로 보여요','2026-12-30'],
  ['🔍 회원 고르는 창에서 이름 찾기','예약 추가와 보내기 창에서도 이름이나 초성(ㅎㄱㄷ)으로 찾아요','2026-12-30'],
@@ -2343,8 +2344,8 @@ function recOpen(id){const m=mem(id);if(!m)return;const t=todayS(id);if(t){D.ui.
    ${R3.length?`${rsL(m).length?`<details class="rsold"><summary>📋 루틴으로 시작 <span class="sub">${R3.length}개</span></summary>`:'<div class="sub" style="margin-top:10px">루틴으로 시작</div>'}${R3.map(r=>`<button class="btn o w" style="margin-top:6px" data-act="recGo" data-id="${id}" data-k="rt" data-n="${h(r.name)}">📋 ${h(r.name)}</button>`).join('')}${rsL(m).length?'</details>':''}`:''}
    <button class="btn o w" style="margin-top:10px" data-act="recGo" data-id="${id}" data-k="">＋ 빈 수업으로 시작 (운동 직접 추가)</button>`)}
 PRO_ACT.rec=function(b){RSL=null;D.ui.from=D.ui.tab==='mem'&&D.ui.mview?'mem:'+D.ui.mview:'';recOpen(b.dataset.id)};
-PRO_ACT.recGo=function(b){const id=b.dataset.id,k=b.dataset.k;D.ui.mid=id;closeM();if(k==='copy'){D.ui.tab='cls';D.ui.sid='';const l=b.dataset.s&&D.sessions.find(y=>y.id===b.dataset.s);if(!l||l===sessOf(id)[0]){A.startCopy();return}if(dupGuard(id,today()))return;
-  const s={id:uid(),mid:id,date:today(),ct:Date.now(),routine:l.routine||'',purpose:l.purpose||'',cond:'',rpe:'',pre:'',post:'',note:'',hwf:l.hwf||'',hwd:'',ph:[],
+PRO_ACT.recGo=function(b){const id=b.dataset.id,k=b.dataset.k;D.ui.mid=id;closeM();if(k==='copy'){D.ui.tab='cls';D.ui.sid='';const l=b.dataset.s&&D.sessions.find(y=>y.id===b.dataset.s);if(!l||l===sessOf(id)[0]){A.startCopy();return}if(dupGuard(id,b.dataset.dt||today()))return;
+  const s={id:uid(),mid:id,date:b.dataset.dt||today(),ct:Date.now(),routine:l.routine||'',purpose:l.purpose||'',cond:'',rpe:'',pre:'',post:'',note:'',hwf:l.hwf||'',hwd:'',ph:[],
     items:cpItems(l).map(i=>({sec:i.sec,p:i.p,n:i.n,set:i.set,reps:i.reps,rir:'',kg:'',t:i.t||'',int:i.int||'',done:'',memo:''})),hw:(l.hw||[]).map(x=>Object.assign({},x))};
   D.sessions.push(s);D.ui.sid=s.id;dirty();save();render();scrollTo(0,0);toast(`${md(l.date)} 수업 운동 목록을 가져왔어요. 했으면 [✔ 같음]을 눌러 주세요.`);return}startSess(id,k==='rt'?b.dataset.n:'')};
 
@@ -6586,3 +6587,13 @@ document.addEventListener('click',()=>{if(HMR&&!$('#modal').classList.contains('
 // IJ: 수업 기록 위 이름줄에서 바로 결제(한 앱 안 · 남은 1회 이하나 초과일 때만) · 빈 연동 표시 숨김
 {const _v=vEdit;vEdit=function(s){const r=_v.apply(this,arguments);try{const m=mem(s.mid),n=m&&remain(m),e=$('#hsub');if(m&&e&&n!=null&&n<=1&&inOne())e.insertAdjacentHTML('beforeend',` <button class="hpay" data-act="goPay" data-id="${m.id}">💰 결제</button>`)}catch(e){errLog&&errLog(e,'hpay')}return r}}
 {const st=document.createElement('style');st.textContent='#syn:empty{display:none}.hpay{position:relative;border:0;border-radius:9px;background:#0f766e;color:#fff;font:inherit;font-size:12px;font-weight:700;padding:1px 9px;margin-left:4px;line-height:18px;cursor:pointer}.hpay::after{content:"";position:absolute;inset:-12px -8px}';document.head.appendChild(st)}
+
+// IK: 수업 시작에서 그 전 수업도 바로 이어서 시작 · 지난 수업 단추에 한 운동 보이기 · 운동별 표에서 자주 한 운동 단추
+const stNm=x=>{const mn=uniq((x.items||[]).filter(i=>i.sec==='본운동'&&i.n).map(i=>sdNm(i.n)));return mn.length?mn.join(', '):uniq((x.items||[]).filter(i=>i.n).map(i=>sdNm(i.n))).join(', ')};
+function stOld(m){const A=sessOf(m.id),k=x=>stNm(x).split(', ').sort().join('|'),seen=new Set(A[0]?[k(A[0])]:[]),out=[];for(const x of A.slice(1,12)){if(!stNm(x)||seen.has(k(x)))continue;seen.add(k(x));out.push(x);if(out.length>=2)break}return out}
+{const _v=vCls;vCls=function(){const r=_v.apply(this,arguments);try{if(D.ui.sid)return r;const b=document.querySelector('#main [data-act=startCopy]'),m=mem(D.ui.mid);if(!b||!m)return r;const l=sessOf(m.id)[0],n=l?stNm(l):'';if(n){b.classList.add('stcp');b.innerHTML=`<b>🔁 지난 수업 그대로 (${md(l.date)})</b><span>${h(n)}</span>`}
+  b.insertAdjacentHTML('afterend',stOld(m).map(x=>`<button class="btn o w stcp" style="margin-top:8px" data-act="stCp" data-id="${m.id}" data-k="copy" data-s="${x.id}"><b>🔁 그 전 수업으로 (${md(x.date)})</b><span>${h(stNm(x))}</span></button>`).join(''))}catch(e){errLog&&errLog(e,'stcp')}return r}}
+PRO_ACT.stCp=function(b){b.dataset.dt=($('#sdate')||{}).value||today();return PRO_ACT.recGo(b)};
+PRO_ACT.lexP=function(b){D.ui.lex=b.dataset.n;render()};
+{const _v=vLog;vLog=function(m){const o=_v.apply(this,arguments);try{const g=exStats(m,false),N=Object.keys(g).sort((a,b)=>g[b].length-g[a].length);if(N.length<4)return o;const c=g[D.ui.lex]?D.ui.lex:N[0];return o.replace('<label>운동 선택</label>',`<label>운동 선택 <span class="sub">자주 한 순서</span></label><div class="chips" style="margin:6px 0 8px">${N.slice(0,8).map(n=>`<button class="chip${n===c?' on':''}" data-act="lexP" data-n="${h(n)}">${h(sdNm(n))}</button>`).join('')}</div>`)}catch(e){return o}}}
+{const st=document.createElement('style');st.textContent='.btn.stcp{display:block;text-align:left;padding:10px 14px;white-space:normal}.stcp b{display:block;font-size:15px}.stcp span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;font-weight:500;opacity:.8;margin-top:3px;line-height:1.4}';document.head.appendChild(st)}
