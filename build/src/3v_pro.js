@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-15w',NEWS=[
+const NEWS_V='2027-01-15x',NEWS=[
+ ['✔ 회원 고를 때 이미 보낸 분이 보여요','홈 [메시지]·[운동 리포트]·[변화 리포트]의 회원 이름 옆에 [✔ 오늘 보냄]이 나와요 · 두 번 보내거나 빠뜨리는 일이 줄어요','2026-12-31'],
  ['👉 지난 수업이 하체인지 상체인지 바로','지난 수업 단추마다 하체·상체·전신이 붙어요 · 상체와 하체를 규칙적으로 번갈아 한 회원은 오늘 할 쪽에 [👉 오늘 차례]가 나와요','2026-12-31'],
  ['🔁 어디서 시작해도 그 전 수업','회원 옆 [✏]로 열어도 그 전 수업이 맨 위에 나와요 · 빈 수업을 이미 열었으면 본운동 칸에서 지난 수업 운동을 한 번에 불러와요. 잘못 눌렀으면 아래 [↩ 빼기]를 누르세요','2026-12-31'],
  ['🔁 그 전 수업으로도 바로 시작','수업 시작에서 회원을 고르면 지난 수업과 그 전 수업이 한 운동 이름과 함께 나와요. 상체·하체를 번갈아 하는 회원은 누르면 바로 시작돼요','2026-12-31'],
@@ -6576,7 +6577,7 @@ let MFQ='',HMR='',HMC='',HMV=new Set();
 const mfOk=m=>{const q=MFQ.replace(/\s/g,'');return !q||m.name.replace(/\s/g,'').includes(q)||chQ(m.name,q)},mfI=n=>n<8?'':`<input id="mfq" placeholder="🔍 이름·초성" aria-label="회원 이름 찾기" autocomplete="off" value="${h(MFQ)}" style="margin:8px 0">`,mfS=m=>mfOk(m)?'':'display:none;';
 const mfN=n=>`<div class="sub" id="mfn" style="${n?'display:none':''}">찾는 회원이 없어요</div>`;
 document.addEventListener('input',e=>{if(!e.target||e.target.id!=='mfq')return;MFQ=e.target.value;let n=0;document.querySelectorAll('#mb [data-mf]').forEach(b=>{const m=mem(b.dataset.id),v=!!m&&mfOk(m);b.style.display=v?'':'none';if(v)n++});const x=$('#mfn');if(x)x.style.display=n?'none':''});
-hmPick=function(k,back){HMP=k;if(!back)HMV=new Set();HMR='';MFQ='';openM(HMPT[k]+' · 회원 고르기',()=>{const L=hmMems();return `<div class="note">오늘 수업한 회원이 먼저 나와요.${HMV.size?' ✓는 방금 열어 본 회원이에요.':''}${k==='ba'?' 흐린 이름은 체형 사진이 2장이 안 되거나 사진에 동의하지 않은 회원이에요.':''}</div>${mfI(L.length)}<div class="chips hmpk" style="margin-top:6px">${L.map(([m,w])=>`<button class="chip${HMV.has(m.id)?' hmv':''}" style="${mfS(m)}${hmNo(k,m)?'opacity:.45':''}" data-mf data-act="hmP" data-id="${m.id}">${HMV.has(m.id)?'✓ ':''}${h(m.name)}${w?` <span class="sub">${w}</span>`:''}</button>`).join('')}</div>${mfN(L.some(([m])=>mfOk(m)))}`})};
+hmPick=function(k,back){HMP=k;if(!back)HMV=new Set();HMR='';MFQ='';openM(HMPT[k]+' · 회원 고르기',()=>{const L=hmMems();return `<div class="note">오늘 수업한 회원이 먼저 나와요.${HMV.size?' ✓는 방금 열어 본 회원이에요.':''}${k==='ba'?' 흐린 이름은 체형 사진이 2장이 안 되거나 사진에 동의하지 않은 회원이에요.':''}</div>${mfI(L.length)}<div class="chips hmpk" style="margin-top:6px">${L.map(([m,w])=>`<button class="chip${HMV.has(m.id)?' hmv':''}" style="${mfS(m)}${hmNo(k,m)?'opacity:.45':''}" data-mf data-act="hmP" data-id="${m.id}">${HMV.has(m.id)?'✓ ':''}${h(m.name)}${w?` <span class="sub">${w}</span>`:''}${hmSn(k,m)}</button>`).join('')}</div>${mfN(L.some(([m])=>mfOk(m)))}`})};
 const hmNo=(k,m)=>k==='ba'?baPhotos(m).length<2||consentNo(m):(k==='four'||k==='mon')&&!sessOf(m.id).length;
 const hmrUi=()=>{const t=$('#mt');if(!t)return;let b=$('#hmrb');const on=HMR&&MODAL&&!/회원 고르기$/.test(MODAL.t);if(!on){if(b)b.remove();return}HMV.add(HMC);if(!b)t.insertAdjacentHTML('afterend','<button class="btn s o" id="hmrb" data-act="hmBk" style="white-space:nowrap">‹ 다른 회원</button>')};
 {const _p=PRO_ACT.hmP;PRO_ACT.hmP=function(b){const k=HMP,id=b.dataset.id;HMR=k;HMC=id;const r=_p.apply(this,arguments);if(!MODAL&&hmNo(k,mem(id)))hmPick(k,1);else hmrUi();return r}}
@@ -6620,3 +6621,7 @@ function stTy(x,min){const L=uniq((x.items||[]).filter(i=>i.sec==='본운동'&&i
 const STTN=' <em>👉 오늘 차례</em>',stTg=x=>{const t=stTy(x);return t?` <i class="stty t${t==='하체'?1:t==='상체'?2:3}">${t}</i>`:''};
 function stTn(m){if(!m)return null;const H=sessOf(m.id).filter(x=>x.date<today()&&stNm(x)).slice(0,4),T=H.map(x=>stTy(x,2));return H.length===4&&T.every(t=>t==='하체'||t==='상체')&&T[0]===T[2]&&T[1]===T[3]&&T[0]!==T[1]?H[1]:null}
 {const st=document.createElement('style');st.textContent='.stty{font-style:normal;font-size:12px;font-weight:700;border-radius:7px;padding:2px 7px;margin-left:3px;background:#e2e8ea;color:#334155;white-space:nowrap}.stty.t1{background:#dbeafe;color:#1e40af}.stty.t2{background:#ffedd5;color:#9a3412}.stcp em,.rslast em{font-style:normal;font-size:12.5px;font-weight:800;color:#0f766e;white-space:nowrap}.btn.stcp.sttn{border:2px solid #0f766e;background:#e6f5f2}';document.head.appendChild(st)}
+
+// IN: 회원 고르기에 이미 보낸 회원 표시 (있던 보냄 기록만 읽음) — 메시지·운동 리포트 = 마지막 수업, 변화 리포트 = 그달 리포트
+function hmSn(k,m){if(k==='msg'||k==='four'){const s=sessOf(m.id)[0];return s&&s.sent?`<span class="hmsn">✔ ${s.sent===today()?'오늘':md(s.sent)} 보냄</span>`:''}if(k==='mon')return mrSent(m,mrKey())?`<span class="hmsn">✔ ${+mrKey().slice(5)}월 보냄</span>`:'';return ''}
+{const st=document.createElement('style');st.textContent='.hmsn{display:inline-block;margin-left:5px;font-size:12px;font-weight:700;color:#0f766e;background:#e6f5f2;border-radius:7px;padding:1px 6px;white-space:nowrap}';document.head.appendChild(st)}
