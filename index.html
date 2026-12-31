@@ -1299,7 +1299,9 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-16a',NEWS=[
+const NEWS_V='2027-01-16b',NEWS=[
+ ['🔗 같은 운동은 무게를 하나로','벤치프레스 무게를 바꾸면 「벤치프레스+숄더프레스」처럼 묶은 세트 안의 벤치프레스도 같이 바뀌어요 · 반대로 묶음에서 바꿔도 혼자 하는 칸이 따라와요 · 다음 수업에도 가장 최근 무게가 나와요 · 오늘 이미 ✔ 한 칸은 그대로 둬요','2026-12-31'],
+ ['🧘 웜업·쿨다운 ✔ 눌러도 화면이 안 움직여요','접힌 줄에서 ✔ △ ✕를 누르면 칸이 갑자기 펴지던 것을 고쳤어요 · 이제 줄이 그대로 있어요','2026-12-31'],
  ['😌 쉬는 분·그만둔 분께 안부 인사','회원 탭 → [🗂 더 보기] → [😴 안부·복귀] · 이름을 고르면 새해 인사·안부·몸 상태 묻기 문구가 나와요 · 보낸 분은 두 달 동안 따로 모아 두고, 연락 안 할 분은 뺄 수 있어요','2026-12-31'],
  ['✋ 무게 − ＋를 눌러도 화면이 그대로','두 분 무게가 같아지거나 마지막 운동을 체크할 때 줄이 생겼다 없어지며 화면이 밀리던 것을 고쳤어요','2026-12-31'],
  ['🗑 메모도 바로 지워요','수업 화면의 📍 고정 메모와 지난 수업 메모에 [🗑], 오늘 메모 칸에 [✕]가 생겼어요 · 잘못 지우면 아래 [↩ 되돌리기]를 누르세요','2026-12-31'],
@@ -3662,7 +3664,7 @@ PRO_ACT.libSw=function(b){D.ui.tab=b.dataset.t;render();scrollTo(0,0)};
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 
 // AZ: 입력 중인 웜업·추가한 운동은 자동으로 접지 않기 (직접 ▴ 접기 눌렀을 때만)
-{const keep=e=>{try{const el=e.target.closest&&e.target.closest('.it [data-o]');if(!el)return;if(el.closest('[data-act=wxT]'))return;const it=R[+el.dataset.o];const s=curS();if(it&&s&&s.items.includes(it)){WXO.add(it)}else if(it&&s){const own=s.items.find(x=>x===it||Object.values(x).includes(it));if(own)WXO.add(own)}}catch(_){}};
+{const keep=e=>{try{const el=e.target.closest&&e.target.closest('.it [data-o]');if(!el)return;if(el.closest('[data-act=wxT]'))return;const it=R[+el.dataset.o];const s=curS();if(it&&s&&s.items.includes(it)){if(!wxFold(it))WXO.add(it)}else if(it&&s){const own=s.items.find(x=>x===it||Object.values(x).includes(it));if(own)WXO.add(own)}}catch(_){}};
   document.addEventListener('pointerdown',keep,true);document.addEventListener('focusin',keep,true)}
 {const _pk=picker;picker=function(sec,cb){const s=curS(),before=new Set(s?s.items:[]);return _pk.call(this,sec,function(){const r=cb.apply(this,arguments);try{const s2=curS();if(s2)s2.items.forEach(x=>{if(!before.has(x))WXO.add(x)})}catch(e){}return r})}}
 
@@ -7530,6 +7532,30 @@ function grDone(x){grSet(x.k,today());if(x.m)try{addCall(x.m,'안부','안부 �
 function grOpen(){const x=grX(GRT0.k);if(!x)return;const H=grHol(),s=grSt(x)==='s';openM('💬 안부 · '+x.name,()=>`<button class="btn s o" data-act="grBk" style="margin-bottom:8px">‹ 목록</button><div class="card"><div class="chips">${(H?[['h','🎍 '+H[0]]]:[]).concat([['a','🙂 안부'],['b','💪 몸 상태 묻기']]).map(([t,n])=>`<button class="chip ${GRT0.t===t?'on':''}" data-act="grT" data-t="${t}">${n}</button>`).join('')}</div><textarea id="grt" rows="8" style="margin-top:10px;line-height:1.6" aria-label="보낼 글">${h(GRT0.tx)}</textarea><div class="row" style="gap:8px;margin-top:10px">${navigator.share?'<button class="btn grow" data-act="grGo" data-v="s">📤 보내기</button>':''}<button class="btn ${navigator.share?'o ':''}grow" data-act="grGo" data-v="c">📋 복사</button></div></div>${s?'<button class="btn o w" data-act="grUn">↩ 안 보낸 것으로</button>':'<button class="btn o w" data-act="grNo">🙅 이분께는 연락 안 하기</button>'}`)}
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='grt')GRT0.tx=t.value;if(t.id!=='grq')return;GRT0.q=t.value;const q=GRT0.q.replace(/\s/g,'');document.querySelectorAll('#mb .grr').forEach(r=>{const n=r.dataset.gn;r.style.display=!q||n.replace(/\s/g,'').includes(q)||chQ(n,q)?'':'none'})});
 {const st=document.createElement('style');st.textContent='.grr{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--ln)}.grr .btn{flex:none}';document.head.appendChild(st)}
+
+// IT: 같은 이름 운동은 무게를 하나로 — 혼자 할 때와 묶음(슈퍼·자이언트) 안에서 한 것 중 가장 최근 것을 따라감. 오늘 수업에선 아직 손대지 않은 칸만 같이 바뀜
+const LKW=new WeakMap(),lkV=v=>Array.isArray(v)?v.length===2&&v.every(lkV):/^\d+(\.\d+)?(칸|kg)?$/.test(String(v||'')),lkU=(a,b)=>{const u=x=>[].concat(x).map(y=>/칸/.test(y||'')).join();if([].concat(b==null?[]:b).some(y=>y&&y!=='-'&&!lkV(y)))return false;return !lkV(b)||u(a)===u(b)},lkE=(a,b)=>JSON.stringify(a)===JSON.stringify(b);let LKT={sid:'',k:{}};
+function lkP(n,kg,duo){const P=spP(n),k=kgC(kg);if(!k)return null;
+  if(duo){if(P.length>1){const d=duoM(n,k);return d?d.a:null}if(/[+,]/.test(k))return null;const v=k.split('/').map(x=>x.trim());return v.length===2&&v.every(Boolean)?[v]:v.length===1?[[k,k]]:null}
+  if(P.length===1)return /[\/,]/.test(k)?null:[k];const c=cmbP({n,kg:k});return c?c.map(x=>x.v):null}
+function lkJ(n,bp,duo,base){const P=spP(n);if(duo)return P.length>1?duoJ(bp.flat()):bp[0][0]===bp[0][1]&&!/\//.test(base||'')?bp[0][0]:bp[0].join('/');
+  if(P.length===1)return bp[0];return bp.map(x=>x||'-').join(base&&String(base).split('/').length===P.length?'/':'+')}
+function lkHist(s,it,o){const duo=!!duoNames(mem(s.mid)||{}),P=spP(it.n),L=logOf(s.mid),si=sessAsc(s.mid).findIndex(x=>x.id===s.id);if(si<0||!P.length)return null;
+  const xi=o.x&&o.x.i?L.findIndex(y=>y.i===o.x.i):-1,base=String(o.kg||'');let bp=lkP(it.n,base,duo),ch=0;if(!bp){if(P.length>1&&!nE(base))return null;bp=P.map(()=>duo?['-','-']:'-')}else bp=bp.slice();
+  P.forEach((n,q)=>{for(let j=L.length-1;j>xi;j--){const r=L[j];if(r.si>=si||r.i===it)continue;const qr=spP(r.i.n).indexOf(n);if(qr<0)continue;const rp=lkP(r.i.n,r.i.kg,duo);if(!rp||!lkV(rp[qr])||!lkU(rp[qr],bp[q]))continue;if(!lkE(rp[qr],bp[q])){bp[q]=rp[qr];ch=1}break}});
+  return ch?lkJ(it.n,bp,duo,base):null}
+{const _qp=qPlan;qPlan=function(s,it){const o=_qp.apply(this,arguments);try{if(s&&it&&it.sec==='본운동'&&nE(it.kg)&&!it.ok){if(it.lk&&it.lk.n===it.n&&it.lk.k){o.kg=it.lk.k;o.lk=2}else{const k=lkHist(s,it,o);if(k!=null){o.kg=k;o.lk=1}}}}catch(e){}return o}}
+function lkRun(){const s=D.ui.tab==='cls'&&curS();if(!s)return;if(LKT.sid!==s.id)LKT={sid:s.id,k:{}};const duo=!!duoNames(mem(s.mid)||{}),I=s.items.filter(i=>i.sec==='본운동'&&i.n),done=[];
+  for(const a of I){const k=String(a.kg==null?'':a.kg),p=LKW.get(a);if(!p){LKW.set(a,{n:a.n,k});continue}if(p.n!==a.n||p.k===k){p.n=a.n;p.k=k;continue}
+    let ob=p.k;p.k=k;p.lk=null;const nw=lkP(a.n,k,duo);if(!nw)continue;if(nE(ob)){try{ob=qPlan(s,Object.assign({},a,{kg:'',ok:0,lk:p.lk})).kg}catch(e){ob=''}}const od=lkP(a.n,ob,duo)||[];
+    spP(a.n).forEach((n,q)=>{const v=nw[q];if(!lkV(v)||lkE(v,od[q]))return;
+      I.forEach(b=>{if(b===a||b.ok)return;const Pb=spP(b.n),qb=Pb.indexOf(n);if(qb<0)return;let base=String(b.kg==null?'':b.kg);const em=nE(base);if(em){try{base=String(qPlan(s,b).kg||'')}catch(e){base=''}}
+        let bp=lkP(b.n,base,duo);if(!bp){if(Pb.length>1&&!nE(base))return;bp=Pb.map(()=>duo?['-','-']:'-')}if(lkE(bp[qb],v)||!lkU(v,bp[qb]))return;bp=bp.slice();bp[qb]=v;const out=lkJ(b.n,bp,duo,base);if(out===base)return;
+        if(em)b.lk={n:b.n,k:out};else{b.kg=out;LKW.set(b,{n:b.n,k:out})}done.push([n,b.n])})})}
+  if(!done.length)return;try{dirty()}catch(e){}save();const key=done.map(x=>x.join('>')).join('|');if(LKT.k[key])return;LKT.k[key]=1;
+  const ns=[...new Set(done.map(x=>x[0]))],bs=[...new Set(done.map(x=>x[1]))];setTimeout(()=>{const t=$('#toast');if(t&&!t.classList.contains('on'))toast(`${ns.join('·')} 무게를 「${bs[0].replace(/\+/g,' + ')}」${bs.length>1?' 외 '+(bs.length-1)+'곳':''}에도 맞췄어요`)},60)}
+{const _rd=render;render=function(){try{lkRun()}catch(e){}return _rd.apply(this,arguments)}}
+{const _f=qFill;qFill=function(s,it){const r=_f.apply(this,arguments);delete it.lk;return r}}
 
 /* ---------- 추가 도구: 소진 예정일 · 재평가 시점 알림 · 성과 이미지 · 백업 알림 ---------- */
 // 1) 소진 예정일: 최근 4주 수업 속도(주당 횟수)로 남은 횟수가 언제 끝나는지 계산
