@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-15z',NEWS=[
+const NEWS_V='2027-01-16a',NEWS=[
+ ['😌 쉬는 분·그만둔 분께 안부 인사','회원 탭 → [🗂 더 보기] → [😴 안부·복귀] · 이름을 고르면 새해 인사·안부·몸 상태 묻기 문구가 나와요 · 보낸 분은 두 달 동안 따로 모아 두고, 연락 안 할 분은 뺄 수 있어요','2026-12-31'],
  ['✋ 무게 − ＋를 눌러도 화면이 그대로','두 분 무게가 같아지거나 마지막 운동을 체크할 때 줄이 생겼다 없어지며 화면이 밀리던 것을 고쳤어요','2026-12-31'],
  ['🗑 메모도 바로 지워요','수업 화면의 📍 고정 메모와 지난 수업 메모에 [🗑], 오늘 메모 칸에 [✕]가 생겼어요 · 잘못 지우면 아래 [↩ 되돌리기]를 누르세요','2026-12-31'],
  ['⭕ 회원 목록이 한눈에','남은 횟수가 커지고 급한 분은 색이 채워져요 · 4회 이하 주황, 다 썼거나 횟수 확인은 빨강 · 🚫는 이름 옆으로 옮겼어요','2026-12-31'],
@@ -6672,3 +6673,33 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function pinGo(p){if(!p||PINB!==p||p.sid!==D.ui.sid||MODAL)return;const L=pinL(p).map(e=>e.getBoundingClientRect()).sort((a,b)=>Math.abs(a.left-p.x)-Math.abs(b.left-p.x));if(L.length&&Math.abs(L[0].top-p.y)>=1)byF(L[0].top-p.y)}
 {const _r=render;render=function(){const r=_r.apply(this,arguments),p=PINB;if(p&&performance.now()-p.t<400)try{pinGo(p)}catch(e){errLog&&errLog(e,'pin')}return r}}
 {const st=document.createElement('style');st.textContent='#main:has(#qbar) .sec{min-height:36px}.qps .qsw0{opacity:.38;pointer-events:none}';document.head.appendChild(st)}
+
+// IS: 😌 쉬는 분·그만둔 분 안부 — [😴 복귀 연락] 칸을 넓힘. 이름은 수업노트 회원 + 매출 쪽 명단(읽기만). 보낸 날·연락 안 함은 D.fav.__gr
+let GRT0={g:'r',q:'',k:'',t:'',tx:''};
+const grD=()=>(D.fav&&D.fav.__gr)||{};
+function grAll(){const o=[],nm=new Set(),ids=new Set(),key=s=>String(s||'').replace(/\s/g,'');D.members.forEach(m=>{nm.add(key(m.name));if(m.cid)ids.add(m.cid);const s=mStat(m),d=lastD(m),q=s==='종료'||isLost(m),r=!q&&(s==='휴면'||isHold(m)||d!=null&&d>90);if(q||r)o.push({k:'m'+m.id,name:m.name,g:q?'q':'r',m,sub:d!=null?`마지막 수업 ${d>=60?Math.round(d/30)+'달 전':d+'일 전'}`:q?'그만두심':'쉬는 중'})});
+  try{(cHas()?CC.mem:[]).forEach(c=>{if(!c.name||ids.has(c.cid)||nm.has(key(c.name))||!/^(종료|휴면)$/.test(c.st))return;nm.add(key(c.name));o.push({k:'c'+c.cid,name:c.name,g:c.st==='종료'?'q':'r',sub:c.st==='종료'?'그만두심':'쉬는 중'})})}catch(e){}return o.sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko'))}
+const grHol=()=>{const t=today(),y=+t.slice(0,4),md5=t.slice(5);if(md5>='12-26')return ['새해 인사',`${y+1}년`];if(md5<='01-15')return ['새해 인사',`${y}년`];const n=Object.keys(KHOL).find(d=>/^(설날|추석)$/.test(KHOL[d])&&d>=t&&daysSince(d)>=-7);return n?[KHOL[n]==='설날'?'설 인사':'추석 인사','']:null};
+function grTx(x,t){const n=nmA(x)+' 회원님',hi=`${n}, 안녕하세요! 뉴트럴바디핏입니다 🙂`;
+  if(t==='h'){const h0=(grHol()||['새해 인사',''])[0];return h0==='새해 인사'?`${hi}\n올 한 해도 고생 많으셨어요. 함께 운동했던 시간, 감사한 마음으로 기억하고 있어요.\n${(grHol()||[])[1]||'새해'}에는 더 건강하고 편안한 날이 많으시길 바랄게요.\n새해 복 많이 받으세요!`.replace('올 한 해도',today().slice(5)<='01-15'?'지난 한 해도':'올 한 해도'):`${hi}\n${h0==='설 인사'?'설':'추석'} 연휴 잘 보내고 계세요? 함께 운동했던 기억이 나서 인사드려요.\n오가는 길 조심하시고, 가족분들과 편안한 시간 보내세요!`}
+  if(t==='b')return `${hi}\n문득 생각나서 연락드려요. 요즘 몸은 좀 어떠세요?\n예전에 불편하셨던 곳은 괜찮으신지도 궁금해요.\n오래 앉아 계시는 날에는 중간중간 일어나서 어깨 한 번씩 돌려 주세요. 건강하게 지내세요!`;
+  return `${hi}\n요즘 어떻게 지내세요? 함께 운동했던 생각이 나서 안부 인사드려요.\n날씨가 자주 바뀌는데 건강 잘 챙기시고, 좋은 하루 보내세요!`}
+const grSt=x=>{const v=grD()[x.k];return v==='x'?'x':v&&daysSince(v)<60?'s':''};
+function grSet(k,v){D.fav=D.fav||{};const o=Object.assign({},grD());if(v)o[k]=v;else delete o[k];D.fav.__gr=o;try{dirty()}catch(e){}save()}
+function grHtml(){const A=grAll();if(!A.length)return '<div class="card"><div class="nm">😌 쉬는 분·그만둔 분 안부</div><div class="note">쉬거나 그만두신 회원이 아직 없어요. 매출 쪽 명단에 있는 분이 안 보이면 아래 [매출]을 한 번 연 뒤 다시 눌러 주세요.</div></div>';
+  const n=g=>A.filter(x=>x.g===g&&!grSt(x)).length;if(!A.some(x=>x.g===GRT0.g))GRT0.g=GRT0.g==='r'?'q':'r';const L=A.filter(x=>x.g===GRT0.g),q=GRT0.q.replace(/\s/g,''),hit=x=>!q||x.name.replace(/\s/g,'').includes(q)||chQ(x.name,q),
+  row=x=>`<div class="grr" data-gn="${h(x.name)}"${hit(x)?'':' style="display:none"'}><div class="grow"><b>${h(x.name)}</b><div class="sub">${x.sub}${grSt(x)==='s'?` · ✔ ${grD()[x.k]===today()?'오늘':md(grD()[x.k])} 보냄`:''}</div></div>${grSt(x)==='x'?`<button class="btn s o" data-act="grOk" data-k="${h(x.k)}">다시 연락</button>`:`<button class="btn s${grSt(x)?' o':''}" data-act="grO" data-k="${h(x.k)}">💬 안부</button>`}</div>`,T=L.filter(x=>!grSt(x)),S=L.filter(x=>grSt(x)==='s'),X=L.filter(x=>grSt(x)==='x'),fo=(t,a)=>a.length?`<details class="card"><summary class="nm" style="font-size:14px">${t} ${a.length}명</summary>${a.map(row).join('')}</details>`:'';
+  return `<div class="card" id="grc"><div class="nm">😌 쉬는 분·그만둔 분 안부</div><div class="chips" style="margin:8px 0">${[['r','쉬는 분'],['q','그만둔 분']].map(([g,t])=>`<button class="chip ${GRT0.g===g?'on':''}" data-act="grG" data-g="${g}">${t} ${n(g)}</button>`).join('')}</div>${L.length>7?`<input id="grq" placeholder="🔍 이름·초성" aria-label="이름 찾기" autocomplete="off" value="${h(GRT0.q)}" style="margin:0 0 6px">`:''}${T.length?T.map(row).join(''):'<div class="note">모두 보내셨어요 👍</div>'}</div>${fo('✔ 두 달 안에 보낸 분',S)}${fo('🙅 연락 안 할 분',X)}`}
+HUB.back[1]='안부·복귀';{const _f=HUB.back[3];HUB.back[3]=()=>{const o=_f(),e='<div class="empty">연락할 회원이 없어요 👍</div>';return o.replace(e,'').replace('<div class="note">진행중 회원 중 14~90일',m=>backL().length||backSentL().length?m:'<div class="note" style="display:none">')+grHtml()}}
+const grX=k=>grAll().find(x=>x.k===k);let GRY=0;
+function grBack(){PRO_ACT.hubO({dataset:{k:'back'}});const b=$('#mb');if(b)b.scrollTop=GRY}
+Object.assign(PRO_ACT,{grG(b){GRT0.g=b.dataset.g;GRT0.q='';const y=$('#mb').scrollTop;PRO_ACT.hubO({dataset:{k:'back'}});$('#mb').scrollTop=y},
+  grO(b){const x=grX(b.dataset.k);if(!x)return;GRY=$('#mb').scrollTop;GRT0.k=x.k;GRT0.t=GRT0.t||(grHol()?'h':'a');if(GRT0.t==='h'&&!grHol())GRT0.t='a';GRT0.tx=grTx(x,GRT0.t);grOpen()},
+  grT(b){const x=grX(GRT0.k);if(!x)return;GRT0.t=b.dataset.t;GRT0.tx=grTx(x,GRT0.t);grOpen()},grBk(){grBack()},
+  async grGo(b){const x=grX(GRT0.k),t=($('#grt')||{}).value||GRT0.tx;if(!x||!t.trim())return;if(b.dataset.v==='s'&&navigator.share){try{await navigator.share({text:t})}catch(e){if(e&&e.name==='AbortError')return;return PRO_ACT.grGo({dataset:{v:'c'}})}}else{try{await navigator.clipboard.writeText(t)}catch(e){prompt('아래 내용을 복사하세요',t)}}grDone(x);toast(b.dataset.v==='s'?x.name+' 회원 보냄 ✔':'복사했어요. 카톡에 붙여 넣으세요 · 보낸 것으로 적었어요')},
+  grUn(){grSet(GRT0.k,'');const x=grX(GRT0.k);if(x&&x.m&&x.m.calls){const i=x.m.calls.map(c=>c.date===today()&&c.memo==='안부 인사').lastIndexOf(true);if(i>=0){x.m.calls=x.m.calls.filter((_,j)=>j!==i);save()}}grBack();toast('안 보낸 것으로 되돌렸어요')},
+  grNo(){grSet(GRT0.k,'x');grBack();toast('이제 목록에 안 나와요. 맨 아래 [연락 안 할 분]에서 되돌려요')},grOk(b){grSet(b.dataset.k,'');const y=$('#mb').scrollTop;PRO_ACT.hubO({dataset:{k:'back'}});$('#mb').scrollTop=y}});
+function grDone(x){grSet(x.k,today());if(x.m)try{addCall(x.m,'안부','안부 인사');save()}catch(e){}GRT0.k=x.k;grBack()}
+function grOpen(){const x=grX(GRT0.k);if(!x)return;const H=grHol(),s=grSt(x)==='s';openM('💬 안부 · '+x.name,()=>`<button class="btn s o" data-act="grBk" style="margin-bottom:8px">‹ 목록</button><div class="card"><div class="chips">${(H?[['h','🎍 '+H[0]]]:[]).concat([['a','🙂 안부'],['b','💪 몸 상태 묻기']]).map(([t,n])=>`<button class="chip ${GRT0.t===t?'on':''}" data-act="grT" data-t="${t}">${n}</button>`).join('')}</div><textarea id="grt" rows="8" style="margin-top:10px;line-height:1.6" aria-label="보낼 글">${h(GRT0.tx)}</textarea><div class="row" style="gap:8px;margin-top:10px">${navigator.share?'<button class="btn grow" data-act="grGo" data-v="s">📤 보내기</button>':''}<button class="btn ${navigator.share?'o ':''}grow" data-act="grGo" data-v="c">📋 복사</button></div></div>${s?'<button class="btn o w" data-act="grUn">↩ 안 보낸 것으로</button>':'<button class="btn o w" data-act="grNo">🙅 이분께는 연락 안 하기</button>'}`)}
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='grt')GRT0.tx=t.value;if(t.id!=='grq')return;GRT0.q=t.value;const q=GRT0.q.replace(/\s/g,'');document.querySelectorAll('#mb .grr').forEach(r=>{const n=r.dataset.gn;r.style.display=!q||n.replace(/\s/g,'').includes(q)||chQ(n,q)?'':'none'})});
+{const st=document.createElement('style');st.textContent='.grr{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--ln)}.grr .btn{flex:none}';document.head.appendChild(st)}
