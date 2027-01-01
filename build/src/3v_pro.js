@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-16b',NEWS=[
+const NEWS_V='2027-01-16c',NEWS=[
+ ['😌 그만둔 분 안부: 최근에 그만두신 분부터','언제까지 다니셨는지가 이름 아래에 나와요 · 최근에 그만두신 분이 위에 와요','2027-01-02'],
  ['🔗 같은 운동은 무게를 하나로','벤치프레스 무게를 바꾸면 「벤치프레스+숄더프레스」처럼 묶은 세트 안의 벤치프레스도 같이 바뀌어요 · 반대로 묶음에서 바꿔도 혼자 하는 칸이 따라와요 · 다음 수업에도 가장 최근 무게가 나와요 · 오늘 이미 ✔ 한 칸은 그대로 둬요','2026-12-31'],
  ['🧘 웜업·쿨다운 ✔ 눌러도 화면이 안 움직여요','접힌 줄에서 ✔ △ ✕를 누르면 칸이 갑자기 펴지던 것을 고쳤어요 · 이제 줄이 그대로 있어요','2026-12-31'],
  ['😌 쉬는 분·그만둔 분께 안부 인사','회원 탭 → [🗂 더 보기] → [😴 안부·복귀] · 이름을 고르면 새해 인사·안부·몸 상태 묻기 문구가 나와요 · 보낸 분은 두 달 동안 따로 모아 두고, 연락 안 할 분은 뺄 수 있어요','2026-12-31'],
@@ -6680,7 +6681,7 @@ function pinGo(p){if(!p||PINB!==p||p.sid!==D.ui.sid||MODAL)return;const L=pinL(p
 let GRT0={g:'r',q:'',k:'',t:'',tx:''};
 const grD=()=>(D.fav&&D.fav.__gr)||{};
 function grAll(){const o=[],nm=new Set(),ids=new Set(),key=s=>String(s||'').replace(/\s/g,'');D.members.forEach(m=>{nm.add(key(m.name));if(m.cid)ids.add(m.cid);const s=mStat(m),d=lastD(m),q=s==='종료'||isLost(m),r=!q&&(s==='휴면'||isHold(m)||d!=null&&d>90);if(q||r)o.push({k:'m'+m.id,name:m.name,g:q?'q':'r',m,sub:d!=null?`마지막 수업 ${d>=60?Math.round(d/30)+'달 전':d+'일 전'}`:q?'그만두심':'쉬는 중'})});
-  try{(cHas()?CC.mem:[]).forEach(c=>{if(!c.name||ids.has(c.cid)||nm.has(key(c.name))||!/^(종료|휴면)$/.test(c.st))return;nm.add(key(c.name));o.push({k:'c'+c.cid,name:c.name,g:c.st==='종료'?'q':'r',sub:c.st==='종료'?'그만두심':'쉬는 중'})})}catch(e){}return o.sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko'))}
+  try{(cHas()?CC.mem:[]).forEach(c=>{if(!c.name||ids.has(c.cid)||nm.has(key(c.name))||!/^(종료|휴면)$/.test(c.st))return;nm.add(key(c.name));const w=/^\d{4}-\d{2}/.test(c.end||'')&&c.end<=today()?c.end:/^\d{4}-\d{2}/.test(c.lp||'')?c.lp:'',ym=w?w.slice(0,4)+'년 '+(+w.slice(5,7))+'월':'';o.push({k:'c'+c.cid,name:c.name,w,g:c.st==='종료'?'q':'r',sub:c.st==='종료'?(ym?(w===c.end?ym+'까지 다니심':'마지막 등록 '+ym):'그만두심'):'쉬는 중'+(ym&&w!==c.end?' · 마지막 등록 '+ym:'')})})}catch(e){}return o.sort((a,b)=>String(b.w||'').slice(0,7).localeCompare(String(a.w||'').slice(0,7))||String(a.name).localeCompare(String(b.name),'ko'))}
 const grHol=()=>{const t=today(),y=+t.slice(0,4),md5=t.slice(5);if(md5>='12-26')return ['새해 인사',`${y+1}년`];if(md5<='01-15')return ['새해 인사',`${y}년`];const n=Object.keys(KHOL).find(d=>/^(설날|추석)$/.test(KHOL[d])&&d>=t&&daysSince(d)>=-7);return n?[KHOL[n]==='설날'?'설 인사':'추석 인사','']:null};
 function grTx(x,t){const n=nmA(x)+' 회원님',hi=`${n}, 안녕하세요! 뉴트럴바디핏입니다 🙂`;
   if(t==='h'){const h0=(grHol()||['새해 인사',''])[0];return h0==='새해 인사'?`${hi}\n올 한 해도 고생 많으셨어요. 함께 운동했던 시간, 감사한 마음으로 기억하고 있어요.\n${(grHol()||[])[1]||'새해'}에는 더 건강하고 편안한 날이 많으시길 바랄게요.\n새해 복 많이 받으세요!`.replace('올 한 해도',today().slice(5)<='01-15'?'지난 한 해도':'올 한 해도'):`${hi}\n${h0==='설 인사'?'설':'추석'} 연휴 잘 보내고 계세요? 함께 운동했던 기억이 나서 인사드려요.\n오가는 길 조심하시고, 가족분들과 편안한 시간 보내세요!`}
