@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-16c',NEWS=[
+const NEWS_V='2027-01-16d',NEWS=[
+ ['🎬 따라 하기 동영상이 더 편해졌어요','2분·3분(2~3바퀴)을 고르면 동영상도 그만큼 이어져요 · 준비할 때 자세 잡는 법이 나와요 · 맨 위 줄로 전체가 얼마나 남았는지 보여요 · 한 번 만든 동영상은 다시 누르면 바로 열려요','2027-01-02'],
  ['😌 그만둔 분 안부: 최근에 그만두신 분부터','언제까지 다니셨는지가 이름 아래에 나와요 · 최근에 그만두신 분이 위에 와요','2027-01-02'],
  ['🔗 같은 운동은 무게를 하나로','벤치프레스 무게를 바꾸면 「벤치프레스+숄더프레스」처럼 묶은 세트 안의 벤치프레스도 같이 바뀌어요 · 반대로 묶음에서 바꿔도 혼자 하는 칸이 따라와요 · 다음 수업에도 가장 최근 무게가 나와요 · 오늘 이미 ✔ 한 칸은 그대로 둬요','2026-12-31'],
  ['🧘 웜업·쿨다운 ✔ 눌러도 화면이 안 움직여요','접힌 줄에서 ✔ △ ✕를 누르면 칸이 갑자기 펴지던 것을 고쳤어요 · 이제 줄이 그대로 있어요','2026-12-31'],
@@ -6730,3 +6731,14 @@ function lkRun(){const s=D.ui.tab==='cls'&&curS();if(!s)return;if(LKT.sid!==s.id
   const ns=[...new Set(done.map(x=>x[0]))],bs=[...new Set(done.map(x=>x[1]))];setTimeout(()=>{const t=$('#toast');if(t&&!t.classList.contains('on'))toast(`${ns.join('·')} 무게를 「${bs[0].replace(/\+/g,' + ')}」${bs.length>1?' 외 '+(bs.length-1)+'곳':''}에도 맞췄어요`)},60)}
 {const _rd=render;render=function(){try{lkRun()}catch(e){}return _rd.apply(this,arguments)}}
 {const _f=qFill;qFill=function(s,it){const r=_f.apply(this,arguments);delete it.lk;return r}}
+
+// IU: 🎬 따라 하기 동영상 다듬기 — 고른 바퀴 수만큼 이어서 · 준비 때는 자세 잡는 법 · 맨 위 전체 진행 줄 · 한 번 만든 영상은 바로 다시 열림(기기 메모리, 3개까지)
+let VDL=1;const VDC=new Map();
+vdPlan=function(x,m){const l=Math.max(1,Math.min(3,VDL||1)),o=[{k:'in',d:2.5}],P=rnPlan(x,m,l),per=P.length/l;P.forEach((p,i)=>{const r=/초/.test(p.a)?0:+(p.a.match(/\d+/)||[0])[0],j=i%per,nr=l>1&&j===0&&p.r>0;o.push({k:'rd',p:Object.assign({},p,{t:[p.t[0],p.t[0]||p.t[1]]}),i:j,d:nr?4:p.sd==='반대쪽'?2:3,rr:p.r+1,nr});const st=r?/숨/.test(p.n)?6:3:1;o.push({k:'go',p,i:j,r,st,d:r?r*st:p.d,rr:p.r+1})});o.push({k:'end',d:3});let t=0;o.forEach(s=>{s.t=t;t+=s.d});o.forEach(s=>{s.L=t;s.l=l});o.len=t;o.n=per;return o};
+{const _b=vdBase;vdBase=async function(A,m,x,s,l,I){const lp=s.l>1,cv=await _b.call(this,A,m,x,s,lp?1:l,I);if(lp&&s.k==='end'){const c=cv.getContext('2d');c.textAlign='center';c.fillStyle='#475569';kmFit(c,`${s.l}바퀴를 모두 했어요`,34,620,1);c.fillText(`${s.l}바퀴를 모두 했어요`,VDW/2,710);c.textAlign='left'}return cv}}
+{const _f=vdFr;vdFr=function(c,base,s,u){_f.apply(this,arguments);if(s.L){c.fillStyle='#dfe5e7';c.fillRect(0,0,VDW,10);c.fillStyle='#53707f';c.fillRect(0,0,Math.round(VDW*Math.min(1,(s.t+u)/s.L)),10)}if(s.l>1&&s.rr&&(s.k==='rd'||s.k==='go')){c.textAlign='right';c.fillStyle=s.nr?'#e24840':'#53707f';c.font=kmF1(28,1);c.fillText(`${s.rr}바퀴째 / ${s.l}`,VDW-34,56);c.textAlign='left'}}}
+const vdKey=(z,m,V)=>{const x=V.k?{n:CV[V.k][0],mv:[V.k]}:z.x;return JSON.stringify([VDA[1],nmA(m),x.n,V.k||'',V.k?1:z.l,rnPlan(x,m,1).map(p=>p.k+p.a+p.sd)])};
+{const _m=vdMake;vdMake=async function(z,m,V){VDL=V.k?1:z.l||1;let key='';try{key=vdKey(z,m,V)}catch(e){}const hit=key&&VDC.get(key);if(hit){V.b=hit.b;V.u=URL.createObjectURL(hit.b);V.snd=hit.snd;V.len=hit.len;V.p=100;V.st='ok';return}
+  await _m.apply(this,arguments);if(key&&V.st==='ok'&&V.b){VDC.delete(key);VDC.set(key,{b:V.b,snd:V.snd,len:V.len});while(VDC.size>3)VDC.delete(VDC.keys().next().value)}}}
+const vdLen=t=>{t=Math.round(t);return t>=60?`${Math.floor(t/60)}분${t%60?' '+Math.round(t%60/10)*10+'초':''}`.replace(' 0초','').replace(' 60초',''):t+'초'};
+{const _c=crH;crH=function(){let o=_c.apply(this,arguments);try{const z=CZ,m=z&&mem(z.mid);if(!m||!o||z.vd||z.x.fin)return o;const a='🎬 숫자 세 주는 동영상 만들기';if(!o.includes(a))return o;VDL=z.l||1;const len=vdPlan(z.x,m).len,hit=VDC.has(vdKey(z,m,{k:''}));o=o.replace(a,hit?`🎬 만들어 둔 동영상 열기 <span style="font-weight:400;opacity:.8">· ${vdLen(len)}</span>`:`${a} <span style="font-weight:400;opacity:.8">· 약 ${vdLen(len)}</span>`)}catch(e){}return o}}
