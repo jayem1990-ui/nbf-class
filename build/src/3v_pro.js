@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-16g',NEWS=[
+const NEWS_V='2027-01-16h',NEWS=[
+ ['⚡ 브리핑에서 목표를 적어도 제자리','브리핑 창에서 [🎯 목표 적기·수정]을 하면 창이 맨 위로 올라가던 것을 고쳤어요 · 보던 자리와 펼친 칸이 그대로 있어요','2027-01-02'],
  ['🏁 처음 설정 화면','다른 센터가 처음 쓸 때 센터 이름·지역·로고를 한 번에 넣는 화면이에요 · 더보기 → 설정 → [🏁 처음 설정] · 대표님 기기에는 저절로 뜨지 않아요','2027-01-02'],
  ['🏷 지역 이름과 로고도 설정에서','더보기 → 설정에 [지역 이름]·[센터 로고] 칸이 생겼어요 · 홍보 글감·해시태그의 지역, 카드·동영상의 로고가 바뀌어요 · 비워 두면 지금처럼 나와요','2027-01-02'],
  ['🏷 센터 이름을 설정에서','더보기 → 설정에 [센터 이름] 칸이 생겼어요 · 회원에게 보내는 글·이미지·동영상에 그 이름이 들어가요 · 비워 두면 지금처럼 나와요','2027-01-02'],
@@ -6766,3 +6767,8 @@ Object.assign(PRO_ACT,{obO(){openM('🏁 처음 설정',obH)},
   obLg(){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{const x=f.files&&f.files[0];if(!x)return;try{D.cfg.logo=await lgFit(x);try{dirty()}catch(e){}save();await lgLoad();if(MODAL&&MODAL.t==='🏁 처음 설정'){const y=$('#mb').scrollTop;$('#mb').innerHTML=obH();$('#mb').scrollTop=y}toast('로고를 넣었어요')}catch(e){toast('이 그림은 쓸 수 없어요. 다른 그림으로 해 주세요')}};f.click()},
   obGo(){const a=document.activeElement;if(a&&a.blur)a.blur();const n=String((($('#obN')||{}).value)||'').trim();if(!n){toast('센터 이름을 적어 주세요');const e=$('#obN');if(e)e.focus();return}D.cfg.cname=n;['city','dong'].forEach(k=>{D.cfg[k]=String(D.cfg[k]||'').trim()});D.cfg.ob=today();try{dirty()}catch(e){}save();closeM();D.ui.tab='mem';D.ui.mview='';render();toast(n+' 준비 끝! 회원부터 등록해 보세요')}});
 try{if(/[?&]setup=1\b/.test(location.search)&&!(D.cfg&&D.cfg.ob))setTimeout(()=>{try{if(!MODAL)PRO_ACT.obO()}catch(e){}},700)}catch(e){}
+
+// IX: 창 안에서 고친 뒤 같은 창이 다시 그려질 때 보던 자리·펼친 칸 그대로 (브리핑의 목표 적기·목표 확인)
+function mbKeep(g){const t=MODAL&&MODAL.t,y=$('#mb').scrollTop,o=[...document.querySelectorAll('#mb details')].map(d=>d.open);const r=g();try{if(t&&MODAL&&MODAL.t===t){const d=[...document.querySelectorAll('#mb details')];if(d.length===o.length)d.forEach((e,i)=>{if(e.open!==o[i])e.open=o[i]});$('#mb').scrollTop=y}}catch(e){}return r}
+{const g=PRO_ACT.goalSet;if(g)PRO_ACT.goalSet=function(){const a=arguments;return mbKeep(()=>g.apply(this,a))}}
+setTimeout(()=>{try{const b=A.brief;if(b)A.brief=function(){const a=arguments;return MODAL&&/^⚡/.test(MODAL.t)?mbKeep(()=>b.apply(this,a)):b.apply(this,a)}}catch(e){}},0);
