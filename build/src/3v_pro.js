@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-16f',NEWS=[
+const NEWS_V='2027-01-16g',NEWS=[
+ ['🏁 처음 설정 화면','다른 센터가 처음 쓸 때 센터 이름·지역·로고를 한 번에 넣는 화면이에요 · 더보기 → 설정 → [🏁 처음 설정] · 대표님 기기에는 저절로 뜨지 않아요','2027-01-02'],
  ['🏷 지역 이름과 로고도 설정에서','더보기 → 설정에 [지역 이름]·[센터 로고] 칸이 생겼어요 · 홍보 글감·해시태그의 지역, 카드·동영상의 로고가 바뀌어요 · 비워 두면 지금처럼 나와요','2027-01-02'],
  ['🏷 센터 이름을 설정에서','더보기 → 설정에 [센터 이름] 칸이 생겼어요 · 회원에게 보내는 글·이미지·동영상에 그 이름이 들어가요 · 비워 두면 지금처럼 나와요','2027-01-02'],
  ['🎬 따라 하기 동영상이 더 편해졌어요','2분·3분(2~3바퀴)을 고르면 동영상도 그만큼 이어져요 · 준비할 때 자세 잡는 법이 나와요 · 맨 위 줄로 전체가 얼마나 남았는지 보여요 · 한 번 만든 동영상은 다시 누르면 바로 열려요','2027-01-02'],
@@ -6754,3 +6755,14 @@ Object.assign(PRO_ACT,{lgPick(){const f=document.createElement('input');f.type='
   lgDel(){delete D.cfg.logo;LGI=null;try{dirty()}catch(e){}save();render();toast('기본 로고로 돌렸어요')}});
 // 가로 360까지 줄여 PNG로(투명 유지). 너무 크면 더 줄임
 async function lgFit(file){const url=URL.createObjectURL(file);try{const im=await loadImg(url);if(!im.width||!im.height)throw new Error('img');for(const w0 of [360,260,180]){const q=Math.min(1,w0/im.width,w0/im.height),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*q));cv.height=Math.max(1,Math.round(im.height*q));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);const u=cv.toDataURL('image/png');if(u.length<160000||w0===180)return u}}finally{URL.revokeObjectURL(url)}}
+
+// IW: 🏁 처음 설정 — 다른 센터가 처음 열 때 센터 이름·지역·로고를 한 번에. 주소 끝에 ?setup=1 이거나 설정의 [🏁 처음 설정]으로만 열림(대표님 기기에는 저절로 안 뜸). 끝내면 cfg.ob=날짜
+function obH(){const c=D.cfg||{};return `<div class="note" style="margin-bottom:10px">세 가지만 적으면 돼요. 나중에 더보기 → 설정에서 언제든 바꿀 수 있어요.</div>
+ <div class="card"><label class="nm" for="obN">① 센터 이름 <span class="sub" style="color:#c0392b">꼭</span></label><div class="sub" style="margin:2px 0 6px">회원에게 보내는 글·이미지·동영상에 들어가요</div><input id="obN" data-o="${ref(D.cfg)}" data-f="cname" value="${h(c.cname||'')}" placeholder="예: 바른몸 PT" maxlength="20" autocomplete="off"></div>
+ <div class="card"><div class="nm">② 지역</div><div class="sub" style="margin:2px 0 6px">홍보 글감·해시태그에 들어가요</div><div class="row" style="gap:8px"><input data-o="${ref(D.cfg)}" data-f="city" value="${h(c.city||'')}" placeholder="시·군 (예: 대전)" maxlength="10" aria-label="시·군 이름" autocomplete="off"><input data-o="${ref(D.cfg)}" data-f="dong" value="${h(c.dong||'')}" placeholder="동네 (예: 둔산동)" maxlength="10" aria-label="동네 이름" autocomplete="off"></div></div>
+ <div class="card"><div class="nm">③ 로고 <span class="sub">없으면 건너뛰어도 돼요</span></div><div class="row" style="gap:10px;align-items:center;margin-top:8px">${c.logo?`<img id="obPv" src="${h(c.logo)}" alt="고른 로고" style="height:48px;max-width:150px;object-fit:contain;background:#f1f4f5;border-radius:8px;padding:4px">`:''}<button class="btn s o" data-act="obLg">🖼 ${c.logo?'다른 그림으로':'로고 그림 고르기'}</button></div></div>
+ <button class="btn w" data-act="obGo">시작하기</button><div class="note" style="margin-top:10px">기록은 이 기기 안에만 저장돼요. 더보기 → 설정 → 백업에서 파일로 내려받아 두세요.</div>`}
+Object.assign(PRO_ACT,{obO(){openM('🏁 처음 설정',obH)},
+  obLg(){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{const x=f.files&&f.files[0];if(!x)return;try{D.cfg.logo=await lgFit(x);try{dirty()}catch(e){}save();await lgLoad();if(MODAL&&MODAL.t==='🏁 처음 설정'){const y=$('#mb').scrollTop;$('#mb').innerHTML=obH();$('#mb').scrollTop=y}toast('로고를 넣었어요')}catch(e){toast('이 그림은 쓸 수 없어요. 다른 그림으로 해 주세요')}};f.click()},
+  obGo(){const a=document.activeElement;if(a&&a.blur)a.blur();const n=String((($('#obN')||{}).value)||'').trim();if(!n){toast('센터 이름을 적어 주세요');const e=$('#obN');if(e)e.focus();return}D.cfg.cname=n;['city','dong'].forEach(k=>{D.cfg[k]=String(D.cfg[k]||'').trim()});D.cfg.ob=today();try{dirty()}catch(e){}save();closeM();D.ui.tab='mem';D.ui.mview='';render();toast(n+' 준비 끝! 회원부터 등록해 보세요')}});
+try{if(/[?&]setup=1\b/.test(location.search)&&!(D.cfg&&D.cfg.ob))setTimeout(()=>{try{if(!MODAL)PRO_ACT.obO()}catch(e){}},700)}catch(e){}
