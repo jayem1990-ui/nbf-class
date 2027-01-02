@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-16l',NEWS=[
+const NEWS_V='2027-01-16m',NEWS=[
+ ['📱 표가 휴대폰 폭에 맞아요','운동별 기록·늘어난 무게·재평가 비교처럼 옆으로 밀어야 하던 표가 휴대폰에서는 한 줄씩 이름과 숫자 묶음으로 보여요 · 태블릿·맥에서는 표 그대로예요','2027-01-02'],
  ['👉 그래프를 손가락으로 쓸어 보기','꺾은선 그래프 위에서 손가락을 옆으로 쓸면 날짜와 숫자가 따라 바뀌어요 · 위아래로 밀면 화면은 평소처럼 넘어가요','2027-01-02'],
  ['📅 그래프에 날짜도 · 막대도 눌러 보기','꺾은선 그래프의 점을 누르면 날짜도 같이 나와요 · 막대 그래프도 막대를 누르면 아래에 그 숫자가 나와요','2027-01-02'],
  ['📈 그래프 점을 누르면 숫자가','무게 변화·불편감·체중 같은 꺾은선 그래프에서 점을 누르면 바로 아래에 그때 숫자와 직전보다 얼마나 바뀌었는지 나와요','2027-01-02'],
@@ -6809,3 +6810,14 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  document.addEventListener('pointerdown',e=>{const g=e.target&&e.target.closest&&e.target.closest('.spk svg');SW=g?{g,c:null,x:e.clientX,on:false}:null},true);
  document.addEventListener('pointermove',e=>{if(!SW||!SW.g.isConnected)return;if(!SW.on&&Math.abs(e.clientX-SW.x)<6)return;SW.on=true;go(SW.g,e.clientX)},true);
  const end=()=>{SW=null};document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true)}
+
+// JC: 📱 휴대폰에서 옆으로 밀어야 하던 표를 폭에 맞게 — 한 줄을 「이름」 + 「머리글 값」 묶음으로 (넓은 화면은 표 그대로 · 칸 내용·누르는 동작은 그대로)
+{const st=document.createElement('style');st.textContent='table.tfz{display:block;width:100%}table.tfz tbody{display:block}table.tfz tr{display:block;padding:9px 2px;border-top:1px solid var(--ln,#e3e8ea);text-align:left}table.tfz tr.tfh{display:none}table.tfz td,table.tfz th{display:inline-block;border:0!important;padding:1px 12px 1px 0!important;text-align:left!important;white-space:nowrap;font-size:13.5px;background:none!important;position:static!important;min-width:0!important;width:auto!important}table.tfz td:first-child,table.tfz th:first-child{display:block;font-weight:700;font-size:14.5px;white-space:normal;word-break:keep-all;padding-bottom:3px!important}table.tfz td[data-l]:not(:first-child)::before,table.tfz th[data-l]:not(:first-child)::before{content:attr(data-l) " ";color:var(--m,#6b767b);font-size:11.5px;font-weight:400}table.tfz td.tfe{display:none}';document.head.appendChild(st);
+ const fit=()=>{if(innerWidth>=700)return;document.querySelectorAll('#main table:not(.tfz):not([data-tf]),#mb table:not(.tfz):not([data-tf])').forEach(t=>{if(!t.getClientRects().length||t.rows.length<2)return;const p=t.closest('.tw')||t.parentNode;if(p.scrollWidth-p.clientWidth<8){return}const H=t.rows[0];if(!H.querySelector('th')||[...t.rows].some(r=>[...r.cells].some(c=>c.colSpan>1||c.rowSpan>1))){t.dataset.tf='0';return}
+   const L=[...H.cells].map(c=>c.textContent.trim());H.classList.add('tfh');[...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{if(i&&L[i])c.dataset.l=L[i];if(i&&!c.textContent.trim()&&!c.querySelector('img,button,input,select'))c.classList.add('tfe')}));t.classList.add('tfz');if(p.classList.contains('tw')||p.style.overflowX)p.scrollLeft=0})};
+ const soon=()=>{try{requestAnimationFrame(fit)}catch(e){setTimeout(fit,30)}};
+ {const _r=render;render=function(){const r=_r.apply(this,arguments);try{fit()}catch(e){}return r}}
+ {const _o=openM;openM=function(){const r=_o.apply(this,arguments);try{fit()}catch(e){}return r}}
+ const unfit=()=>{document.querySelectorAll('table.tfz').forEach(t=>{t.classList.remove('tfz');t.querySelectorAll('.tfh').forEach(x=>x.classList.remove('tfh'));t.querySelectorAll('.tfe').forEach(x=>x.classList.remove('tfe'))})};
+ {const g=PRO_ACT.scrImg;if(g)PRO_ACT.scrImg=function(){unfit();try{return g.apply(this,arguments)}finally{try{fit()}catch(e){}}}}
+ document.addEventListener('toggle',soon,true);document.addEventListener('click',()=>setTimeout(fit,0));window.tfFit=fit}
