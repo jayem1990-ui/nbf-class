@@ -11,7 +11,7 @@ function briefHtml(m){const ss=sessAsc(m.id),n=ss.length,l=ss[n-1],r=remain(m),t
    ${t.b.length?`<div class="sub">체형 태그: ${t.b.map(h).join(' · ')}</div>`:''}
    ${l.tnx?`<div class="bx g">📌 지난번 메모: ${h(l.tnx)}</div>`:''}<div class="sub" style="margin-top:6px">지난 수업 ${md(l.date)} (${Math.floor(daysSince(l.date))}일 전) · ${h(l.routine||exSum(l))}${l.cond?' · 컨디션 '+h(l.cond):''}</div>
    ${pd!=null?`<div class="bx ${pd>0?'r':''}">지난 불편감 ${l.pre} → ${l.post}점</div>`:nPre(l)!=null?`<div class="bx">지난 불편감 ${h(l.pre)}점${painSt(m.id).id!==l.id?` · 처음 ${h(painSt(m.id).pre)}점`:''}</div>`:''}${l.pa?`<div class="sub">📍 지난 불편 부위: ${h(l.pa.replace(/ \/ /g,' · '))}</div>`:''}${freqTxt(m)}${nextRevTxt(m)}
-   ${ss.slice(-8).filter(s=>num(s.pre)!=null).length>=2?`<div class="sub" style="margin-top:6px">불편감 변화 (최근 8회)</div>${spark(ss.slice(-8).map(s=>num(s.pre)),'#e24840',10)}`:''}
+   ${ss.slice(-8).filter(s=>num(s.pre)!=null).length>=2?`<div class="sub" style="margin-top:6px">불편감 변화 (최근 8회)</div>${spark(ss.slice(-8).map(s=>num(s.pre)),'#e24840',10,ss.slice(-8).map(s=>md(s.date)))}`:''}
    ${m.goalTxt?`<div class="bx g">🎯 목표: ${h(m.goalTxt)}</div>`:''}
    ${l.note?`<div class="note">📝 ${h(l.note)}</div>`:''}${l.good?`<div class="note">😊 ${h(l.good)}</div>`:''}</div>
   ${brMain(m,L,ss[LS],LS===n-1,rec)}
@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-16j',NEWS=[
+const NEWS_V='2027-01-16k',NEWS=[
+ ['📅 그래프에 날짜도 · 막대도 눌러 보기','꺾은선 그래프의 점을 누르면 날짜도 같이 나와요 · 막대 그래프도 막대를 누르면 아래에 그 숫자가 나와요','2027-01-02'],
  ['📈 그래프 점을 누르면 숫자가','무게 변화·불편감·체중 같은 꺾은선 그래프에서 점을 누르면 바로 아래에 그때 숫자와 직전보다 얼마나 바뀌었는지 나와요','2027-01-02'],
  ['✏️ 적는 창이 커졌어요','목표·이번 주 약속·루틴 이름·통증 점수·목표 체중·코칭 큐를 적을 때 작은 기본 창 대신 큰 입력 창이 떠요 · 이미 적어 둔 글은 그대로 채워져 있어요','2027-01-02'],
  ['⚡ 브리핑에서 목표를 적어도 제자리','브리핑 창에서 [🎯 목표 적기·수정]을 하면 창이 맨 위로 올라가던 것을 고쳤어요 · 보던 자리와 펼친 칸이 그대로 있어요','2027-01-02'],
@@ -1564,7 +1565,7 @@ function mvpHtml(){const t=mvpText();if(!t)return '<div class="empty">이번 달
 const sVol=s=>s.items.filter(i=>i.sec==='본운동').reduce((a,i)=>a+(vol(i)||0),0);
 // 📈 주별 볼륨 (최근 8주) · 🟥 통증 오른 날 공통 운동 · ⏸ 정체 종목 · 🔙 오랜만의 수업
 function wkVol(m){const W=[];for(let k=7;k>=0;k--){const s=addDays(wkStart(),-7*k),e=addDays(s,6);W.push(sessAsc(m.id).filter(x=>x.date>=s&&x.date<=e).reduce((a,x)=>a+sVol(x),0)||null)}return W}
-function volBox(m){const W=wkVol(m);if(W.filter(x=>x).length<3)return '';return `<div class="sub" style="margin-top:6px">📈 주별 운동량 (최근 8주, 무게×횟수×세트)</div>${spark(W,'#2a7de1')}`}
+function volBox(m){const W=wkVol(m);if(W.filter(x=>x).length<3)return '';return `<div class="sub" style="margin-top:6px">📈 주별 운동량 (최근 8주, 무게×횟수×세트)</div>${spark(W,'#2a7de1',0,W.map((x,i)=>i===7?'이번 주':(7-i)+'주 전'))}`}
 function painEx(m){const ss=sessAsc(m.id).slice(-20),up=ss.filter(painUp),ok=ss.filter(s=>!painUp(s)&&nPre(s)!=null);if(up.length<2)return [];const c={},t={};const nm=s=>uniq(s.items.filter(i=>i.sec==='본운동'&&i.n).map(i=>i.n));up.forEach(s=>nm(s).forEach(n=>c[n]=(c[n]||0)+1));ok.forEach(s=>nm(s).forEach(n=>t[n]=(t[n]||0)+1));
   return Object.entries(c).filter(([n,k])=>k>=2&&k/up.length>=0.6&&(t[n]||0)/Math.max(1,ok.length)<0.5).map(([n,k])=>[n,k,up.length]).slice(0,3)}
 function painExBox(m){const L=painEx(m);return L.length?`<div class="bx y" style="margin-top:6px">🟥 불편감이 오르기 전에 자주 했던 운동: ${L.map(([n,k,u])=>`${h(n)} (${k}/${u}번)`).join(', ')}<br><span class="sub">원인이라고 단정할 수는 없어요. 각도·무게·범위를 조절해 보고 반응을 기록해 주세요.</span></div>`:''}
@@ -1960,7 +1961,7 @@ function exHist(mid,n){return logOf(mid).filter(x=>x.i.n===n)}
 PRO_ACT.exH=function(b){const s=curS(),it=s&&s.items[+b.dataset.i];if(!it)return;const L=exHist(s.mid,it.n),ks=L.map(x=>kgNum(x.i)),es=L.map(x=>{const r=rm1s(x.i);return r?Math.round(r*10)/10:null});
   const vk=ks.filter(x=>x!=null),best=vk.length?Math.max(...vk):null,f=vk[0],l=vk[vk.length-1];
   openM('📈 '+it.n+' 기록',()=>L.length?`<div class="card">${kv('기록',L.length+'회')}${best!=null?kv('최고 무게',fmt(best,2)+'kg'):''}${vk.length>1?kv('처음 → 최근',`${fmt(f,2)} → ${fmt(l,2)}kg <span class="${l>f?'up':''}">${l>f?'▲'+fmt(l-f,2):l<f?'▼'+fmt(f-l,2):'같음'}</span>`):''}</div>
-    <div class="sub">무게 추이</div>${spark(ks,'#2a7de1')}${es.filter(x=>x).length>1?`<div class="sub" style="margin-top:6px">1RM(추정) 추이</div>${spark(es,'#e2793a')}`:''}
+    <div class="sub">무게 추이</div>${spark(ks,'#2a7de1',0,L.map(x=>md(x.s.date)))}${es.filter(x=>x).length>1?`<div class="sub" style="margin-top:6px">1RM(추정) 추이</div>${spark(es,'#e2793a',0,L.map(x=>md(x.s.date)))}`:''}
     <div class="card" style="margin-top:8px">${L.slice().reverse().slice(0,30).map(x=>`<div class="li" style="cursor:default"><div class="grow">${md(x.s.date)} <span class="sub">${x.si+1}회차</span></div><b>${h(x.i.kg)}${x.i.kg!==''?'kg':''}${x.i.reps!==''?' × '+h(x.i.reps)+'회':''}${x.i.set?' × '+h(x.i.set)+'세트':''}</b>${x.s.id===s.id?' <span class="tag g">오늘</span>':''}</div>`).join('')}</div>`:'<div class="note">아직 이 운동 기록이 없어요.</div>')};
 {const _ic=itCard;itCard=function(s,m,it,ix){let r=_ic.apply(this,arguments);try{const main=it.sec==='본운동';r=r.replace(/<input data-o=/g,'<input enterkeyhint="next" data-o=');
   const pb=main?exHist(s.mid,it.n).filter(x=>x.s.id!==s.id).map(x=>kgNum(x.i)).filter(x=>x!=null):[],best=pb.length?Math.max(...pb):null,k=main?kgNum(it):null;
@@ -2003,7 +2004,7 @@ PRO_ACT.calMv=function(b){const id=b.dataset.id;CALM[id]=(CALM[id]||0)+(+b.datas
 document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.calo){D.ui.calO=t.open?t.dataset.calo:''}},true);
 // ⚖ 체중 그래프 · 목표 체중
 function wtBox(m){const L=wtAll(m);const g=num(m.goalWt);if(L.length<1&&g==null)return '';const v=L.map(x=>num(x.wt)),last=v[v.length-1];
-  return `<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">⚖ 체중</div><button class="mini" data-act="goalWt" data-id="${m.id}">목표 ${g!=null?fmt(g)+'kg':'정하기'}</button></div>${L.length?kv('최근',`${fmt(last)}kg <span class="sub">(${md(L[L.length-1].date)})</span>`)+(L.length>1?kv('처음 → 최근',`${fmt(v[0])} → ${fmt(last)}kg (${last-v[0]>0?'+':''}${fmt(last-v[0])})`):''):''}${g!=null&&last!=null?kv('목표까지',Math.abs(last-g)<0.05?'✅ 도착':`${fmt(Math.abs(last-g))}kg ${last>g?'감량':'증량'}`):''}${L.length>1?spark(v.slice(-20),'#2a9d5c'):''}</div>`}
+  return `<div class="card"><div class="row"><div class="nm grow" style="font-size:14px">⚖ 체중</div><button class="mini" data-act="goalWt" data-id="${m.id}">목표 ${g!=null?fmt(g)+'kg':'정하기'}</button></div>${L.length?kv('최근',`${fmt(last)}kg <span class="sub">(${md(L[L.length-1].date)})</span>`)+(L.length>1?kv('처음 → 최근',`${fmt(v[0])} → ${fmt(last)}kg (${last-v[0]>0?'+':''}${fmt(last-v[0])})`):''):''}${g!=null&&last!=null?kv('목표까지',Math.abs(last-g)<0.05?'✅ 도착':`${fmt(Math.abs(last-g))}kg ${last>g?'감량':'증량'}`):''}${L.length>1?spark(v.slice(-20),'#2a9d5c',0,L.slice(-20).map(x=>x.date?md(x.date):'')):''}</div>`}
 PRO_ACT.goalWt=function(b){const m=mem(b.dataset.id);if(!m)return;const v=prompt('목표 체중(kg)을 적어 주세요. 지우려면 비워 두세요.',m.goalWt||'');if(v==null)return;m.goalWt=v.trim()?String(parseFloat(v)||''):'';save();render()};
 {const _sb=streakBox;streakBox=function(m){let o=_sb.apply(this,arguments);try{o+=calHtml(m)+wtBox(m)}catch(e){}return o}}
 // ❤ 운동 취향 · 수준
@@ -2230,7 +2231,7 @@ PRO_ACT.sessDup=function(b){const s=D.sessions.find(x=>x.id===b.dataset.id);if(!
   const n={id:uid(),mid:m.id,date:s.date,ct:Date.now(),routine:s.routine||'',purpose:'',cond:'',rpe:'',pre:'',post:'',note:'',items:s.items.map(i=>Object.assign({},i,{kg:'',reps:'',rir:'',memo:'',sd:0,L:'',R:'',done:''})),hw:[],hwf:'',hwd:'',ph:[]};D.sessions.push(n);dirty();save();
   if(confirm(`${m.name} 회원 수업을 만들었어요. 지금 열까요?`)){D.ui.sid=n.id;D.ui.tab='cls'}render()};
 // 📈 일상 통증 · 🥗 식단 · 📝 이달 메모
-function plBox(m){const L=Array.isArray(m.pl)?m.pl:[];return `<details class="card"><summary class="nm" style="font-size:14px">📈 일상 통증 (수업 밖) <span class="sub">${L.length?`최근 ${L[L.length-1].v}점 · ${md(L[L.length-1].d)}`:'기록 없음'}</span></summary>${L.length>1?spark(L.slice(-20).map(x=>x.v),'#e24840',10):''}${L.slice(-6).reverse().map(x=>kv(md(x.d),`${x.v}점 ${h(x.memo||'')}`)).join('')}<button class="mini" style="margin-top:6px" data-act="plAdd" data-id="${m.id}">+ 오늘 통증 적기</button><div class="note">카톡·전화로 들은 일상 통증(0~10)을 적어 두면 수업 기록과 같이 볼 수 있어요.</div></details>`}
+function plBox(m){const L=Array.isArray(m.pl)?m.pl:[];return `<details class="card"><summary class="nm" style="font-size:14px">📈 일상 통증 (수업 밖) <span class="sub">${L.length?`최근 ${L[L.length-1].v}점 · ${md(L[L.length-1].d)}`:'기록 없음'}</span></summary>${L.length>1?spark(L.slice(-20).map(x=>x.v),'#e24840',10,L.slice(-20).map(x=>md(x.d))):''}${L.slice(-6).reverse().map(x=>kv(md(x.d),`${x.v}점 ${h(x.memo||'')}`)).join('')}<button class="mini" style="margin-top:6px" data-act="plAdd" data-id="${m.id}">+ 오늘 통증 적기</button><div class="note">카톡·전화로 들은 일상 통증(0~10)을 적어 두면 수업 기록과 같이 볼 수 있어요.</div></details>`}
 PRO_ACT.plAdd=function(b){const m=mem(b.dataset.id);const v=prompt('통증 점수(0~10)와 메모 (예: 4 아침에 허리 뻐근)');if(!v)return;const k=v.match(/(\d+(?:\.\d)?)/);if(!k||+k[1]>10)return toast('0~10 점수를 먼저 적어 주세요.');m.pl=(Array.isArray(m.pl)?m.pl:[]).concat({d:today(),v:+k[1],memo:v.replace(k[1],'').trim()});save();render()};
 const FDV=['','✔','△','✕'],FDC=['','#2a9d5c','#e2a43a','#e24840'];
 const fdOn=m=>/다이어트|감량/.test((m.goal||'')+' '+(m.purpose||''))||(m.fd&&Object.keys(m.fd).length);
@@ -5192,7 +5193,7 @@ function lxPart(m){const S=sessAsc(m.id).filter(s=>s.date>dAdd(today(),-28)),t={
   const M5=['하체전면','하체후면','가슴','등','어깨'],L=M5.concat(['팔·전완','코어·전신'].filter(p=>t[p])),mx=Math.max(1,...L.map(p=>t[p]||0)),lo=M5.filter(p=>(t[p]||0)<mx*.25),pu=(t['가슴']||0)+(t['어깨']||0);
   return `<div class="nm">💪 최근 4주 <span class="sub">수업 ${S.length}번 · 세트 수</span></div>${S.length?`<div class="lxb">${L.map(p=>`<div><span>${p}</span><i><u class="${lo.includes(p)?'lo':''}" style="width:${Math.round((t[p]||0)/mx*100)}%"></u></i><b>${t[p]||0}</b></div>`).join('')}</div>${S.length>=3&&lo.length?`<div class="bx y">다른 부위보다 적었어요: <b>${lo.join(' · ')}</b></div>`:''}${pu&&t['등']?`<div class="sub" style="margin-top:8px">등 : 가슴+어깨 = ${t['등']} : ${pu}${t['등']>=pu?' · 당기는 운동이 충분해요':' · 당기는 운동이 더 적어요'}</div>`:''}<div class="note">일부러 뺀 부위라면 그대로 두셔도 돼요.</div>`:'<div class="note">최근 4주에는 수업 기록이 없어요.</div>'}`}
 function lxWeek(m){const S=sessAsc(m.id),w0=wkMon(today()),W=[];for(let i=7;i>=0;i--){const a=dAdd(w0,-7*i),z=dAdd(a,7);W.push({a,n:S.filter(s=>s.date>=a&&s.date<z).length})}const mx=Math.max(1,...W.map(x=>x.n)),n4=S.filter(s=>s.date>dAdd(today(),-28)).length;
-  return `<div class="nm">📊 수업 흐름</div><div class="rvt"><div><span>지금까지</span><b>${S.length}회</b></div><div><span>최근 4주</span><b>${n4}회</b></div></div><div class="sub nul">주마다 온 횟수 (최근 8주)</div><div class="lxw">${W.map(x=>`<div><b>${x.n||''}</b><i style="height:${Math.round(x.n/mx*56)+3}px"></i><span>${md(x.a)}</span></div>`).join('')}</div>`}
+  return `<div class="nm">📊 수업 흐름</div><div class="rvt"><div><span>지금까지</span><b>${S.length}회</b></div><div><span>최근 4주</span><b>${n4}회</b></div></div><div class="sub nul">주마다 온 횟수 (최근 8주)</div><div class="lxw">${W.map(x=>`<div data-a="${x.a}" data-n="${x.n}" style="cursor:pointer"><b>${x.n||''}</b><i style="height:${Math.round(x.n/mx*56)+3}px"></i><span>${md(x.a)}</span></div>`).join('')}</div><div class="lxv sub" style="height:22px;line-height:22px;overflow:hidden;white-space:nowrap">👆 막대를 누르면 그 주가 보여요</div>`}
 function logViz(){if(D.ui.tab!=='mem'||D.ui.msub!=='log')return;const m=mem(D.ui.mview),M=$('#main');if(!m||m._new||!M||M.querySelector('.lxt')||!sessAsc(m.id).length||!M.querySelector('.mtiles.mdt'))return;if(LX.mid!==m.id)Object.assign(LX,{mid:m.id,s:'r',q:'',all:0});
   const H=t=>[...M.querySelectorAll(':scope>h3')].find(e=>vTtl(e).startsWith(t)||e.textContent.trim().startsWith(t));[['운동별',`<input id="lxQ" placeholder="🔍 운동 찾기" value="${h(LX.q)}" autocomplete="off"><div id="lxL">${lxHtml(m)}</div>`,'📋 표로 보기 · 날짜별 자세히'],['부위별',lxPart(m),'📋 주차별 표로 보기'],['주간요약',lxWeek(m),'📋 주차별 표로 보기 <span class="sub">수업 6번씩 묶음</span>']].forEach(([t,x,l],k)=>{const h3=H(t);if(!h3)return;const vis=h3.style.display,R=[];let e=h3.nextElementSibling;while(e&&e.classList.contains('card')&&!e.querySelector(':scope>[data-act=fullT]')){R.push(e);e=e.nextElementSibling}
     const d=document.createElement('div');d.className='lxt';d.style.display=vis;d.innerHTML=`<div class="card noimg">${x}</div>`;h3.before(d);const q=document.createElement('div');h3.style.display='';R.forEach(c=>c.style.display='');q.append(h3,...R);d.appendChild(q);foldBox(q,'lxf'+k,l)})}
@@ -6794,3 +6795,8 @@ function askWrap(O,k){const g=O&&O[k];if(typeof g!=='function')return;O[k]=funct
 document.addEventListener('click',e=>{const c=e.target&&e.target.closest&&e.target.closest('.sph');if(!c)return;const w=c.closest('.spk'),o=w&&w.querySelector('.spv');if(!o)return;const k=+c.dataset.k,n=+c.dataset.n,d=c.dataset.d;
   w.querySelectorAll('.spd').forEach((x,i)=>{x.setAttribute('r',i===k?'6':'3');x.setAttribute('stroke',i===k?'#fff':'none');x.setAttribute('stroke-width',i===k?'2':'0')});
   o.innerHTML=`<b style="color:var(--tx,#262628)">${k===n-1?'가장 최근':k===0?'처음':k+1+'번째'}</b> <span>(모두 ${n}번)</span> · <b style="color:var(--tx,#262628);font-size:15px">${h(c.dataset.v)}</b>${d!==''&&+d!==0?` · 직전보다 ${+d>0?'+':''}${h(d)}`:d!==''?' · 직전과 같음':''}`});
+
+// JA: 📅 꺾은선 점을 누르면 날짜도 · 📊 주별 막대를 누르면 그 주 (줄 높이 고정 → 화면 안 밀림)
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const c=t.closest('.sph');
+  if(c){const l=c.dataset.l,o=c.closest('.spk')&&c.closest('.spk').querySelector('.spv');if(l&&o){const b=o.querySelector('b');if(b)b.textContent=l}return}
+  const d=t.closest('.lxw>div[data-a]');if(d){const w=d.parentNode,o=w.nextElementSibling;if(!o||!o.classList.contains('lxv'))return;[...w.children].forEach(x=>{x.style.opacity=x===d?'1':'.45'});const a=d.dataset.a,n=+d.dataset.n;o.innerHTML=`<b style="color:var(--tx,#262628)">${h(md(a))}~${h(md(addDays(a,6)))}</b> · <b style="color:var(--tx,#262628);font-size:15px">${n}번</b>${n?'':' (안 오신 주)'}`}});
