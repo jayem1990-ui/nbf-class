@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-16i',NEWS=[
+const NEWS_V='2027-01-16j',NEWS=[
+ ['📈 그래프 점을 누르면 숫자가','무게 변화·불편감·체중 같은 꺾은선 그래프에서 점을 누르면 바로 아래에 그때 숫자와 직전보다 얼마나 바뀌었는지 나와요','2027-01-02'],
  ['✏️ 적는 창이 커졌어요','목표·이번 주 약속·루틴 이름·통증 점수·목표 체중·코칭 큐를 적을 때 작은 기본 창 대신 큰 입력 창이 떠요 · 이미 적어 둔 글은 그대로 채워져 있어요','2027-01-02'],
  ['⚡ 브리핑에서 목표를 적어도 제자리','브리핑 창에서 [🎯 목표 적기·수정]을 하면 창이 맨 위로 올라가던 것을 고쳤어요 · 보던 자리와 펼친 칸이 그대로 있어요','2027-01-02'],
  ['🏁 처음 설정 화면','다른 센터가 처음 쓸 때 센터 이름·지역·로고를 한 번에 넣는 화면이에요 · 더보기 → 설정 → [🏁 처음 설정] · 대표님 기기에는 저절로 뜨지 않아요','2027-01-02'],
@@ -4922,7 +4923,7 @@ function brMain(m,L,ls,last,rec){if(!L.length)return '';const F=L.map(x=>sdRp(x.
 function brGo(m){const t=todayS(m.id),q=t?0:nxqOf(m).length,l=sessOf(m.id)[0],id=m.id,b=(a,x,o)=>`<button class="btn ${o?'o ':''}grow" data-act="${a}" data-id="${id}">${x}</button>`;return `<div class="rsgo brgo"><div class="row" style="gap:8px;flex-wrap:nowrap">${t?b('rec','▶ 오늘 수업 열기'):(q?b('rec',`🧩 담아 둔 ${q}개로`):l?b('briefGo','🔁 지난 그대로'):b('briefNew','▶ 빈 수업으로'))+(q?b('briefGo','🔁 지난 그대로',1):l?b('rec','🧩 골라서 시작',1):'')}</div></div>`}
 let BRO=0;PRO_ACT.brTg=function(b){BRO=b.parentNode.open?0:1};
 {const _bh=briefHtml;briefHtml=function(m){const o=_bh.apply(this,arguments);try{const d=document.createElement('template');d.innerHTML=o;const F=[],R=d.content,re=/^(체형 태그|📆 남은|🔄|불편감 변화|추천 루틴|🎯 목표 주|🪜|📈|수준 |🗣|🧭[^→]*$)/;
-  const go=P=>{[...P.children].forEach(e=>{if(!e.isConnected&&!P.contains(e))return;if(re.test(e.textContent.trim())){const nx=e.nextElementSibling;F.push(e);if(/^(불편감 변화|📈)/.test(e.textContent.trim())&&nx&&/^svg$/i.test(nx.tagName))F.push(nx)}})};go(R);const c0=[...R.children].find(e=>e.textContent.trim().startsWith('🧭')&&e.textContent.includes('→'));const c=[...R.children].find(e=>e.classList.contains('card')&&e.querySelector('.nm')&&/회차/.test(e.querySelector('.nm').textContent));if(c){go(c);if(c0)c.before(c0)}
+  const go=P=>{[...P.children].forEach(e=>{if(!e.isConnected&&!P.contains(e))return;if(re.test(e.textContent.trim())){const nx=e.nextElementSibling;F.push(e);if(/^(불편감 변화|📈)/.test(e.textContent.trim())&&nx&&(/^svg$/i.test(nx.tagName)||nx.classList.contains('spk')))F.push(nx)}})};go(R);const c0=[...R.children].find(e=>e.textContent.trim().startsWith('🧭')&&e.textContent.includes('→'));const c=[...R.children].find(e=>e.classList.contains('card')&&e.querySelector('.nm')&&/회차/.test(e.querySelector('.nm').textContent));if(c){go(c);if(c0)c.before(c0)}
   const x=document.createElement('details');x.className='card brf';if(BRO)x.open=true;x.innerHTML='<summary class="nm" data-act="brTg">더 보기 <span class="sub">체형 · 불편감 변화 · 남은 기간 · 목표</span></summary>';F.forEach(e=>x.appendChild(e));x.insertAdjacentHTML('beforeend',`<div class="row" style="gap:8px;margin-top:10px"><button class="btn s o" data-act="goalSet" data-id="${m.id}">🎯 목표 적기·수정</button>${sessOf(m.id).length?`<button class="btn s o" data-act="briefNew" data-id="${m.id}">빈 수업으로 시작</button>`:''}</div>`);R.appendChild(x);const w=document.createElement('div');w.appendChild(R);return w.innerHTML}catch(e){errLog&&errLog(e,'brief');return o}}}
 {const st=document.createElement('style');st.textContent='.brl{padding:7px 0;border-top:1px solid var(--ln);line-height:1.4;overflow-wrap:anywhere}.brm .nm+.brl{border-top:0}.brl>span{color:var(--m);font-size:14px}.brf>summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:6px}.brgo:after{content:"";position:absolute;left:0;right:0;top:100%;height:40px;background:#eceff1}.brgo{z-index:3;background:linear-gradient(#eceff100,#eceff1 30%)}.brgo .btn{white-space:nowrap;padding-left:6px;padding-right:6px}';document.head.appendChild(st)}
 
@@ -6788,3 +6789,8 @@ function askWrap(O,k){const g=O&&O[k];if(typeof g!=='function')return;O[k]=funct
   window.prompt=function(m,d){q=[m,d];throw ASK_X};try{const r=g.apply(me,a);window.prompt=p0;return r}catch(e){window.prompt=p0;if(e!==ASK_X)throw e}
   ASK_ON=true;askIn(q[0],q[1]).then(v=>{ASK_ON=false;if(v===null)return;window.prompt=()=>v;try{g.apply(me,a)}finally{window.prompt=p0}},()=>{ASK_ON=false})}}
 ['goalSet','plS','plAdd','goalWt','cueNew','crMk','rtFromS','lessonMin'].forEach(k=>askWrap(PRO_ACT,k));try{askWrap(MON_ACT,'monGoal')}catch(e){}
+
+// IZ: 📈 꺾은선 그래프의 점을 누르면 바로 아래에 그때 숫자 (몇 번째 · 값 · 직전보다)
+document.addEventListener('click',e=>{const c=e.target&&e.target.closest&&e.target.closest('.sph');if(!c)return;const w=c.closest('.spk'),o=w&&w.querySelector('.spv');if(!o)return;const k=+c.dataset.k,n=+c.dataset.n,d=c.dataset.d;
+  w.querySelectorAll('.spd').forEach((x,i)=>{x.setAttribute('r',i===k?'6':'3');x.setAttribute('stroke',i===k?'#fff':'none');x.setAttribute('stroke-width',i===k?'2':'0')});
+  o.innerHTML=`<b style="color:var(--tx,#262628)">${k===n-1?'가장 최근':k===0?'처음':k+1+'번째'}</b> <span>(모두 ${n}번)</span> · <b style="color:var(--tx,#262628);font-size:15px">${h(c.dataset.v)}</b>${d!==''&&+d!==0?` · 직전보다 ${+d>0?'+':''}${h(d)}`:d!==''?' · 직전과 같음':''}`});
