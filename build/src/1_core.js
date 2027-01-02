@@ -2,7 +2,7 @@
 const DEF=/*DATA*/;
 const EVD=/*EV*/;
 const EV=EVD.ev,MEAS=EVD.meas;
-const CENTER='뉴트럴바디핏';const cenN=()=>{try{return String(D.cfg&&D.cfg.cname||'').trim()||CENTER}catch(e){return CENTER}},cenF=()=>{const n=cenN();return n===CENTER?CENTER+' PT&헬스 서산점':n};
+const CENTER='뉴트럴바디핏';const cenN=()=>{try{return String(D.cfg&&D.cfg.cname||'').trim()||CENTER}catch(e){return CENTER}},cenF=()=>{const n=cenN();return n===CENTER&&!cenX()?CENTER+' PT&헬스 서산점':n};const cenG=f=>{try{return String(D.cfg&&D.cfg[f]||'').trim()}catch(e){return ''}},cenC=()=>cenG('city')||'서산',cenD=()=>cenG('dong')||cenG('city')||'예천동',cenX=()=>!!(cenG('city')||cenG('dong'));
 const LS='nbfc_v1';
 const SECS=['웜업','본운동','쿨다운'];
 const SECI={'웜업':'🔥','본운동':'💪','쿨다운':'🧘','홈과제':'🏠'};
