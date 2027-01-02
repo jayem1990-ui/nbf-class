@@ -472,7 +472,8 @@ function prOf(s){if(duoNames(mem(s.mid)))return [];const a=sessAsc(s.mid),ix=a.f
   return uniq((s.items||[]).filter(i=>i.sec==='본운동'&&!isAst(i.n)&&best[i.n]!=null&&kgNum(i)!=null&&kgNum(i)>best[i.n]).map(i=>`${i.n} ${fmt(best[i.n])}→${fmt(kgNum(i))}kg`))}
 
 // 🆕 새 기능 안내 (한 번 닫으면 다음 업데이트까지 숨김)
-const NEWS_V='2027-01-16h',NEWS=[
+const NEWS_V='2027-01-16i',NEWS=[
+ ['✏️ 적는 창이 커졌어요','목표·이번 주 약속·루틴 이름·통증 점수·목표 체중·코칭 큐를 적을 때 작은 기본 창 대신 큰 입력 창이 떠요 · 이미 적어 둔 글은 그대로 채워져 있어요','2027-01-02'],
  ['⚡ 브리핑에서 목표를 적어도 제자리','브리핑 창에서 [🎯 목표 적기·수정]을 하면 창이 맨 위로 올라가던 것을 고쳤어요 · 보던 자리와 펼친 칸이 그대로 있어요','2027-01-02'],
  ['🏁 처음 설정 화면','다른 센터가 처음 쓸 때 센터 이름·지역·로고를 한 번에 넣는 화면이에요 · 더보기 → 설정 → [🏁 처음 설정] · 대표님 기기에는 저절로 뜨지 않아요','2027-01-02'],
  ['🏷 지역 이름과 로고도 설정에서','더보기 → 설정에 [지역 이름]·[센터 로고] 칸이 생겼어요 · 홍보 글감·해시태그의 지역, 카드·동영상의 로고가 바뀌어요 · 비워 두면 지금처럼 나와요','2027-01-02'],
@@ -6772,3 +6773,18 @@ try{if(/[?&]setup=1\b/.test(location.search)&&!(D.cfg&&D.cfg.ob))setTimeout(()=>
 function mbKeep(g){const t=MODAL&&MODAL.t,y=$('#mb').scrollTop,o=[...document.querySelectorAll('#mb details')].map(d=>d.open);const r=g();try{if(t&&MODAL&&MODAL.t===t){const d=[...document.querySelectorAll('#mb details')];if(d.length===o.length)d.forEach((e,i)=>{if(e.open!==o[i])e.open=o[i]});$('#mb').scrollTop=y}}catch(e){}return r}
 {const g=PRO_ACT.goalSet;if(g)PRO_ACT.goalSet=function(){const a=arguments;return mbKeep(()=>g.apply(this,a))}}
 setTimeout(()=>{try{const b=A.brief;if(b)A.brief=function(){const a=arguments;return MODAL&&/^⚡/.test(MODAL.t)?mbKeep(()=>b.apply(this,a)):b.apply(this,a)}}catch(e){}},0);
+
+// IY: ✏️ 적는 창을 앱 모양으로 — 브라우저 기본 입력창(prompt) 대신 큰 글씨 입력 시트. 원래 동작은 그대로 두고, 먼저 물어볼 글만 알아낸 뒤(미리 돌려 보기) 답을 받아 다시 실행
+const ASK_X={ask:1};let ASK_ON=false;
+function askNat(){try{return /\[native code\]/.test(Function.prototype.toString.call(window.prompt))&&!navigator.webdriver}catch(e){return false}}
+function askIn(msg,def){return new Promise(res=>{const s=String(msg||''),k=s.search(/[(（]\s*예[:：]|\.\s|\n/),T=(k>0?s.slice(0,k+(s[k]==='.'?1:0)):s).trim(),H=(k>0?s.slice(k+(s[k]==='.'?1:0)):'').trim(),num=/\(kg\)|\(분\)|0~10/.test(s)&&!/메모/.test(s),long=!num&&/목표|약속|코칭|메모/.test(s);
+  const o=document.createElement('div');o.id='askS';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',T);o.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(20,30,35,.45);display:flex;align-items:flex-start;justify-content:center;padding:12vh 14px 0';
+  o.innerHTML=`<div style="background:#fff;border-radius:18px;padding:16px;width:100%;max-width:460px;box-shadow:0 12px 40px rgba(0,0,0,.25)"><div class="nm" style="font-size:16.5px;line-height:1.45">${h(T)}</div>${H?`<div class="sub" style="margin-top:4px;line-height:1.5">${h(H)}</div>`:''}${long?`<textarea id="askV" rows="3" style="margin-top:10px;font-size:17px;width:100%;resize:none"></textarea>`:`<input id="askV" ${num?'inputmode="decimal"':''} autocomplete="off" style="margin-top:10px;font-size:17px;width:100%">`}<div class="row" style="gap:8px;margin-top:12px"><button class="btn o" id="askN" style="flex:1">취소</button><button class="btn" id="askY" style="flex:2">저장</button></div></div>`;
+  document.body.appendChild(o);const v=o.querySelector('#askV');v.value=def==null?'':String(def);let done=false;const fin=x=>{if(done)return;done=true;o.remove();res(x)};
+  o.addEventListener('pointerdown',e=>{if(e.target===o)fin(null)});o.querySelector('#askN').onclick=()=>fin(null);o.querySelector('#askY').onclick=()=>fin(v.value);
+  v.addEventListener('keydown',e=>{if(e.key==='Escape')fin(null);else if(e.key==='Enter'&&!e.isComposing&&(v.tagName==='INPUT'||e.metaKey||e.ctrlKey)){e.preventDefault();fin(v.value)}});
+  setTimeout(()=>{try{v.focus();v.select()}catch(e){}},30)})}
+function askWrap(O,k){const g=O&&O[k];if(typeof g!=='function')return;O[k]=function(){if(!askNat())return g.apply(this,arguments);if(ASK_ON)return;const me=this,a=arguments,p0=window.prompt;let q=null;
+  window.prompt=function(m,d){q=[m,d];throw ASK_X};try{const r=g.apply(me,a);window.prompt=p0;return r}catch(e){window.prompt=p0;if(e!==ASK_X)throw e}
+  ASK_ON=true;askIn(q[0],q[1]).then(v=>{ASK_ON=false;if(v===null)return;window.prompt=()=>v;try{g.apply(me,a)}finally{window.prompt=p0}},()=>{ASK_ON=false})}}
+['goalSet','plS','plAdd','goalWt','cueNew','crMk','rtFromS','lessonMin'].forEach(k=>askWrap(PRO_ACT,k));try{askWrap(MON_ACT,'monGoal')}catch(e){}
